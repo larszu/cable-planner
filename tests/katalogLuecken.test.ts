@@ -36,7 +36,8 @@ describe('#878 — Katalog-Luecken in den Zielbereichen', () => {
     // 1842 -> 2067 -> 2114 am 2026-10-21: Event-/Verleih-Kataloge (PixelHue, Barco, PIXERA, Projektoren, LANG AG).
     // 2114 -> 2140 am 2026-11-14: #1199.
     // 2145 -> 2151 am 2026-11-26: Sony XVS/MVS (#1240).
-    expect(b.eintraegeGesamt).toBe(2151)
+    // 2151 -> 2153 am 2026-11-26: Panasonic AV-HS410, AV-HS6000 (#1240)
+    expect(b.eintraegeGesamt).toBe(2153)
     expect(b.eintraegeGesamt).toBe(evidenceReport().entries)
 
     // „ueber ein Drittel Mikrofone" — das stimmt, und zwar deutlich.
