@@ -49,6 +49,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { STAND, standAusQuelle } from './katalog-light-vendor.mjs'
 
 const args = process.argv.slice(2)
 const flag = (name, fallback) => {
@@ -59,9 +60,9 @@ const NUR_PRUEFEN = args.includes('--pruefen')
 
 const HIER = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const MULTICAM = resolve(flag('multicam', join(HIER, '..', '..', 'dev', 'multicam-planner')))
-const LIGHT = resolve(
-  flag('light', join(HIER, '..', '..', 'av-planner-suite', 'apps', 'light-planner')),
-)
+// Ohne `--light` gilt der vendorte Stand (`scripts/katalog-light-vendor.mjs`):
+// lz-planner-suite ist privat, die CI kommt an den light-planner nicht heran.
+const LIGHT = flag('light', null) && resolve(flag('light'))
 const LIB = join(HIER, 'src', 'renderer', 'lib')
 
 // ─── UUIDv5 (RFC 4122 §4.3) ────────────────────────────────────────────────
@@ -481,7 +482,7 @@ const rigs = async () => {
 // waere geraten. Die Angaben stehen deshalb im `notes`-Feld, wo sie als
 // Auskunft lesbar sind, statt als Buchse, an die man ein Kabel zeichnet.
 const licht = async () => {
-  const mod = await import(pathToFileURL(join(LIGHT, 'src', 'core', 'fixtureLibrary.ts')).href)
+  const q = LIGHT ? await standAusQuelle(LIGHT) : JSON.parse(readFileSync(STAND, 'utf8'))
   // DIE PORT-REGEL WIRD IMPORTIERT, NICHT NACHGEBAUT. `integration/equipment.ts`
   // im light-planner setzt eine dort platzierte Leuchte bereits in ein
   // Kabel-Planer-Geraet um — mit DMX In, DMX Thru und einer Power-Buchse, deren
@@ -490,12 +491,11 @@ const licht = async () => {
   // Leuchte aus dem Licht-Plan haette Buchsen, dieselbe Leuchte aus der
   // Bibliothek nicht. Genau diese Defektform (`zwei-rechnungen`) steht im Kopf
   // von `equipment.ts` als Befund, den dort schon jemand bezahlt hat.
-  const { powerConnectorToCp } = await import(
-    pathToFileURL(join(LIGHT, 'src', 'integration', 'equipment.ts')).href
-  )
-  const { modesOf } = await import(pathToFileURL(join(LIGHT, 'src', 'core', 'patch.ts')).href)
-  const FIXTURES = mod.fixtureLibrary
-  const ATTACHMENTS = mod.attachmentLibrary ?? []
+  // Seit dem vendorten Stand (2026-11-28) kommt das ERGEBNIS beider Regeln je
+  // Leuchte mit (`q.abgeleitet`), gerechnet von `standAusQuelle` mit genau
+  // diesen Importen.
+  const FIXTURES = q.fixtures
+  const ATTACHMENTS = q.attachments
   let ohneSteckerAngabe = 0
   let ohneDmx = 0
   const eintraege = []
@@ -570,14 +570,14 @@ const licht = async () => {
           // heisst „konventionelle Leuchte am Dimmer" — sie bekommt eine
           // Kanalnummer, aber keine DMX-Buchse. Ihr eine anzudichten hiesse,
           // eine DMX-Leitung zum 1-kW-Stufenlinsenscheinwerfer zu planen.
-          const hatDmx = modesOf(f).length > 0
+          const hatDmx = q.abgeleitet[f.id].hatDmx
           if (!hatDmx) ohneDmx += 1
           if (!f.powerConnector) ohneSteckerAngabe += 1
           const dmx = { type: 'DMX', connectorType: 'DMX 5-pol (XLR)' }
           return {
             inputs: [
               ...(hatDmx ? [{ name: 'DMX In', ...dmx }] : []),
-              { name: 'Power', type: 'Power', connectorType: powerConnectorToCp(f.powerConnector) },
+              { name: 'Power', type: 'Power', connectorType: q.abgeleitet[f.id].stecker },
             ],
             outputs: hatDmx ? [{ name: 'DMX Thru', ...dmx }] : [],
           }
@@ -648,6 +648,7 @@ ${ohneBeleg.map((n) => `//   ${n}`).join('\n')}
     verknuepfung,
     anzahl: eintraege.length,
     mitBeleg,
+    geraetetypIds: q.geraetetypIds,
   }
 }
 
@@ -754,8 +755,12 @@ stand.push([
 ])
 stand.push([
   'light geraetetypIds.ts',
-  nachbar(LIGHT, ['src', 'core', 'geraetetypIds.ts'],
-    idTabelle({ fixture: verknuepfung.fixture }, 'ts-semi')),
+  LIGHT
+    ? nachbar(LIGHT, ['src', 'core', 'geraetetypIds.ts'],
+      idTabelle({ fixture: verknuepfung.fixture }, 'ts-semi'))
+    : l.geraetetypIds === idTabelle({ fixture: verknuepfung.fixture }, 'ts-semi')
+      ? 'unveraendert'
+      : 'VERALTET',
   Object.keys(verknuepfung.fixture).length,
   '—',
 ])
