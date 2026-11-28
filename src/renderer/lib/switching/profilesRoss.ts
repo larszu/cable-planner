@@ -81,7 +81,7 @@ export const PROFILE_ROSS_CARBONITE_BLACK_SOLO: SwitchingProfile = {
 }
 
 const VIDEO = { id: 'video', label: 'Video' }
-const AUDIO = { id: 'audio', label: 'Audio' }
+const AUDIO = { id: 'audio', label: 'Audio', format: 'audio' as const }
 
 /** Ultrix: „Video Matrix Size (max)“ und „Audio Matrix Size“ (MADI) je Rahmen. */
 const ultrix = (n: number): SwitchingProfile => ({

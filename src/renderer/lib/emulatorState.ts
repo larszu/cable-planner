@@ -19,6 +19,9 @@ import {
   routerPatch,
   switchingProfileFor,
   VIDEO_LEVEL,
+  MONITOR_PREFIX,
+  lockBlocks,
+  type InnerBlock,
   type InnerMatrix,
 } from './switching'
 
@@ -44,6 +47,16 @@ const DEFAULT_NAME: Record<string, string> = {
   mixEffect: 'ME',
 }
 
+/** Abgeleitete Quellen: Name und interner Anschlusstyp (128 M/E-Ausgang, 130 Maske, 5 Mediaplayer-Key). */
+const DERIVED: Record<NonNullable<InnerBlock['tap']>, { name: string; type: number }> = {
+  preview: { name: 'ME {n} Preview', type: 128 },
+  cleanFeed: { name: 'Clean Feed {n}', type: 128 },
+  keyMask: { name: 'Key {n} Mask', type: 130 },
+  dskMask: { name: 'DSK {n} Mask', type: 130 },
+  mediaKey: { name: 'Media Player {n} Key', type: 5 },
+}
+const format = (s: string, n: number) => s.replace('{n}', String(n))
+
 // ─── ATEM ──────────────────────────────────────────────────────────────
 
 export const atemEmuTopology = (device: EquipmentItem): AtemEmuTopology => {
@@ -64,10 +77,13 @@ export const atemEmuTopology = (device: EquipmentItem): AtemEmuTopology => {
   }
   for (const b of matrix.blocks) {
     if (b.sourceId === undefined) continue
+    if (b.kind === 'derived') {
+      const d = DERIVED[b.tap ?? 'mediaKey']
+      add(b.sourceId, format(d.name, b.index), d.type)
+      continue
+    }
     const base = b.kind === 'input' ? (b.portName ?? `Input ${b.index}`) : `${DEFAULT_NAME[b.kind] ?? b.kind}${b.kind === 'black' || b.kind === 'bars' ? '' : ` ${b.index}`}`
-    add(b.sourceId, b.kind === 'mixEffect' ? `${base} Program` : b.kind === 'mediaPlayer' ? `${base}` : base, PORT_TYPE[b.kind] ?? 0)
-    if (b.kind === 'mediaPlayer') add(b.sourceId + 1, `${base} Key`, 5)
-    if (b.kind === 'mixEffect') add(b.sourceId + 1, `${base} Preview`, 128)
+    add(b.sourceId, b.kind === 'mixEffect' ? `${base} Program` : base, PORT_TYPE[b.kind] ?? 0)
   }
   for (const b of matrix.blocks) if (b.kind === 'aux') add(8000 + b.index, `Aux ${b.index}`, 129)
   return {
@@ -177,13 +193,26 @@ export const atemPatchFromEmu = (device: EquipmentItem, changed: EmuValues): Par
   return { switching: cur.switching, plannedCrosspoints: cur.plannedCrosspoints }
 }
 
+/**
+ * Wer am Emulator schaltet, ist ein Pult, nicht der Plan: ein Lock und ein
+ * Protect des Plans sind dort beide „L“ (von jemand anderem gesperrt).
+ */
+const EMULATOR_PANEL = 'emulator'
+
 // ─── Videohub ──────────────────────────────────────────────────────────
 
-export const videohubEmuTopology = (device: EquipmentItem): VideohubEmuTopology => ({
-  friendlyName: device.name || 'Videohub',
-  inputs: device.inputs.length,
-  outputs: device.outputs.length,
-})
+const monitorCount = (device: EquipmentItem): number =>
+  effectiveCounts(switchingProfileFor(device), device.switching).monitorOutputs ?? 0
+
+export const videohubEmuTopology = (device: EquipmentItem): VideohubEmuTopology => {
+  const mon = monitorCount(device)
+  return {
+    friendlyName: device.name || 'Videohub',
+    inputs: device.inputs.length,
+    outputs: device.outputs.length,
+    ...(mon ? { monitorOutputs: mon } : {}),
+  }
+}
 
 export const videohubEmuValues = (device: EquipmentItem): EmuValues => {
   const m = routerMatrixOf(device)
@@ -195,8 +224,16 @@ export const videohubEmuValues = (device: EquipmentItem): EmuValues => {
     const src = m.levels[VIDEO_LEVEL]?.[p.id]
     const i = src ? inIdx.get(src) : undefined
     if (i !== undefined) v[`route.${o}`] = i
-    v[`lock.${o}`] = m.locks[p.id] !== undefined
+    v[`lock.${o}`] = lockBlocks(m.locks[p.id], VIDEO_LEVEL, EMULATOR_PANEL) !== null
   })
+  for (let i = 0; i < monitorCount(device); i++) {
+    const id = `${MONITOR_PREFIX}${i + 1}`
+    v[`monout.${i}`] = `Monitor ${i + 1}`
+    const src = m.monitor?.[id]
+    const inp = src ? inIdx.get(src) : undefined
+    if (inp !== undefined) v[`mon.${i}`] = inp
+    v[`monlock.${i}`] = lockBlocks(m.locks[id], VIDEO_LEVEL, EMULATOR_PANEL) !== null
+  }
   return v
 }
 
@@ -204,16 +241,23 @@ export const videohubEmuValues = (device: EquipmentItem): EmuValues => {
 export const videohubPatchFromEmu = (device: EquipmentItem, changed: EmuValues): Partial<EquipmentItem> => {
   const m = routerMatrixOf(device)
   const video = { ...(m.levels[VIDEO_LEVEL] ?? {}) }
+  const monitor = { ...(m.monitor ?? {}) }
   let touched = false
   for (const [k, val] of Object.entries(changed)) {
     const [kind, idx] = k.split('.')
-    if (kind !== 'route' || typeof val !== 'number') continue
-    const out = device.outputs[Number(idx)]
+    if ((kind !== 'route' && kind !== 'mon') || typeof val !== 'number') continue
     const inp = device.inputs[val]
-    if (!out || !inp) continue
-    video[out.id] = inp.id
+    if (!inp) continue
+    if (kind === 'mon') {
+      if (Number(idx) >= monitorCount(device)) continue
+      monitor[`${MONITOR_PREFIX}${Number(idx) + 1}`] = inp.id
+    } else {
+      const out = device.outputs[Number(idx)]
+      if (!out) continue
+      video[out.id] = inp.id
+    }
     touched = true
   }
   if (!touched) return {}
-  return routerPatch(device, { ...m, levels: { ...m.levels, [VIDEO_LEVEL]: video } })
+  return routerPatch(device, { ...m, monitor, levels: { ...m.levels, [VIDEO_LEVEL]: video } })
 }

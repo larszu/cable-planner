@@ -167,6 +167,7 @@ const COL_X: Record<InnerBlock['kind'], number> = {
   program: 1300,
   aux: 1300,
   multiviewer: 1300,
+  derived: 0,
 }
 
 /** Hoehe der Bildflaeche im Mediaplayer-Knoten. */

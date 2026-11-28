@@ -56,6 +56,7 @@ const COUNT_EN: Record<SwitchingBlockCountKey, string> = {
   multiviewers: 'Multiviewers',
   dves: 'DVEs',
   macros: 'Macros',
+  monitorOutputs: 'Monitor outputs',
 }
 
 const istBild = (a: ProjektAnhang) =>

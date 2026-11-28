@@ -49,6 +49,11 @@ export interface SwitchingBlockCounts {
   multiviewers?: number
   dves?: number
   macros?: number
+  /**
+   * Kreuzschiene: Monitor-Ausgaenge neben den Hauptausgaengen (Videohub:
+   * „Video monitoring outputs“). Eigene Zaehlung ab 1, eigene Tabelle.
+   */
+  monitorOutputs?: number
 }
 
 export type SwitchingBlockCountKey = keyof SwitchingBlockCounts
@@ -67,10 +72,22 @@ export interface SwitchingMode {
   limits: SwitchingBlockCounts
 }
 
+/** Welche Art Signal eine Ebene fuehrt; danach waehlt der NMOS-Export die Ebene. */
+export type MatrixLevelFormat = 'video' | 'audio' | 'data'
+
 /** Eine Ebene einer Kreuzschiene (Video, Audio n, Daten, Tally). */
 export interface MatrixLevelDef {
   id: string
   label: string
+  /**
+   * Adresse der Ebene in der Steuerung: Matrixnummer und Ebenennummer, wie
+   * eine grosse Kreuzschiene sie zaehlt (beide ab 0). Fehlt sie im Profil,
+   * traegt der Planer sie in `SwitchingState.levelAddress` ein.
+   */
+  matrix?: number
+  level?: number
+  /** Fehlt der Wert: `video` fuer die Ebene `video`, sonst offen. */
+  format?: MatrixLevelFormat
   /**
    * Groesse dieser Ebene, wo sie von der Video-Matrix abweicht (z. B. eine
    * Audio-Matrix in Kanaelen). Fehlt der Wert: wie `blocks.inputs` x `outputs`
@@ -84,8 +101,15 @@ export interface MatrixLevelDef {
 export interface MatrixFeatures {
   /** Bild und Ton von verschiedenen Quellen auf dasselbe Ziel. */
   breakaway?: boolean
-  /** Ziele lassen sich sperren. */
+  /** Ziele lassen sich sperren (Lock: niemand schaltet). */
   locks?: boolean
+  /** Ziele lassen sich schuetzen (Protect: nur der Besitzer schaltet). */
+  protects?: boolean
+  /**
+   * Ein Ziel laesst sich von seiner Quelle trennen. `false`: das Geraet hat
+   * an jedem Ziel immer eine Quelle, „aus“ ist kein Zustand. Fehlt: nicht belegt.
+   */
+  disconnect?: boolean
   /** Vormerken und gemeinsam schalten. */
   takeMode?: boolean
   /** Anzahl speicherbarer Salvos, wo das Datenblatt sie nennt. */
@@ -169,7 +193,44 @@ export interface SwitchingSnapshot {
   keyers?: Record<string, KeyerState>
 }
 
+/**
+ * Lock: niemand schaltet das Ziel, auch der Besitzer nicht, bis er die
+ * Sperre loest. Protect: nur der Besitzer schaltet es, alle anderen nicht.
+ */
 export type LockKind = 'lock' | 'protect'
+
+/** Wer am Plan selbst schaltet. Alte Sperren ohne Besitzer gehoeren ihm. */
+export const PLAN_OWNER = 'plan'
+
+/** Sperre eines Ziels. */
+export interface DestLock {
+  kind: LockKind
+  /** Wer die Sperre gesetzt hat (Pult, Bediener, `plan`). */
+  owner: string
+  /** Nur diese Ebenen; fehlt: alle Ebenen. */
+  levels?: string[]
+}
+
+/**
+ * Eine virtuelle bzw. zusammengefasste Quelle oder ein Ziel: ein Name fuer
+ * ein Buendel von Anschluessen ueber die Ebenen (Video von Eingang 3, Audio
+ * von Eingang 17). Wer das Buendel schaltet, schaltet jede Ebene, auf der
+ * Quelle und Ziel ein Mitglied haben.
+ */
+export interface VirtualPort {
+  id: string
+  name: string
+  /** `ebene -> Anschluss-ID` */
+  members: Record<string, string>
+}
+
+/** Reservierung einer Tie-Line (Ausgang einer Kreuzschiene, der eine andere speist). */
+export interface TieLineReservation {
+  /** Wer die Leitung belegt (Pult, Bediener, `plan`). */
+  owner: string
+  /** Fuer welches Endziel `geraet:anschluss`. */
+  for: string
+}
 
 /** Uebergangsart einer M/E (Stufe 3). */
 export type TransitionStyle = 'mix' | 'dip' | 'wipe'
@@ -235,7 +296,18 @@ export interface SwitchingState {
   levels?: Record<string, Record<string, string>>
   /** Vorgemerkte Kreuzpunkte im Take-Modus, `level -> ziel -> quelle`. */
   pending?: Record<string, Record<string, string>>
-  locks?: Record<string, LockKind>
+  /** Sperren je Ziel (Port-ID bzw. `mon:n`). */
+  locks?: Record<string, DestLock>
+  /** Planer-Eintrag der Ebenenadresse, wo das Profil keine nennt. */
+  levelAddress?: Record<string, { matrix?: number; level?: number }>
+  /** Monitor-Ausgaenge: `mon:n -> Eingangs-Port-ID`. */
+  monitor?: Record<string, string>
+  /** Kandidatenlisten: welche Quellen (Port- oder virtuelle IDs) ein Ziel bekommen darf. */
+  candidates?: Record<string, string[]>
+  virtualSources?: VirtualPort[]
+  virtualDests?: VirtualPort[]
+  /** Belegte Tie-Lines dieser Kreuzschiene, Ausgangs-Port-ID -> Reservierung. */
+  tieLines?: Record<string, TieLineReservation>
   salvos?: SwitchingSalvo[]
   macros?: SwitchingMacro[]
   snapshots?: SwitchingSnapshot[]
@@ -269,4 +341,9 @@ export interface AtemProfileState {
   macros?: Record<string, { name: string; description?: string }>
   /** Mix-Minus-Ausgaenge: Nummer -> `audioMode`. */
   mixMinus?: Record<string, string>
+  /**
+   * Quellen-IDs, die die Datei nennt und die das Modell als abgeleitete
+   * Quelle fuehrt: Clean Feed (7001…), Key-Masken (4010…), DSK-Masken (5010…).
+   */
+  extraSources?: number[]
 }

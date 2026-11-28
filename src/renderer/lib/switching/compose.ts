@@ -145,6 +145,15 @@ export function composeSource(input: ComposeInput, sourceId: string): DrawOp[] {
     if (block.kind === 'aux') {
       draw(routes.get(id), rect, clips, alpha, next)
     }
+    if (block.kind === 'derived') {
+      // Vorschau: was auf dem Vorschau-Bus liegt. Clean Feed: M/E 1 ohne
+      // Downstream-Keyer. Key eines Mediaplayers: dessen Bild. Masken sind
+      // ein eigenes Pruefbild.
+      if (block.tap === 'preview' && block.parent) draw(routes.get(`${block.parent}/pvw`), rect, clips, alpha, next)
+      else if (block.tap === 'cleanFeed') draw('me:1', rect, clips, alpha, next)
+      else if (block.tap === 'mediaKey' && block.parent) draw(block.parent, rect, clips, alpha, next)
+      else ops.push({ leaf: id, rect, clips, alpha })
+    }
   }
 
   draw(sourceId, FULL, [], 1, new Set())

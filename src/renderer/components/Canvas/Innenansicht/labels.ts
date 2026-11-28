@@ -31,6 +31,19 @@ export const blockLabel = (b: InnerBlock, t: Uebersetzen): string => {
       return format(t('switching.block.aux', 'Aux {n}'), n)
     case 'multiviewer':
       return format(t('switching.block.multiviewer', 'Multiviewer {n}'), n)
+    case 'derived':
+      switch (b.tap) {
+        case 'preview':
+          return format(t('switching.block.mePreview', 'M/E {n} preview'), n)
+        case 'cleanFeed':
+          return format(t('switching.block.cleanFeed', 'Clean feed {n}'), n)
+        case 'keyMask':
+          return format(t('switching.block.keyMask', 'Key {n} mask'), n)
+        case 'dskMask':
+          return format(t('switching.block.dskMask', 'DSK {n} mask'), n)
+        default:
+          return format(t('switching.block.mediaKey', 'Media player {n} key'), n)
+      }
   }
 }
 

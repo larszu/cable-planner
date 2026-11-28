@@ -197,6 +197,9 @@ const superIndex = (el: XmlEl, pos: number) => num(el, 'index') ?? pos
 const KEY_TYPE: Record<string, KeyerType> = { Luma: 'luma', Chroma: 'chroma', Pattern: 'pattern', DVE: 'dve' }
 const KEY_TYPE_XML: Record<KeyerType, string> = { luma: 'Luma', chroma: 'Chroma', pattern: 'Pattern', dve: 'DVE' }
 
+/** Clean Feed 7001…, Key-Masken 4010…, DSK-Masken 5010… (Zehnerschritte). */
+const isExtraSource = (id: number) => (id > 7000 && id < 7100) || (id >= 4010 && id < 6000 && id % 10 === 0)
+
 // ─── Einlesen ──────────────────────────────────────────────────────────
 
 export interface AtemProfileImport {
@@ -210,7 +213,9 @@ export interface AtemProfileImport {
  *
  * Bausteinzahlen, die das Profil nicht belegt, kommen aus der Datei (ein
  * belegter Profilwert gewinnt, wie ueberall). Kreuzpunkte auf Quellen, die
- * das Modell nicht kennt (z. B. Clean Feed), bleiben nur in der Datei.
+ * das Modell nicht kennt, bleiben nur in der Datei. M/E-Vorschau und Key
+ * eines Mediaplayers sind Quellen des Modells; Clean Feed und Masken werden
+ * es, sobald die Datei sie nennt.
  */
 export const readAtemProfileXml = (device: EquipmentItem, xml: string, fileName?: string): AtemProfileImport => {
   const root = scanXml(xml)
@@ -246,6 +251,27 @@ export const readAtemProfileXml = (device: EquipmentItem, xml: string, fileName?
   if (fileName) atemProfile.fileName = fileName
   const product = at(s.profile, 'product')
   if (product) atemProfile.product = product
+
+  // Abgeleitete Quellen, deren Zahl kein Datenblatt nennt (Clean Feed,
+  // Masken): die Datei belegt sie, wenn sie sie als Eingang fuehrt oder ein
+  // Bus darauf zeigt.
+  const referenced = [
+    ...s.inputs.map((e) => num(e, 'id')),
+    ...s.mes.flatMap((me) => [
+      num(kid(me, 'Program'), 'input'),
+      num(kid(me, 'Preview'), 'input'),
+      ...kids(kid(me, 'Keys'), 'Key').flatMap((k) => [num(k, 'inputFill'), num(k, 'inputCut')]),
+    ]),
+    ...s.dsks.flatMap((d) => [num(d, 'fillSource'), num(d, 'keySource')]),
+    ...s.supers.flatMap((x) => [
+      num(x, 'artFillInput'),
+      num(x, 'artKeyInput'),
+      ...kids(kid(x, 'Boxes'), 'Box').map((b) => num(b, 'inputSource')),
+    ]),
+    ...s.auxes.map((a) => num(a, 'input')),
+  ]
+  const extra = [...new Set(referenced.filter((id): id is number => id !== undefined && isExtraSource(id)))].sort((a, b) => a - b)
+  if (extra.length) atemProfile.extraSources = extra
 
   const baseState: SwitchingState = { ...prev, blocks, atemProfile, routes: {}, keyers: { ...(prev.keyers ?? {}) } }
   let current: EquipmentItem = { ...device, switching: baseState }

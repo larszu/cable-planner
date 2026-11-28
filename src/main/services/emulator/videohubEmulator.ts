@@ -12,6 +12,10 @@
 // CONFIGURATION: traegt „Take Mode: true|false“; ein Pult liest und setzt es
 // mit demselben Block.
 //
+// Monitor-Ausgaenge (grosse Videohubs): eigene Zaehlung ab 0 mit eigenen
+// Bloecken VIDEO MONITORING OUTPUT ROUTING:, MONITORING OUTPUT LABELS: und
+// VIDEO MONITORING OUTPUT LOCKS:; VIDEOHUB DEVICE: nennt ihre Zahl.
+//
 // Sperren: „L“ = von jemand anderem gesperrt, „O“ = von mir, „U“ = frei;
 // ein Pult schickt O (sperren), U (freigeben) oder F (Freigabe erzwingen).
 // Was der Plan sperrt, ist fuer jedes Pult „L“ und laesst sich nicht
@@ -40,8 +44,9 @@ export class VideohubEmulator {
   private server: net.Server | null = null
   private conns = new Set<Conn>()
   private values: EmuValues
-  /** Ausgang -> Pult, das ihn gesperrt hat. */
+  /** Ausgang -> Pult, das ihn gesperrt hat (Haupt- und Monitor-Ausgaenge getrennt). */
   private clientLocks = new Map<number, number>()
+  private monitorLocks = new Map<number, number>()
   private nextId = 1
 
   constructor(private readonly opts: VideohubEmulatorOptions) {
@@ -91,23 +96,31 @@ export class VideohubEmulator {
     return `${header}\n${lines.map((l) => `${l}\n`).join('')}\n`
   }
 
-  private labels(prefix: 'in' | 'out', n: number, idx?: number[]): string[] {
-    return (idx ?? [...Array(n).keys()]).map((i) => `${i} ${String(this.values[`${prefix}.${i}`] ?? `${prefix === 'in' ? 'Input' : 'Output'} ${i + 1}`)}`)
+  private get monitors(): number {
+    return this.t.monitorOutputs ?? 0
   }
 
-  private routing(idx?: number[]): string[] {
-    return (idx ?? [...Array(this.t.outputs).keys()]).map((o) => `${o} ${typeof this.values[`route.${o}`] === 'number' ? this.values[`route.${o}`] : 0}`)
+  private labels(prefix: 'in' | 'out' | 'monout', n: number, idx?: number[]): string[] {
+    const fallback = prefix === 'in' ? 'Input' : prefix === 'out' ? 'Output' : 'Monitor'
+    return (idx ?? [...Array(n).keys()]).map((i) => `${i} ${String(this.values[`${prefix}.${i}`] ?? `${fallback} ${i + 1}`)}`)
   }
 
-  private lockChar(o: number, conn: Conn): string {
-    if (this.values[`lock.${o}`] === true) return 'L'
-    const owner = this.clientLocks.get(o)
+  private routing(idx?: number[], monitor = false): string[] {
+    const key = monitor ? 'mon' : 'route'
+    return (idx ?? [...Array(monitor ? this.monitors : this.t.outputs).keys()]).map(
+      (o) => `${o} ${typeof this.values[`${key}.${o}`] === 'number' ? this.values[`${key}.${o}`] : 0}`,
+    )
+  }
+
+  private lockChar(o: number, conn: Conn, monitor = false): string {
+    if (this.values[`${monitor ? 'monlock' : 'lock'}.${o}`] === true) return 'L'
+    const owner = (monitor ? this.monitorLocks : this.clientLocks).get(o)
     if (owner === undefined) return 'U'
     return owner === conn.id ? 'O' : 'L'
   }
 
-  private locks(conn: Conn, idx?: number[]): string[] {
-    return (idx ?? [...Array(this.t.outputs).keys()]).map((o) => `${o} ${this.lockChar(o, conn)}`)
+  private locks(conn: Conn, idx?: number[], monitor = false): string[] {
+    return (idx ?? [...Array(monitor ? this.monitors : this.t.outputs).keys()]).map((o) => `${o} ${this.lockChar(o, conn, monitor)}`)
   }
 
   private deviceBlock(): string {
@@ -119,7 +132,7 @@ export class VideohubEmulator {
         `Video inputs: ${this.t.inputs}`,
         'Video processing units: 0',
         `Video outputs: ${this.t.outputs}`,
-        'Video monitoring outputs: 0',
+        `Video monitoring outputs: ${this.monitors}`,
         'Serial ports: 0',
       ])
   }
@@ -136,6 +149,13 @@ export class VideohubEmulator {
       this.block('OUTPUT LABELS:', this.labels('out', this.t.outputs)),
       this.block('VIDEO OUTPUT LOCKS:', this.locks(conn)),
       this.block('VIDEO OUTPUT ROUTING:', this.routing()),
+      ...(this.monitors
+        ? [
+            this.block('MONITORING OUTPUT LABELS:', this.labels('monout', this.monitors)),
+            this.block('VIDEO MONITORING OUTPUT LOCKS:', this.locks(conn, undefined, true)),
+            this.block('VIDEO MONITORING OUTPUT ROUTING:', this.routing(undefined, true)),
+          ]
+        : []),
       this.configBlock(),
       this.block('END PRELUDE:', []),
     ].join('')
@@ -156,7 +176,7 @@ export class VideohubEmulator {
     })
     const drop = () => {
       this.conns.delete(conn)
-      for (const [o, owner] of [...this.clientLocks]) if (owner === conn.id) this.clientLocks.delete(o)
+      for (const map of [this.clientLocks, this.monitorLocks]) for (const [o, owner] of [...map]) if (owner === conn.id) map.delete(o)
     }
     sock.on('close', drop)
     sock.on('error', drop)
@@ -180,34 +200,38 @@ export class VideohubEmulator {
     if (pairs.some((p) => !p)) return nak()
     const items = pairs.map((p) => ({ i: Number(p![1]), rest: p![2] }))
 
-    if (header === 'VIDEO OUTPUT ROUTING:') {
-      if (!items.length) return this.answer(conn, this.block(header, this.routing()))
-      const ok = items.every((x) => x.i < this.t.outputs && /^\d+$/.test(x.rest) && Number(x.rest) < this.t.inputs && this.lockChar(x.i, conn) !== 'L')
+    if (header === 'VIDEO OUTPUT ROUTING:' || (header === 'VIDEO MONITORING OUTPUT ROUTING:' && this.monitors)) {
+      const mon = header !== 'VIDEO OUTPUT ROUTING:'
+      const n = mon ? this.monitors : this.t.outputs
+      if (!items.length) return this.answer(conn, this.block(header, this.routing(undefined, mon)))
+      const ok = items.every((x) => x.i < n && /^\d+$/.test(x.rest) && Number(x.rest) < this.t.inputs && this.lockChar(x.i, conn, mon) !== 'L')
       if (!ok) return nak()
       ack()
-      return this.change(Object.fromEntries(items.map((x) => [`route.${x.i}`, Number(x.rest)])))
+      return this.change(Object.fromEntries(items.map((x) => [`${mon ? 'mon' : 'route'}.${x.i}`, Number(x.rest)])))
     }
-    if (header === 'INPUT LABELS:' || header === 'OUTPUT LABELS:') {
-      const prefix = header === 'INPUT LABELS:' ? 'in' : 'out'
-      const n = prefix === 'in' ? this.t.inputs : this.t.outputs
+    if (header === 'INPUT LABELS:' || header === 'OUTPUT LABELS:' || (header === 'MONITORING OUTPUT LABELS:' && this.monitors)) {
+      const prefix = header === 'INPUT LABELS:' ? 'in' : header === 'OUTPUT LABELS:' ? 'out' : 'monout'
+      const n = prefix === 'in' ? this.t.inputs : prefix === 'out' ? this.t.outputs : this.monitors
       if (!items.length) return this.answer(conn, this.block(header, this.labels(prefix, n)))
       if (!items.every((x) => x.i < n)) return nak()
       ack()
       return this.change(Object.fromEntries(items.map((x) => [`${prefix}.${x.i}`, x.rest])))
     }
-    if (header === 'VIDEO OUTPUT LOCKS:') {
-      if (!items.length) return this.answer(conn, this.block(header, this.locks(conn)))
-      if (!items.every((x) => x.i < this.t.outputs && /^[OUFL]$/.test(x.rest))) return nak()
+    if (header === 'VIDEO OUTPUT LOCKS:' || (header === 'VIDEO MONITORING OUTPUT LOCKS:' && this.monitors)) {
+      const mon = header !== 'VIDEO OUTPUT LOCKS:'
+      const map = mon ? this.monitorLocks : this.clientLocks
+      if (!items.length) return this.answer(conn, this.block(header, this.locks(conn, undefined, mon)))
+      if (!items.every((x) => x.i < (mon ? this.monitors : this.t.outputs) && /^[OUFL]$/.test(x.rest))) return nak()
       for (const x of items) {
-        if (this.values[`lock.${x.i}`] === true) return nak()
-        const owner = this.clientLocks.get(x.i)
-        if ((x.rest === 'O' || x.rest === 'L') && (owner === undefined || owner === conn.id)) this.clientLocks.set(x.i, conn.id)
-        else if (x.rest === 'U' && owner === conn.id) this.clientLocks.delete(x.i)
-        else if (x.rest === 'F') this.clientLocks.delete(x.i)
+        if (this.values[`${mon ? 'monlock' : 'lock'}.${x.i}`] === true) return nak()
+        const owner = map.get(x.i)
+        if ((x.rest === 'O' || x.rest === 'L') && (owner === undefined || owner === conn.id)) map.set(x.i, conn.id)
+        else if (x.rest === 'U' && owner === conn.id) map.delete(x.i)
+        else if (x.rest === 'F') map.delete(x.i)
         else return nak()
       }
       ack()
-      for (const c of this.conns) c.sock.write(this.block(header, this.locks(c, items.map((x) => x.i))))
+      for (const c of this.conns) c.sock.write(this.block(header, this.locks(c, items.map((x) => x.i), mon)))
       return
     }
     if (header === 'VIDEOHUB DEVICE:' && !items.length) return this.answer(conn, this.deviceBlock())
@@ -236,6 +260,9 @@ export class VideohubEmulator {
       if (idx('in').length) out += this.block('INPUT LABELS:', this.labels('in', this.t.inputs, idx('in')))
       if (idx('out').length) out += this.block('OUTPUT LABELS:', this.labels('out', this.t.outputs, idx('out')))
       if (idx('lock').length) out += this.block('VIDEO OUTPUT LOCKS:', this.locks(c, idx('lock')))
+      if (idx('mon').length) out += this.block('VIDEO MONITORING OUTPUT ROUTING:', this.routing(idx('mon'), true))
+      if (idx('monout').length) out += this.block('MONITORING OUTPUT LABELS:', this.labels('monout', this.monitors, idx('monout')))
+      if (idx('monlock').length) out += this.block('VIDEO MONITORING OUTPUT LOCKS:', this.locks(c, idx('monlock'), true))
       if (keys.includes('takeMode')) out += this.configBlock()
       if (out) c.sock.write(out)
     }

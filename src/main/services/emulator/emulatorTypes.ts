@@ -21,6 +21,9 @@
 //   route.<o>                        Eingang auf Ausgang o
 //   in.<i> / out.<o>                 Beschriftung
 //   lock.<o>                         true = vom Plan gesperrt
+//   mon.<m>                          Eingang auf Monitor-Ausgang m
+//   monout.<m>                       Beschriftung des Monitor-Ausgangs
+//   monlock.<m>                      true = vom Plan gesperrt
 //   takeMode                         CONFIGURATION: Take Mode
 // ───────────────────────────────────────────────────────────────────────────
 
@@ -54,6 +57,8 @@ export interface VideohubEmuTopology {
   friendlyName: string
   inputs: number
   outputs: number
+  /** Monitor-Ausgaenge neben den Hauptausgaengen; fehlt: keine. */
+  monitorOutputs?: number
 }
 
 export type EmuKind = 'atem' | 'videohub'
