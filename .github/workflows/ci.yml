@@ -279,14 +279,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      # Der light-planner kommt NICHT per Checkout: lz-planner-suite ist privat,
+      # und der GITHUB_TOKEN darf es nicht lesen (seit 10/2026 dauerhaft rot).
+      # Sein Stand liegt vendort in `scripts/katalog-quellen/`; die Drift meldet
+      # der Gegenlauf `katalog-stand.yml` in lz-planner-suite.
       - uses: actions/checkout@v5
         with:
-          repository: larszu/multicam-planner
+          repository: larszu/lz-multicam-planner
           path: fremd/multicam-planner
-      - uses: actions/checkout@v5
-        with:
-          repository: larszu/av-planner-suite
-          path: fremd/av-planner-suite
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
@@ -300,5 +300,4 @@ jobs:
         run: >-
           npm run katalog:check --
           --multicam fremd/multicam-planner
-          --light fremd/av-planner-suite/apps/light-planner
 

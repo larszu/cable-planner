@@ -1,0 +1,2745 @@
+{
+  "fixtures": [
+    {
+      "id": "etc-s4-19",
+      "name": "Source Four 19°",
+      "manufacturer": "ETC",
+      "category": "profile",
+      "manufacturerUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/Source-Four/",
+      "datasheetUrl": "https://www.etcconnect.com/WorkArea/DownloadAsset.aspx?id=10737460415",
+      "wattage": 750,
+      "lumens": 17800,
+      "beamAngle": 19,
+      "fieldAngle": 30,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "interchangeable",
+      "colorTemp": 3200,
+      "cri": 100,
+      "weight": 7.7,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 49300,
+        "distance": 1,
+        "beamAngle": 19,
+        "colorTemp": 3200
+      },
+      "powerConnector": "Stage Pin / Schuko",
+      "dmxChannels": 0
+    },
+    {
+      "id": "etc-s4-26",
+      "name": "Source Four 26°",
+      "manufacturer": "ETC",
+      "category": "profile",
+      "manufacturerUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/Source-Four/",
+      "datasheetUrl": "https://www.etcconnect.com/WorkArea/DownloadAsset.aspx?id=10737460435",
+      "wattage": 750,
+      "lumens": 17800,
+      "beamAngle": 26,
+      "fieldAngle": 38,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "interchangeable",
+      "colorTemp": 3200,
+      "cri": 100,
+      "weight": 7.5,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 26000,
+        "distance": 1,
+        "beamAngle": 26,
+        "colorTemp": 3200
+      }
+    },
+    {
+      "id": "etc-s4-36",
+      "name": "Source Four 36°",
+      "manufacturer": "ETC",
+      "category": "profile",
+      "manufacturerUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/Source-Four/",
+      "datasheetUrl": "https://www.etcconnect.com/WorkArea/DownloadAsset.aspx?id=10737460423",
+      "wattage": 750,
+      "lumens": 17800,
+      "beamAngle": 36,
+      "fieldAngle": 52,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "interchangeable",
+      "colorTemp": 3200,
+      "cri": 100,
+      "weight": 7.3,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 13700,
+        "distance": 1,
+        "beamAngle": 36,
+        "colorTemp": 3200
+      }
+    },
+    {
+      "id": "etc-s4-50",
+      "name": "Source Four 50°",
+      "manufacturer": "ETC",
+      "category": "profile",
+      "manufacturerUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/Source-Four/",
+      "datasheetUrl": "https://www.etcconnect.com/WorkArea/DownloadAsset.aspx?id=10737460305",
+      "wattage": 750,
+      "lumens": 17800,
+      "beamAngle": 50,
+      "fieldAngle": 70,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "interchangeable",
+      "colorTemp": 3200,
+      "cri": 100,
+      "weight": 7.1,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 7100,
+        "distance": 1,
+        "beamAngle": 50,
+        "colorTemp": 3200
+      }
+    },
+    {
+      "id": "etc-s4-zoom-15-30",
+      "name": "Source Four Zoom 15–30°",
+      "manufacturer": "ETC",
+      "category": "profile",
+      "manufacturerUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/Source-Four/",
+      "datasheetUrl": "https://www.etcconnect.com/WorkArea/DownloadAsset.aspx?id=10737460417",
+      "wattage": 750,
+      "lumens": 17800,
+      "beamAngle": 22,
+      "fieldAngle": 35,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        15,
+        30
+      ],
+      "colorTemp": 3200,
+      "cri": 100,
+      "weight": 8.6,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 26000,
+        "distance": 1,
+        "beamAngle": 22,
+        "colorTemp": 3200
+      }
+    },
+    {
+      "id": "etc-s4-zoom-25-50",
+      "name": "Source Four Zoom 25–50°",
+      "manufacturer": "ETC",
+      "category": "profile",
+      "manufacturerUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/Source-Four/",
+      "datasheetUrl": "https://www.etcconnect.com/WorkArea/DownloadAsset.aspx?id=10737460396",
+      "wattage": 750,
+      "lumens": 17800,
+      "beamAngle": 37,
+      "fieldAngle": 55,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        25,
+        50
+      ],
+      "colorTemp": 3200,
+      "cri": 100,
+      "weight": 8.6,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 13700,
+        "distance": 1,
+        "beamAngle": 37,
+        "colorTemp": 3200
+      }
+    },
+    {
+      "id": "etc-s4led-s3",
+      "name": "Source Four LED S3",
+      "manufacturer": "ETC",
+      "category": "profile",
+      "manufacturerUrl": "https://www.etcconnect.com/Products/Lighting-Fixtures/Source-Four-LED-Series-3/Features.aspx",
+      "datasheetUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/Source-Four-LED-Series-3/Features.aspx",
+      "wattage": 171,
+      "lumens": 8667,
+      "beamAngle": 26,
+      "fieldAngle": 38,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "interchangeable",
+      "colorTemp": 0,
+      "colorTempRange": [
+        2700,
+        6500
+      ],
+      "cri": 95,
+      "weight": 8.4,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 16000,
+        "distance": 1,
+        "beamAngle": 26,
+        "colorTemp": 5600
+      },
+      "powerConnector": "powerCON TRUE1",
+      "dmxChannels": 5
+    },
+    {
+      "id": "robert-juliat-714",
+      "name": "714SX2",
+      "manufacturer": "Robert Juliat",
+      "category": "profile",
+      "datasheetUrl": "https://www.robertjuliat.com/Product_Specifications/Fiches_EN/Standard/DSEN074_714SX2.pdf",
+      "wattage": 2500,
+      "lumens": 65000,
+      "beamAngle": 8,
+      "fieldAngle": 15,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        15,
+        40
+      ],
+      "colorTemp": 3200,
+      "weight": 20,
+      "mountType": "yoke",
+      "photometric": {
+        "lux": 20000,
+        "distance": 5,
+        "beamAngle": 15,
+        "colorTemp": 3200
+      },
+      "powerConnector": "Schuko (CEE 7/7)",
+      "dmxChannels": 0
+    },
+    {
+      "id": "fresnel-1kw",
+      "name": "1 kW Fresnel",
+      "manufacturer": "Generic",
+      "category": "fresnel",
+      "wattage": 1000,
+      "lumens": 20000,
+      "beamAngle": 15,
+      "fieldAngle": 55,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fresnel",
+      "zoomRange": [
+        15,
+        55
+      ],
+      "colorTemp": 3200,
+      "weight": 5.5,
+      "mountType": "clamp"
+    },
+    {
+      "id": "fresnel-2kw",
+      "name": "2 kW Fresnel",
+      "manufacturer": "Generic",
+      "category": "fresnel",
+      "wattage": 2000,
+      "lumens": 44000,
+      "beamAngle": 12,
+      "fieldAngle": 60,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fresnel",
+      "zoomRange": [
+        12,
+        60
+      ],
+      "colorTemp": 3200,
+      "weight": 10.2,
+      "mountType": "clamp"
+    },
+    {
+      "id": "etc-cs-fresnel",
+      "name": "ColorSource Fresnel V",
+      "manufacturer": "ETC",
+      "category": "fresnel",
+      "manufacturerUrl": "https://www.etcconnect.com/Products/Lighting-Fixtures/ColorSource/Fixtures.aspx",
+      "datasheetUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/ColorSource-Fresnel-V/Features.aspx",
+      "wattage": 149,
+      "lumens": 5330,
+      "beamAngle": 13,
+      "fieldAngle": 22.8,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fresnel",
+      "zoomRange": [
+        13,
+        44
+      ],
+      "colorTemp": 0,
+      "colorTempRange": [
+        2700,
+        6500
+      ],
+      "cri": 92,
+      "weight": 6.24,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 76845,
+        "distance": 1,
+        "beamAngle": 13,
+        "colorTemp": 5600
+      },
+      "powerConnector": "powerCON TRUE1",
+      "dmxChannels": 8,
+      "dmxModes": [
+        {
+          "id": "stn",
+          "name": "Stn: Standard",
+          "channels": 8,
+          "origin": "manual",
+          "evidence": "ETC datasheet ColorSource Fresnel V, p. 6 (default mode)"
+        },
+        {
+          "id": "rgb",
+          "name": "RGB",
+          "channels": 4,
+          "origin": "manual",
+          "evidence": "ETC datasheet ColorSource Fresnel V, p. 6"
+        },
+        {
+          "id": "1ch",
+          "name": "1ch: 1-channel",
+          "channels": 1,
+          "origin": "manual",
+          "evidence": "ETC datasheet ColorSource Fresnel V, p. 6"
+        },
+        {
+          "id": "dir",
+          "name": "Dir: Direct",
+          "channels": 10,
+          "origin": "manual",
+          "evidence": "ETC datasheet ColorSource Fresnel V, p. 6"
+        },
+        {
+          "id": "6ch",
+          "name": "6ch: 6-channel",
+          "channels": 6,
+          "origin": "manual",
+          "evidence": "ETC datasheet ColorSource Fresnel V, p. 6"
+        },
+        {
+          "id": "cct",
+          "name": "CCT: Studio",
+          "channels": 8,
+          "origin": "manual",
+          "evidence": "ETC datasheet ColorSource Fresnel V, p. 6"
+        },
+        {
+          "id": "st2",
+          "name": "St2: Standard 16-bit",
+          "channels": 12,
+          "origin": "manual",
+          "evidence": "ETC datasheet ColorSource Fresnel V, p. 6"
+        },
+        {
+          "id": "dr2",
+          "name": "Dr2: Direct 16-bit",
+          "channels": 16,
+          "origin": "manual",
+          "evidence": "ETC datasheet ColorSource Fresnel V, p. 6"
+        },
+        {
+          "id": "ct2",
+          "name": "CT2: Studio 16-bit",
+          "channels": 10,
+          "origin": "manual",
+          "evidence": "ETC datasheet ColorSource Fresnel V, p. 6"
+        }
+      ]
+    },
+    {
+      "id": "par64-cp62-nsp",
+      "name": "PAR64 CP62 (NSP)",
+      "manufacturer": "Generic",
+      "category": "par",
+      "wattage": 1000,
+      "lumens": 33000,
+      "beamAngle": 12,
+      "fieldAngle": 24,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "reflector",
+      "colorTemp": 3200,
+      "weight": 3.5,
+      "mountType": "clamp"
+    },
+    {
+      "id": "par64-cp61-mfl",
+      "name": "PAR64 CP61 (MFL)",
+      "manufacturer": "Generic",
+      "category": "par",
+      "wattage": 1000,
+      "lumens": 33000,
+      "beamAngle": 21,
+      "fieldAngle": 28,
+      "beamShape": "elliptical",
+      "beamRatioWH": 2,
+      "lensType": "reflector",
+      "colorTemp": 3200,
+      "weight": 3.5,
+      "mountType": "clamp"
+    },
+    {
+      "id": "par64-cp60-wfl",
+      "name": "PAR64 CP60 (WFL)",
+      "manufacturer": "Generic",
+      "category": "par",
+      "wattage": 1000,
+      "lumens": 33000,
+      "beamAngle": 48,
+      "fieldAngle": 70,
+      "beamShape": "elliptical",
+      "beamRatioWH": 1.7,
+      "lensType": "reflector",
+      "colorTemp": 3200,
+      "weight": 3.5,
+      "mountType": "clamp"
+    },
+    {
+      "id": "par56-mfl",
+      "name": "PAR56 MFL 300W",
+      "manufacturer": "Generic",
+      "category": "par",
+      "wattage": 300,
+      "lumens": 6600,
+      "beamAngle": 20,
+      "fieldAngle": 40,
+      "beamShape": "elliptical",
+      "beamRatioWH": 1.8,
+      "lensType": "reflector",
+      "colorTemp": 3200,
+      "weight": 1.5,
+      "mountType": "clamp"
+    },
+    {
+      "id": "adj-mega-hex-par",
+      "name": "Mega HEX Par",
+      "manufacturer": "ADJ",
+      "category": "wash",
+      "datasheetUrl": "https://www.adj.com/mega-hex-par",
+      "wattage": 30,
+      "lumens": 680,
+      "beamAngle": 25,
+      "fieldAngle": 40,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fixed",
+      "colorTemp": 0,
+      "weight": 1.4,
+      "mountType": "clamp",
+      "dmxChannels": 12
+    },
+    {
+      "id": "chauvet-colordash-h18ip",
+      "name": "COLORdash PAR H18 XIP",
+      "manufacturer": "Chauvet Professional",
+      "category": "wash",
+      "datasheetUrl": "https://chauvetprofessional.com/product/colordash-par-h18-xip/",
+      "wattage": 150,
+      "lumens": 5567,
+      "beamAngle": 25.4,
+      "fieldAngle": 39,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fixed",
+      "colorTemp": 0,
+      "colorTempRange": [
+        2800,
+        10000
+      ],
+      "ipRating": "IP65",
+      "weight": 6.6,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 1106,
+        "distance": 5,
+        "beamAngle": 25.4,
+        "colorTemp": 8439
+      },
+      "powerConnector": "Seetronic Powerkon IP65",
+      "dmxChannels": 14,
+      "dmxModes": [
+        {
+          "id": "6ch",
+          "name": "6CH",
+          "channels": 6,
+          "origin": "manual",
+          "evidence": "Chauvet user manual COLORdash Par-H18XIP Rev. 1"
+        },
+        {
+          "id": "8ch",
+          "name": "8CH",
+          "channels": 8,
+          "origin": "manual",
+          "evidence": "Chauvet user manual COLORdash Par-H18XIP Rev. 1"
+        },
+        {
+          "id": "9ch",
+          "name": "9CH",
+          "channels": 9,
+          "origin": "manual",
+          "evidence": "Chauvet user manual COLORdash Par-H18XIP Rev. 1"
+        },
+        {
+          "id": "13ch",
+          "name": "13CH",
+          "channels": 13,
+          "origin": "manual",
+          "evidence": "Chauvet user manual COLORdash Par-H18XIP Rev. 1"
+        },
+        {
+          "id": "14ch",
+          "name": "14CH",
+          "channels": 14,
+          "origin": "manual",
+          "evidence": "Chauvet user manual COLORdash Par-H18XIP Rev. 1"
+        }
+      ]
+    },
+    {
+      "id": "elation-sixpar-300",
+      "name": "SixPar 300",
+      "manufacturer": "Elation",
+      "category": "wash",
+      "datasheetUrl": "https://www.elationlighting.com/sixpar-300",
+      "wattage": 220,
+      "lumens": 4200,
+      "beamAngle": 15,
+      "fieldAngle": 25,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fixed",
+      "colorTemp": 0,
+      "weight": 8.1,
+      "mountType": "clamp",
+      "dmxChannels": 10
+    },
+    {
+      "id": "generic-led-par-54x3",
+      "name": "LED PAR 54×3 W RGBW",
+      "manufacturer": "Generic",
+      "category": "wash",
+      "wattage": 162,
+      "lumens": 3200,
+      "beamAngle": 25,
+      "fieldAngle": 45,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fixed",
+      "colorTemp": 0,
+      "weight": 2.8,
+      "mountType": "clamp",
+      "dmxChannels": 8
+    },
+    {
+      "id": "etc-cs-par",
+      "name": "ColorSource PAR",
+      "manufacturer": "ETC",
+      "category": "wash",
+      "manufacturerUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/ColorSource-PAR/Features.aspx",
+      "datasheetUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/ColorSource-PAR/Features.aspx",
+      "wattage": 90,
+      "lumens": 3250,
+      "beamAngle": 25,
+      "fieldAngle": 50,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fixed",
+      "colorTemp": 0,
+      "colorTempRange": [
+        2700,
+        6500
+      ],
+      "cri": 92,
+      "weight": 3.8,
+      "mountType": "clamp",
+      "dmxChannels": 5
+    },
+    {
+      "id": "martin-mac-aura-xb",
+      "name": "MAC Aura XB",
+      "manufacturer": "Martin / Harman",
+      "category": "moving-wash",
+      "manufacturerUrl": "https://www.martin.com/en-US/products/mac-aura-xb",
+      "datasheetUrl": "https://www.martin.com/en/products/mac-aura-xb",
+      "wattage": 270,
+      "lumens": 6000,
+      "beamAngle": 11,
+      "fieldAngle": 58,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        11,
+        58
+      ],
+      "colorTemp": 0,
+      "weight": 6.6,
+      "mountType": "yoke",
+      "dmxChannels": 23
+    },
+    {
+      "id": "robe-robin-600-ledwash",
+      "name": "Robin 600 LEDWash",
+      "manufacturer": "Robe",
+      "category": "moving-wash",
+      "manufacturerUrl": "https://www.robe.cz/ledwash-600",
+      "datasheetUrl": "https://cdn.aws.robe.cz/print/en_product_513.pdf",
+      "wattage": 270,
+      "lumens": 9500,
+      "beamAngle": 15,
+      "fieldAngle": 60,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        15,
+        60
+      ],
+      "colorTemp": 0,
+      "weight": 9.7,
+      "mountType": "yoke",
+      "dmxChannels": 18
+    },
+    {
+      "id": "robe-robin-ledbeam-150",
+      "name": "Robin LEDBeam 150",
+      "manufacturer": "Robe",
+      "category": "moving-wash",
+      "manufacturerUrl": "https://www.robe.cz/ledbeam-150",
+      "datasheetUrl": "https://www.robe.cz/ledbeam-150",
+      "wattage": 220,
+      "lumens": 2842,
+      "beamAngle": 3.8,
+      "fieldAngle": 60,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        3.8,
+        60
+      ],
+      "colorTemp": 0,
+      "colorTempRange": [
+        2700,
+        8000
+      ],
+      "weight": 5.7,
+      "mountType": "yoke",
+      "dmxChannels": 22
+    },
+    {
+      "id": "chauvet-rogue-r2-wash",
+      "name": "Rogue R2 Wash",
+      "manufacturer": "Chauvet Professional",
+      "category": "moving-wash",
+      "manufacturerUrl": "https://chauvetprofessional.com/product/rogue-r2-wash/",
+      "datasheetUrl": "https://www.chauvetprofessional.com/products/rogue-r2-wash/",
+      "wattage": 270,
+      "lumens": 8200,
+      "beamAngle": 12,
+      "fieldAngle": 49,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        12,
+        49
+      ],
+      "colorTemp": 0,
+      "weight": 10.1,
+      "mountType": "yoke",
+      "dmxChannels": 21
+    },
+    {
+      "id": "martin-mac-aura-pxl",
+      "name": "MAC Aura PXL",
+      "manufacturer": "Martin / Harman",
+      "category": "moving-wash",
+      "manufacturerUrl": "https://www.martin.com/en-US/products/mac-aura-pxl",
+      "datasheetUrl": "https://www.martin.com/en/products/mac-aura-pxl",
+      "wattage": 560,
+      "lumens": 10500,
+      "beamAngle": 6,
+      "fieldAngle": 59,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        6,
+        59
+      ],
+      "colorTemp": 0,
+      "colorTempRange": [
+        2000,
+        10000
+      ],
+      "weight": 15.6,
+      "mountType": "yoke",
+      "dmxChannels": 32
+    },
+    {
+      "id": "glp-impression-x4",
+      "name": "impression X4",
+      "manufacturer": "GLP",
+      "category": "moving-wash",
+      "datasheetUrl": "https://glp.de/en/?view=article&id=848&catid=55",
+      "wattage": 350,
+      "lumens": 5085,
+      "beamAngle": 7,
+      "fieldAngle": 50,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        7,
+        50
+      ],
+      "colorTemp": 0,
+      "weight": 7.9,
+      "mountType": "yoke"
+    },
+    {
+      "id": "robe-robin-spiider",
+      "name": "Robin Spiider",
+      "manufacturer": "Robe",
+      "category": "moving-wash",
+      "manufacturerUrl": "https://www.robe.cz/spiider",
+      "datasheetUrl": "https://www.robe.cz/spiider",
+      "wattage": 600,
+      "lumens": 11000,
+      "beamAngle": 4,
+      "fieldAngle": 50,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        4,
+        50
+      ],
+      "colorTemp": 0,
+      "colorTempRange": [
+        2700,
+        8000
+      ],
+      "weight": 13.3,
+      "mountType": "yoke",
+      "dmxChannels": 49
+    },
+    {
+      "id": "martin-mac-viper-profile",
+      "name": "MAC Viper Profile",
+      "manufacturer": "Martin / Harman",
+      "category": "moving-spot",
+      "manufacturerUrl": "https://www.martin.com/en-US/products/mac-viper-profile",
+      "datasheetUrl": "https://www.martin.com/en/products/mac-viper-profile",
+      "wattage": 1000,
+      "lumens": 26000,
+      "beamAngle": 10,
+      "fieldAngle": 44,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        10,
+        44
+      ],
+      "colorTemp": 6000,
+      "weight": 37.2,
+      "mountType": "yoke",
+      "dmxChannels": 26
+    },
+    {
+      "id": "robe-robin-t1-profile",
+      "name": "Robin T1 Profile",
+      "manufacturer": "Robe",
+      "category": "moving-spot",
+      "manufacturerUrl": "https://www.robe.cz/t1-profile",
+      "datasheetUrl": "https://www.robe.cz/t1-profile",
+      "wattage": 468,
+      "lumens": 12600,
+      "beamAngle": 5,
+      "fieldAngle": 50,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        5,
+        50
+      ],
+      "colorTemp": 0,
+      "weight": 24.5,
+      "mountType": "yoke",
+      "dmxChannels": 35
+    },
+    {
+      "id": "chauvet-maverick-mk3-profile",
+      "name": "Maverick MK3 Profile",
+      "manufacturer": "Chauvet Professional",
+      "category": "moving-spot",
+      "manufacturerUrl": "https://chauvetprofessional.com/product/maverick-mk3-profile/",
+      "datasheetUrl": "https://chauvetprofessional.com/product/maverick-mk3-profile/",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        6,
+        46
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke",
+      "dmxChannels": 38
+    },
+    {
+      "id": "ayrton-ghibli",
+      "name": "Ghibli",
+      "manufacturer": "Ayrton",
+      "category": "moving-spot",
+      "manufacturerUrl": "https://www.ayrton.eu/produit/ghibli/",
+      "datasheetUrl": "https://www.ayrton.eu/products/ghibli/",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        7,
+        56
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "ayrton-diablo",
+      "name": "Diablo",
+      "manufacturer": "Ayrton",
+      "category": "moving-spot",
+      "manufacturerUrl": "https://www.ayrton.eu/produit/diablo/",
+      "datasheetUrl": "https://www.ayrton.eu/products/diablo/",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        7,
+        53
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "ayrton-khamsin",
+      "name": "Khamsin-S",
+      "manufacturer": "Ayrton",
+      "category": "moving-spot",
+      "manufacturerUrl": "https://www.ayrton.eu/produit/khamsin/",
+      "datasheetUrl": "https://www.ayrton.eu/products/khamsin-s/",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        7,
+        58
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "ayrton-domino-lt",
+      "name": "Domino LT",
+      "manufacturer": "Ayrton",
+      "category": "moving-spot",
+      "manufacturerUrl": "https://www.ayrton.eu/produit/domino-lt/",
+      "datasheetUrl": "https://www.ayrton.eu/products/domino-lt/",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        3.5,
+        53
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke",
+      "ipRating": "IP65"
+    },
+    {
+      "id": "ayrton-mistral",
+      "name": "Mistral",
+      "manufacturer": "Ayrton",
+      "category": "moving-spot",
+      "manufacturerUrl": "https://www.ayrton.eu/produit/mistral/",
+      "datasheetUrl": "https://www.ayrton.eu/products/mistral/",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        7,
+        53
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "ayrton-perseo-profile",
+      "name": "Perseo Profile",
+      "manufacturer": "Ayrton",
+      "category": "moving-spot",
+      "manufacturerUrl": "https://www.ayrton.eu/produit/perseo-profile/",
+      "datasheetUrl": "https://www.ayrton.eu/products/perseo-profile/",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        7,
+        56
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke",
+      "ipRating": "IP65"
+    },
+    {
+      "id": "ayrton-karif-lt",
+      "name": "Karif LT",
+      "manufacturer": "Ayrton",
+      "category": "moving-spot",
+      "manufacturerUrl": "https://www.ayrton.eu/produit/karif-lt/",
+      "datasheetUrl": "https://www.ayrton.eu/products/karif-lt/",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        2.8,
+        47
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "ayrton-bora",
+      "name": "Bora-S",
+      "manufacturer": "Ayrton",
+      "category": "moving-wash",
+      "manufacturerUrl": "https://www.ayrton.eu/produit/bora/",
+      "datasheetUrl": "https://www.ayrton.eu/products/bora-s/",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        8,
+        64
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "etc-s4-led-s3-lustr",
+      "name": "Source Four LED Series 3 Lustr X8",
+      "manufacturer": "ETC",
+      "category": "profile",
+      "manufacturerUrl": "https://www.etcconnect.com/Products/Lighting-Fixtures/Source-Four-LED-Series-3/Features.aspx",
+      "datasheetUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/Source-Four-LED-Series-3/Features.aspx",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "interchangeable",
+      "colorTemp": 6800,
+      "cri": 90,
+      "weight": 42.5,
+      "mountType": "clamp"
+    },
+    {
+      "id": "etc-colorsource-spot",
+      "name": "ColorSource Spot",
+      "manufacturer": "ETC",
+      "category": "profile",
+      "manufacturerUrl": "https://www.etcconnect.com/workarea/DownloadAsset.aspx?id=10737484146",
+      "datasheetUrl": "https://www.etcconnect.com/Products/Lighting-Fixtures/ColorSource-Spot/Features.aspx",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "interchangeable",
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "clamp"
+    },
+    {
+      "id": "chauvet-maverick-storm-1-wash",
+      "name": "Maverick Storm 1 Wash",
+      "manufacturer": "Chauvet Professional",
+      "category": "moving-wash",
+      "manufacturerUrl": "https://chauvetprofessional.com/product/maverick-storm-1-wash/",
+      "datasheetUrl": "https://chauvetprofessional.com/product/maverick-storm-1-wash/",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        11,
+        42
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke",
+      "ipRating": "IP65"
+    },
+    {
+      "id": "elation-proteus-maximus",
+      "name": "Proteus Maximus",
+      "manufacturer": "Elation",
+      "category": "moving-spot",
+      "datasheetUrl": "https://www.elationlighting.com/proteus-maximus",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        5.5,
+        55
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke",
+      "ipRating": "IP65",
+      "dmxChannels": 37
+    },
+    {
+      "id": "robe-iforte-ltx",
+      "name": "iFORTE LTX WB",
+      "manufacturer": "Robe",
+      "category": "moving-spot",
+      "manufacturerUrl": "https://www.robe.cz/products/iforte-ltx",
+      "datasheetUrl": "https://www.robe.cz/iforte-ltx-wb",
+      "wattage": 1250,
+      "lumens": 43800,
+      "beamAngle": 3.5,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        3.5,
+        52
+      ],
+      "colorTemp": 6700,
+      "colorTempRange": [
+        3000,
+        6700
+      ],
+      "cri": 70,
+      "weight": 49,
+      "mountType": "yoke",
+      "ipRating": "IP65",
+      "photometric": {
+        "lux": 355000,
+        "distance": 5,
+        "beamAngle": 3.5,
+        "colorTemp": 6700
+      },
+      "powerConnector": "powerCON TRUE1",
+      "dmxChannels": 54,
+      "dmxModes": [
+        {
+          "id": "mode-1",
+          "name": "Mode 1",
+          "channels": 54,
+          "origin": "manual",
+          "evidence": "Robe iFORTE LTX WB leaflet: DMX protocol modes 1, control channels 54"
+        }
+      ]
+    },
+    {
+      "id": "martin-mac-encore-perf-cld",
+      "name": "MAC Encore Performance CLD",
+      "manufacturer": "Martin / Harman",
+      "category": "moving-spot",
+      "datasheetUrl": "https://www.martin.com/en/products/mac-encore-performance-cld",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        12,
+        48
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "martin-mac-aura-xip",
+      "name": "MAC Aura XIP",
+      "manufacturer": "Martin / Harman",
+      "category": "moving-wash",
+      "manufacturerUrl": "https://www.martin.com/en-US/products/mac-aura-xip",
+      "datasheetUrl": "https://www.martin.com/en/products/mac-aura-xip",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        8,
+        60
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke",
+      "ipRating": "IP65"
+    },
+    {
+      "id": "elation-fuze-max-profile",
+      "name": "Fuze Max Profile",
+      "manufacturer": "Elation",
+      "category": "moving-spot",
+      "datasheetUrl": "https://www.elationlighting.com/fuze-max-profile",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        5.5,
+        52
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "sgm-p6",
+      "name": "P-6",
+      "manufacturer": "SGM",
+      "category": "flood",
+      "datasheetUrl": "https://www.sgmlighting.com/products/p%c2%b76",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fixed",
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke",
+      "ipRating": "IP66"
+    },
+    {
+      "id": "adj-vizi-beam-12rx",
+      "name": "Vizi Beam 12RX",
+      "manufacturer": "ADJ",
+      "category": "moving-beam",
+      "datasheetUrl": "https://www.adj.com/vizi-beam-12rx",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fixed",
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "astera-ax1-pixeltube",
+      "name": "AX1 PixelTube",
+      "manufacturer": "Astera",
+      "category": "cyc",
+      "manufacturerUrl": "https://astera-led.com/products/ax1-pixeltube/",
+      "datasheetUrl": "https://astera-led.com/products/ax1-pixeltube/",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "linear",
+      "beamRatioWH": 8,
+      "lensType": "fixed",
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "clamp",
+      "ipRating": "IP65"
+    },
+    {
+      "id": "chauvet-rogue-r2-spot",
+      "name": "Rogue R2 Spot",
+      "manufacturer": "Chauvet Professional",
+      "category": "moving-spot",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fixed",
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "chauvet-colordash-par-h12x",
+      "name": "COLORdash Par H12X IP",
+      "manufacturer": "Chauvet Professional",
+      "category": "par",
+      "manufacturerUrl": "https://chauvetprofessional.com/product/colordash-par-h12x-ip/",
+      "datasheetUrl": "https://chauvetprofessional.com/product/colordash-par-h12x-ip/",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fixed",
+      "colorTemp": 6800,
+      "colorTempRange": [
+        2800,
+        10000
+      ],
+      "weight": 42.5,
+      "mountType": "clamp",
+      "ipRating": "IP65"
+    },
+    {
+      "id": "robe-ledbeam-350",
+      "name": "LEDBeam 350",
+      "manufacturer": "Robe",
+      "category": "moving-wash",
+      "manufacturerUrl": "https://www.robe.cz/ledbeam-350",
+      "datasheetUrl": "https://www.robe.cz/ledbeam-350",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        4,
+        50
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "elation-kl-panel-xl",
+      "name": "KL Panel XL",
+      "manufacturer": "Elation",
+      "category": "led-panel",
+      "manufacturerUrl": "https://elationlighting.com/kl-panel-xl",
+      "datasheetUrl": "https://www.elationlighting.com/kl-panel-xl",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "rectangular",
+      "beamRatioWH": 1.33,
+      "lensType": "fixed",
+      "colorTemp": 6800,
+      "colorTempRange": [
+        2000,
+        10000
+      ],
+      "cri": 95,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "adj-focus-spot-6z",
+      "name": "Focus Spot 6Z",
+      "manufacturer": "ADJ",
+      "category": "moving-spot",
+      "datasheetUrl": "https://www.adj.com/focus-spot-6z",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        9,
+        28
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "chauvet-rogue-r1-beamwash",
+      "name": "Rogue R1 BeamWash",
+      "manufacturer": "Chauvet Professional",
+      "category": "moving-wash",
+      "manufacturerUrl": "https://chauvetprofessional.com/product/rogue-r1-beamwash/",
+      "datasheetUrl": "https://chauvetprofessional.com/product/rogue-r1-beamwash/",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        3.4,
+        67.7
+      ],
+      "colorTemp": 6800,
+      "colorTempRange": [
+        2800,
+        10000
+      ],
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "cameo-opus-s5",
+      "name": "OPUS S5",
+      "manufacturer": "Cameo",
+      "category": "moving-spot",
+      "datasheetUrl": "https://www.cameolight.com/en/solutions/rental/moving-lights/spot-moving-heads/19890/opus-s5",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        6,
+        46
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "cameo-opus-h5",
+      "name": "OPUS H5",
+      "manufacturer": "Cameo",
+      "category": "moving-beam",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        2,
+        42
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "cameo-otos-h5",
+      "name": "OTOS H5",
+      "manufacturer": "Cameo",
+      "category": "moving-beam",
+      "manufacturerUrl": "https://www.cameolight.com/en/series/otos-series/26039/otos-h5",
+      "datasheetUrl": "https://www.cameolight.com/en/series/otos-series/26039/otos-h5",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        2,
+        42
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke",
+      "ipRating": "IP65"
+    },
+    {
+      "id": "cameo-otos-sp6",
+      "name": "OTOS SP6",
+      "manufacturer": "Cameo",
+      "category": "moving-spot",
+      "datasheetUrl": "https://www.cameolight.com/detail/index/sArticle/29049",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        7,
+        50
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke",
+      "ipRating": "IP65"
+    },
+    {
+      "id": "cameo-evos-s3",
+      "name": "EVOS S3",
+      "manufacturer": "Cameo",
+      "category": "moving-spot",
+      "datasheetUrl": "https://www.cameolight.com/de/downloads/file/id/1725041077",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        10,
+        38
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "cameo-evos-w7",
+      "name": "EVOS W7",
+      "manufacturer": "Cameo",
+      "category": "moving-wash",
+      "datasheetUrl": "https://www.cameolight.com/en/solutions/rental/moving-lights/beam-moving-heads/20565/evos-w7",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        7,
+        50
+      ],
+      "colorTemp": 6800,
+      "colorTempRange": [
+        2700,
+        8000
+      ],
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "cameo-otos-b5",
+      "name": "OTOS B5",
+      "manufacturer": "Cameo",
+      "category": "moving-beam",
+      "manufacturerUrl": "https://www.cameolight.com/en/solutions/rental/moving-lights/beam-moving-heads/29085/otos-b5",
+      "datasheetUrl": "https://www.cameolight.com/detail/index/sArticle/29085",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        2,
+        24
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke",
+      "ipRating": "IP65"
+    },
+    {
+      "id": "cameo-movo-beam-z100",
+      "name": "MOVO BEAM Z100",
+      "manufacturer": "Cameo",
+      "category": "moving-beam",
+      "manufacturerUrl": "https://www.cameolight.com/en/solutions/dj-musicians/moving-lights/moving-heads/17232/movo-beam-z100",
+      "datasheetUrl": "https://www.cameolight.com/en/solutions/dj-musicians/moving-lights/moving-heads/17232/movo-beam-z100",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        4,
+        30
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke"
+    },
+    {
+      "id": "robe-robin-megapointe",
+      "name": "Robin MegaPointe",
+      "manufacturer": "Robe",
+      "category": "moving-beam",
+      "manufacturerUrl": "https://www.robe.cz/megapointe",
+      "datasheetUrl": "https://www.robe.cz/megapointe",
+      "wattage": 307,
+      "lumens": 8200,
+      "beamAngle": 10,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        3,
+        45
+      ],
+      "colorTemp": 6800,
+      "weight": 42.5,
+      "mountType": "yoke",
+      "dmxChannels": 30
+    },
+    {
+      "id": "robe-robin-pointe",
+      "name": "Robin Pointe",
+      "manufacturer": "Robe",
+      "category": "moving-beam",
+      "datasheetUrl": "https://www.robe.cz/pointe",
+      "wattage": 470,
+      "lumens": 9870,
+      "beamAngle": 2.5,
+      "fieldAngle": 20,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        2.5,
+        20
+      ],
+      "colorTemp": 7000,
+      "cri": 75,
+      "weight": 15,
+      "mountType": "yoke",
+      "dmxChannels": 30
+    },
+    {
+      "id": "claypaky-mythos2",
+      "name": "Mythos 2",
+      "manufacturer": "Clay Paky",
+      "category": "moving-beam",
+      "wattage": 440,
+      "lumens": 23000,
+      "beamAngle": 4,
+      "fieldAngle": 50,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        4,
+        50
+      ],
+      "colorTemp": 7000,
+      "weight": 32,
+      "mountType": "yoke",
+      "dmxChannels": 26
+    },
+    {
+      "id": "claypaky-sharpy",
+      "name": "Sharpy",
+      "manufacturer": "Clay Paky",
+      "category": "moving-beam",
+      "datasheetUrl": "https://www.claypaky.it/products/sharpy-legacy/",
+      "wattage": 189,
+      "lumens": 7950,
+      "beamAngle": 3.8,
+      "fieldAngle": 3.8,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fixed",
+      "colorTemp": 8000,
+      "weight": 19,
+      "mountType": "yoke",
+      "dmxChannels": 16
+    },
+    {
+      "id": "molefay-4lite",
+      "name": "Molefay 4-Lite",
+      "manufacturer": "Mole-Richardson",
+      "category": "blinder",
+      "datasheetUrl": "https://www.mole.com/5581-2600w-four-light-molefay",
+      "wattage": 2600,
+      "lumens": 65000,
+      "beamAngle": 90,
+      "fieldAngle": 120,
+      "beamShape": "rectangular",
+      "beamRatioWH": 2,
+      "lensType": "reflector",
+      "colorTemp": 3200,
+      "weight": 6.8,
+      "mountType": "baby"
+    },
+    {
+      "id": "martin-atomic-3000",
+      "name": "Atomic 3000 DMX",
+      "manufacturer": "Martin / Harman",
+      "category": "blinder",
+      "datasheetUrl": "https://www.martin.com/en/products/atomic-3000-dmx",
+      "wattage": 3000,
+      "lumens": 200000,
+      "beamAngle": 120,
+      "fieldAngle": 160,
+      "beamShape": "rectangular",
+      "beamRatioWH": 1.5,
+      "lensType": "reflector",
+      "colorTemp": 5600,
+      "weight": 7.2,
+      "mountType": "clamp",
+      "dmxChannels": 4
+    },
+    {
+      "id": "etc-cs-cyc",
+      "name": "ColorSource CYC",
+      "manufacturer": "ETC",
+      "category": "cyc",
+      "manufacturerUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/ColorSource-CYC/Features.aspx",
+      "datasheetUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/ColorSource-CYC/Features.aspx",
+      "wattage": 133,
+      "lumens": 4117,
+      "beamAngle": 115,
+      "fieldAngle": 145,
+      "beamShape": "linear",
+      "beamRatioWH": 4,
+      "lensType": "fixed",
+      "colorTemp": 0,
+      "colorTempRange": [
+        2700,
+        6500
+      ],
+      "cri": 92,
+      "weight": 4.67,
+      "mountType": "clamp",
+      "dmxChannels": 6
+    },
+    {
+      "id": "arri-cyc-1250",
+      "name": "CYC 1250",
+      "manufacturer": "ARRI",
+      "category": "cyc",
+      "datasheetUrl": "https://www.arri.com/resource/blob/163268/de59e7af51831095d387c69361963628/arri-cyc-flood-1250-manual-de-en-data.pdf",
+      "wattage": 1250,
+      "lumens": 28000,
+      "beamAngle": 130,
+      "fieldAngle": 160,
+      "beamShape": "linear",
+      "beamRatioWH": 5,
+      "lensType": "reflector",
+      "colorTemp": 3200,
+      "weight": 7.4,
+      "mountType": "clamp"
+    },
+    {
+      "id": "etc-desire-d22",
+      "name": "Desire D22",
+      "manufacturer": "ETC",
+      "category": "flood",
+      "datasheetUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/Desire-D22/Features.aspx",
+      "wattage": 22,
+      "lumens": 707,
+      "beamAngle": 24,
+      "fieldAngle": 42,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fixed",
+      "colorTemp": 0,
+      "cri": 95,
+      "weight": 2.9,
+      "mountType": "clamp",
+      "dmxChannels": 5
+    },
+    {
+      "id": "etc-desire-d40",
+      "name": "Desire D40",
+      "manufacturer": "ETC",
+      "category": "flood",
+      "manufacturerUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/Desire-D40/Features.aspx",
+      "datasheetUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/Desire-D40/Features.aspx",
+      "wattage": 100,
+      "lumens": 2593,
+      "beamAngle": 24,
+      "fieldAngle": 42,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fixed",
+      "colorTemp": 0,
+      "cri": 95,
+      "weight": 4.1,
+      "mountType": "clamp",
+      "dmxChannels": 5
+    },
+    {
+      "id": "philips-colorblast-12",
+      "name": "ColorBlast 12",
+      "manufacturer": "Philips / ColorKinetics",
+      "category": "flood",
+      "datasheetUrl": "https://www.docs.colorkinetics.com/support/datasheets/ColorBlast12.pdf",
+      "wattage": 48,
+      "lumens": 1200,
+      "beamAngle": 10,
+      "fieldAngle": 30,
+      "beamShape": "rectangular",
+      "beamRatioWH": 1.3,
+      "lensType": "fixed",
+      "colorTemp": 0,
+      "weight": 3,
+      "mountType": "clamp"
+    },
+    {
+      "id": "robert-juliat-cyrano",
+      "name": "Cyrano 2500W",
+      "manufacturer": "Robert Juliat",
+      "category": "followspot",
+      "datasheetUrl": "https://www.robertjuliat.com/followspots/cyrano.html",
+      "wattage": 2500,
+      "lumens": 68000,
+      "beamAngle": 7,
+      "fieldAngle": 14,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        7,
+        14
+      ],
+      "colorTemp": 6000,
+      "weight": 65,
+      "mountType": "yoke"
+    },
+    {
+      "id": "aputure-ls-600x-pro",
+      "name": "LS 600x Pro",
+      "manufacturer": "Aputure",
+      "category": "led-panel",
+      "manufacturerUrl": "https://aputure.com/en-US/products/ls-600x-pro",
+      "datasheetUrl": "https://www.aputure.com/products/ls-600x-pro",
+      "wattage": 600,
+      "lumens": 36000,
+      "beamAngle": 55,
+      "fieldAngle": 80,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "reflector",
+      "colorTemp": 0,
+      "colorTempRange": [
+        2700,
+        6500
+      ],
+      "cri": 96,
+      "tlci": 98,
+      "weight": 5.16,
+      "mountType": "bowens",
+      "photometric": {
+        "lux": 16060,
+        "distance": 1,
+        "beamAngle": 55,
+        "colorTemp": 5600
+      },
+      "powerConnector": "Neutrik TRUE1",
+      "dmxChannels": 8,
+      "compatibleAttachments": [
+        {
+          "id": "aputure-f10-fresnel",
+          "name": "Aputure F10 Fresnel",
+          "type": "fresnel",
+          "mountType": "bowens",
+          "beamAngleOverride": 15,
+          "fieldAngleOverride": 45,
+          "zoomRangeOverride": [
+            15,
+            45
+          ],
+          "lensTypeOverride": "fresnel",
+          "photometricOverride": {
+            "lux": 137000,
+            "distance": 1,
+            "beamAngle": 15,
+            "colorTemp": 5600
+          },
+          "weightAdditional": 3.85
+        },
+        {
+          "id": "aputure-hyper-reflector",
+          "name": "Aputure Hyper-Reflektor",
+          "type": "reflector",
+          "mountType": "bowens",
+          "beamAngleOverride": 55,
+          "fieldAngleOverride": 80,
+          "photometricOverride": {
+            "lux": 16060,
+            "distance": 1,
+            "beamAngle": 55,
+            "colorTemp": 5600
+          },
+          "weightAdditional": 0.5
+        },
+        {
+          "id": "aputure-light-dome-iii",
+          "name": "Aputure Light Dome III",
+          "type": "softbox",
+          "mountType": "bowens",
+          "beamAngleOverride": 120,
+          "fieldAngleOverride": 160,
+          "beamShapeOverride": "circular",
+          "weightAdditional": 2.4
+        },
+        {
+          "id": "aputure-lantern-90",
+          "name": "Aputure Lantern 90",
+          "type": "lantern",
+          "mountType": "bowens",
+          "beamAngleOverride": 270,
+          "fieldAngleOverride": 330,
+          "beamShapeOverride": "circular",
+          "weightAdditional": 0.7
+        },
+        {
+          "id": "aputure-spotlight-mount",
+          "name": "Aputure Spotlight Mount",
+          "type": "spotlight",
+          "mountType": "bowens",
+          "beamAngleOverride": 19,
+          "fieldAngleOverride": 30,
+          "lensTypeOverride": "interchangeable",
+          "beamShapeOverride": "circular",
+          "weightAdditional": 4.2
+        },
+        {
+          "id": "generic-barndoors-bowens",
+          "name": "Torblende (Bowens)",
+          "type": "barndoors",
+          "mountType": "bowens",
+          "weightAdditional": 0.8
+        },
+        {
+          "id": "generic-snoot-bowens",
+          "name": "Snoot (Bowens)",
+          "type": "snoot",
+          "mountType": "bowens",
+          "beamAngleOverride": 10,
+          "fieldAngleOverride": 18,
+          "weightAdditional": 0.4
+        }
+      ]
+    },
+    {
+      "id": "aputure-ls-300x-ii",
+      "name": "LS 300x",
+      "manufacturer": "Aputure",
+      "category": "led-panel",
+      "datasheetUrl": "https://aputure.com/en-US/products/ls-300x",
+      "wattage": 350,
+      "lumens": 18000,
+      "beamAngle": 55,
+      "fieldAngle": 80,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "reflector",
+      "colorTemp": 0,
+      "colorTempRange": [
+        2700,
+        6500
+      ],
+      "cri": 96,
+      "tlci": 96,
+      "weight": 3.45,
+      "mountType": "bowens",
+      "photometric": {
+        "lux": 6300,
+        "distance": 1,
+        "beamAngle": 55,
+        "colorTemp": 5500
+      },
+      "powerConnector": "Neutrik powerCON",
+      "dmxChannels": 6,
+      "compatibleAttachments": [
+        {
+          "id": "aputure-f10-fresnel",
+          "name": "Aputure F10 Fresnel",
+          "type": "fresnel",
+          "mountType": "bowens",
+          "beamAngleOverride": 15,
+          "fieldAngleOverride": 45,
+          "zoomRangeOverride": [
+            15,
+            45
+          ],
+          "lensTypeOverride": "fresnel",
+          "photometricOverride": {
+            "lux": 137000,
+            "distance": 1,
+            "beamAngle": 15,
+            "colorTemp": 5600
+          },
+          "weightAdditional": 3.85
+        },
+        {
+          "id": "aputure-hyper-reflector",
+          "name": "Aputure Hyper-Reflektor",
+          "type": "reflector",
+          "mountType": "bowens",
+          "beamAngleOverride": 55,
+          "fieldAngleOverride": 80,
+          "photometricOverride": {
+            "lux": 16060,
+            "distance": 1,
+            "beamAngle": 55,
+            "colorTemp": 5600
+          },
+          "weightAdditional": 0.5
+        },
+        {
+          "id": "aputure-light-dome-iii",
+          "name": "Aputure Light Dome III",
+          "type": "softbox",
+          "mountType": "bowens",
+          "beamAngleOverride": 120,
+          "fieldAngleOverride": 160,
+          "beamShapeOverride": "circular",
+          "weightAdditional": 2.4
+        },
+        {
+          "id": "aputure-lantern-90",
+          "name": "Aputure Lantern 90",
+          "type": "lantern",
+          "mountType": "bowens",
+          "beamAngleOverride": 270,
+          "fieldAngleOverride": 330,
+          "beamShapeOverride": "circular",
+          "weightAdditional": 0.7
+        },
+        {
+          "id": "aputure-spotlight-mount",
+          "name": "Aputure Spotlight Mount",
+          "type": "spotlight",
+          "mountType": "bowens",
+          "beamAngleOverride": 19,
+          "fieldAngleOverride": 30,
+          "lensTypeOverride": "interchangeable",
+          "beamShapeOverride": "circular",
+          "weightAdditional": 4.2
+        },
+        {
+          "id": "generic-barndoors-bowens",
+          "name": "Torblende (Bowens)",
+          "type": "barndoors",
+          "mountType": "bowens",
+          "weightAdditional": 0.8
+        },
+        {
+          "id": "generic-snoot-bowens",
+          "name": "Snoot (Bowens)",
+          "type": "snoot",
+          "mountType": "bowens",
+          "beamAngleOverride": 10,
+          "fieldAngleOverride": 18,
+          "weightAdditional": 0.4
+        }
+      ]
+    },
+    {
+      "id": "elation-kl-fresnel-8-fc",
+      "name": "KL Fresnel 8 FC",
+      "manufacturer": "Elation",
+      "category": "fresnel",
+      "manufacturerUrl": "https://www.elationlighting.com/products/kl-fresnel-8-fc",
+      "datasheetUrl": "https://www.elationlighting.com/kl-fresnel-8-fc",
+      "wattage": 514,
+      "lumens": 16505,
+      "beamAngle": 10.4,
+      "fieldAngle": 20.6,
+      "cutoffAngle": 29.2,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fresnel",
+      "zoomRange": [
+        10.4,
+        50.8
+      ],
+      "colorTemp": 0,
+      "colorTempRange": [
+        2700,
+        6500
+      ],
+      "cri": 92,
+      "tlci": 94,
+      "weight": 10.5,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 158522,
+        "distance": 1,
+        "beamAngle": 10.4,
+        "colorTemp": 6500
+      },
+      "powerConnector": "powerCON TRUE1",
+      "dmxChannels": 18
+    },
+    {
+      "id": "elation-kl-fresnel-6-fc",
+      "name": "KL Fresnel 6 FC",
+      "manufacturer": "Elation",
+      "category": "fresnel",
+      "datasheetUrl": "https://www.elationlighting.com/kl-fresnel-6-fc",
+      "wattage": 220,
+      "lumens": 7200,
+      "beamAngle": 12,
+      "fieldAngle": 18,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "fresnel",
+      "zoomRange": [
+        12,
+        60
+      ],
+      "colorTemp": 0,
+      "colorTempRange": [
+        2000,
+        10000
+      ],
+      "cri": 95,
+      "tlci": 94,
+      "weight": 7,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 7000,
+        "distance": 3,
+        "beamAngle": 12,
+        "colorTemp": 5600
+      },
+      "powerConnector": "powerCON TRUE1",
+      "dmxChannels": 18
+    },
+    {
+      "id": "elation-kl-panel-fc",
+      "name": "KL Panel",
+      "manufacturer": "Elation",
+      "category": "led-panel",
+      "datasheetUrl": "https://www.elationlighting.com/products/kl-panel",
+      "wattage": 295,
+      "lumens": 24000,
+      "beamAngle": 101,
+      "fieldAngle": 159.4,
+      "beamShape": "rectangular",
+      "beamRatioWH": 1,
+      "lensType": "fixed",
+      "colorTemp": 0,
+      "colorTempRange": [
+        2000,
+        10000
+      ],
+      "cri": 95,
+      "tlci": 88,
+      "weight": 13,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 7921,
+        "distance": 1,
+        "beamAngle": 101,
+        "colorTemp": 5600
+      },
+      "powerConnector": "powerCON TRUE1",
+      "dmxChannels": 14,
+      "dmxModes": [
+        {
+          "id": "1ch",
+          "name": "1-CH Dimmer",
+          "channels": 1,
+          "origin": "manual",
+          "evidence": "Elation KL Panel DMX traits"
+        },
+        {
+          "id": "4ch",
+          "name": "4-CH Dimmer Color",
+          "channels": 4,
+          "origin": "manual",
+          "evidence": "Elation KL Panel DMX traits"
+        },
+        {
+          "id": "7ch",
+          "name": "7-CH Dimmer Color FX",
+          "channels": 7,
+          "origin": "manual",
+          "evidence": "Elation KL Panel DMX traits"
+        },
+        {
+          "id": "6ch",
+          "name": "6-CH RGBWLC",
+          "channels": 6,
+          "origin": "manual",
+          "evidence": "Elation KL Panel DMX traits"
+        },
+        {
+          "id": "12ch",
+          "name": "12-CH RGBWLC 16-bit",
+          "channels": 12,
+          "origin": "manual",
+          "evidence": "Elation KL Panel DMX traits"
+        },
+        {
+          "id": "14ch",
+          "name": "14-CH Standard",
+          "channels": 14,
+          "origin": "manual",
+          "evidence": "Elation KL Panel DMX traits"
+        },
+        {
+          "id": "23ch",
+          "name": "23-CH Extended",
+          "channels": 23,
+          "origin": "manual",
+          "evidence": "Elation KL Panel DMX traits"
+        },
+        {
+          "id": "4ch-hsi",
+          "name": "4-CH HSI",
+          "channels": 4,
+          "origin": "manual",
+          "evidence": "Elation KL Panel DMX traits"
+        },
+        {
+          "id": "12ch-hsi",
+          "name": "12-CH HSI Extended",
+          "channels": 12,
+          "origin": "manual",
+          "evidence": "Elation KL Panel DMX traits"
+        }
+      ]
+    },
+    {
+      "id": "elation-kl-profile-fc",
+      "name": "KL Profile FC",
+      "manufacturer": "Elation",
+      "category": "profile",
+      "manufacturerUrl": "https://www.elationlighting.com/products/kl-profile-fc",
+      "datasheetUrl": "https://www.elationlighting.com/products/kl-profile-fc",
+      "wattage": 305,
+      "lumens": 10600,
+      "beamAngle": 6,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        6,
+        50
+      ],
+      "colorTemp": 0,
+      "colorTempRange": [
+        2400,
+        8500
+      ],
+      "cri": 94,
+      "tlci": 92,
+      "weight": 9.5,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 15517,
+        "distance": 1,
+        "beamAngle": 50,
+        "colorTemp": 6500
+      },
+      "powerConnector": "powerCON TRUE1",
+      "dmxChannels": 24
+    },
+    {
+      "id": "elation-kl-par-fc",
+      "name": "KL PAR FC",
+      "manufacturer": "Elation",
+      "category": "par",
+      "manufacturerUrl": "https://www.elationlighting.com/products/kl-par-fc",
+      "datasheetUrl": "https://www.elationlighting.com/products/kl-par-fc",
+      "wattage": 280,
+      "lumens": 11000,
+      "beamAngle": 11,
+      "fieldAngle": 16,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "interchangeable",
+      "colorTemp": 0,
+      "colorTempRange": [
+        1750,
+        10000
+      ],
+      "cri": 93,
+      "tlci": 95,
+      "weight": 7.7,
+      "mountType": "clamp",
+      "photometric": {
+        "lux": 11520,
+        "distance": 5,
+        "beamAngle": 11,
+        "colorTemp": 6000
+      },
+      "powerConnector": "powerCON TRUE1",
+      "dmxChannels": 16
+    },
+    {
+      "id": "elation-fuze-wash-z350",
+      "name": "Fuze Wash Z350",
+      "manufacturer": "Elation",
+      "category": "moving-wash",
+      "manufacturerUrl": "https://www.elationlighting.com/products/fuze-wash-z350",
+      "datasheetUrl": "https://www.elationlighting.com/products/fuze-wash-z350",
+      "wattage": 399,
+      "lumens": 13000,
+      "beamAngle": 6,
+      "fieldAngle": 10,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        6,
+        46
+      ],
+      "colorTemp": 0,
+      "colorTempRange": [
+        2700,
+        8000
+      ],
+      "cri": 80,
+      "weight": 20.4,
+      "mountType": "yoke",
+      "photometric": {
+        "lux": 60280,
+        "distance": 2,
+        "beamAngle": 6,
+        "colorTemp": 7000
+      },
+      "powerConnector": "powerCON TRUE1",
+      "ipRating": "30",
+      "dmxChannels": 28
+    },
+    {
+      "id": "elation-fuze-par-z120",
+      "name": "Fuze Par Z120 IP",
+      "manufacturer": "Elation",
+      "category": "moving-wash",
+      "manufacturerUrl": "https://www.elationlighting.com/fuze-par-z120-ip",
+      "datasheetUrl": "https://www.elationlighting.com/products/fuze-par-z120-ip",
+      "wattage": 157,
+      "lumens": 4500,
+      "beamAngle": 7,
+      "fieldAngle": 12,
+      "beamShape": "circular",
+      "beamRatioWH": 1,
+      "lensType": "zoom",
+      "zoomRange": [
+        7,
+        55
+      ],
+      "colorTemp": 0,
+      "colorTempRange": [
+        2700,
+        8000
+      ],
+      "cri": 80,
+      "weight": 8.6,
+      "mountType": "yoke",
+      "photometric": {
+        "lux": 10640,
+        "distance": 3,
+        "beamAngle": 7,
+        "colorTemp": 7000
+      },
+      "powerConnector": "powerCON TRUE1",
+      "ipRating": "65",
+      "dmxChannels": 20
+    }
+  ],
+  "attachments": [
+    {
+      "id": "aputure-f10-fresnel",
+      "name": "Aputure F10 Fresnel",
+      "type": "fresnel",
+      "mountType": "bowens",
+      "beamAngleOverride": 15,
+      "fieldAngleOverride": 45,
+      "zoomRangeOverride": [
+        15,
+        45
+      ],
+      "lensTypeOverride": "fresnel",
+      "photometricOverride": {
+        "lux": 137000,
+        "distance": 1,
+        "beamAngle": 15,
+        "colorTemp": 5600
+      },
+      "weightAdditional": 3.85
+    },
+    {
+      "id": "aputure-hyper-reflector",
+      "name": "Aputure Hyper-Reflektor",
+      "type": "reflector",
+      "mountType": "bowens",
+      "beamAngleOverride": 55,
+      "fieldAngleOverride": 80,
+      "photometricOverride": {
+        "lux": 16060,
+        "distance": 1,
+        "beamAngle": 55,
+        "colorTemp": 5600
+      },
+      "weightAdditional": 0.5
+    },
+    {
+      "id": "aputure-light-dome-iii",
+      "name": "Aputure Light Dome III",
+      "type": "softbox",
+      "mountType": "bowens",
+      "beamAngleOverride": 120,
+      "fieldAngleOverride": 160,
+      "beamShapeOverride": "circular",
+      "weightAdditional": 2.4
+    },
+    {
+      "id": "aputure-lantern-90",
+      "name": "Aputure Lantern 90",
+      "type": "lantern",
+      "mountType": "bowens",
+      "beamAngleOverride": 270,
+      "fieldAngleOverride": 330,
+      "beamShapeOverride": "circular",
+      "weightAdditional": 0.7
+    },
+    {
+      "id": "aputure-spotlight-mount",
+      "name": "Aputure Spotlight Mount",
+      "type": "spotlight",
+      "mountType": "bowens",
+      "beamAngleOverride": 19,
+      "fieldAngleOverride": 30,
+      "lensTypeOverride": "interchangeable",
+      "beamShapeOverride": "circular",
+      "weightAdditional": 4.2
+    },
+    {
+      "id": "generic-barndoors-bowens",
+      "name": "Torblende (Bowens)",
+      "type": "barndoors",
+      "mountType": "bowens",
+      "weightAdditional": 0.8
+    },
+    {
+      "id": "generic-snoot-bowens",
+      "name": "Snoot (Bowens)",
+      "type": "snoot",
+      "mountType": "bowens",
+      "beamAngleOverride": 10,
+      "fieldAngleOverride": 18,
+      "weightAdditional": 0.4
+    }
+  ],
+  "abgeleitet": {
+    "etc-s4-19": {
+      "hatDmx": false,
+      "stecker": "Schuko 230V"
+    },
+    "etc-s4-26": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "etc-s4-36": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "etc-s4-50": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "etc-s4-zoom-15-30": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "etc-s4-zoom-25-50": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "etc-s4led-s3": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "robert-juliat-714": {
+      "hatDmx": false,
+      "stecker": "Schuko 230V"
+    },
+    "fresnel-1kw": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "fresnel-2kw": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "etc-cs-fresnel": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "par64-cp62-nsp": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "par64-cp61-mfl": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "par64-cp60-wfl": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "par56-mfl": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "adj-mega-hex-par": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "chauvet-colordash-h18ip": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "elation-sixpar-300": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "generic-led-par-54x3": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "etc-cs-par": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "martin-mac-aura-xb": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "robe-robin-600-ledwash": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "robe-robin-ledbeam-150": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "chauvet-rogue-r2-wash": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "martin-mac-aura-pxl": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "glp-impression-x4": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "robe-robin-spiider": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "martin-mac-viper-profile": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "robe-robin-t1-profile": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "chauvet-maverick-mk3-profile": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "ayrton-ghibli": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "ayrton-diablo": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "ayrton-khamsin": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "ayrton-domino-lt": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "ayrton-mistral": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "ayrton-perseo-profile": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "ayrton-karif-lt": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "ayrton-bora": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "etc-s4-led-s3-lustr": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "etc-colorsource-spot": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "chauvet-maverick-storm-1-wash": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "elation-proteus-maximus": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "robe-iforte-ltx": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "martin-mac-encore-perf-cld": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "martin-mac-aura-xip": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "elation-fuze-max-profile": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "sgm-p6": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "adj-vizi-beam-12rx": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "astera-ax1-pixeltube": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "chauvet-rogue-r2-spot": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "chauvet-colordash-par-h12x": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "robe-ledbeam-350": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "elation-kl-panel-xl": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "adj-focus-spot-6z": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "chauvet-rogue-r1-beamwash": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "cameo-opus-s5": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "cameo-opus-h5": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "cameo-otos-h5": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "cameo-otos-sp6": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "cameo-evos-s3": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "cameo-evos-w7": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "cameo-otos-b5": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "cameo-movo-beam-z100": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "robe-robin-megapointe": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "robe-robin-pointe": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "claypaky-mythos2": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "claypaky-sharpy": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "molefay-4lite": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "martin-atomic-3000": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "etc-cs-cyc": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "arri-cyc-1250": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "etc-desire-d22": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "etc-desire-d40": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "philips-colorblast-12": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "robert-juliat-cyrano": {
+      "hatDmx": false,
+      "stecker": "PowerCON"
+    },
+    "aputure-ls-600x-pro": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "aputure-ls-300x-ii": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "elation-kl-fresnel-8-fc": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "elation-kl-fresnel-6-fc": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "elation-kl-panel-fc": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "elation-kl-profile-fc": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "elation-kl-par-fc": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "elation-fuze-wash-z350": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    },
+    "elation-fuze-par-z120": {
+      "hatDmx": true,
+      "stecker": "PowerCON"
+    }
+  },
+  "geraetetypIds": "// ╔═══════════════════════════════════════════════════════════════════════╗\n// ║  ERZEUGT — nicht von Hand aendern.                                    ║\n// ║  Quelle: cable-planner scripts/katalog-uebernahme.mjs                 ║\n// ╚═══════════════════════════════════════════════════════════════════════╝\n//\n// Die stabile Geraetetyp-Id (GDTF/DIN-SPEC-15800-analog: FixtureTypeID) je\n// Katalog-Eintrag. Sie ist UUIDv5 ueber einen festen Namensraum und die\n// Quell-Id dieses Repos — `avplan:camera:sony-fx6` und so weiter.\n//\n// WOZU SIE DA IST: damit ein Geraet, das zwischen den Planern wandert, sein\n// Datenblatt AUTORITATIV wiederfindet statt ueber den Modellnamen geraten zu\n// werden. Ein Name veraltet beim Umbenennen und existiert in zwei\n// Schreibweisen; diese Id nicht.\n//\n// DIE NEUN VON HAND GESETZTEN GUIDS STEHEN WEITER IN `cameras.ts` und\n// gewinnen: sie sind aelter als diese Ableitung, und eine gespeicherte\n// Verknuepfung in einem Projektfile zeigt auf sie.\n//\n// Nachziehen: im cable-planner `npm run katalog:uebernahme`.\n\nexport const GERAETETYP_IDS: Record<string, Record<string, string>> = {\n  fixture: {\n    'etc-s4-19': '117a0db0-bf94-5669-a8db-f98eec23542b',\n    'etc-s4-26': 'cadbf972-fc25-5f3b-bbec-37d6f045df45',\n    'etc-s4-36': '7c31f263-34a4-53e6-a2fc-b9021179636b',\n    'etc-s4-50': '93c2bdf8-9df5-5589-a8d3-69b1b2a08e9a',\n    'etc-s4-zoom-15-30': '8361ab74-939f-5071-b03f-9bffa34eeb14',\n    'etc-s4-zoom-25-50': 'ed76dda0-30af-5de5-8d1b-ede79b54781d',\n    'etc-s4led-s3': '3827c007-b78d-5586-83e3-7fd27ac6fd59',\n    'robert-juliat-714': '36cf4ce9-9cf3-55c3-9035-01e9662d1a00',\n    'fresnel-1kw': '53c7d6dc-e989-52ad-aca1-ee4ced02752c',\n    'fresnel-2kw': '579f8203-79d9-57a6-b43e-e1a37b586f12',\n    'etc-cs-fresnel': '9823f454-4794-53f2-886f-76359a8a8c41',\n    'par64-cp62-nsp': '23a92221-e667-5ae8-b89b-acc78b22703e',\n    'par64-cp61-mfl': 'af2dea42-9c11-58a6-ac10-d07f5de91b12',\n    'par64-cp60-wfl': 'bd59620e-48b1-5188-af1d-732e7cbf6c8b',\n    'par56-mfl': '3418a9a5-3676-5c63-86f0-52efacfc3d3d',\n    'adj-mega-hex-par': 'd9d01f71-235a-5ca4-88f6-6dbf71dd9e2b',\n    'chauvet-colordash-h18ip': '498f378e-66e0-561b-a7da-cd452b787a43',\n    'elation-sixpar-300': '4fce52ce-2ae3-5d18-9519-61f35969da2b',\n    'generic-led-par-54x3': '865b9eb1-8650-5879-a480-6b5a1a9557a9',\n    'etc-cs-par': '14841d82-3944-5554-bcaa-d78e53c21e27',\n    'martin-mac-aura-xb': 'b9c15eff-71e6-59ef-8dcc-13889e69dca6',\n    'robe-robin-600-ledwash': 'e17deb7a-ba83-5452-b75f-d83329009e19',\n    'robe-robin-ledbeam-150': 'cb9b8289-30d9-5e1f-8163-d77fa8a3393e',\n    'chauvet-rogue-r2-wash': '7eb958a6-fc82-5c22-8e83-c353cb5a13c6',\n    'martin-mac-aura-pxl': '62fbb53f-3959-5cec-ae1b-4c0571afd8db',\n    'glp-impression-x4': 'b667bdda-06fa-5056-90b0-ef6e4e2247ed',\n    'robe-robin-spiider': 'b0f59594-2c1b-5dd5-ad65-4d194c992ff8',\n    'martin-mac-viper-profile': '5b75c0ef-1bb2-5899-8f3e-d4b9dfa8fdb1',\n    'robe-robin-t1-profile': 'c11d9434-c6cb-5c14-8fe4-332ea5919548',\n    'chauvet-maverick-mk3-profile': '58adbee0-480e-5f7a-877d-c299560561fb',\n    'ayrton-ghibli': 'a5b53e3e-687b-5ec5-b8f9-7c96145e300c',\n    'ayrton-diablo': 'f436bb46-92cb-57ce-aaf1-7e8a43dd94eb',\n    'ayrton-khamsin': '1286a06d-2bfe-5135-871d-f03c55130a47',\n    'ayrton-domino-lt': '07e17c59-7c9b-58d6-a95e-7c0737f846b6',\n    'ayrton-mistral': '498acb9f-b21c-584c-9e39-5b7b66baa529',\n    'ayrton-perseo-profile': 'd4848bc8-de5d-5dfc-876a-051b6e2494fa',\n    'ayrton-karif-lt': '59fb96b2-7908-53e2-85f6-7c52e9a58238',\n    'ayrton-bora': '451fe6f2-a4a6-5d59-8c10-225d28fd9fdc',\n    'etc-s4-led-s3-lustr': 'f46ff924-31b9-530c-95a7-13d7d75aec9c',\n    'etc-colorsource-spot': '412d5d24-9480-578a-ac80-84416e683ede',\n    'chauvet-maverick-storm-1-wash': '7e8d8404-888f-572b-9123-0ff5823d8248',\n    'elation-proteus-maximus': '05f103da-1fe7-55b3-900b-9c1cae1bf020',\n    'robe-iforte-ltx': 'eb40e6c0-2d0e-52ca-9d3c-cd242c9d8e8d',\n    'martin-mac-encore-perf-cld': '3a895c44-3452-5682-ae78-690461071774',\n    'martin-mac-aura-xip': 'e81f83e0-cc1c-52f4-a695-3ca096a2f860',\n    'elation-fuze-max-profile': 'd33df562-e105-5c2a-823c-fb4dbc46aaab',\n    'sgm-p6': '31d2f286-288a-5c98-9c97-45d3a8d96c96',\n    'adj-vizi-beam-12rx': '4378a04e-cdaf-5a5b-9e50-a9817c7324a8',\n    'astera-ax1-pixeltube': '8f891f4e-4d42-5695-aa6f-ccfff3676426',\n    'chauvet-rogue-r2-spot': 'd737359b-76ef-5778-b939-de0be15e435c',\n    'chauvet-colordash-par-h12x': 'ba49326f-4dec-59c3-9efb-bb761ea74ed1',\n    'robe-ledbeam-350': '775edb32-e844-5ef5-a53b-6c36ebfc640f',\n    'elation-kl-panel-xl': 'c602414a-c103-5d08-aceb-b220104a1fb4',\n    'adj-focus-spot-6z': 'f0b70451-b5fa-523a-a6a7-b3003808d003',\n    'chauvet-rogue-r1-beamwash': '7c222cb4-33ee-5a97-94a1-fa78f2a3f29b',\n    'cameo-opus-s5': '206ee8d8-6385-5e93-8225-aab31681c806',\n    'cameo-opus-h5': '659988f9-e127-5919-a768-a76d31ea6572',\n    'cameo-otos-h5': 'c4e53a9f-0d16-5bc4-9a92-cefe301e90a5',\n    'cameo-otos-sp6': 'ef967c1f-6fb1-52e2-be2b-76db0e9450cf',\n    'cameo-evos-s3': '53dbe488-28cc-50d9-bb22-293d7105b705',\n    'cameo-evos-w7': '64cd7e39-c26c-5546-8a90-71a5655328b7',\n    'cameo-otos-b5': '069a3592-38bd-5e5a-98b7-c92b1c2f6b4f',\n    'cameo-movo-beam-z100': 'db86199c-9846-5e5e-bcec-0e091c00f5ed',\n    'robe-robin-megapointe': 'c745018b-fc13-5728-9d96-d859e935961f',\n    'robe-robin-pointe': '85ef7824-019c-5025-a06e-13812288c7db',\n    'claypaky-mythos2': '679a8cda-3b99-5110-9856-0f5de2bf1329',\n    'claypaky-sharpy': '5e60456d-aa2b-5369-9e18-b1daec7db55c',\n    'molefay-4lite': '10ca3253-1c46-5247-9caf-3ec6837d8a44',\n    'martin-atomic-3000': 'bf3fc067-dc05-5340-8e3c-500abaf50757',\n    'etc-cs-cyc': '77004e9d-fb4e-593a-aa6a-5de69f04217b',\n    'arri-cyc-1250': '6b471748-ebfd-5fb1-8763-224490b6552e',\n    'etc-desire-d22': '0b29f3b9-fa3e-58ee-af28-22f9b9257ea2',\n    'etc-desire-d40': '2e17484d-da93-50be-92c5-99c918b7d9db',\n    'philips-colorblast-12': '1aed3908-60da-5a51-a50a-51678aaa57b9',\n    'robert-juliat-cyrano': 'fe0a02b4-2b8e-5091-9168-74210a327026',\n    'aputure-ls-600x-pro': 'bd60702e-1376-5293-9f71-6bb6091a08cd',\n    'aputure-ls-300x-ii': '4fbfbbe1-3400-5d06-bb72-8a481e7851da',\n    'elation-kl-fresnel-8-fc': 'c2314f8d-c3e2-506f-a8de-c1167c89d725',\n    'elation-kl-fresnel-6-fc': 'd2062df8-0698-5123-a476-ecf9ad5d1809',\n    'elation-kl-panel-fc': '4a58b27f-dcc4-505d-b156-bf5f06141d38',\n    'elation-kl-profile-fc': '048c31ba-130e-557a-be80-b73a9d4b6e75',\n    'elation-kl-par-fc': '97d7c9cd-c369-546c-9de6-d86fd87c61dd',\n    'elation-fuze-wash-z350': '676ac255-ca48-57d7-8704-0095093c92db',\n    'elation-fuze-par-z120': 'd251500e-6016-5baa-bdd2-1f8418705de3',\n  },\n};\n\n/** Die Geraetetyp-Id zu einer Quell-Id, oder `undefined` wenn keine erzeugt\n *  wurde. `undefined` heisst „zu diesem Geraet gibt es keinen Katalog-Eintrag\"\n *  und ist eine Auskunft — nicht ein Grund, eine Id zu erfinden. */\nexport const geraetetypIdVon = (\n  bereich: string,\n  quellId: string | undefined,\n): string | undefined => (quellId ? GERAETETYP_IDS[bereich]?.[quellId] : undefined);\n"
+}

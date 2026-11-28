@@ -92,6 +92,7 @@
     "docs:shots": "node scripts/screenshots.mjs",
     "katalog:uebernahme": "node --experimental-strip-types --import ./scripts/register-endungen.mjs scripts/katalog-uebernahme.mjs",
     "katalog:check": "node --experimental-strip-types --import ./scripts/register-endungen.mjs scripts/katalog-uebernahme.mjs --pruefen",
+    "katalog:light-sync": "node --experimental-strip-types --import ./scripts/register-endungen.mjs scripts/katalog-light-vendor.mjs",
     "scopes:sync": "node scripts/lz-scopes-vendor.mjs --sync",
     "scopes:check": "node scripts/lz-scopes-vendor.mjs"
   },
