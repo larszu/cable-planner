@@ -71,6 +71,10 @@ export const SWITCHING_PROFILES_BY_TYPE: Readonly<Record<string, SwitchingProfil
   '1b6664b5-a57a-4a2d-a83e-ca40a1efb635': lightware.PROFILE_LIGHTWARE_MX2_16,
   'd1ff1f5c-356c-40da-8000-27688926e7e1': lightware.PROFILE_LIGHTWARE_MX2_24,
   '5a96706b-c85a-4478-83a3-12bd9d139956': lightware.PROFILE_LIGHTWARE_MX2_48,
+  '6df3d58e-ddfe-4c8b-bf94-56c8e6b1caa6': lightware.PROFILE_LIGHTWARE_MX_FR33L,
+  '6b5edc25-7d2c-46b6-a9ab-937a4b298dc6': lightware.PROFILE_LIGHTWARE_MX_FR65R,
+  'b4957c7a-7559-4093-af8f-f2c67793ee1f': lightware.PROFILE_LIGHTWARE_MX2_32,
+  'a92fc17c-94f5-4be3-a815-bc3fdc8deb42': lightware.PROFILE_LIGHTWARE_MX2_8_AUDIO_L,
   // Vizrt (switcherCatalog)
   '3cc4a0b1-735f-46b8-b08b-7a2692c89135': vizrt.PROFILE_TRICASTER_2_ELITE,
   'e96379ac-e90b-411a-a390-fcebe3696a5f': vizrt.PROFILE_TRICASTER_MINI_4K,
