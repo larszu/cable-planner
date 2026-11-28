@@ -12837,10 +12837,12 @@ export const LENS_CATALOG: LensEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.panasonic.com/au/consumer/lumix-cameras-video-cameras/lumix-camera-lenses/lumix-g-lenses/h-ns043e.specs.html
   {
     match: ['panasonicleicadgnocticron425f12', 'leicadgnocticron425f12'],
     deviceTypeId: '4f291c58-51f3-5a16-ae79-542d2e75e6e7',
     template: {
+      manufacturerUrl: 'https://www.panasonic.com/au/consumer/lumix-cameras-video-cameras/lumix-camera-lenses/lumix-g-lenses/h-ns043e.specs.html',
       name: 'Panasonic Leica DG Nocticron 42.5 F1.2',
       category: LENS,
       subtitle: '42.5 mm · MFT',

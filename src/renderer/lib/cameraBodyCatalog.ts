@@ -4691,10 +4691,12 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://resource.holdan.co.uk/Panasonic/manuals/Panasonic_AG-AF101A_Vol2.pdf
   {
     match: ['panasonicagaf101', 'agaf101'],
     deviceTypeId: '71897b90-15e9-596f-ae68-3c82efe45d02',
     template: {
+      manufacturerUrl: 'https://resource.holdan.co.uk/Panasonic/manuals/Panasonic_AG-AF101A_Vol2.pdf',
       name: 'Panasonic AG-AF101',
       category: CAM,
       subtitle: 'cinema',
