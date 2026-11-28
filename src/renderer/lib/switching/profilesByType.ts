@@ -16,6 +16,7 @@ import * as fora from './profilesForA'
 import * as aja from './profilesAja'
 import * as lightware from './profilesLightware'
 import * as vizrt from './profilesVizrt'
+import * as idk from './profilesIdk'
 import * as sony from './profilesSony'
 
 export const SWITCHING_PROFILES_BY_TYPE: Readonly<Record<string, SwitchingProfile>> = {
@@ -79,4 +80,7 @@ export const SWITCHING_PROFILES_BY_TYPE: Readonly<Record<string, SwitchingProfil
   'c3b7d836-aa15-49aa-bc10-ce27821f0b58': sony.PROFILE_SONY_XVS_6000,
   'a4c830da-fcb8-4f64-aa28-678af356f2d9': sony.PROFILE_SONY_MVS_6530,
   '6563161f-5357-4f5d-8896-5a537947d149': sony.PROFILE_SONY_MVS_3000A,
+  // IDK (Katalog Video Router)
+  'f9af0e0c-ddfa-4492-8657-c257fb06d9bd': idk.PROFILE_IDK_FDX_S32U,
+  '1e5ea103-b77c-411d-aa95-1aafb8cf732d': idk.PROFILE_IDK_IMP_S41U,
 }
