@@ -133,6 +133,84 @@ export const SWITCHER_CATALOG: SwitcherEntry[] = [
     },
   },
 
+  // For-A HVS-100 (HANABI) — kompakter HD-Mischer, 8 SDI In / 4 SDI + 1 HDMI Out im Grundausbau (max. 14 In / 9 Out ueber 3 Slots)
+  // Quelle: https://for-a.com/products/hvsxt100_xt110/items/HVS-100_110_E_E6R4_211221.pdf
+  {
+    match: ['for-a', 'hvs-100'],
+    deviceTypeId: '9d66f1f9-54ce-4f93-9a20-32a2b5944adf',
+    template: {
+      manufacturerUrl: 'https://for-a.com/products/hvsxt100_xt110/items/HVS-100_110_E_E6R4_211221.pdf',
+      name: 'For-A HVS-100',
+      category: 'Video Mixer',
+      inputs: [
+        ...num('SDI In', 8, 'BNC'),
+        { id: '', name: 'Genlock In', type: 'BNC', connectorType: 'BNC' },
+        { id: '', name: 'TO OU (Bedienteil)', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'LAN', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'GPI In/Tally Out (D-sub 25)', type: 'DB25', connectorType: 'DB25' },
+        ...num('RS-422', 2, 'DB9'),
+      ],
+      outputs: [
+        ...num('SDI Out (AUX)', 4, 'BNC'),
+        { id: '', name: 'HDMI Out', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'Genlock Out', type: 'BNC', connectorType: 'BNC' },
+      ],
+      width: 260, height: 284,
+    },
+  },
+
+  // For-A HVS-2000 — 2 M/E (3 mit HVS-2000ME) + 4 MELite, 24 SDI In / 16 SDI + 2 HDMI Out im Grundausbau (max. 48 In)
+  // Quelle: https://www.for-a.com/download_file.php?id=39819&product_id=28106
+  {
+    match: ['for-a', 'hvs-2000'],
+    deviceTypeId: '468f2bf4-2dbb-43c6-9666-d41ff4f0fe3b',
+    template: {
+      manufacturerUrl: 'https://www.for-a.com/download_file.php?id=39819&product_id=28106',
+      name: 'For-A HVS-2000',
+      category: 'Video Mixer',
+      inputs: [
+        ...num('SDI In', 24, 'BNC'),
+        { id: '', name: 'Genlock In', type: 'BNC', connectorType: 'BNC' },
+        { id: '', name: 'LAN 1 (MAIN)', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'LAN 2 (SUB)', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'GPI/Tally Out (D-sub 25)', type: 'DB25', connectorType: 'DB25' },
+        ...num('RS-422', 6, 'DB9'),
+      ],
+      outputs: [
+        ...num('SDI Out', 16, 'BNC'),
+        ...num('HDMI Out', 2, 'HDMI'),
+        { id: '', name: 'Genlock Out', type: 'BNC', connectorType: 'BNC' },
+      ],
+      width: 260, height: 604,
+    },
+  },
+
+  // For-A HVS-6000 — 2 M/E (bis 4 M/E mit HVS-6000ME/ME4), 12 HE, 24 In / 24 Out im Grundausbau (max. 80 In / 48 Out)
+  // Quelle: https://www.for-a.com/download_file.php?id=39826&product_id=28400
+  {
+    match: ['for-a', 'hvs-6000'],
+    deviceTypeId: '3b589c76-b018-4396-86af-e80be2a5c825',
+    template: {
+      manufacturerUrl: 'https://www.for-a.com/download_file.php?id=39826&product_id=28400',
+      name: 'For-A HVS-6000',
+      category: 'Video Mixer',
+      inputs: [
+        ...num('SDI In', 24, 'BNC'),
+        { id: '', name: 'Ref In', type: 'BNC', connectorType: 'BNC' },
+        { id: '', name: 'LAN 1 (MAIN)', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'LAN 2 (SUB)', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+        ...num('RS-422', 6, 'DB9'),
+        { id: '', name: 'Alarm (D-sub 9)', type: 'DB9', connectorType: 'DB9' },
+      ],
+      outputs: [
+        ...num('SDI Out', 24, 'BNC'),
+        { id: '', name: 'Ref Loop Out', type: 'BNC', connectorType: 'BNC' },
+        { id: '', name: 'Tally Out (D-sub 25)', type: 'DB25', connectorType: 'DB25' },
+      ],
+      width: 260, height: 604,
+    },
+  },
+
   // Roland V-8HD (2019) — Kompakter reiner HDMI-Mischer bis 1080p60, 18ch-Audiomischer
   // Quelle: https://proav.roland.com/global/products/v-8hd/
   {
