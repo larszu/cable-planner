@@ -111,6 +111,90 @@ export const SWITCHER_CATALOG: SwitcherEntry[] = [
     },
   },
 
+  // Grass Valley K-Frame SXP (XP Standard) — Engine bis 9 M/E, 15 HE; Grundausbau „32 SDI inputs / 16 SDI dual outputs“, max. 192x96; LAN- und GPI-Anschluesse ohne Anzahl im Datenblatt, nicht gefuehrt
+  // Quelle: https://www.grassvalley.com/wp-content/uploads/2025/01/K-Frame_Switchers_DS-PUB-3-0572E-EN.pdf
+  {
+    match: ['k-frame', 'sxp'],
+    deviceTypeId: 'de26ea8e-deaa-4984-b7ec-19a6d533f988',
+    template: {
+      manufacturerUrl: 'https://www.grassvalley.com/wp-content/uploads/2025/01/K-Frame_Switchers_DS-PUB-3-0572E-EN.pdf',
+      name: 'Grass Valley K-Frame SXP',
+      category: 'Video Mixer',
+      inputs: [
+        ...num('SDI In', 32, 'BNC'),
+        { id: '', name: 'Ref In', type: 'BNC', connectorType: 'BNC' },
+      ],
+      outputs: [
+        ...num('SDI Out', 16, 'BNC'),
+        { id: '', name: 'Ref Loop Out', type: 'BNC', connectorType: 'BNC' },
+      ],
+      width: 260, height: 588,
+    },
+  },
+
+  // Grass Valley K-Frame CXP (XP Compact) — Engine bis 6 M/E, 8 HE; Grundausbau „32 SDI inputs / 16 SDI dual outputs“, max. 80x40; LAN- und GPI-Anschluesse ohne Anzahl im Datenblatt, nicht gefuehrt
+  // Quelle: https://www.grassvalley.com/wp-content/uploads/2025/01/K-Frame_Switchers_DS-PUB-3-0572E-EN.pdf
+  {
+    match: ['k-frame', 'cxp'],
+    deviceTypeId: '71011cba-3350-4a96-a9cc-9f13f28c1ffb',
+    template: {
+      manufacturerUrl: 'https://www.grassvalley.com/wp-content/uploads/2025/01/K-Frame_Switchers_DS-PUB-3-0572E-EN.pdf',
+      name: 'Grass Valley K-Frame CXP',
+      category: 'Video Mixer',
+      inputs: [
+        ...num('SDI In', 32, 'BNC'),
+        { id: '', name: 'Ref In', type: 'BNC', connectorType: 'BNC' },
+      ],
+      outputs: [
+        ...num('SDI Out', 16, 'BNC'),
+        { id: '', name: 'Ref Loop Out', type: 'BNC', connectorType: 'BNC' },
+      ],
+      width: 260, height: 588,
+    },
+  },
+
+  // Grass Valley K-Frame VXP (Sub-compact) — Engine bis 4 M/E, 5 HE; Grundausbau „16 SDI inputs/8 SDI outputs“, max. 48x24; LAN- und GPI-Anschluesse ohne Anzahl im Datenblatt, nicht gefuehrt
+  // Quelle: https://www.grassvalley.com/wp-content/uploads/2025/01/K-Frame_Switchers_DS-PUB-3-0572E-EN.pdf
+  {
+    match: ['k-frame', 'vxp'],
+    deviceTypeId: '5ffeb155-64c5-483d-8d6b-12c26a3bb647',
+    template: {
+      manufacturerUrl: 'https://www.grassvalley.com/wp-content/uploads/2025/01/K-Frame_Switchers_DS-PUB-3-0572E-EN.pdf',
+      name: 'Grass Valley K-Frame VXP',
+      category: 'Video Mixer',
+      inputs: [
+        ...num('SDI In', 16, 'BNC'),
+        { id: '', name: 'Ref In', type: 'BNC', connectorType: 'BNC' },
+      ],
+      outputs: [
+        ...num('SDI Out', 8, 'BNC'),
+        { id: '', name: 'Ref Loop Out', type: 'BNC', connectorType: 'BNC' },
+      ],
+      width: 260, height: 332,
+    },
+  },
+
+  // Grass Valley K-Frame V-series — Engine bis 3 M/E, 3 HE; Vollausbau „Up to 32 SDI/IP and 4 Media Port inputs“ / „Up to 16 SDI/IP outputs“ (Datenblatt nur noch im Archiv); LAN- und GPI-Anschluesse ohne Anzahl im Datenblatt, nicht gefuehrt
+  // Quelle: https://web.archive.org/web/20250712200635/https://wwwapps.grassvalley.com/docs/DataSheets/switchers/gv_korona/GV_Korona_V-series_DS-PUB-2-0631B-EN.pdf
+  {
+    match: ['k-frame', 'v-series'],
+    deviceTypeId: '6ae016f2-5296-4517-af8b-4afab364df75',
+    template: {
+      manufacturerUrl: 'https://web.archive.org/web/20250712200635/https://wwwapps.grassvalley.com/docs/DataSheets/switchers/gv_korona/GV_Korona_V-series_DS-PUB-2-0631B-EN.pdf',
+      name: 'Grass Valley K-Frame V-series',
+      category: 'Video Mixer',
+      inputs: [
+        ...num('SDI In', 32, 'BNC'),
+        { id: '', name: 'Ref In', type: 'BNC', connectorType: 'BNC' },
+      ],
+      outputs: [
+        ...num('SDI Out', 16, 'BNC'),
+        { id: '', name: 'Ref Loop Out', type: 'BNC', connectorType: 'BNC' },
+      ],
+      width: 260, height: 588,
+    },
+  },
+
   // For-A HVS-490 (2016) — HANABI 2 M/E, 3G/HD/SD; Frame-Sync auf allen Inputs; erweiterbar bis 40 In / 22 Out
   // Quelle: https://www.for-a.com/products/hvs490/
   {

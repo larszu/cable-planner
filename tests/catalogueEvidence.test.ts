@@ -111,7 +111,8 @@ describe('Initiative 11 — trägt diese Katalog-Zeile ein Datenblatt?', () => {
     // 2063 -> 2069 am 2026-11-26: Sony XVS-G1, XVS-9000/7000/6000, MVS-6530/3000A (#1240).
     // 2069 -> 2071 am 2026-11-26: Panasonic AV-HS410, AV-HS6000 (#1240)
     // 2071 -> 2074 am 2026-11-26: For-A HVS-100, HVS-2000, HVS-6000 (#1240)
-    expect(kommentare).toBe(2074)
+    // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
+    expect(kommentare).toBe(2078)
   })
 
   it('2. die Abdeckung wird gerechnet', () => {
@@ -128,11 +129,12 @@ describe('Initiative 11 — trägt diese Katalog-Zeile ein Datenblatt?', () => {
     // 2063 -> 2069 am 2026-11-26: Sony XVS-G1, XVS-9000/7000/6000, MVS-6530/3000A (#1240).
     // 2069 -> 2071 am 2026-11-26: Panasonic AV-HS410, AV-HS6000 (#1240)
     // 2071 -> 2074 am 2026-11-26: For-A HVS-100, HVS-2000, HVS-6000 (#1240)
-    expect(bericht.sourced).toBe(2074)
+    // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
+    expect(bericht.sourced).toBe(2078)
     // 1831 -> 1827: der multicam-planner hat vier erfundene Kamera-Eintraege
     // entfernt (Datenblatt-Verifikation dort). Ein erzeugter Katalog, der
     // kleiner wird, weil die Quelle aufgeraeumt hat, ist ein Gewinn.
-    expect(bericht.entries).toBe(2156) // +26 aus #1199 (2026-11-14), +5 aus #1240 (Constellation), +6 Sony (#1240), +2 Panasonic AV-HS410, AV-HS6000, +3 For-A HVS-100, HVS-2000, HVS-6000
+    expect(bericht.entries).toBe(2160) // +26 aus #1199 (2026-11-14), +5 aus #1240 (Constellation), +6 Sony (#1240), +2 Panasonic AV-HS410, AV-HS6000, +3 For-A HVS-100, HVS-2000, HVS-6000, +4 Grass Valley K-Frame SXP, CXP, VXP, V-series
 
     // Kein Katalog steht mehr ganz ohne Beleg (B-11 abgeschlossen) — und die
     // Liste wird GERECHNET, nicht aufgezählt: trägt einer von ihnen morgen
