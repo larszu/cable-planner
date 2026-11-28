@@ -57,6 +57,9 @@ export const SWITCHING_PROFILES_BY_TYPE: Readonly<Record<string, SwitchingProfil
   '9e40841b-52a0-4908-875e-d759ba080f65': panasonic.PROFILE_PANASONIC_AV_HS6000,
   // For-A (switcherCatalog)
   'ce02f5e9-95c8-4910-a616-6147a312998b': fora.PROFILE_FORA_HVS_490,
+  '9d66f1f9-54ce-4f93-9a20-32a2b5944adf': fora.PROFILE_FORA_HVS_100,
+  '468f2bf4-2dbb-43c6-9666-d41ff4f0fe3b': fora.PROFILE_FORA_HVS_2000,
+  '3b589c76-b018-4396-86af-e80be2a5c825': fora.PROFILE_FORA_HVS_6000,
   // AJA (ajaCatalog)
   'ca069939-edff-479f-acc1-56650a5a1e8e': aja.PROFILE_AJA_KUMO_1616_12G,
   '2a3eed49-cc33-45be-ae0f-c5e6c89e818d': aja.PROFILE_AJA_KUMO_3232_12G,

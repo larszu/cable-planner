@@ -139,7 +139,8 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
     // 2058 -> 2063 am 2026-11-26: ATEM 1 M/E und 4 M/E Constellation 4K/HD und 4 M/E 4K Plus (#1240).
     // 2063 -> 2069 am 2026-11-26: Sony XVS-G1, XVS-9000/7000/6000, MVS-6530/3000A (#1240).
     // 2069 -> 2071 am 2026-11-26: Panasonic AV-HS410, AV-HS6000 (#1240)
-    expect(pairs().length).toBe(2071)
+    // 2071 -> 2074 am 2026-11-26: For-A HVS-100, HVS-2000, HVS-6000 (#1240)
+    expect(pairs().length).toBe(2074)
   })
 
   it('deckt die Kataloge ab, die Belege fuehren', () => {
@@ -326,6 +327,7 @@ describe('der Beleg zeigt auf den Hersteller, nicht auf einen Haendler', () => {
     // 2058 -> 2063 am 2026-11-26: ATEM 1 M/E und 4 M/E Constellation 4K/HD und 4 M/E 4K Plus (#1240).
     // 2063 -> 2069 am 2026-11-26: Sony XVS-G1, XVS-9000/7000/6000, MVS-6530/3000A (#1240).
     // 2069 -> 2071 am 2026-11-26: Panasonic AV-HS410, AV-HS6000 (#1240)
-    expect(pairs().filter((p) => p.field).length).toBe(2071)
+    // 2071 -> 2074 am 2026-11-26: For-A HVS-100, HVS-2000, HVS-6000 (#1240)
+    expect(pairs().filter((p) => p.field).length).toBe(2074)
   })
 })
