@@ -237,11 +237,14 @@ describe('Kreuzschiene: Ebenen, Breakaway, Sperre, Take, Salvo', () => {
     expect(isBreakaway(s, 'o1')).toBe(true)
   })
 
-  it('lock verweigert immer, protect nur ohne Absicht', () => {
-    const gesperrt = { ...leer, locks: { o1: 'lock' as const, o2: 'protect' as const } }
-    expect(setCrosspoint(gesperrt, profile, { dest: 'o1', source: 'i1', level: 'all' }).refused).toBe('locked')
-    expect(setCrosspoint(gesperrt, profile, { dest: 'o2', source: 'i1', level: 'all' }).refused).toBe('protected')
-    expect(setCrosspoint(gesperrt, profile, { dest: 'o2', source: 'i1', level: 'all', override: true }).refused).toBeUndefined()
+  it('lock verweigert jedem, protect jedem ausser dem Besitzer', () => {
+    const gesperrt: MatrixState = {
+      ...leer,
+      locks: { o1: { kind: 'lock', owner: 'pult-a' }, o2: { kind: 'protect', owner: 'pult-a' } },
+    }
+    expect(setCrosspoint(gesperrt, profile, { dest: 'o1', source: 'i1', level: 'all', by: 'pult-a' }).refused).toBe('locked')
+    expect(setCrosspoint(gesperrt, profile, { dest: 'o2', source: 'i1', level: 'all', by: 'pult-b' }).refused).toBe('protected')
+    expect(setCrosspoint(gesperrt, profile, { dest: 'o2', source: 'i1', level: 'all', by: 'pult-a' }).refused).toBeUndefined()
   })
 
   it('Take schaltet alles Vorgemerkte gemeinsam', () => {
@@ -254,7 +257,7 @@ describe('Kreuzschiene: Ebenen, Breakaway, Sperre, Take, Salvo', () => {
   })
 
   it('Salvo setzt seine Kreuzpunkte, gesperrte Ziele bleiben', () => {
-    const s = { ...leer, locks: { o2: 'lock' as const } }
+    const s: MatrixState = { ...leer, locks: { o2: { kind: 'lock', owner: 'plan' } } }
     const r = applySalvo(s, { id: 's', name: 'Teil 1', crosspoints: { video: { o1: 'i4', o2: 'i4' } } })
     expect(r.state.levels.video).toEqual({ o1: 'i4' })
     expect(r.refused).toEqual(['o2'])
@@ -304,7 +307,7 @@ describe('Betriebsart, Snapshot, Makro, Heilung', () => {
     expect(s?.routes).toEqual({ 'me:1/pgm': 'in:3', 'mp:1/still': 'still:2' })
     expect(s?.keyers).toEqual({ 'me:1/key:1': { onAir: true } })
     expect(s?.media).toEqual({ 'still:2': { anhangId: 'x' }, 'still:3': { fotoId: 'f' } })
-    expect(s?.locks).toEqual({ a: 'lock' })
+    expect(s?.locks).toEqual({ a: { kind: 'lock', owner: 'plan' } })
     expect(normaliseSwitching(d, { routes: { quatsch: 1 } })).toBeUndefined()
     expect(normaliseSwitching(d, 'kaputt')).toBeUndefined()
   })

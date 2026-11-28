@@ -239,3 +239,48 @@ describe('Videohub-Emulator', () => {
     expect(changes).toContainEqual({ 'route.3': 7 })
   })
 })
+
+describe('Videohub-Emulator: Monitor-Ausgaenge', () => {
+  const changes: EmuValues[] = []
+  const vh = new VideohubEmulator({
+    host: '127.0.0.1',
+    port: 0,
+    topology: { friendlyName: 'Emulator Videohub 72', inputs: 8, outputs: 8, monitorOutputs: 2 },
+    values: { 'mon.0': 3, 'monout.0': 'Regie', 'monlock.1': true },
+    onChange: (c) => changes.push(c),
+  })
+  afterAll(() => vh.stop())
+
+  const talk = (port: number, send: string, waitFor: RegExp) =>
+    new Promise<string>((resolve, reject) => {
+      const s = net.connect(port, '127.0.0.1')
+      let buf = ''
+      const t = setTimeout(() => (s.destroy(), reject(new Error(buf))), 3000)
+      s.on('data', (d) => {
+        buf += d.toString()
+        if (buf.includes('END PRELUDE:') && send) {
+          s.write(send)
+          send = ''
+        }
+        if (!send && waitFor.test(buf.split('END PRELUDE:')[1] ?? '')) {
+          clearTimeout(t)
+          s.destroy()
+          resolve(buf)
+        }
+      })
+    })
+
+  it('meldet Zahl, Beschriftung, Sperren und Routing der Monitor-Ausgaenge und schaltet sie getrennt', async () => {
+    const port = (await vh.start()).port
+    const b = await talk(port, 'VIDEO MONITORING OUTPUT ROUTING:\n0 5\n\n', /VIDEO MONITORING OUTPUT ROUTING:\n0 5\n/)
+    expect(b).toContain('Video monitoring outputs: 2')
+    expect(b).toContain('MONITORING OUTPUT LABELS:\n0 Regie\n1 Monitor 2\n')
+    expect(b).toContain('VIDEO MONITORING OUTPUT LOCKS:\n0 U\n1 L\n')
+    expect(b).toContain('VIDEO MONITORING OUTPUT ROUTING:\n0 3\n1 0\n')
+    expect(vh.snapshot()['mon.0']).toBe(5)
+    expect(vh.snapshot()['route.0']).toBeUndefined()
+    expect(changes).toContainEqual({ 'mon.0': 5 })
+    const n = await talk(port, 'VIDEO MONITORING OUTPUT ROUTING:\n1 2\n\n', /NAK/)
+    expect(n).toContain('NAK')
+  })
+})

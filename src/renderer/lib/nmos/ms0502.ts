@@ -32,7 +32,7 @@
 // ───────────────────────────────────────────────────────────────────────────
 import type { EquipmentItem } from '../../types/equipment'
 import { buildInnerMatrix, routeOf, type InnerBlock, type InnerMatrix } from '../switching/internalMatrix'
-import { routerMatrixOf } from '../switching/matrix'
+import { levelAddress, levelIds, levelSize, routerMatrixOf } from '../switching/matrix'
 import { switchingProfileFor } from '../switching/state'
 import { TRANSITION_STYLES, WIPE_PATTERNS, type SwitchingProfile } from '../switching/types'
 import type { Json } from './is04'
@@ -147,6 +147,7 @@ export const LZ_CLASSES: readonly ClassDef[] = [
     props: [
       { name: 'crosspoints', typeName: 'LzCrosspoint', isSequence: true, description: 'Planned crosspoints' },
       { name: 'locks', typeName: 'LzLock', isSequence: true, description: 'Locked or protected destinations' },
+      { name: 'levels', typeName: 'LzLevel', isSequence: true, description: 'Levels with matrix and level number' },
     ],
   },
 ]
@@ -181,9 +182,19 @@ export const LZ_DATATYPES: readonly Json[] = [
     ['destination', 'NcString'],
     ['source', 'NcString'],
   ]),
-  structType('LzLock', 'Lock on a destination', [
+  structType('LzLock', 'Lock on a destination: lock = nobody switches, protect = only the owner switches', [
     ['destination', 'NcString'],
     ['kind', 'LzLockKind'],
+    ['owner', 'NcString'],
+    ['levels', 'NcString'],
+  ]),
+  structType('LzLevel', 'Level of a router with its matrix and level number (-1 = not known)', [
+    ['id', 'NcString'],
+    ['label', 'NcString'],
+    ['matrix', 'NcInt32'],
+    ['level', 'NcInt32'],
+    ['inputs', 'NcInt32'],
+    ['outputs', 'NcInt32'],
   ]),
 ]
 
@@ -355,7 +366,7 @@ const mixerMembers = (t: Tree, rootOid: number, d: EquipmentItem, m: InnerMatrix
             worker(t, oid, 'LzBus', 'Program', [route(`${b.id}/pgm`)]),
             worker(t, oid, 'LzBus', 'Preview', [route(`${b.id}/pvw`)]),
             worker(t, oid, 'LzTransition', 'Transition', [enumValue(TRANSITION_STYLES, tr?.style), tr?.rateMs ?? null, enumValue(WIPE_PATTERNS, tr?.wipe), tr?.dipSource ?? null]),
-            ...m.blocks.filter((k) => k.parent === b.id).map((k) => keyer(oid, k, `Key${k.index}`)),
+            ...m.blocks.filter((k) => k.kind === 'upstreamKeyer' && k.parent === b.id).map((k) => keyer(oid, k, `Key${k.index}`)),
           ]
         }),
       )
@@ -392,8 +403,27 @@ const routerMembers = (t: Tree, rootOid: number, d: EquipmentItem): NcObjectNode
   const crosspoints = Object.entries(ms.levels).flatMap(([level, table]) =>
     Object.entries(table).map(([dest, src]) => ({ level, destination: name(dest), source: name(src) })),
   )
-  const locks = Object.entries(ms.locks).map(([dest, kind]) => ({ destination: name(dest), kind: LOCK_KINDS.indexOf(kind) }))
-  return [worker(t, rootOid, 'LzCrosspoints', 'Crosspoints', [crosspoints, locks])]
+  const locks = Object.entries(ms.locks).map(([dest, l]) => ({
+    destination: name(dest),
+    kind: LOCK_KINDS.indexOf(l.kind),
+    owner: l.owner,
+    // Leer = alle Ebenen.
+    levels: (l.levels ?? []).join(','),
+  }))
+  const profile = switchingProfileFor(d)
+  const levels = levelIds(profile).map((id) => {
+    const a = levelAddress(profile, d.switching, id)
+    const size = levelSize(profile, id)
+    return {
+      id,
+      label: profile?.levels?.find((l) => l.id === id)?.label ?? id,
+      matrix: a.matrix ?? -1,
+      level: a.level ?? -1,
+      inputs: size.inputs ?? d.inputs.length,
+      outputs: size.outputs ?? d.outputs.length,
+    }
+  })
+  return [worker(t, rootOid, 'LzCrosspoints', 'Crosspoints', [crosspoints, locks, levels])]
 }
 
 /** Blockbaum fuer einen Mischer oder eine Kreuzschiene; `null` fuer andere Geraete. */

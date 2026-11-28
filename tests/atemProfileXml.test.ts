@@ -69,8 +69,14 @@ describe('ATEM-Setup-Datei lesen', () => {
     expect(d.atemMvConfig?.multiViewers[0].layout).toBe(12)
     expect(d.atemAudioConfig?.matrix?.outputs).toHaveLength(2)
     expect(s.routes?.['aux:1']).toBe('me:1')
-    // Clean Feed (7001), Vorschau-Ausgang (10011) und Key-Ausgang des Mediaplayers (3011) kennt das Modell nicht.
-    expect(r.unmapped).toEqual(expect.arrayContaining([3011, 7001, 10011]))
+    // Clean Feed (7001), Vorschau-Ausgang (10011) und Key-Ausgang des Mediaplayers (3011) sind Quellen des Modells.
+    expect(r.unmapped).not.toEqual(expect.arrayContaining([3011]))
+    expect(r.unmapped).not.toContain(7001)
+    expect(r.unmapped).not.toContain(10011)
+    expect(p.extraSources).toEqual([7001])
+    expect(s.routes?.['me:1/key:1/key']).toBe('mpkey:1')
+    expect(s.routes?.['aux:3']).toBe('pvw:me:1')
+    expect(Object.values(s.routes ?? {})).toContain('cf:1')
   })
 
   it('Aux auf einen externen Eingang landet am Geraet, nicht doppelt', () => {

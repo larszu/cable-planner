@@ -48,7 +48,7 @@ export const Ergebnisbild = ({
   const quelle = useMemo(() => {
     const out = new Map<string, string>()
     for (const b of matrix.blocks) {
-      if (b.kind === 'input' || b.kind === 'bars') {
+      if (b.kind === 'input' || b.kind === 'bars' || b.tap === 'keyMask' || b.tap === 'dskMask') {
         out.set(b.id, testPatternDataUri({ name: blockLabel(b, t), zeile2: b.sourceId !== undefined ? `#${b.sourceId}` : undefined, breite: 640 }))
       } else if (b.kind === 'mediaPlayer') {
         const slot = stillSlotNumber(sim.switching.routes?.[`mp:${b.index}/still`])

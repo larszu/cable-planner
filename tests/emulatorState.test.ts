@@ -65,7 +65,7 @@ describe('Videohub', () => {
   it('Routing und Sperren hin und zurueck', () => {
     const e = { ...d, ...videohubPatchFromEmu(d, { 'route.2': 5 }) }
     expect(routerMatrixOf(e).levels.video['vh-out-2']).toBe('vh-in-5')
-    const v = videohubEmuValues({ ...e, switching: { ...e.switching, locks: { 'vh-out-3': 'lock' } } })
+    const v = videohubEmuValues({ ...e, switching: { ...e.switching, locks: { 'vh-out-3': { kind: 'lock', owner: 'plan' } } } })
     expect(v['route.2']).toBe(5)
     expect(v['lock.3']).toBe(true)
     expect(v['lock.2']).toBe(false)

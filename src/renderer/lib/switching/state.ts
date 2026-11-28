@@ -6,8 +6,12 @@ import type { EquipmentItem } from '../../types/equipment'
 import { resolveDeviceType } from '../deviceTypeRegistry'
 import { buildInnerMatrix, type InnerMatrix } from './internalMatrix'
 import { EASE_DIRECTIONS, EASE_FAMILIES, type EaseDirection, type EaseFamily } from './easing'
+import { PLAN_OWNER } from './types'
 import type {
   AtemProfileState,
+  DestLock,
+  TieLineReservation,
+  VirtualPort,
   BoxState,
   KeyerState,
   MediaSlotState,
@@ -136,6 +140,30 @@ const list = <T>(v: unknown, ok: (x: Record<string, unknown>) => boolean): T[] =
   Array.isArray(v) ? (v.filter((x) => isObj(x) && ok(x)) as T[]) : []
 const named = (x: Record<string, unknown>) => typeof x.id === 'string' && typeof x.name === 'string'
 
+const isIndex = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 65535
+
+/**
+ * Sperren lesen. Alte Dateien trugen nur die Art (`'lock'` | `'protect'`),
+ * ohne Besitzer und ohne Ebene. Sie werden zu einer Sperre des Plans auf
+ * allen Ebenen: ein Lock bleibt ein Lock; ein altes „protect“ hiess „nur mit
+ * Absicht“ — der Plan schaltet es weiter, jedes Pult nicht.
+ */
+export const normaliseLocks = (v: unknown): Record<string, DestLock> | undefined => {
+  if (!isObj(v)) return undefined
+  const out: Record<string, DestLock> = {}
+  for (const [dest, l] of Object.entries(v)) {
+    if (l === 'lock' || l === 'protect') {
+      out[dest] = { kind: l, owner: PLAN_OWNER }
+      continue
+    }
+    if (!isObj(l) || (l.kind !== 'lock' && l.kind !== 'protect')) continue
+    const owner = typeof l.owner === 'string' && l.owner ? l.owner : PLAN_OWNER
+    const levels = Array.isArray(l.levels) ? l.levels.filter((x): x is string => typeof x === 'string' && x !== '') : []
+    out[dest] = { kind: l.kind, owner, ...(levels.length ? { levels } : {}) }
+  }
+  return Object.keys(out).length ? out : undefined
+}
+
 /**
  * `switching` aus einer Datei lesen: unbekannte oder kaputte Teile fallen
  * weg, Kreuzpunkte auf Bausteine, die es am Geraet nicht (mehr) gibt,
@@ -178,6 +206,16 @@ export const normaliseSwitching = (
   }
   if (Object.keys(media).length) s.media = media
 
+  // Vor der Matrix: die Datei nennt abgeleitete Quellen (Clean Feed, Masken).
+  if (isObj(raw.atemProfile) && typeof raw.atemProfile.rawXml === 'string') {
+    const ap = { ...(raw.atemProfile as unknown as AtemProfileState) }
+    if (ap.extraSources !== undefined) {
+      const ids = Array.isArray(ap.extraSources) ? ap.extraSources.filter((x) => isIndex(x)) : []
+      if (ids.length) ap.extraSources = ids
+      else delete ap.extraSources
+    }
+    s.atemProfile = ap
+  }
   // Interne Kreuzpunkte gegen die Bausteine pruefen, die das Geraet hat.
   const matrix = buildInnerMatrix(device, switchingProfileFor(device), s)
   const routes: Record<string, string> = {}
@@ -191,9 +229,42 @@ export const normaliseSwitching = (
   if (Object.keys(levels).length) s.levels = levels
   const pending = levelMap(raw.pending)
   if (Object.keys(pending).length) s.pending = pending
-  if (isObj(raw.locks)) {
-    const locks = Object.fromEntries(Object.entries(raw.locks).filter(([, v]) => v === 'lock' || v === 'protect')) as SwitchingState['locks']
-    if (locks && Object.keys(locks).length) s.locks = locks
+  const locks = normaliseLocks(raw.locks)
+  if (locks) s.locks = locks
+  if (isObj(raw.levelAddress)) {
+    const la: NonNullable<SwitchingState['levelAddress']> = {}
+    for (const [id, v] of Object.entries(raw.levelAddress)) {
+      if (!isObj(v)) continue
+      const a: { matrix?: number; level?: number } = {}
+      if (isIndex(v.matrix)) a.matrix = v.matrix
+      if (isIndex(v.level)) a.level = v.level
+      if (Object.keys(a).length) la[id] = a
+    }
+    if (Object.keys(la).length) s.levelAddress = la
+  }
+  const monitor = Object.fromEntries(Object.entries(strMap(raw.monitor)).filter(([k]) => /^mon:\d+$/.test(k)))
+  if (Object.keys(monitor).length) s.monitor = monitor
+  if (isObj(raw.candidates)) {
+    const c: Record<string, string[]> = {}
+    for (const [dest, v] of Object.entries(raw.candidates)) {
+      if (Array.isArray(v)) c[dest] = [...new Set(v.filter((x): x is string => typeof x === 'string' && x !== ''))]
+    }
+    if (Object.keys(c).length) s.candidates = c
+  }
+  const virtuals = (v: unknown): VirtualPort[] =>
+    list<VirtualPort>(v, (x) => named(x) && isObj(x.members))
+      .map((x) => ({ id: x.id, name: x.name, members: strMap(x.members) }))
+      .filter((x) => Object.keys(x.members).length > 0)
+  const vs = virtuals(raw.virtualSources)
+  if (vs.length) s.virtualSources = vs
+  const vd = virtuals(raw.virtualDests)
+  if (vd.length) s.virtualDests = vd
+  if (isObj(raw.tieLines)) {
+    const tl: Record<string, TieLineReservation> = {}
+    for (const [port, v] of Object.entries(raw.tieLines)) {
+      if (isObj(v) && typeof v.owner === 'string' && typeof v.for === 'string') tl[port] = { owner: v.owner, for: v.for }
+    }
+    if (Object.keys(tl).length) s.tieLines = tl
   }
   const salvos = list<NonNullable<SwitchingState['salvos']>[number]>(raw.salvos, (x) => named(x) && isObj(x.crosspoints)).map(
     (x) => ({ ...x, crosspoints: levelMap(x.crosspoints) }),
@@ -206,7 +277,6 @@ export const normaliseSwitching = (
     routes: strMap(x.routes),
   }))
   if (snapshots.length) s.snapshots = snapshots
-  if (isObj(raw.atemProfile) && typeof raw.atemProfile.rawXml === 'string') s.atemProfile = raw.atemProfile as unknown as AtemProfileState
 
   // Stufe 3: Uebergaenge je M/E und Lage der SuperSource-Boxen.
   if (isObj(raw.transitions)) {

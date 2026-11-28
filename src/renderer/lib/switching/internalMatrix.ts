@@ -12,6 +12,12 @@
 // 6000+n-1 (die erste SuperSource ist 6000), Aux 8000+n, M/E-Programm 10000+10n) — dieselben Zahlen, die
 // `atemPortSources.ts` fuer Aux und PGM schon ableitet.
 //
+// Abgeleitete Quellen (`derived`) fuehrt das Modell ebenfalls, damit ein Aux
+// oder eine Box darauf zeigen kann: M/E-Vorschau 10000+10n+1 und Key eines
+// Mediaplayers 3000+10n+1 je Baustein; Clean Feed (7001…), Key-Masken
+// (4010…) und DSK-Masken (5010…) nur, wo die geladene Setup-Datei sie nennt
+// (`atemProfile.extraSources`) — ihre Zahl steht in keinem Datenblatt.
+//
 // REIN: keine Uhr, kein Store, kein IO.
 // ───────────────────────────────────────────────────────────────────────────
 import type { EquipmentItem } from '../../types/equipment'
@@ -32,6 +38,11 @@ export type InnerBlockKind =
   | 'program'
   | 'aux'
   | 'multiviewer'
+  /** Abgeleitete Quelle: M/E-Vorschau, Clean Feed, Maske, Key eines Mediaplayers. */
+  | 'derived'
+
+/** Was eine abgeleitete Quelle abgreift. */
+export type DerivedTap = 'preview' | 'cleanFeed' | 'keyMask' | 'dskMask' | 'mediaKey'
 
 /** Ein Bus am Block, auf den eine Quelle geschaltet wird. */
 export interface InnerDest {
@@ -60,6 +71,8 @@ export interface InnerBlock {
   portId?: string
   /** Name des Anschlusses, wo es einen gibt. */
   portName?: string
+  /** Nur `derived`: was abgegriffen wird; `parent` nennt M/E bzw. Mediaplayer. */
+  tap?: DerivedTap
 }
 
 export interface InnerMatrix {
@@ -86,6 +99,7 @@ const COUNT_KEYS: readonly (keyof SwitchingBlockCounts)[] = [
   'multiviewers',
   'dves',
   'macros',
+  'monitorOutputs',
 ]
 
 /** Profilwert, sonst der vom Planer ergaenzte Wert. Ein belegter Profilwert gewinnt. */
@@ -156,6 +170,9 @@ export const buildInnerMatrix = (
       column: 'in',
     })
   }
+  for (const i of range(c.mediaPlayers)) {
+    blocks.push({ id: `mpkey:${i}`, kind: 'derived', tap: 'mediaKey', index: i, source: true, sourceId: 3000 + 10 * i + 1, dests: [], column: 'in', parent: `mp:${i}` })
+  }
   for (const i of range(c.superSources)) {
     const boxes = range(c.superSourceBoxes).map((b) => ({ id: `ss:${i}/box:${b}`, role: 'box' as const, index: b }))
     blocks.push({
@@ -195,6 +212,19 @@ export const buildInnerMatrix = (
         column: 'mid',
         parent: `me:${i}`,
       })
+    }
+  }
+  if (profile?.role !== 'router') {
+    for (const i of range(c.mixEffects)) {
+      blocks.push({ id: `pvw:me:${i}`, kind: 'derived', tap: 'preview', index: i, source: true, sourceId: 10000 + 10 * i + 1, dests: [], column: 'mid', parent: `me:${i}` })
+    }
+    for (const id of [...new Set(state?.atemProfile?.extraSources ?? [])].sort((a, b) => a - b)) {
+      if (id > 7000 && id < 7100) {
+        blocks.push({ id: `cf:${id - 7000}`, kind: 'derived', tap: 'cleanFeed', index: id - 7000, source: true, sourceId: id, dests: [], column: 'mid' })
+      } else if (id >= 4010 && id < 6000 && id % 10 === 0) {
+        const dsk = id >= 5000
+        blocks.push({ id: `mask:${id}`, kind: 'derived', tap: dsk ? 'dskMask' : 'keyMask', index: (id - (dsk ? 5000 : 4000)) / 10, source: true, sourceId: id, dests: [], column: 'in' })
+      }
     }
   }
   for (const i of range(c.downstreamKeyers)) {

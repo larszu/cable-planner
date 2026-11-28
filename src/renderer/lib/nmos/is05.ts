@@ -14,6 +14,12 @@
 //     dann NICHT mit einem geratenen Sender ausgegeben, sondern als offen
 //     gemeldet.
 //
+// EBENEN. Eine Kreuzschiene mit mehreren Ebenen fuehrt Video, Audio und
+// Daten getrennt. Ein Receiver wird ueber die Ebene seiner Signalart
+// zurueckverfolgt (ST 2110-20/-22 Video, -30/-31 Audio, -40 Daten; die
+// Ebene sagt es mit `format`). Hat die Kreuzschiene keine passende Ebene,
+// gilt die Video-Ebene — eine Ebene schaltet dann alles.
+//
 // SALVOS. Ein Salvo an einer Kreuzschiene wird ein eigenes Bulk-Paket: die
 // Kreuzpunkte des Salvos, angewandt auf den Plan, ergeben die Receiver, die
 // gemeinsam umschalten. Aktivierung `activate_immediate`; ein Controller,
@@ -31,7 +37,9 @@ import type { CablePlannerProject } from '../../types/project'
 import type { EquipmentItem } from '../../types/equipment'
 import { deviceCrosspoints } from '../deviceCrosspoints'
 import { flowKey } from '../multicastPlan'
-import { VIDEO_LEVEL } from '../switching/matrix'
+import { levelFormat, levelIds, VIDEO_LEVEL } from '../switching/matrix'
+import { switchingProfileFor } from '../switching/state'
+import type { MatrixLevelFormat } from '../switching/types'
 import { portDisplayLabel } from '../portLabel'
 import { portKey, type Json, type NmosPlan, type NmosPortRef } from './is04'
 
@@ -59,6 +67,19 @@ export interface Is05Export {
 }
 
 type Crosspoints = ReadonlyMap<string, string>
+
+const formatOf = (r: NmosPortRef): MatrixLevelFormat =>
+  r.standard === 'ST2110-30' || r.standard === 'ST2110-31' ? 'audio' : r.standard === 'ST2110-40' ? 'data' : 'video'
+
+/** Die Ebene einer Kreuzschiene, ueber die ein Receiver dieser Signalart laeuft. */
+export const levelForFormat = (dev: EquipmentItem, fmt: MatrixLevelFormat): string => {
+  const p = switchingProfileFor(dev)
+  return levelIds(p).find((l) => levelFormat(p, l) === fmt) ?? VIDEO_LEVEL
+}
+
+/** Kreuzpunkte einer Ebene, `Ausgang -> Eingang`. Video liest dieselbe Tabelle wie der Signalweg. */
+const levelCrosspoints = (dev: EquipmentItem, level: string): Crosspoints =>
+  level === VIDEO_LEVEL ? deviceCrosspoints(dev) : new Map(Object.entries(dev.switching?.levels?.[level] ?? {}))
 
 interface Graph {
   byId: ReadonlyMap<string, EquipmentItem>
@@ -90,7 +111,8 @@ const resolveSender = (
   g: Graph,
   eq: string,
   port: string,
-  override?: { device: string; crosspoints: Crosspoints },
+  fmt: MatrixLevelFormat,
+  override?: { device: string; level: string; crosspoints: Crosspoints },
   seen = new Set<string>(),
 ): Resolved => {
   const from = g.feeding.get(portKey(eq, port))
@@ -100,10 +122,12 @@ const resolveSender = (
   const dev = g.byId.get(from.eq)
   if (!dev || !plan.transit.has(dev.id)) return { reason: 'no-sender' }
   if (seen.has(dev.id)) return { reason: 'no-crosspoint' }
-  const xp = override?.device === dev.id ? override.crosspoints : deviceCrosspoints(dev)
+  const level = levelForFormat(dev, fmt)
+  const own = levelCrosspoints(dev, level)
+  const xp = override?.device === dev.id && override.level === level ? override.crosspoints : own
   const input = xp.get(from.port)
-  if (!input) return { reason: deviceCrosspoints(dev).size || override ? 'no-crosspoint' : 'switch' }
-  return resolveSender(plan, g, dev.id, input, override, new Set([...seen, dev.id]))
+  if (!input) return { reason: own.size || override || dev.switching?.levels ? 'no-crosspoint' : 'switch' }
+  return resolveSender(plan, g, dev.id, input, fmt, override, new Set([...seen, dev.id]))
 }
 
 const stageParams = (project: CablePlannerProject, sender: NmosPortRef, activation: ActivationMode): Json => {
@@ -139,12 +163,12 @@ const receiversBehind = (plan: NmosPlan, g: Graph, eq: string, port: string): Nm
     .map((t) => plan.receivers.get(portKey(t.eq, t.port)))
     .filter((r): r is NmosPortRef => !!r)
 
-/** Kreuzpunkte eines Salvos als `Ausgang -> Eingang` (Port-IDs). */
-const salvoCrosspoints = (dev: EquipmentItem): { id: string; name: string; xp: Crosspoints }[] => {
-  const out: { id: string; name: string; xp: Crosspoints }[] = []
+/** Kreuzpunkte eines Salvos je Ebene als `Ausgang -> Eingang` (Port-IDs). */
+const salvoCrosspoints = (dev: EquipmentItem): { id: string; name: string; levels: Record<string, Crosspoints> }[] => {
+  const out: { id: string; name: string; levels: Record<string, Crosspoints> }[] = []
   for (const s of dev.switching?.salvos ?? []) {
-    const video = s.crosspoints[VIDEO_LEVEL] ?? {}
-    out.push({ id: s.id, name: s.name, xp: new Map(Object.entries(video)) })
+    const levels = Object.fromEntries(Object.entries(s.crosspoints).map(([l, t]) => [l, new Map(Object.entries(t))]))
+    out.push({ id: s.id, name: s.name, levels })
   }
   for (const s of dev.videohubRouting?.salvos ?? []) {
     const xp = new Map<string, string>()
@@ -153,7 +177,7 @@ const salvoCrosspoints = (dev: EquipmentItem): { id: string; name: string; xp: C
       const inId = dev.inputs[i]?.id
       if (outId && inId) xp.set(outId, inId)
     }
-    out.push({ id: s.id, name: s.name, xp })
+    out.push({ id: s.id, name: s.name, levels: { [VIDEO_LEVEL]: xp } })
   }
   return out
 }
@@ -167,7 +191,7 @@ export const buildIs05 = (
   const bulkReceivers: Json[] = []
   const open: Is05Open[] = []
   for (const r of plan.receivers.values()) {
-    const res = resolveSender(plan, g, r.equipmentId, r.portId)
+    const res = resolveSender(plan, g, r.equipmentId, r.portId, formatOf(r))
     if ('sender' in res) bulkReceivers.push({ id: r.id, params: stageParams(project, res.sender, activation) })
     else if (res.reason !== 'no-cable') open.push({ receiverId: r.id, label: receiverLabel(g, r), reason: res.reason })
   }
@@ -176,13 +200,21 @@ export const buildIs05 = (
   for (const dev of project.equipment) {
     if (!plan.transit.has(dev.id)) continue
     for (const s of salvoCrosspoints(dev)) {
-      const merged = new Map(deviceCrosspoints(dev))
-      for (const [o, i] of s.xp) merged.set(o, i)
       const entries: Json[] = []
-      for (const outId of s.xp.keys()) {
-        for (const r of receiversBehind(plan, g, dev.id, outId)) {
-          const res = resolveSender(plan, g, r.equipmentId, r.portId, { device: dev.id, crosspoints: merged })
-          if ('sender' in res) entries.push({ id: r.id, params: stageParams(project, res.sender, activation) })
+      const done = new Set<string>()
+      for (const [level, xp] of Object.entries(s.levels)) {
+        const merged = new Map(levelCrosspoints(dev, level))
+        for (const [o, i] of xp) merged.set(o, i)
+        for (const outId of xp.keys()) {
+          for (const r of receiversBehind(plan, g, dev.id, outId)) {
+            // Nur Receiver, deren Signalart ueber diese Ebene laeuft.
+            if (done.has(r.id) || levelForFormat(dev, formatOf(r)) !== level) continue
+            const res = resolveSender(plan, g, r.equipmentId, r.portId, formatOf(r), { device: dev.id, level, crosspoints: merged })
+            if ('sender' in res) {
+              entries.push({ id: r.id, params: stageParams(project, res.sender, activation) })
+              done.add(r.id)
+            }
+          }
         }
       }
       if (entries.length) salvos.push({ id: s.id, name: s.name, device: dev.name, bulkReceivers: entries })

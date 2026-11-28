@@ -5,6 +5,7 @@ export * from './profilesByType'
 export * from './internalMatrix'
 export * from './innerPath'
 export * from './matrix'
+export * from './tieLines'
 export {
   switchingProfileFor,
   usedCounts,
@@ -15,6 +16,7 @@ export {
   recallSnapshot,
   runMacro,
   normaliseSwitching,
+  normaliseLocks,
   type LimitNote,
 } from './state'
 export * from './media'

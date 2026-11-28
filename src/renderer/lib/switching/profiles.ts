@@ -229,7 +229,7 @@ const videohub = (n: number): SwitchingProfile => ({
   blocks: { inputs: n },
   outputs: n,
   levels: [{ id: 'video', label: 'Video' }],
-  features: { locks: true },
+  features: { locks: true, disconnect: false },
 })
 
 /** Videohub-Handbuch (Installation and Operation Manual), Kapitel „Universal Videohub Routers“. */
@@ -246,7 +246,7 @@ const universalVideohub = (n: number): SwitchingProfile => ({
     { id: 'video', label: 'Video' },
     { id: 'rs422', label: 'RS-422 deck control' },
   ],
-  features: { locks: true },
+  features: { locks: true, disconnect: false },
 })
 
 /**
