@@ -16,6 +16,7 @@ import * as fora from './profilesForA'
 import * as aja from './profilesAja'
 import * as lightware from './profilesLightware'
 import * as vizrt from './profilesVizrt'
+import * as gv from './profilesGrassValley'
 import * as idk from './profilesIdk'
 import * as sony from './profilesSony'
 
@@ -90,4 +91,9 @@ export const SWITCHING_PROFILES_BY_TYPE: Readonly<Record<string, SwitchingProfil
   // IDK (Katalog Video Router)
   'f9af0e0c-ddfa-4492-8657-c257fb06d9bd': idk.PROFILE_IDK_FDX_S32U,
   '1e5ea103-b77c-411d-aa95-1aafb8cf732d': idk.PROFILE_IDK_IMP_S41U,
+  // Grass Valley (switcherCatalog)
+  'de26ea8e-deaa-4984-b7ec-19a6d533f988': gv.PROFILE_GV_KFRAME_SXP,
+  '71011cba-3350-4a96-a9cc-9f13f28c1ffb': gv.PROFILE_GV_KFRAME_CXP,
+  '5ffeb155-64c5-483d-8d6b-12c26a3bb647': gv.PROFILE_GV_KFRAME_VXP,
+  '6ae016f2-5296-4517-af8b-4afab364df75': gv.PROFILE_GV_KFRAME_V_SERIES,
 }
