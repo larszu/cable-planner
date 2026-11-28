@@ -39,7 +39,8 @@ describe('#878 — Katalog-Luecken in den Zielbereichen', () => {
     // 2151 -> 2153 am 2026-11-26: Panasonic AV-HS410, AV-HS6000 (#1240)
     // 2153 -> 2156 am 2026-11-26: For-A HVS-100, HVS-2000, HVS-6000 (#1240)
     // 2156 -> 2160 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
-    expect(b.eintraegeGesamt).toBe(2160)
+    // 2160 -> 2163 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
+    expect(b.eintraegeGesamt).toBe(2163)
     expect(b.eintraegeGesamt).toBe(evidenceReport().entries)
 
     // „ueber ein Drittel Mikrofone" — das stimmt, und zwar deutlich.

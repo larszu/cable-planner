@@ -141,7 +141,8 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
     // 2069 -> 2071 am 2026-11-26: Panasonic AV-HS410, AV-HS6000 (#1240)
     // 2071 -> 2074 am 2026-11-26: For-A HVS-100, HVS-2000, HVS-6000 (#1240)
     // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
-    expect(pairs().length).toBe(2078)
+    // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
+    expect(pairs().length).toBe(2081)
   })
 
   it('deckt die Kataloge ab, die Belege fuehren', () => {
@@ -330,6 +331,7 @@ describe('der Beleg zeigt auf den Hersteller, nicht auf einen Haendler', () => {
     // 2069 -> 2071 am 2026-11-26: Panasonic AV-HS410, AV-HS6000 (#1240)
     // 2071 -> 2074 am 2026-11-26: For-A HVS-100, HVS-2000, HVS-6000 (#1240)
     // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
-    expect(pairs().filter((p) => p.field).length).toBe(2078)
+    // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
+    expect(pairs().filter((p) => p.field).length).toBe(2081)
   })
 })
