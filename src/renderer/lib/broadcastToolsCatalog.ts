@@ -162,6 +162,73 @@ export const BROADCAST_TOOLS_CATALOG: BroadcastToolsEntry[] = [
       width: 260, height: 444,
     },
   },
+
+  // Evertz EQX16 — Hybrid-Router 16 HE, 288x288 Video-I/O im Vollausbau (bis 288x576); Ref „2x BNC“, „Main/redundant Ethernet for control“
+  // Quelle: https://evertz.com/products/EQX16
+  {
+    match: ['evertz', 'eqx16'],
+    deviceTypeId: '4c29b3f7-9868-430b-a0e7-c38bdb45f18c',
+    template: {
+      manufacturerUrl: 'https://evertz.com/products/EQX16',
+      name: 'Evertz EQX16',
+      category: 'Video Router',
+      inputs: [
+        ...num('SDI In', 288, 'BNC'),
+        { id: '', name: 'Ref In', type: 'BNC', connectorType: 'BNC' },
+        { id: '', name: 'Ref Loop Out', type: 'BNC', connectorType: 'BNC' },
+        { id: '', name: 'LAN (Main)', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'LAN (Redundant)', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+      ],
+      outputs: [
+        ...num('SDI Out', 288, 'BNC'),
+      ],
+      width: 260, height: 4732,
+    },
+  },
+
+  // Evertz EQX26 — Hybrid-Router 26 HE, 576x576 Video-I/O im Vollausbau (bis 576x1152); Ref „2x BNC“, Main/Redundant-Ethernet
+  // Quelle: https://evertz.com/products/EQX26
+  {
+    match: ['evertz', 'eqx26'],
+    deviceTypeId: '8d05ac43-0615-4cb2-908f-2c9c211a3dfd',
+    template: {
+      manufacturerUrl: 'https://evertz.com/products/EQX26',
+      name: 'Evertz EQX26',
+      category: 'Video Router',
+      inputs: [
+        ...num('SDI In', 576, 'BNC'),
+        { id: '', name: 'Ref In', type: 'BNC', connectorType: 'BNC' },
+        { id: '', name: 'Ref Loop Out', type: 'BNC', connectorType: 'BNC' },
+        { id: '', name: 'LAN (Main)', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'LAN (Redundant)', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+      ],
+      outputs: [
+        ...num('SDI Out', 576, 'BNC'),
+      ],
+      width: 260, height: 9340,
+    },
+  },
+
+  // Evertz EQT-1616-3G-C — kompakter 16x16-Router 1 HE, HD-BNC; RS-232/422 und GPI/GPO (Phoenix) ohne passenden Steckertyp nicht gefuehrt
+  // Quelle: https://evertz.com/products/EQT-1616-3G-C
+  {
+    match: ['evertz', 'eqt-1616'],
+    deviceTypeId: 'a8899cd2-afef-44c6-b051-020001e6a917',
+    template: {
+      manufacturerUrl: 'https://evertz.com/products/EQT-1616-3G-C',
+      name: 'Evertz EQT-1616-3G-C',
+      category: 'Video Router',
+      inputs: [
+        ...num('SDI In', 16, 'BNC'),
+        { id: '', name: 'Ref In (HD-BNC)', type: 'BNC', connectorType: 'BNC' },
+        { id: '', name: 'LAN', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+      ],
+      outputs: [
+        ...num('SDI Out', 16, 'BNC'),
+      ],
+      width: 260, height: 348,
+    },
+  },
 ]
 
 /** Flat list of all built-in templates (seeded into the library). */

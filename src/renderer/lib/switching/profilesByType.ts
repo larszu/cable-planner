@@ -16,6 +16,7 @@ import * as fora from './profilesForA'
 import * as aja from './profilesAja'
 import * as lightware from './profilesLightware'
 import * as vizrt from './profilesVizrt'
+import * as evertz from './profilesEvertz'
 import * as gv from './profilesGrassValley'
 import * as idk from './profilesIdk'
 import * as sony from './profilesSony'
@@ -96,4 +97,8 @@ export const SWITCHING_PROFILES_BY_TYPE: Readonly<Record<string, SwitchingProfil
   '71011cba-3350-4a96-a9cc-9f13f28c1ffb': gv.PROFILE_GV_KFRAME_CXP,
   '5ffeb155-64c5-483d-8d6b-12c26a3bb647': gv.PROFILE_GV_KFRAME_VXP,
   '6ae016f2-5296-4517-af8b-4afab364df75': gv.PROFILE_GV_KFRAME_V_SERIES,
+  // Evertz (broadcastToolsCatalog)
+  '4c29b3f7-9868-430b-a0e7-c38bdb45f18c': evertz.PROFILE_EVERTZ_EQX16,
+  '8d05ac43-0615-4cb2-908f-2c9c211a3dfd': evertz.PROFILE_EVERTZ_EQX26,
+  'a8899cd2-afef-44c6-b051-020001e6a917': evertz.PROFILE_EVERTZ_EQT_1616,
 }
