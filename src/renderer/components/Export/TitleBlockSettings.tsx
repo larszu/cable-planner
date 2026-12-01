@@ -9,12 +9,16 @@ import {
 
 const ROW_LABEL: Record<TitleBlockRow, [string, string]> = {
   name: ['export.tb.row.name', 'Project'],
+  sheet: ['export.tb.row.sheet', 'Plan name'],
   projectNumber: ['export.tb.row.projectNumber', 'Project no.'],
   client: ['export.tb.row.client', 'Client'],
   contractor: ['export.tb.row.contractor', 'Contractor'],
   author: ['export.tb.row.author', 'Planner'],
+  eventStart: ['export.tb.row.eventStart', 'Project date'],
   createdAt: ['export.tb.row.createdAt', 'Created'],
   updatedAt: ['export.tb.row.updatedAt', 'Modified'],
+  printedAt: ['export.tb.row.printedAt', 'Printed'],
+  format: ['export.tb.row.format', 'Format'],
   revision: ['export.tb.row.revision', 'Revision'],
   stand: ['export.tb.row.stand', 'State'],
 }
@@ -81,6 +85,14 @@ export const TitleBlockSettings = () => {
                 onChange={(e) => set({ logos: e.target.checked })}
               />
               <span>{t('export.tb.logos', 'Logos')}</span>
+            </label>
+            <label className="flex items-center gap-2 text-cp-xs">
+              <input
+                type="checkbox"
+                checked={tb?.zones !== false}
+                onChange={(e) => set({ zones: e.target.checked })}
+              />
+              <span>{t('export.tb.zones', 'Border grid (1–4 / A–C)')}</span>
             </label>
           </div>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">

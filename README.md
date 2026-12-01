@@ -100,6 +100,11 @@
   rack, and the conflict list flags devices deeper than the rails and racks
   taller than the case. Dimensions are the ones published for one real
   product per form, linked as the source.
+- **A sheet you can hand over.** The plan PDF carries a title block bottom
+  right — project, plan name, project date, print date, sheet format (A3,
+  A1 …), revision, logos, state code — and a border grid (1–4 / A–C) to point
+  at a spot on the sheet. Frame colours stay in print. Rows and grid can be
+  switched off per project.
 - **Every list for the build day.** Pull list, patch list, termination list,
   BOM, patch sheets, faceplates, acceptance record, QR labels — one report
   editor, preview equals export. The installation handover hands every

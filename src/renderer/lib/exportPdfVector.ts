@@ -24,7 +24,7 @@ import type { ProjectMetadata } from '../types/project'
 import { composeExportBackground, type ExportBgVariant } from './exportBackground'
 import { buildExportFilename } from './exportFilename'
 import { tr, format } from './i18n'
-import { resolveTitleBlockScale } from './titleBlockScale'
+import { resolveTitleBlockScale, zoneGrid, zonesVisible, type SheetInfo } from './titleBlockScale'
 import { titleBlockQr, titleBlockRows } from './titleBlockContent'
 import type { DocumentStamp } from './documentStamp'
 
@@ -265,9 +265,10 @@ const renderTitleBlock = (
   meta: ProjectMetadata,
   stamp?: DocumentStamp,
   standQr?: string,
+  sheet?: SheetInfo,
 ): string => {
   const tb = meta.titleBlock
-  const rows = titleBlockRows(meta, stamp)
+  const rows = titleBlockRows(meta, stamp, sheet)
   const hasLogos = tb?.logos !== false && !!(meta.companyLogo || meta.clientLogo)
   const logos = hasLogos
     ? `<div class="pdf-tb-logos">
@@ -284,6 +285,19 @@ const renderTitleBlock = (
   // ADR-004 — QR neben den Zeilen, wie im Raster-PDF.
   const qr = standQr ? `<img class="pdf-tb-qr" src="${escapeHtml(standQr)}" alt="" />` : ''
   return `<div class="pdf-tb">${logos}<div class="pdf-tb-body"><div class="pdf-tb-rows">${rowsHtml}</div>${qr}</div></div>`
+}
+
+/** Randraster: Zahlen oben und unten, Buchstaben links und rechts, im Blattrand. */
+const renderZoneGrid = (pageWidthPx: number, pageHeightPx: number): string => {
+  const { columns, rows } = zoneGrid(pageWidthPx * PX_TO_MM, pageHeightPx * PX_TO_MM)
+  const w = 100 / columns.length
+  const h = 100 / rows.length
+  const feld = (cls: string, name: string, i: number, n: number, quer: boolean) =>
+    `<span class="pdf-zone ${cls}${i === n - 1 ? ' last' : ''}" style="${quer ? `left:${i * w}%;width:${w}%` : `top:${i * h}%;height:${h}%`}">${escapeHtml(name)}</span>`
+  return [
+    ...columns.flatMap((c, i) => [feld('top', c, i, columns.length, true), feld('bottom', c, i, columns.length, true)]),
+    ...rows.flatMap((r, i) => [feld('left', r, i, rows.length, false), feld('right', r, i, rows.length, false)]),
+  ].join('')
 }
 
 const buildPrintHtml = (params: {
@@ -335,7 +349,9 @@ const buildPrintHtml = (params: {
   } = params
   const pageWmm = (pageWidthPx * PX_TO_MM).toFixed(3)
   const pageHmm = (pageHeightPx * PX_TO_MM).toFixed(3)
-  const timestamp = new Date().toLocaleString()
+  const jetzt = new Date()
+  const timestamp = jetzt.toLocaleString()
+  const sheet: SheetInfo = { widthMm: pageWidthPx * PX_TO_MM, heightMm: pageHeightPx * PX_TO_MM, printedAt: jetzt }
   const themeAttr = themeDark ? 'dark' : 'light'
   return `<!doctype html>
 <html lang="de" data-theme="${themeAttr}">
@@ -415,6 +431,15 @@ ${appCss}
   .pdf-tb-rows { flex: 1; min-width: 0; }
   .pdf-tb-qr { width: 54px; height: 54px; margin: 4px; flex: none; }
   .pdf-tb-logos img { max-height: 32px; max-width: 140px; object-fit: contain; }
+  .pdf-zone {
+    position: absolute; display: flex; align-items: center; justify-content: center;
+    font-size: ${Math.round(margin * 0.4)}px; opacity: 0.6; box-sizing: border-box;
+  }
+  .pdf-zone.top, .pdf-zone.bottom { height: ${margin * 0.6}px; border-right: 1px solid rgba(120,120,120,0.7); }
+  .pdf-zone.left, .pdf-zone.right { width: ${margin * 0.6}px; border-bottom: 1px solid rgba(120,120,120,0.7); }
+  .pdf-zone.last { border: none; }
+  .pdf-zone.top { top: 0; } .pdf-zone.bottom { bottom: 0; }
+  .pdf-zone.left { left: 0; } .pdf-zone.right { right: 0; }
 </style>
 </head>
 <body>
@@ -426,7 +451,8 @@ ${appCss}
   <div class="pdf-canvas-wrap">
     <div class="pdf-canvas-inner">${canvasOuterHtml}</div>
   </div>
-  ${metadata && metadata.titleBlock?.show !== false ? renderTitleBlock(metadata, stamp, standQr) : ''}
+  ${metadata && metadata.titleBlock?.show !== false ? renderTitleBlock(metadata, stamp, standQr, sheet) : ''}
+  ${metadata && zonesVisible(metadata.titleBlock) ? renderZoneGrid(pageWidthPx, pageHeightPx) : ''}
 </div>
 </body>
 </html>`

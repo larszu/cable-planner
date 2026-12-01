@@ -2910,6 +2910,11 @@ export const de: Dict = {
   'export.tb.row.updatedAt': 'Geändert',
   'export.tb.row.revision': 'Revision',
   'export.tb.row.stand': 'Stand',
+  'export.tb.row.sheet': 'Planname',
+  'export.tb.row.eventStart': 'Projektdatum',
+  'export.tb.row.printedAt': 'Druckdatum',
+  'export.tb.row.format': 'Format',
+  'export.tb.zones': 'Randraster (1–4 / A–C)',
   'export.monochrome': 'Monochrom sicher (Ebene im Klartext, eine Strichfarbe)',
   'export.noSalvos':
     'Noch keine Salvos. Speichere die aktuelle Crosspoint-Verteilung und ruf sie später mit einem Klick zurück.',
