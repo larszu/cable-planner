@@ -318,6 +318,10 @@
 
 Full comparison: [`docs/comparison.html`](docs/comparison.html).
 
+## Updates
+
+*Help → Check for updates…* On Windows (installer) and Linux the app downloads the update and installs it on restart. On macOS and in the portable Windows edition it cannot replace itself (the Mac build is not signed with an Apple Developer ID), so it names the new version and opens the release page instead.
+
 ## Build from source
 
 Requires [Node.js](https://nodejs.org/) 20+.

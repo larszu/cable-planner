@@ -656,10 +656,19 @@ export const de: Dict = {
   'app.menu.help.updateCurrent': 'Aktuelle Version',
   'app.menu.help.updateCurrentBody': 'Du verwendest bereits die neueste Version ({current}).',
   'app.menu.help.updateError': 'Update-Prüfung fehlgeschlagen',
+  'app.menu.help.updateErrorBody': 'Der Updater meldet: {message}',
+  'app.menu.help.updateInstallFailed': 'Update fehlgeschlagen',
+  'app.menu.help.updateManualMac':
+    'Version {version} ist verfügbar. macOS lässt eine App ihre Updates nur selbst einspielen, wenn sie mit einer Apple Developer ID signiert ist – dieser Build ist es nicht. Lade die DMG von der Release-Seite, beende LZ Cable Planner und zieh die neue App in „Programme“, um die alte zu ersetzen.',
+  'app.menu.help.updateManualPortable':
+    'Version {version} ist verfügbar. Die portable Ausgabe kann sich nicht selbst ersetzen: Lade die neue portable Datei von der Release-Seite und nutze sie statt dieser.',
+  'app.menu.help.updateOpenDownload': 'Download-Seite öffnen',
   'app.menu.help.updateReady': 'Update bereit',
   'app.menu.help.updateReadyBody':
     'Version {version} ist geladen. Jetzt neu starten und aktualisieren?',
   'app.menu.help.updateRestart': 'Jetzt neu starten',
+  'app.menu.help.updateStuck':
+    'Die App hat nicht neu gestartet, das Update ist also nicht installiert. Lade es stattdessen von der Release-Seite.',
   'app.menu.help.updateUnavailable': 'Update-Prüfung nicht möglich',
   'app.menu.help.updateUnavailableBody':
     'Updates sind nur in der installierten Desktop-Version verfügbar.',
