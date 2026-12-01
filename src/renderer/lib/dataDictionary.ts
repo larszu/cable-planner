@@ -416,7 +416,7 @@ export const COLUMN_GLOSSARY: Readonly<Record<string, string>> = {
   Wege: 'Die Kabel (Wege), die der Abschnitt des Ablaufs braucht.',
   Prüfung: 'Stand der Prüfung vor dem Abschnitt: OK, Zahl der Befunde, oder leer, wenn nichts verknüpft ist.',
   'Nr.': 'Die laufende Nummer auf diesem Blatt.',
-  Objekt: 'Die Sache, um die es geht — Einheit, Container oder Position.',
+  Objekt: 'Die Sache, um die es geht — Einheit, Container, Position, auf der Umbauliste Gerät oder Kabel.',
   'Offene Fehler':
     'Wie viele gemeldete Fehler an dieser Einheit noch nicht als behoben nachgetragen sind. Ein Eintrag ohne Angabe zählt als offen.',
   Offline: 'Die Szene, auf die geschaltet wird, wenn nichts mehr ankommt.',
@@ -444,6 +444,9 @@ export const COLUMN_GLOSSARY: Readonly<Record<string, string>> = {
   Nummer: 'Die redaktionelle Nummer der Rolle — die Zahl, die in der Regie gesprochen wird.',
   'Schätzung': 'Der geschätzte Betrag dieser Position.',
   Schaden: 'Was an der Einheit beschädigt ist.',
+  // #1382 — Umbauliste (Ist → Soll).
+  Schritt: 'Der Handgriff beim Umbau: Abbau, Umstecken, Umziehen, Neu oder Ändern. „Stand“ in dieser Spalte heißt: die Zeile nennt den Fingerabdruck des Ist- bzw. Soll-Stands.',
+  Raum: 'Der Rahmen (Raum, Bereich), in dem das Gerät bzw. ein Ende des Kabels steht, im Soll — beim Abbau im Ist. Leer heißt: in keinem Rahmen.',
   Schlagworte: 'Die Schlagworte: bei Aufnahmen für die Plattform-Formulare, bei Anhängen zum Wiederfinden der Datei.',
   Schnittstelle: 'Die Netzwerk-Schnittstelle des Geräts (erste, Dante-Sekundär, ST 2110 blau …).',
   'Schwelle niedrig (kbit/s)': 'Ab welcher Bitrate der Wächter „niedrig" annehmen soll.',

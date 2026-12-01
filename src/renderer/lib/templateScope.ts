@@ -97,6 +97,8 @@ export function stripForTemplate(
   // Die Geschichte einer anderen Show. Sie sagt ueber die Form nichts und
   // laesst die Vorlage mit jedem Speichern wachsen.
   delete clone.revisions
+  // #1382 — der Umbau-Zeiger zeigt auf Revisionen, die eben entfallen sind.
+  delete clone.umbau
   delete clone.pendingChanges
   // #884 — und die Fotos. Sie zeigen die HALLE VON LETZTEM MAL: in einer
   // Vorlage waeren sie eine Aussage ueber einen Ort, an dem die naechste

@@ -3,6 +3,13 @@ import { v4 as uuid } from 'uuid'
 import { scheduleProjectAutosave } from '../projectAutosave'
 import type { ProjectState } from '../projectStore'
 import type { CablePlannerProject, RevisionSnapshot } from '../../types/project'
+import {
+  standOhneVerwaltung,
+  umbauStarten,
+  umbauUebernehmen,
+  umbauUmschalten,
+  umbauVerwerfen,
+} from '../../lib/umbau'
 
 /**
  * #412 — Revisionen/Snapshots. Schreibt benannte Plan-Stände in
@@ -15,15 +22,29 @@ import type { CablePlannerProject, RevisionSnapshot } from '../../types/project'
  */
 export type RevisionSlice = Pick<
   ProjectState,
-  'commitRevision' | 'restoreRevision' | 'deleteRevision'
+  | 'commitRevision'
+  | 'restoreRevision'
+  | 'deleteRevision'
+  | 'startUmbau'
+  | 'switchUmbau'
+  | 'acceptUmbau'
+  | 'discardUmbau'
 >
 
-/** Project ohne `revisions` — der reine Plan-Stand für einen Snapshot. */
-const stripRevisions = (project: CablePlannerProject): RevisionSnapshot => {
-  // Bewusst destrukturieren statt delete, damit der Typ exakt passt.
-  const { revisions: _revisions, ...rest } = project
-  void _revisions
-  return rest
+/** Project ohne `revisions` (und ohne Umbau-Zeiger, #1382) — der reine Plan-Stand. */
+const stripRevisions = (project: CablePlannerProject): RevisionSnapshot =>
+  standOhneVerwaltung(project)
+
+/** #1382 — Ein Umbau-Wechsel ersetzt den Plan wie ein Restore. */
+const ersetzePlan = (state: ProjectState, updated: CablePlannerProject) => {
+  scheduleProjectAutosave(updated)
+  return {
+    project: updated,
+    projectVersion: state.projectVersion + 1,
+    selectedEquipmentId: undefined,
+    selectedCableId: undefined,
+    selectedLocationId: undefined,
+  }
 }
 
 export const createRevisionSlice: StateCreator<ProjectState, [], [], RevisionSlice> = (
@@ -74,9 +95,43 @@ export const createRevisionSlice: StateCreator<ProjectState, [], [], RevisionSli
     }),
   deleteRevision: (id) =>
     set((state) => {
+      // #1382 — Die Arbeitsrevisionen eines laufenden Umbaus gehen nur über
+      // „Soll übernehmen“ oder „Verwerfen“; einzeln gelöscht bliebe ein
+      // Umbau-Zeiger ohne Stand zurück.
+      const z = state.project.umbau
+      if (z && (id === z.istRevisionId || id === z.sollRevisionId)) return {}
       const existing = state.project.revisions ?? []
       const updated = { ...state.project, revisions: existing.filter((r) => r.id !== id) }
       scheduleProjectAutosave(updated)
       return { project: updated }
+    }),
+  startUmbau: (locationId) =>
+    set((state) => {
+      if (state.project.umbau) return {}
+      const updated = umbauStarten(state.project, {
+        locationId,
+        now: new Date().toISOString(),
+        neueId: uuid,
+      })
+      scheduleProjectAutosave(updated)
+      return { project: updated }
+    }),
+  switchUmbau: (ziel) =>
+    set((state) => {
+      const updated = umbauUmschalten(state.project, ziel)
+      return updated === state.project ? {} : ersetzePlan(state, updated)
+    }),
+  acceptUmbau: () =>
+    set((state) => {
+      if (!state.project.umbau) return {}
+      return ersetzePlan(
+        state,
+        umbauUebernehmen(state.project, { now: new Date().toISOString(), neueId: uuid }),
+      )
+    }),
+  discardUmbau: () =>
+    set((state) => {
+      if (!state.project.umbau) return {}
+      return ersetzePlan(state, umbauVerwerfen(state.project))
     }),
 })

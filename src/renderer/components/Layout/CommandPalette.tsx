@@ -5,6 +5,7 @@
 // 'cp:open-command-palette'). Alle Kommandos rufen STABILE globale Aktionen
 // (uiStore.getState().open*, projectHistory, canvasViewport-Bridges), daher
 // muss die Palette selbst nichts aus den Stores abonnieren.
+import { sollStandAnlegen } from '../Project/umbauAktion'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Search } from 'lucide-react'
 import { useUiStore } from '../../store/uiStore'
@@ -132,6 +133,7 @@ export const CommandPalette = () => {
       { id: 'bulkConnect', group: gTools, title: t('app.menu.tools.bulkConnect', 'Connect multiple cables…'), note: t('app.menu.tools.bulkConnect.note', 'Cable many ports in one go'), keywords: 'verkabeln mehrere', run: () => ui().openBulkConnect() },
       { id: 'newRack', group: gTools, title: t('app.menu.tools.newRack', 'Create new rack…'), keywords: 'rack schrank', run: () => ui().triggerNewRackBuilder() },
       { id: 'rackBuilder', group: gTools, title: t('app.menu.tools.rackBuilder', 'Rack builder…'), note: t('app.menu.tools.rackBuilder.note', 'Populate and edit existing racks'), keywords: 'rack schrank', run: () => ui().triggerRackBuilderFromSelection([]) },
+      { id: 'umbau', group: gTools, module: 'festinstallation', title: t('app.menu.tools.umbau', 'Create target state…'), note: t('app.menu.tools.umbau.note', 'Plan a conversion: as-is and target, with a work list'), keywords: 'ist soll umbau version abbau umstecken', run: () => sollStandAnlegen() },
       { id: 'revisions', group: gTools, title: t('app.menu.tools.revisions', 'Revisions & snapshots…'), note: t('app.menu.tools.revisions.note', 'Save and compare states'), keywords: 'version stand snapshot', run: () => ui().openRevisions() },
       { id: 'aiPlanGen', group: gTools, title: t('app.menu.tools.aiPlanGen', 'Generate AI plan…'), note: t('app.menu.tools.aiPlanGen.note', 'Generates a draft from a description'), keywords: 'ki ai entwurf', run: () => ui().openAiPlanGen() },
       { id: 'inventory', group: gTools, module: 'rental', title: t('app.menu.tools.inventory', 'Inventory / stock…'), keywords: 'lager bestand', run: () => ui().openInventory() },
