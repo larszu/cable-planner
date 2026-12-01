@@ -562,10 +562,27 @@ export type CablePlannerApi = {
     rendererError: (payload: { message: string; stack?: string; source?: string }) => void
   }
   updater: {
-    check: () => Promise<{ ok: boolean; current: string; latest?: string; available?: boolean; message?: string }>
+    check: () => Promise<{
+      ok: boolean
+      current: string
+      latest?: string
+      available?: boolean
+      /** #1378 — gesetzt, wenn die App das Update NICHT selbst einspielen kann. */
+      manual?: 'mac-unsigned' | 'portable'
+      message?: string
+    }>
     quitAndInstall: () => Promise<boolean>
+    /** Öffnet die Release-Seite der Version im Browser. */
+    openDownload: (version?: string) => Promise<boolean>
     onStatus: (
-      cb: (s: { state: string; version?: string; percent?: number; message?: string }) => void,
+      cb: (s: {
+        state: string
+        version?: string
+        percent?: number
+        message?: string
+        reason?: 'mac-unsigned' | 'portable'
+        stuck?: boolean
+      }) => void,
     ) => () => void
   }
   sync: {
@@ -1461,6 +1478,7 @@ const webFallbackApi: CablePlannerApi = {
   updater: {
     check: async () => ({ ok: false, current: '', message: tr('bridge.updates.desktopOnly', 'Updates need the desktop app.') }),
     quitAndInstall: async () => false,
+    openDownload: async () => false,
     onStatus: () => () => {},
   },
   sync: {

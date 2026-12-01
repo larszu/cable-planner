@@ -1,5 +1,14 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
+type UpdaterStatus = {
+  state: string
+  version?: string
+  percent?: number
+  message?: string
+  reason?: 'mac-unsigned' | 'portable'
+  stuck?: boolean
+}
+
 contextBridge.exposeInMainWorld('cablePlanner', {
   // Initiative 9 — Stream-Keys je Ausspielziel. Eigener Namensraum, weil ein
   // Kanal eine Domaene ist: `credentials:*` gehoert den Integrationen
@@ -455,13 +464,15 @@ contextBridge.exposeInMainWorld('cablePlanner', {
         current: string
         latest?: string
         available?: boolean
+        manual?: 'mac-unsigned' | 'portable'
         message?: string
       }>,
     quitAndInstall: () => ipcRenderer.invoke('updater:quit-and-install') as Promise<boolean>,
+    openDownload: (version?: string) => ipcRenderer.invoke('updater:open-download', version) as Promise<boolean>,
     onStatus: (
-      cb: (s: { state: string; version?: string; percent?: number; message?: string }) => void,
+      cb: (s: UpdaterStatus) => void,
     ) => {
-      const listener = (_e: unknown, s: { state: string; version?: string; percent?: number; message?: string }) => cb(s)
+      const listener = (_e: unknown, s: UpdaterStatus) => cb(s)
       ipcRenderer.on('updater:status', listener)
       return () => ipcRenderer.removeListener('updater:status', listener)
     },

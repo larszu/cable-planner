@@ -104,6 +104,7 @@ import { NmosImportDialog } from '../Import/NmosImportDialog'
 import { hasDesktopBridge, cablePlannerApi } from '../../lib/bridge'
 import { infoDialog } from '../../lib/infoDialog'
 import { confirmDialog } from '../../lib/confirmDialog'
+import { updaterUiAction } from '../../lib/updaterStatus'
 import { LzmLogo } from '../Brand/LzmLogo'
 import { satzText } from '../../lib/satz'
 import { acceptFuerGeraet } from '../../lib/pickFile'
@@ -592,10 +593,34 @@ export const MenuBar = ({
     })
   }
 
-  // #pre-sale — Manueller "Auf Updates prüfen…"-Flow (Auto-Update beim Quit
-  // läuft separat). Zeigt Resultat als Dialog; bei verfügbarem Update bietet
-  // es nach Download-Abschluss "Jetzt neu starten" an (electron-updater).
+  // #pre-sale — Manueller "Auf Updates prüfen…"-Flow. Kann die App das Update
+  // selbst einspielen, lädt sie im Hintergrund und bietet danach den Neustart an.
+  // #1378 — Kann sie es nicht (macOS ohne Developer-ID, Windows portable),
+  // sagt sie das und öffnet auf Wunsch die Release-Seite. Fehler des Updaters
+  // erscheinen als Dialog, sobald der Nutzer ihn angefasst hat.
+  const updaterEngaged = useRef(false)
+
+  const offerUpdateDownload = async (version: string, reason: 'mac-unsigned' | 'portable') => {
+    const body =
+      reason === 'portable'
+        ? t(
+            'app.menu.help.updateManualPortable',
+            'Version {version} is available. The portable edition cannot replace itself: download the new portable file from the release page and use it instead of this one.',
+          )
+        : t(
+            'app.menu.help.updateManualMac',
+            'Version {version} is available. macOS only lets an app install its own updates when it is signed with an Apple Developer ID, and this build is not. Download the DMG from the release page, quit LZ Cable Planner, and drag the new app into Applications to replace the old one.',
+          )
+    const yes = await confirmDialog(t('app.menu.help.updateAvailable', 'Update available'), {
+      body: format(body, { version }),
+      okLabel: t('app.menu.help.updateOpenDownload', 'Open download page'),
+      cancelLabel: t('common.later', 'Later'),
+    })
+    if (yes) void cablePlannerApi.updater.openDownload(version)
+  }
+
   const handleCheckUpdates = async () => {
+    updaterEngaged.current = true
     try {
       const r = await cablePlannerApi.updater.check()
       if (!r.ok) {
@@ -608,7 +633,9 @@ export const MenuBar = ({
         })
         return
       }
-      if (r.available) {
+      if (r.available && r.manual) {
+        await offerUpdateDownload(r.latest ?? '', r.manual)
+      } else if (r.available) {
         await infoDialog(t('app.menu.help.updateAvailable', 'Update available'), {
           tone: 'success',
           body: format(
@@ -633,24 +660,43 @@ export const MenuBar = ({
     }
   }
 
-  // #pre-sale — Download-fertig → Neustart anbieten (gilt für Auto- UND
-  // manuellen Check). Auto-Install beim Quit greift sonst trotzdem.
+  // Download fertig → Neustart anbieten; manuelles Update → Release-Seite
+  // anbieten; Fehler → zeigen (gilt für Auto- UND manuellen Check).
   useEffect(() => {
     if (!hasDesktopBridge) return
     return cablePlannerApi.updater.onStatus((s) => {
-      if (s.state === 'downloaded') {
+      const action = updaterUiAction(s, updaterEngaged.current)
+      if (action.kind === 'offer-restart') {
         void confirmDialog(t('app.menu.help.updateReady', 'Update ready'), {
           body: format(
             t('app.menu.help.updateReadyBody', 'Version {version} has been downloaded. Restart now to update?'),
-            { version: s.version ?? '' },
+            { version: action.version },
           ),
           okLabel: t('app.menu.help.updateRestart', 'Restart now'),
           cancelLabel: t('common.later', 'Later'),
         }).then((yes) => {
-          if (yes) void cablePlannerApi.updater.quitAndInstall()
+          if (!yes) return
+          updaterEngaged.current = true
+          void cablePlannerApi.updater.quitAndInstall()
+        })
+      } else if (action.kind === 'offer-download') {
+        void offerUpdateDownload(action.version, action.reason)
+      } else if (action.kind === 'show-error') {
+        void infoDialog(t('app.menu.help.updateInstallFailed', 'Update failed'), {
+          tone: 'error',
+          body: s.stuck
+            ? t(
+                'app.menu.help.updateStuck',
+                'The app did not restart, so the update was not installed. Download it from the release page instead.',
+              )
+            : format(t('app.menu.help.updateErrorBody', 'The updater reported: {message}'), {
+                message: s.message ?? '',
+              }),
         })
       }
     })
+    // offerUpdateDownload hängt nur an t.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t])
   const rentmanEnabled = useModule('rentman')
   const netboxEnabled = useModule('netbox')

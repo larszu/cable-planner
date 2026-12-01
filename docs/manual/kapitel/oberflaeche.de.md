@@ -213,8 +213,11 @@ Das Panel *Anmerkungen* erscheint rechts. Es filtert nach *alle*, *offen*, *geba
 | *Update verfügbar* | *Version … wird im Hintergrund geladen und beim Beenden installiert.* Ist der Download fertig, bietet die App einen Neustart an. |
 | *Du verwendest bereits die neueste Version* | Die Meldung nennt die laufende Version. |
 | *Update-Prüfung fehlgeschlagen* | Die Prüfung ist mit einem Fehler abgebrochen. |
+| *Update verfügbar* mit *Download-Seite öffnen* | Auf dem Mac (die App ist nicht mit einer Apple Developer ID signiert, macOS lässt sie ihre Updates deshalb nicht selbst einspielen) und in der portablen Windows-Ausgabe. Die App lädt nichts; *Download-Seite öffnen* öffnet das Release im Browser. Auf dem Mac: DMG laden, App beenden, neue App in „Programme“ ziehen. |
 
 Ist ein Update geladen, fragt *Update bereit*: *Version … ist geladen. Jetzt neu starten und aktualisieren?* mit *Jetzt neu starten* und *Später*. Das gilt auch für Updates, die die App von selbst geladen hat; ohne Neustart installiert sie beim Beenden.
+
+Scheitert die Installation, zeigt *Update fehlgeschlagen*, was der Updater meldet. Läuft die App 20 Sekunden nach *Jetzt neu starten* noch, sagt dieselbe Meldung, dass das Update nicht installiert ist.
 
 #### Befehlspalette
 

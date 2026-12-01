@@ -396,8 +396,11 @@ The *Annotations* panel appears on the right. It filters by status with *all*, *
 | *Update available* | *Version … is downloading in the background and will install on quit.* When the download is finished, the app offers a restart. |
 | *You are up to date* | The message names the running version. |
 | *Update check failed* | The check ended with an error. |
+| *Update available* with *Open download page* | On macOS (the app is not signed with an Apple Developer ID, so macOS does not let it install its own updates) and in the portable Windows edition. The app does not download anything; *Open download page* opens the release in the browser. On the Mac: download the DMG, quit the app, drag the new app into Applications. |
 
 Once an update is downloaded, *Update ready* asks: *Version … has been downloaded. Restart now to update?* with *Restart now* and *Later*. This also applies to updates the app downloaded by itself; without a restart it installs on quit.
+
+If installing fails, *Update failed* shows what the updater reported. If the app is still running 20 seconds after *Restart now*, the same message says the update was not installed.
 
 #### Command palette
 
