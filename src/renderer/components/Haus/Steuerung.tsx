@@ -12,6 +12,7 @@
 // aus Ordnungsliebe — eine Adresse ohne Bedeutung ist eine Nummer, die jemand
 // schaltet, ohne zu wissen, was passiert.
 // ───────────────────────────────────────────────────────────────────────────
+import { PanelHint } from '../shared/PanelHint'
 import { useState } from 'react'
 import { useT, type Uebersetzen } from './i18n'
 import { TabelleRahmen } from './TabelleRahmen'
@@ -276,12 +277,13 @@ function EtsEinlesen() {
   return (
     <div className="block">
       <h3>{t('geb.ets.head', 'Import KNX group addresses (ETS export)')}</h3>
-      <p className="hinweis">
-        {t(
+      <PanelHint
+        className="hinweis"
+        text={t(
           'geb.ets.intro',
           'Reads the group address export ETS writes (CSV) — not the .knxproj project file. Nothing is released by reading: pick the addresses the show may use and say what each one does.',
         )}
-      </p>
+      />
       <input
         type="file"
         accept=".csv,text/csv,text/plain"
