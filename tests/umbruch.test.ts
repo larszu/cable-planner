@@ -56,7 +56,9 @@ describe('Breiter Inhalt kann ausweichen', () => {
     // beim Export-Dialog seinerzeit, nur waagerecht.
     const ohne = quellen()
       .filter((q) => q.text.includes('<table'))
-      .filter((q) => !/overflow-x-auto|overflow-auto|overflow-x-scroll/.test(q.text))
+      // `<TabelleRahmen>` (components/Haus) IST der Scrollbereich: die
+      // Komponente legt jede Tabelle in einen Rahmen mit `overflow-x-auto`.
+      .filter((q) => !/overflow-x-auto|overflow-auto|overflow-x-scroll|<TabelleRahmen\b/.test(q.text))
       .map((q) => q.datei)
     expect(
       ohne,

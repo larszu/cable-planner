@@ -43,6 +43,7 @@ import {
   SaveAll,
   Scan,
   Server,
+  Building2,
   Network,
   Settings,
   Shuffle,
@@ -700,6 +701,7 @@ export const MenuBar = ({
   }, [t])
   const rentmanEnabled = useModule('rentman')
   const netboxEnabled = useModule('netbox')
+  const gebaeudeEnabled = useModule('gebaeude')
   // Modulares UI — Festinstallations-Doku nur zeigen, wenn das Modul an ist.
   const festinstallationModule = useModule('festinstallation')
   // WELCHE GERAETE-WERKZEUGE DER PLAN UEBERHAUPT BRAUCHT (2026-09-07).
@@ -826,6 +828,12 @@ export const MenuBar = ({
           {netboxEnabled && (
             <MenuItem onClick={() => useUiStore.getState().openNetboxImport()} icon={<Icon icon={Server} size="sm" />}>
               {t('app.menu.tools.netboxImport', 'NetBox import…')}
+            </MenuItem>
+          )}
+          {/* #1374 — das Gebaeude, nur bei aktivem Modul. */}
+          {gebaeudeEnabled && (
+            <MenuItem onClick={() => useUiStore.getState().openHausDialog()} icon={<Icon icon={Building2} size="sm" />}>
+              {t('app.menu.tools.building', 'Building…')}
             </MenuItem>
           )}
           <MenuSep />

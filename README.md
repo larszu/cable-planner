@@ -66,6 +66,18 @@
   need, and each floor can carry its own plan.
   GDTF/MVR import brings in fixtures with DMX modes, connectors and
   addresses from a lighting plan.
+- **The building itself (module *Building*, off by default).** *Tools →
+  Building…* keeps what stays when the show leaves: floors and rooms under
+  the building's own names, connection points (feed or outlet, fuse, RCD
+  type, continuous rating only where the building states one),
+  distribution boards and circuits (*what trips together?*), cable routes
+  with their fill, house runs with end panels and cores (free / used is
+  derived from the plan's cables), switch points, and the KNX / DALI /
+  Crestron control hooks — KNX group addresses can be read from the ETS
+  CSV export. Files of the former LZ Facility Planner (`.avfacility`, v1
+  and v2) load completely and can be written back. The plan check, the
+  house connection of a device and the house run of a cable read the same
+  building.
 - **Rooms, floors, risers, 3D.** Every cable end reads *floor · room · device ·
   port*; the signal path shows the whole chain through plates and house runs.
   A room carries a room number and an address; with an address set, the

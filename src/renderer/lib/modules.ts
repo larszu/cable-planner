@@ -8,7 +8,7 @@
  * Framework-frei und damit testbar; UI (Settings-Tab, Onboarding) liest hier.
  */
 
-export type ModuleId = 'festinstallation' | 'mobile' | 'rentman' | 'rental' | 'netbox' | 'switching'
+export type ModuleId = 'festinstallation' | 'mobile' | 'rentman' | 'rental' | 'netbox' | 'switching' | 'gebaeude'
 
 export interface ModuleMeta {
   id: ModuleId
@@ -56,6 +56,14 @@ export const MODULES: ModuleMeta[] = [
     description:
       'Double-click a switcher or router to open its inner view: M/Es, keyers, SuperSource, media players, aux and the internal routes.',
   },
+  {
+    // #1374 — der lz-facility-planner ist hier aufgegangen. Standardmaessig
+    // aus: wer eine Show zeichnet, pflegt kein Haus.
+    id: 'gebaeude',
+    label: 'Building',
+    description:
+      'Maintain the building itself: floors and rooms, connection points, distribution boards and circuits, cable routes, house runs with cores, switch points and KNX/DALI control hooks.',
+  },
 ]
 
 export const MODULE_IDS: ModuleId[] = MODULES.map((m) => m.id)
@@ -75,6 +83,7 @@ export const DEFAULT_ENABLED: Record<ModuleId, boolean> = {
   // wertlos und würde nur Menüeinträge zustellen.
   netbox: false,
   switching: false,
+  gebaeude: false,
 }
 
 export type PresetId = 'show' | 'festinstallation' | 'rental'
@@ -100,7 +109,7 @@ export const PRESETS: PresetMeta[] = [
     label: 'Fixed installation',
     description: 'Permanent systems — living documentation, service, handover.',
     // NetBox ist die typische Dokumentationsquelle für Festinstallationen.
-    modules: ['festinstallation', 'mobile', 'netbox'],
+    modules: ['festinstallation', 'mobile', 'netbox', 'gebaeude'],
   },
   {
     id: 'rental',

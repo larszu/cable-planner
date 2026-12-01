@@ -67,6 +67,9 @@ const RackEditorDialog = lazy(() =>
   import('./components/Rack/RackEditorDialog').then((m) => ({ default: m.RackEditorDialog })),
 )
 /** #916 — dritter Eintritt nach `Rack/`, genauso lazy und nur offen gemountet. */
+const HausDialog = lazy(() =>
+  import('./components/Haus/HausDialog').then((m) => ({ default: m.HausDialog })),
+)
 const Gebaeude3DDialog = lazy(() =>
   import('./components/Rack/Gebaeude3DDialog').then((m) => ({ default: m.Gebaeude3DDialog })),
 )
@@ -311,6 +314,7 @@ export default function App() {
   // gemountet und nachgeladen, wenn ihn jemand oeffnet.
   const rackEditorOpen = useUiStore((s) => s.rackEditor.open)
   const gebaeude3dOpen = useUiStore((s) => s.gebaeude3dOpen)
+  const hausDialogOpen = useUiStore((s) => s.hausDialogOpen)
   const settingsSection = useUiStore((s) => s.settingsSection)
   const setSettingsOpen = (open: boolean) =>
     open ? useUiStore.getState().openSettings() : useUiStore.getState().closeSettings()
@@ -1621,6 +1625,11 @@ export default function App() {
       {rackEditorOpen && (
         <Suspense fallback={null}>
           <RackEditorDialog />
+        </Suspense>
+      )}
+      {hausDialogOpen && (
+        <Suspense fallback={null}>
+          <HausDialog />
         </Suspense>
       )}
       {gebaeude3dOpen && (
