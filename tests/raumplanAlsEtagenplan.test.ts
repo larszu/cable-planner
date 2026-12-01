@@ -38,6 +38,9 @@ describe('raumplanAlsEtagenplan', () => {
     const st = () => useProjectStore.getState()
     st().setGrundriss(plan('alt', 200, 100), { rahmen: 'r1' })
     const vorher = st().project.rahmenGrundrisse?.r1
+    const raum = () => st().project.locations!.find((l) => l.id === 'r1')!
+    // Lage des alten Plans zum Rahmen (der Rahmen rastet beim Laden ein).
+    const versatz = { x: grundrissVon(st().project, { rahmen: 'r1' })!.x - raum().x, y: grundrissVon(st().project, { rahmen: 'r1' })!.y - raum().y }
     // Der Abwurf ersetzt den Raumplan.
     st().setGrundriss(plan('neu', 250, 150), { rahmen: 'r1' })
     // Inzwischen wurde der Rahmen verschoben: der alte Plan zieht mit.
@@ -46,7 +49,9 @@ describe('raumplanAlsEtagenplan', () => {
     const nachAbwurf = st().project
 
     st().raumplanAlsEtagenplan('r1', vorher, 'EG', plan('neu', 0, 0))
-    expect(grundrissVon(st().project, { rahmen: 'r1' })).toMatchObject({ src: 'alt', x: 300, y: 100 })
+    const zurueck = grundrissVon(st().project, { rahmen: 'r1' })!
+    expect(zurueck.src).toBe('alt')
+    expect({ x: zurueck.x - raum().x, y: zurueck.y - raum().y }).toEqual(versatz)
     expect(grundrissVon(st().project, 'EG')).toMatchObject({ src: 'neu', x: 0, y: 0 })
 
     projectHistory.undo()
