@@ -9,6 +9,8 @@ import { applyKey, type Clip, type DrawOp, type KeySpec, type MvWindow, type Rec
 export interface LeafLook {
   img?: CanvasImageSource
   fill?: string
+  /** Live-Feed: jedes Bild neu stanzen, nichts aus dem Zwischenspeicher. */
+  live?: boolean
 }
 
 /** Gestanzte Fills je Quelle, Regler und Groesse — Rechnen kostet, Zeichnen nicht. */
@@ -52,12 +54,14 @@ function gestanzt(
   const matteId = matte ? lookId(matte) : ''
   if (!fillId || matteId === undefined) return null
   const id = `${fillId}|${matteId}|${JSON.stringify(key)}|${w}x${h}`
-  if (cache.has(id)) return cache.get(id) ?? null
+  const live = fill.live || matte?.live
+  if (!live && cache.has(id)) return cache.get(id) ?? null
   let out: HTMLCanvasElement | null = null
   try {
-    const c = flaeche(w, h)
+    const c = (live && cache.get(id)) || flaeche(w, h)
     const ctx = c.getContext('2d', { willReadFrequently: true })
     if (ctx) {
+      ctx.clearRect(0, 0, w, h)
       malen(ctx, fill, w, h)
       const fd = ctx.getImageData(0, 0, w, h)
       let md: Uint8ClampedArray | null = null

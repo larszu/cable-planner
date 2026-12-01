@@ -355,7 +355,9 @@ app.whenReady().then(async () => {
               // gefallen, nicht hier.
               "script-src 'self' 'wasm-unsafe-eval'; " +
               "style-src 'self' 'unsafe-inline'; " +
-              "img-src 'self' data: blob:; " +
+              // http://*:4192 (#1376): Live-Feeds aus LZ Scopes (MJPEG) fuer die
+              // Eingaenge der Mischer-Simulation, wie bei Ollama nur dieser Port.
+              "img-src 'self' data: blob: http://localhost:4192 http://127.0.0.1:4192 http://*:4192; " +
               "font-src 'self' data:; " +
               // ws:/wss: für die Live-Kollaboration (y-webrtc-Signaling: lokaler
               // LAN-Server + öffentlicher Fallback) — sonst blockt die CSP den
@@ -385,7 +387,7 @@ app.whenReady().then(async () => {
               // nominatim / www.openstreetmap.org (#952): Adresse eines Raums
               // aufloesen und die OSM-Karte im Inspektor einbetten.
               "frame-src https://www.openstreetmap.org; " +
-              "connect-src 'self' https://nominatim.openstreetmap.org https://api.rentman.net https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://devices.zumpelars.de https://en.wikipedia.org https://api.duckduckgo.com http://localhost:11434 http://127.0.0.1:11434 http://*:11434 ws: wss:; " +
+              "connect-src 'self' https://nominatim.openstreetmap.org https://api.rentman.net https://generativelanguage.googleapis.com https://api.anthropic.com https://api.openai.com https://devices.zumpelars.de https://en.wikipedia.org https://api.duckduckgo.com http://localhost:11434 http://127.0.0.1:11434 http://*:11434 http://localhost:4192 http://127.0.0.1:4192 http://*:4192 ws: wss:; " +
               "object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
           ],
           'X-Content-Type-Options': ['nosniff'],

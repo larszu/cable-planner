@@ -3,7 +3,7 @@
 // welchen Platz spielt (#1240). REIN: kein Store, kein IO.
 // ───────────────────────────────────────────────────────────────────────────
 import { setMediaSlot } from './state'
-import type { MediaSlotState, SwitchingBlockCounts, SwitchingState } from './types'
+import type { InputSourceState, MediaSlotState, SwitchingBlockCounts, SwitchingState } from './types'
 
 /** Nummer des Platzes `still:n`, sonst `undefined`. */
 export const stillSlotNumber = (id: string | undefined): number | undefined => {
@@ -52,21 +52,22 @@ export const fotosInUse = (state: SwitchingState | undefined): Set<string> =>
     ),
   )
 
-/** Das Bild, das die Simulation auf den Eingang (`in:n`) legt. */
-export const inputSourceRef = (state: SwitchingState | undefined, inputId: string): MediaSlotState | undefined => {
+/** Was die Simulation auf den Eingang (`in:n`) legt: Bild oder Live-Feed. */
+export const inputSourceRef = (state: SwitchingState | undefined, inputId: string): InputSourceState | undefined => {
   const m = state?.inputSources?.[inputId]
-  return m && (m.fotoId || m.anhangId) ? m : undefined
+  return m && (m.fotoId || m.anhangId || m.feed) ? m : undefined
 }
 
-/** Bild auf einen Eingang legen; `undefined` nimmt es wieder weg. */
+/** Bild oder Feed auf einen Eingang legen (eins von beiden); `undefined` nimmt es weg. */
 export const setInputSource = (
   state: SwitchingState | undefined,
   inputId: string,
-  ref: MediaSlotState | undefined,
+  ref: InputSourceState | undefined,
 ): SwitchingState => {
   const s = state ?? {}
   const next = { ...(s.inputSources ?? {}) }
-  if (ref?.fotoId) next[inputId] = { fotoId: ref.fotoId }
+  if (ref?.feed) next[inputId] = { feed: ref.feed }
+  else if (ref?.fotoId) next[inputId] = { fotoId: ref.fotoId }
   else if (ref?.anhangId) next[inputId] = { anhangId: ref.anhangId }
   else delete next[inputId]
   const out: SwitchingState = { ...s, inputSources: next }

@@ -7,6 +7,7 @@ import { resolveDeviceType } from '../deviceTypeRegistry'
 import { buildInnerMatrix, type InnerMatrix } from './internalMatrix'
 import { EASE_DIRECTIONS, EASE_FAMILIES, type EaseDirection, type EaseFamily } from './easing'
 import { PLAN_OWNER } from './types'
+import { FEED_NAME } from './feeds'
 import { followMakesCycle } from './follow'
 import type {
   AtemProfileState,
@@ -15,6 +16,7 @@ import type {
   TieLineReservation,
   VirtualPort,
   BoxState,
+  InputSourceState,
   KeyerState,
   MediaSlotState,
   SwitchingBlockCountKey,
@@ -217,10 +219,11 @@ export const normaliseSwitching = (
   if (isObj(raw.inputSources)) {
     for (const [id, m] of Object.entries(raw.inputSources)) {
       if (!/^in:\d+$/.test(id) || !isObj(m)) continue
-      const ms: MediaSlotState = {}
+      const ms: InputSourceState = {}
       if (typeof m.fotoId === 'string' && m.fotoId) ms.fotoId = m.fotoId
       if (typeof m.anhangId === 'string' && m.anhangId) ms.anhangId = m.anhangId
-      if (ms.fotoId || ms.anhangId) inputSources[id] = ms
+      if (typeof m.feed === 'string' && FEED_NAME.test(m.feed)) ms.feed = m.feed
+      if (ms.fotoId || ms.anhangId || ms.feed) inputSources[id] = ms
     }
   }
   if (Object.keys(inputSources).length) s.inputSources = inputSources
