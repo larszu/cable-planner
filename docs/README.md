@@ -76,6 +76,9 @@ unter `docs/` muss von einer Einstiegsseite aus über Links erreichbar sein.
   — ein Funktionsmodell für alle Mischer und Kreuzschienen (Ebenen, Breakaway,
   M/E, Keyer, SuperSource, Mediaplayer), Innenansicht am Gerät, Simulation mit
   Ergebnisbild, Setup-Dateien zum Aufspielen, Emulator-Server und NMOS IS-04/05/08/12.
+- [`konzept-gebaeudeplanung.md`](konzept-gebaeudeplanung.md) — was aus BIM
+  (IFC, PDF-Pläne, BCF, AR) für AV-Planung zählt und in welcher Reihenfolge:
+  Plan je Etage im 3D, IFC-Etagen und -Räume, Mängel am Ort.
 
 Diese Dokumente begründen, warum ein Bereich so gebaut ist, wie er gebaut ist.
 Der Status steht jeweils im Kopf des Dokuments — mehrere sind vollständig

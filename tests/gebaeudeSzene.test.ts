@@ -151,3 +151,38 @@ describe('Steigschacht', () => {
     expect(s.kabel[0].schachtId).toBe('schacht2')
   })
 })
+
+describe('gebaeudeSzene — Hallenplaene (#1352)', () => {
+  const plan = (x: number, y: number) =>
+    ({ src: 'data:image/png;base64,', naturalWidth: 800, naturalHeight: 600, x, y, width: 800, height: 600, deckkraft: 0.6 })
+  const floors = [{ name: 'EG', elevationM: 0 }, { name: '1.OG', elevationM: 4.5 }]
+  const opt = { metersPer100px: 2, geschosshoeheM: 4 }
+
+  it('legt den Plan einer Etage auf ihren Boden, an seine Canvas-Lage', () => {
+    // Schluessel klein geschrieben wie in project.etagenGrundrisse.
+    const s = gebaeudeSzene({ equipment: [], cables: [], locations: [], floors, plaene: [{ etage: '1.og', g: plan(100, 50) }] }, opt)
+    expect(s.plaene).toEqual([{ etage: '1.og', src: 'data:image/png;base64,', x: 2, z: 1, y: 4.5, breite: 16, tiefe: 12, deckkraft: 0.6 }])
+  })
+
+  it('allgemeiner Plan und Plan einer unbekannten Etage liegen auf 0 m, statt zu verschwinden', () => {
+    const s = gebaeudeSzene(
+      { equipment: [], cables: [], locations: [], floors, plaene: [{ etage: null, g: plan(0, 0) }, { etage: 'dach', g: plan(0, 0) }] },
+      opt,
+    )
+    expect(s.plaene.map((p) => p.y)).toEqual([0, 0])
+  })
+
+  it('eine ausgeblendete Etage nimmt ihren Plan mit, der allgemeine bleibt', () => {
+    const s = gebaeudeSzene(
+      { equipment: [], cables: [], locations: [], floors, plaene: [{ etage: null, g: plan(0, 0) }, { etage: '1.og', g: plan(0, 0) }] },
+      { ...opt, verborgeneEtagen: new Set(['1.og']) },
+    )
+    expect(s.plaene.map((p) => p.etage)).toEqual([null])
+  })
+
+  it('ein Plan allein reicht fuer eine Kamera-Ausdehnung', () => {
+    const s = gebaeudeSzene({ equipment: [], cables: [], locations: [], floors, plaene: [{ etage: 'eg', g: plan(0, 0) }] }, opt)
+    expect(s.mitte).toEqual({ x: 8, y: 0, z: 6 })
+    expect(s.groesse).toBe(16)
+  })
+})
