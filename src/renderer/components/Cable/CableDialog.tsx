@@ -31,6 +31,7 @@ import { CUSTOM_CABLE_SPEC_ID, makeCustomCableSpec } from './customCableSpec'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { cableChoiceKey, defaultCableSpecId, rankCablesForPorts, rememberedLength } from '../../lib/lastCableChoice'
 import { endenAusKabeltyp } from '../../lib/kabelEnden'
+import { BodyPortal } from '../shared/BodyPortal'
 
 export interface CableDialogProps {
   fromPort?: Port
@@ -313,6 +314,7 @@ export const CableDialog = ({ fromPort, toPort, fromDev, toDev, richtungsHinweis
   })
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
@@ -321,7 +323,7 @@ export const CableDialog = ({ fromPort, toPort, fromDev, toDev, richtungsHinweis
         ref={panelRef}
         aria-labelledby={titleId}
         {...dialogProps}
-        className="w-full max-w-lg border border-cp-border bg-cp-surface-1 p-4 text-cp-text outline-none"
+        className="max-h-full w-full max-w-lg overflow-y-auto border border-cp-border bg-cp-surface-1 p-4 text-cp-text outline-none"
       >
         <h3 id={titleId} className="mb-2 text-cp-2xl font-semibold">{t('cable.dialog.title', 'New cable')}</h3>
 
@@ -615,7 +617,7 @@ export const CableDialog = ({ fromPort, toPort, fromDev, toDev, richtungsHinweis
           )}
         </div>
 
-        <div className="mt-3 flex justify-end gap-2 text-cp-base">
+        <div className="sticky -bottom-4 -mx-4 mt-3 flex justify-end gap-2 bg-cp-surface-1 px-4 py-3 text-cp-base">
           <button
             type="button"
             onClick={onCancel}
@@ -633,5 +635,6 @@ export const CableDialog = ({ fromPort, toPort, fromDev, toDev, richtungsHinweis
         </div>
       </div>
     </div>
+    </BodyPortal>
   )
 }

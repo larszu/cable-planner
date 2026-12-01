@@ -35,6 +35,7 @@ import { CableEdge } from '../Canvas/CableEdge'
 import { PanelHint } from '../shared/PanelHint'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 const nodeTypes = { equipment: EquipmentNode }
 const edgeTypes = { cable: CableEdge }
@@ -233,6 +234,7 @@ export const RackEditorDialog = () => {
   if (!slot.open || !slot.rackInstanceId) return null
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
@@ -279,5 +281,6 @@ export const RackEditorDialog = () => {
         </footer>
       </div>
     </div>
+    </BodyPortal>
   )
 }

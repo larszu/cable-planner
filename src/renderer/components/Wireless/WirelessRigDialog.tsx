@@ -22,6 +22,7 @@ import { PanelHint } from '../shared/PanelHint'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { Icon } from '../shared/Icon'
+import { BodyPortal } from '../shared/BodyPortal'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Funkstrecken / Gesang — Kanalplan: je Kanal Body + kompatible Kapsel/Headset +
@@ -141,6 +142,7 @@ export const WirelessRigDialog = () => {
   }
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-[200] flex items-center justify-center cp-scrim p-4"
@@ -437,5 +439,6 @@ export const WirelessRigDialog = () => {
         </div>
       </div>
     </div>
+    </BodyPortal>
   )
 }

@@ -42,6 +42,7 @@ import type { GraphmlDocument } from '../../lib/graphml/types'
 import { GraphmlViewer } from './GraphmlViewer'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 type Stage =
   | { kind: 'empty' }
@@ -689,6 +690,7 @@ export const GraphmlImportDialog = ({ open, onClose }: GraphmlImportDialogProps)
   }
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
@@ -716,5 +718,6 @@ export const GraphmlImportDialog = ({ open, onClose }: GraphmlImportDialogProps)
         {stage.kind === 'preview' && renderPreview(stage)}
       </div>
     </div>
+    </BodyPortal>
   )
 }

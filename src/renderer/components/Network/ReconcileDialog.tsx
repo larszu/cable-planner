@@ -28,6 +28,7 @@ import {
 import { PanelHint } from '../shared/PanelHint'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Plan gegen Vorgefundenes (Bedarf 21).
@@ -167,6 +168,7 @@ export const ReconcileDialog = () => {
     v === 'match' ? 'text-cp-text-muted' : v === 'renamed' ? 'text-cp-text-secondary' : 'text-amber-300/90'
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
@@ -305,5 +307,6 @@ export const ReconcileDialog = () => {
         </div>
       </div>
     </div>
+    </BodyPortal>
   )
 }

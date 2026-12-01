@@ -45,6 +45,7 @@ import type {
 import { PanelHint } from '../shared/PanelHint'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 interface RentmanImportDialogProps {
   open: boolean
@@ -1053,6 +1054,7 @@ export const RentmanImportDialog = ({ open, onClose }: RentmanImportDialogProps)
   const activeMergeItem = mergeQueue[mergeIndex] ?? null
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       ref={panelRef}
@@ -1062,7 +1064,7 @@ export const RentmanImportDialog = ({ open, onClose }: RentmanImportDialogProps)
     >
       {/* ── Confirmation: switch linked Rentman project ── */}
       {pendingProjectSwitch && (
-        <div className="w-full max-w-md border border-amber-600 bg-cp-surface-1 p-5 text-cp-text">
+        <div className="max-h-full w-full max-w-md overflow-y-auto border border-amber-600 bg-cp-surface-1 p-5 text-cp-text">
           <h3 className="mb-2 text-cp-xl font-semibold text-amber-400">{t('rentman.import.switch.title', 'Switch Rentman project?')}</h3>
           <p className="mb-1 text-cp-base text-cp-text-secondary">
             {t('rentman.import.switch.alreadyLinkedPre', 'This project is already linked to the Rentman project')}
@@ -1943,5 +1945,6 @@ export const RentmanImportDialog = ({ open, onClose }: RentmanImportDialogProps)
         </>
       )}
     </div>
+    </BodyPortal>
   )
 }

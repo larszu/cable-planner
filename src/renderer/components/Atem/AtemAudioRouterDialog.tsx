@@ -34,6 +34,7 @@ import { Icon } from '../shared/Icon'
 import { getEquipmentById } from '../../lib/equipmentSelectors'
 import { toolsForDevice } from '../../lib/deviceTools'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 /**
  * Issue #45 — ATEM Audio editor.
@@ -437,6 +438,7 @@ export const AtemAudioRouterDialog = () => {
   }
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
@@ -693,6 +695,7 @@ export const AtemAudioRouterDialog = () => {
         </footer>
       </div>
     </div>
+    </BodyPortal>
   )
 }
 

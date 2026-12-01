@@ -26,6 +26,7 @@ import { sanitizeForPdf } from '../../lib/sanitizeForPdf'
 import type { DrumKitPlan, DrumMicPlacement, DrumTechnique, DrumZone } from '../../types/drumKit'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // #Drum-Mikrofonierung — visuelles Schlagzeug (SVG-Draufsicht), Mic-Platzierung,
@@ -246,6 +247,7 @@ export const DrumMicingDialog = () => {
   }
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-[200] flex items-center justify-center cp-scrim p-4"
@@ -603,5 +605,6 @@ export const DrumMicingDialog = () => {
         </div>
       </div>
     </div>
+    </BodyPortal>
   )
 }

@@ -15,6 +15,7 @@ import {
 import { useTranslation } from '../../lib/i18n'
 import { satzText } from '../../lib/satz'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 /**
  * „Diesen Weg schalten" — der Eingriff am Gerät (B-42 Ink. 3 / S-2).
@@ -126,6 +127,7 @@ export function HubSwitchDialog({ onClose }: { onClose: () => void }) {
   const backdrop = useBackdropClose(onClose)
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
@@ -307,5 +309,6 @@ export function HubSwitchDialog({ onClose }: { onClose: () => void }) {
         </div>
       </div>
     </div>
+    </BodyPortal>
   )
 }
