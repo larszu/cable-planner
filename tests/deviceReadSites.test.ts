@@ -140,6 +140,9 @@ const SONSTIGE_DOMAENEN = [
   // Geraet, und eine abgelegte Konfig-Sicherung wird nie ausgelesen oder
   // zurueckgespielt (`tests/anhaenge.test.ts`: kein Kanal liest oder oeffnet).
   'attachment',
+  // #1357 — das verknuepfte IFC-Modell: liest eine .ifc-Datei vom Datentraeger
+  // fuer die Huelle im Gebaeude 3D. Spricht mit keinem Geraet.
+  'ifcModel',
   'signaling',
   // E-23 — der eingehende OSC-Hoerer. Ausdruecklich KEIN Geraete-Weg, und
   // das ist die ganze Entscheidung hinter E-23: was aus einer Nachricht
