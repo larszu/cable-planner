@@ -253,6 +253,8 @@ export const GroessenGriffe = (props: Props) => {
               <span
                 aria-hidden="true"
                 style={{
+                  display: 'block',
+                  flex: 'none',
                   width: eckeSichtbar,
                   height: eckeSichtbar,
                   background: farbe,
