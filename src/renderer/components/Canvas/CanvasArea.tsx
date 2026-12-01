@@ -37,13 +37,13 @@ import { inZeichenrichtung } from '../../lib/connectionDirection'
 import { griffAusdehnung } from '../../lib/griffFlaeche'
 import { useRaster } from '../../lib/aktuellesRaster'
 import { planAblage, ziehtDateien } from '../../avplan/floorplan/planDatei'
-import { PLAN_PDF, planFehlerText, ungeeignetCode, ursprungUm } from '../../lib/grundriss/planUebernahme'
+import { inRahmenEingepasst, PLAN_ACCEPT, PLAN_PDF, planFehlerText, ungeeignetCode, ursprungUm } from '../../lib/grundriss/planUebernahme'
 import { planUebernehmen } from '../Grundriss/planUebernehmen'
 import { useUiStore } from '../../store/uiStore'
 import { imFaecher, strangPlatzVon } from '../../lib/kabelStraenge'
 import { useModule, useSettingsStore } from '../../store/settingsStore'
 import { hatInnenansicht } from '../../lib/switching/entry'
-import { alleGrundrisse, etageAusKnotenId, grundrissKnotenId, grundrissVon } from '../../lib/grundriss/etagenPlaene'
+import { alleGrundrisse, etageAusKnotenId, grundrissKnotenId, grundrissVon, rahmenAm } from '../../lib/grundriss/etagenPlaene'
 import { netKeyOf } from '../../lib/offPageNet'
 import {
   MIME_ANNOTATION as ANNOTATION_DRAG_MIME,
@@ -546,10 +546,16 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
       draggable: !item.positionLocked && !lockEquipment && !projectIsLocked,
     }))
     // #984: ein Plan je Etage; eine ausgeblendete Etage nimmt ihren Plan mit.
-    const grundrissNodes: Node[] = alleGrundrisse(project)
+    // #1381: der Plan eines Rahmens haengt an dessen Etage.
+    const grundrissNodes: Node[] = alleGrundrisse({
+      grundriss: project.grundriss,
+      etagenGrundrisse: project.etagenGrundrisse,
+      rahmenGrundrisse: project.rahmenGrundrisse,
+      locations,
+    })
       .filter(({ etage }) => etage == null || vollansicht || !ausgeblendeteEtagen.includes(etage))
-      .map(({ etage, g }) => ({
-            id: grundrissKnotenId(etage),
+      .map(({ ort, g }) => ({
+            id: grundrissKnotenId(ort),
             type: 'grundriss',
             position: { x: g.x, y: g.y },
             data: g,
@@ -592,7 +598,7 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
         zIndex: 1001,
       }))
     return [...grundrissNodes, ...locationNodes, ...symbolNodes, ...equipmentNodes, ...fotoNodes, ...notizNodes]
-  }, [project.equipment, project.grundriss, project.etagenGrundrisse, ausgeblendeteEtagen, vollansicht, project.symbole, project.symbolDefs, project.fotos, project.notizen, locations, pdfExportThemeOverride, lockFrames, lockEquipment, projectIsLocked])
+  }, [project.equipment, project.grundriss, project.etagenGrundrisse, project.rahmenGrundrisse, ausgeblendeteEtagen, vollansicht, project.symbole, project.symbolDefs, project.fotos, project.notizen, locations, pdfExportThemeOverride, lockFrames, lockEquipment, projectIsLocked])
   const symbolIds = useMemo(() => new Set((project.symbole ?? []).map((s) => s.id)), [project.symbole])
   const updateGrundriss = useProjectStore((state) => state.updateGrundriss)
   const updateSymbol = useProjectStore((state) => state.updateSymbol)
@@ -1268,7 +1274,9 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
           const dx = posChange.position.x - drag.lastX
           const dy = posChange.position.y - drag.lastY
           if (dx || dy) {
-            const shifted = new Set(drag.containedEquipmentIds)
+            // #1381 — der Plan des Rahmens zieht sichtbar mit; gespeichert
+            // ist er relativ zum Rahmen und steht danach von selbst richtig.
+            const shifted = new Set([...drag.containedEquipmentIds, grundrissKnotenId({ rahmen: drag.locationId })])
             drag.lastX = posChange.position.x
             drag.lastY = posChange.position.y
             return next.map((n) =>
@@ -1907,6 +1915,34 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
   // app-internen Drags (Bibliothek, Presets, Annotationen) laufen unveraendert
   // durch die Handler darunter.
   const [planAblageAktiv, setPlanAblageAktiv] = useState(false)
+  const rahmenPlanInputRef = useRef<HTMLInputElement>(null)
+  const rahmenPlanZielRef = useRef<string | null>(null)
+  // #1381 — Plan in einen Rahmen: eingepasst, danach steht das Plan-Panel
+  // auf diesem Rahmen, damit die Kalibrierung gleich folgen kann.
+  const rahmenPlanEinfuegen = useCallback(
+    async (rahmenId: string, datei: File) => {
+      const store = projectStoreInstance.getState()
+      const rahmen = (store.project.locations ?? []).find((l) => l.id === rahmenId)
+      if (!rahmen) return
+      const ort = { rahmen: rahmenId }
+      const r = await planUebernehmen({
+        datei,
+        ursprung: () => ({ x: rahmen.x, y: rahmen.y }),
+        aktuell: grundrissVon(store.project, ort),
+        setze: (g) => projectStoreInstance.getState().setGrundriss(inRahmenEingepasst(g, rahmen), ort),
+        t,
+      })
+      if (r.status === 'fehler') {
+        void infoDialog(t('floorplan.drop.failedTitle', 'Floor plan not loaded'), { body: r.text, tone: 'warning' })
+        return
+      }
+      if (r.status !== 'ok') return
+      const ui = useGrundrissUi.getState()
+      ui.setPlanEtage(ort)
+      ui.setGrundrissPanel(true)
+    },
+    [projectStoreInstance, t],
+  )
   const planDateiAnnehmen = mode === 'main' && !projectIsLocked
   const planAblageAm = useCallback(
     (punkt: { x: number; y: number }) =>
@@ -1914,11 +1950,20 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
         pdf: PLAN_PDF,
         onAktiv: setPlanAblageAktiv,
         onDatei: (datei) => {
+          // #1381 — auf einen Rahmen abgelegt gehoert der Plan dem Rahmen
+          // und fuellt ihn; daneben gilt die Wahl im Plan-Panel.
+          const projekt = projectStoreInstance.getState().project
+          const rahmenId = rahmenAm(projekt, punkt)
+          if (rahmenId) {
+            void rahmenPlanEinfuegen(rahmenId, datei)
+            return
+          }
+          const ort = useGrundrissUi.getState().planEtage
           void planUebernehmen({
             datei,
             ursprung: (plan) => ursprungUm(punkt, plan),
-            aktuell: grundrissVon(projectStoreInstance.getState().project, useGrundrissUi.getState().planEtage),
-            setze: (g) => projectStoreInstance.getState().setGrundriss(g, useGrundrissUi.getState().planEtage),
+            aktuell: grundrissVon(projekt, ort),
+            setze: (g) => projectStoreInstance.getState().setGrundriss(g, ort),
             t,
           }).then((r) => {
             if (r.status === 'fehler') void infoDialog(t('floorplan.drop.failedTitle', 'Floor plan not loaded'), { body: r.text, tone: 'warning' })
@@ -1930,7 +1975,7 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
             tone: 'warning',
           }),
       }),
-    [projectStoreInstance, t],
+    [projectStoreInstance, rahmenPlanEinfuegen, t],
   )
 
   const onDragOver = useCallback((event: React.DragEvent) => {
@@ -2234,6 +2279,20 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
         lastMousePosRef.current = { x: event.clientX, y: event.clientY }
       }}
     >
+      <input
+        ref={rahmenPlanInputRef}
+        type="file"
+        accept={PLAN_ACCEPT}
+        hidden
+        data-testid="rahmen-plan-datei"
+        onChange={(e) => {
+          const datei = e.target.files?.[0]
+          const id = rahmenPlanZielRef.current
+          e.target.value = ''
+          rahmenPlanZielRef.current = null
+          if (datei && id) void rahmenPlanEinfuegen(id, datei)
+        }}
+      />
       {/* #1356 — wartet auf die Stelle einer Notiz. Esc bricht ab. */}
       {notizPunktFuer && (
         <div className="absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-cp-card bg-cp-surface-raised px-3 py-2 text-cp-sm text-cp-text shadow-cp-2">
@@ -2259,6 +2318,11 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
             {project.grundriss
               ? t('floorplan.drop.replaceHere', 'Drop the image to replace the floor plan')
               : t('floorplan.drop.here', 'Drop the image to use it as floor plan')}
+            {locations.length > 0 && (
+              <span className="block text-cp-text-muted">
+                {t('floorplan.drop.frameHint', 'Dropped onto a frame, it becomes the plan of that room.')}
+              </span>
+            )}
           </span>
         </div>
       )}
@@ -3086,6 +3150,49 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
                   <path d="M3 11V3a1 1 0 0 1 1-1h7" />
                 </svg>
                 <span>{t('canvas.nodeMenu.duplicateFrame', 'Duplicate frame with contents')}</span>
+              </button>
+            )}
+            {/* #1381 — Plan je Rahmen: einfuegen, oder den vorhandenen im
+                Plan-Panel bearbeiten (Kalibrierung, Ersetzen, Entfernen). */}
+            {isLocation && mode === 'main' && !projectIsLocked && (
+              <button
+                type="button"
+                data-testid="rahmen-plan"
+                onClick={() => {
+                  const id = nodeContextMenu.nodeId
+                  setNodeContextMenu(null)
+                  if (project.rahmenGrundrisse?.[id]) {
+                    const ui = useGrundrissUi.getState()
+                    ui.setPlanEtage({ rahmen: id })
+                    ui.setGrundrissPanel(true)
+                    return
+                  }
+                  rahmenPlanZielRef.current = id
+                  rahmenPlanInputRef.current?.click()
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  width: '100%',
+                  padding: '6px 10px',
+                  background: 'transparent',
+                  color: 'inherit',
+                  border: 'none',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = '#334155')}
+                onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+              >
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M2 2h12v12H2zM2 7h6v7M8 2v3" />
+                </svg>
+                <span>
+                  {project.rahmenGrundrisse?.[nodeContextMenu.nodeId]
+                    ? t('canvas.nodeMenu.framePlanEdit', 'Edit floor plan of this frame…')
+                    : t('canvas.nodeMenu.framePlanInsert', 'Insert floor plan (image or PDF)…')}
+                </span>
               </button>
             )}
             {/* #1188 — Kennungen nach Gattung und Raum (CAM 101 …). Am

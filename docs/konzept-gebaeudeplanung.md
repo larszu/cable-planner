@@ -13,7 +13,7 @@ diesen drei Fragen dient.
 |---|---|
 | Räume = Rahmen auf dem Canvas, mit Etage, Raumnummer, Adresse | `types/location.ts` (`LocationFrame`, `Floor`) |
 | Etagenliste mit Höhe, Steigschacht als Rahmen | `lib/etagen.ts`, `LocationFrame.steigschacht` |
-| Hallenplan je Etage, Bild oder PDF (Seite wählbar), kalibriert | `lib/grundriss/*`, `Grundriss/GrundrissPanel.tsx` (#984) |
+| Hallenplan je Etage und je Rahmen, Bild oder PDF (Seite wählbar), kalibriert | `lib/grundriss/*`, `Grundriss/GrundrissPanel.tsx` (#984, #1381) |
 | Gebäude 3D: Räume, Geräte, Kabel als Schlauch, Kabelweg mit Stützpunkten | `Rack/Gebaeude3DDialog.tsx`, `lib/gebaeudeSzene.ts` (#916, #1190) |
 | Fotos mit Ort auf dem Plan | `project.fotos` (Fotomarke) |
 
@@ -26,9 +26,22 @@ wird, landet auf dem Canvas. Daran ändert dieses Konzept nichts.
    unter den Räumen seiner Etage, genau an seiner Canvas-Lage. Ist er
    kalibriert, stimmt der Massstab, weil die Kalibrierung `metersPer100px`
    setzt. Kein neues Datenfeld; ein Schalter *Pläne* blendet sie aus.
-   Ein eigener Plan je Raum ist nicht nötig: der Etagenplan liegt unter
-   jedem Raum, und ein Detailplan ist ein zugeschnittener Etagenplan
-   (Zuschnitt gibt es schon).
+   **Plan je Rahmen** *(gebaut, #1381)*. Zuerst bewusst weggelassen (der
+   Etagenplan liegt ja unter jedem Raum), auf Wunsch doch: oft gibt es für
+   einen Raum einen eigenen Detailplan (Regie, Bühne, Technikraum) in
+   anderem Massstab und keinen Etagenplan dazu. Bild oder PDF auf den
+   Rahmen ziehen oder Rechtsklick → *Plan einfügen*; er wird in den Rahmen
+   eingepasst, das Plan-Panel steht danach auf diesem Rahmen. Zwei Punkte
+   kalibrieren ihn auf den Canvas-Massstab (`metersPer100px`), damit der
+   Raum in echter Grösse liegt; der allgemeine Massstab bleibt unberührt.
+   Gespeichert in `project.rahmenGrundrisse[rahmenId]`, **relativ** zur
+   linken oberen Ecke des Rahmens: jeder Weg, der einen Rahmen verschiebt
+   (Ziehen, Inspektor, MCP, Kollaboration, IFC-Neuimport), nimmt den Plan
+   mit, ohne davon zu wissen. Nicht am Rahmen selbst, weil die
+   Live-Kollaboration Rahmen abgleicht und ein Bild als data:-URL dort
+   nichts verloren hat. Im 3D liegt er auf der Etage des Rahmens knapp über
+   dem Etagenplan; ein verborgener Raum nimmt ihn mit. Wird der Rahmen
+   gelöscht, geht der Plan mit.
 2. **IFC-Import: Etagen und Räume** *(gebaut, Datei → IFC-Gebäude importieren)*. Aus dem Architektenmodell
    kommen `IfcBuildingStorey` (Name, Höhe) als Etagen und `IfcSpace` (Name,
    Nummer, Grundfläche) als Rahmen auf ihrer Etage. Danach ist es ein

@@ -3,7 +3,7 @@ import type { Grundriss, PlanKalibrierung } from '../../types/grundriss'
 import type { PlatziertesSymbol, SymbolDef } from '../../types/symbol'
 import { kalibrierungMitfuehren, meterJePixel } from '../../lib/grundriss/massstab'
 import { DEFAULT_LENGTH_ESTIMATION } from '../../lib/cableLengthEstimate'
-import { grundrissVon, mitGrundriss } from '../../lib/grundriss/etagenPlaene'
+import { grundrissVon, istRahmenOrt, mitGrundriss } from '../../lib/grundriss/etagenPlaene'
 import { isProjectLocked, touchProject } from '../projectStoreHelpers'
 import type { ProjectState } from '../projectStore'
 
@@ -47,6 +47,19 @@ export const createGrundrissSlice: StateCreator<ProjectState, [], [], GrundrissS
     set((state) => {
       const g = grundrissVon(state.project, etage)
       if (!g || isProjectLocked(state)) return state
+      // #1381 — Ein Rahmenplan ist ein Detailplan in eigenem Massstab. Die
+      // Kalibrierung bringt ihn auf den Massstab des Canvas, damit er im Raum
+      // und in Gebaeude 3D in echter Groesse liegt — sonst haette sie keine
+      // Wirkung. Geht nur mit einem Massstab (zwei Punkte); vier Ecken
+      // bleiben wie beim Etagenplan nur vermerkt.
+      if (istRahmenOrt(etage)) {
+        const ist = meterJePixel(k)
+        const soll = (state.project.metadata.lengthEstimation ?? DEFAULT_LENGTH_ESTIMATION).metersPer100px / 100
+        const f = ist != null && soll > 0 ? ist / soll : 1
+        const neu = { ...g, width: g.width * f, height: g.height * f }
+        const plan: Grundriss = { ...neu, kalibrierung: kalibrierungMitfuehren(k, g, neu), gesperrt: true }
+        return { project: touchProject(mitGrundriss(state.project, etage, plan)) }
+      }
       const mJePx = etage == null ? meterJePixel(k) : null
       const metadata =
         mJePx == null

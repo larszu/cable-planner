@@ -1,4 +1,5 @@
 import type { StateCreator } from 'zustand'
+import { ohneVerwaisteRahmenplaene } from '../../lib/grundriss/etagenPlaene'
 import { v4 as uuidv4 } from 'uuid'
 import type { LocationFrame } from '../../types/location'
 import { aktuellesRaster } from '../../lib/aktuellesRaster'
@@ -133,10 +134,12 @@ export const createLocationSlice: StateCreator<ProjectState, [], [], LocationSli
     set((state) => {
       if (isProjectLocked(state)) return state
       return {
-        project: touchProject({
-          ...state.project,
-          locations: (state.project.locations ?? []).filter((l) => l.id !== id),
-        }),
+        project: touchProject(
+          ohneVerwaisteRahmenplaene({
+            ...state.project,
+            locations: (state.project.locations ?? []).filter((l) => l.id !== id),
+          }),
+        ),
         selectedLocationId:
           state.selectedLocationId === id ? undefined : state.selectedLocationId,
       }
@@ -161,15 +164,17 @@ export const createLocationSlice: StateCreator<ProjectState, [], [], LocationSli
           .map((e) => e.id),
       )
       return {
-        project: touchProject({
-          ...state.project,
-          locations: (state.project.locations ?? []).filter((l) => l.id !== id),
-          equipment: state.project.equipment.filter((e) => !containedIds.has(e.id)),
-          cables: state.project.cables.filter(
-            (c) =>
-              !containedIds.has(c.fromEquipmentId) && !containedIds.has(c.toEquipmentId),
-          ),
-        }),
+        project: touchProject(
+          ohneVerwaisteRahmenplaene({
+            ...state.project,
+            locations: (state.project.locations ?? []).filter((l) => l.id !== id),
+            equipment: state.project.equipment.filter((e) => !containedIds.has(e.id)),
+            cables: state.project.cables.filter(
+              (c) =>
+                !containedIds.has(c.fromEquipmentId) && !containedIds.has(c.toEquipmentId),
+            ),
+          }),
+        ),
         selectedLocationId:
           state.selectedLocationId === id ? undefined : state.selectedLocationId,
       }

@@ -70,3 +70,22 @@ export const planFehlerText = (code: PlanDateiFehlerCode, t: Uebersetzer): strin
       return t('floorplan.loadFailed', 'The file could not be read as an image.')
   }
 }
+
+/** #1381 — Plan in einen Rahmen eingepasst: ganz sichtbar, Seitenverhaeltnis
+ *  bleibt, mittig. Den echten Massstab bringt erst die Kalibrierung. */
+export const inRahmenEingepasst = (
+  g: Grundriss,
+  rahmen: { x: number; y: number; width: number; height: number },
+): Grundriss => {
+  if (!(g.width > 0 && g.height > 0 && rahmen.width > 0 && rahmen.height > 0)) return g
+  const f = Math.min(rahmen.width / g.width, rahmen.height / g.height)
+  const width = Math.round(g.width * f)
+  const height = Math.round(g.height * f)
+  return {
+    ...g,
+    width,
+    height,
+    x: Math.round(rahmen.x + (rahmen.width - width) / 2),
+    y: Math.round(rahmen.y + (rahmen.height - height) / 2),
+  }
+}

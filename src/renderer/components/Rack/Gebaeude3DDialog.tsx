@@ -172,8 +172,8 @@ const PlanFlaeche = ({ plan }: { plan: SzenePlan }) => {
   }, [plan.src])
   if (!textur) return null
   // Der allgemeine Plan liegt knapp unter einem Etagenplan auf derselben
-  // Hoehe, sonst flimmern beide ineinander.
-  const y = plan.y + (plan.etage == null ? 0.001 : 0.004)
+  // Hoehe, der Plan eines Raums knapp darueber — sonst flimmern sie ineinander.
+  const y = plan.y + (plan.rahmen ? 0.007 : plan.etage == null ? 0.001 : 0.004)
   return (
     <mesh position={[plan.x + plan.breite / 2, y, plan.z + plan.tiefe / 2]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
       <planeGeometry args={[plan.breite, plan.tiefe]} />
@@ -412,7 +412,7 @@ const Szene = ({
               />
             </group>
           ))}
-      {plaeneZeigen && szene.plaene.map((p) => <PlanFlaeche key={p.etage ?? ''} plan={p} />)}
+      {plaeneZeigen && szene.plaene.map((p) => <PlanFlaeche key={p.rahmen ? 'r:' + p.rahmen : (p.etage ?? '')} plan={p} />)}
       {szene.raeume.map((r) => (
         <group key={r.id} position={[r.x + r.breite / 2, r.y + r.hoehe / 2, r.z + r.tiefe / 2]}>
           <RaumHuelle
@@ -582,6 +582,7 @@ export const Gebaeude3DDialog = () => {
   const floors = useProjectStore((s) => s.project.floors ?? EMPTY_FLOORS)
   const grundriss = useProjectStore((s) => s.project.grundriss)
   const etagenGrundrisse = useProjectStore((s) => s.project.etagenGrundrisse)
+  const rahmenGrundrisse = useProjectStore((s) => s.project.rahmenGrundrisse)
   const updateEquipment = useProjectStore((s) => s.updateEquipment)
   const updateCable = useProjectStore((s) => s.updateCable)
   const customSpecs = useUiStore((s) => s.customCableSpecs)
@@ -655,7 +656,7 @@ export const Gebaeude3DDialog = () => {
   const szene = useMemo(() => {
     const sicht = ansicht(equipment, cables, locations, { ausgeblendeteRaeume, ausgeblendeteEtagen, signalweg: null })
     return gebaeudeSzene(
-      { equipment, cables, locations, floors, plaene: alleGrundrisse({ grundriss, etagenGrundrisse }), ...(notizen ? { notizen } : {}) },
+      { equipment, cables, locations, floors, plaene: alleGrundrisse({ grundriss, etagenGrundrisse, rahmenGrundrisse, locations }), ...(notizen ? { notizen } : {}) },
       {
         metersPer100px,
         geschosshoeheM,
@@ -665,7 +666,7 @@ export const Gebaeude3DDialog = () => {
         kabelSichtbar: (c) => isCableVisibleByLayer(c, layerVisibility),
       },
     )
-  }, [equipment, cables, locations, floors, grundriss, etagenGrundrisse, notizen, metersPer100px, geschosshoeheM, ausgeblendeteRaeume, ausgeblendeteEtagen, layerVisibility])
+  }, [equipment, cables, locations, floors, grundriss, etagenGrundrisse, rahmenGrundrisse, notizen, metersPer100px, geschosshoeheM, ausgeblendeteRaeume, ausgeblendeteEtagen, layerVisibility])
 
   // #1190 — Durchmesser aus dem Katalog (#1178): eigener Wert des Kabels vor
   // dem des Kabeltyps; fehlt beides, ein Standard — gezeichnet wird trotzdem.

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useProjectStore } from '../../store/projectStore'
 import { useGrundrissUi } from '../../store/grundrissUiStore'
 import { getViewportCenter } from '../../lib/canvasViewport'
@@ -9,13 +9,18 @@ import { grundrissAusVenue, venueAusGrundriss } from '../../lib/grundriss/venueA
 import { format, useTranslation } from '../../lib/i18n'
 import { PanelHint } from '../shared/PanelHint'
 import { planAblage } from '../../avplan/floorplan/planDatei'
-import { PLAN_ACCEPT, PLAN_PDF, planFehlerText, ungeeignetCode } from '../../lib/grundriss/planUebernahme'
+import { inRahmenEingepasst, PLAN_ACCEPT, PLAN_PDF, planFehlerText, ungeeignetCode } from '../../lib/grundriss/planUebernahme'
 import { planUebernehmen } from './planUebernehmen'
 import { GrundrissZuschnitt } from './GrundrissZuschnitt'
-import { grundrissVon } from '../../lib/grundriss/etagenPlaene'
-import type { Floor } from '../../types/location'
+import { grundrissVon, istRahmenOrt, type PlanOrt } from '../../lib/grundriss/etagenPlaene'
+import type { Floor, LocationFrame } from '../../types/location'
 
 const KEINE_ETAGEN: Floor[] = []
+const KEINE_RAHMEN: LocationFrame[] = []
+
+// Auswahlwert im Plan-Ziel: '' allgemein, 'e:' Etage, 'r:' Rahmen (#1381).
+const ortWert = (o: PlanOrt): string => (o == null ? '' : istRahmenOrt(o) ? 'r:' + o.rahmen : 'e:' + o)
+const ortAus = (v: string): PlanOrt => (v.startsWith('r:') ? { rahmen: v.slice(2) } : v.startsWith('e:') ? v.slice(2) : null)
 
 const Zahl = ({ wert, setze, einheit }: { wert: number; setze: (n: number) => void; einheit: string }) => (
   <label className="inline-flex items-center gap-1">
@@ -39,7 +44,19 @@ export const GrundrissPanel = () => {
   const etage = useGrundrissUi((s) => s.planEtage)
   const setEtage = useGrundrissUi((s) => s.setPlanEtage)
   const floors = useProjectStore((s) => s.project.floors ?? KEINE_ETAGEN)
-  const g = useProjectStore((s) => grundrissVon(s.project, etage))
+  const locations = useProjectStore((s) => s.project.locations ?? KEINE_RAHMEN)
+  const raeume = locations.filter((l) => !l.steigschacht)
+  const rahmen = istRahmenOrt(etage) ? locations.find((l) => l.id === etage.rahmen) : undefined
+  // Die Teile einzeln waehlen: ein Rahmenplan wird beim Lesen in Canvas-
+  // Koordinaten umgerechnet, ist also jedes Mal ein neues Objekt — als
+  // Selektor-Ergebnis liesse er den Store endlos neu rendern.
+  const grundriss = useProjectStore((s) => s.project.grundriss)
+  const etagenGrundrisse = useProjectStore((s) => s.project.etagenGrundrisse)
+  const rahmenGrundrisse = useProjectStore((s) => s.project.rahmenGrundrisse)
+  const g = useMemo(
+    () => grundrissVon({ grundriss, etagenGrundrisse, rahmenGrundrisse, locations }, etage),
+    [grundriss, etagenGrundrisse, rahmenGrundrisse, locations, etage],
+  )
   const projektName = useProjectStore((s) => s.project.metadata.name)
   const setGrundrissIn = useProjectStore((s) => s.setGrundriss)
   const updateGrundrissIn = useProjectStore((s) => s.updateGrundriss)
@@ -72,7 +89,14 @@ export const GrundrissPanel = () => {
       // Seitenwechsel: an derselben Stelle und mit derselben Deckkraft.
       ursprung: () => (seite !== undefined && aktuell ? { x: aktuell.x, y: aktuell.y } : ursprung()),
       aktuell,
-      setze: (neu) => setGrundriss(seite !== undefined && aktuell ? { ...neu, deckkraft: aktuell.deckkraft } : neu),
+      setze: (neu) =>
+        setGrundriss(
+          seite !== undefined && aktuell
+            ? { ...neu, deckkraft: aktuell.deckkraft }
+            : rahmen
+              ? inRahmenEingepasst(neu, rahmen)
+              : neu,
+        ),
       t,
       seite,
       ohneNachfrage: seite !== undefined,
@@ -153,13 +177,13 @@ export const GrundrissPanel = () => {
       <div className="flex-1 overflow-y-auto p-3 space-y-4">
         <input ref={bildInput} type="file" accept={PLAN_ACCEPT} hidden onChange={(e) => void bildGewaehlt(e.target.files?.[0])} />
         <input ref={venueInput} type="file" accept=".json,application/json" hidden onChange={(e) => void venueGewaehlt(e.target.files?.[0])} />
-        {floors.length > 0 && (
+        {(floors.length > 0 || raeume.length > 0) && (
           <label className="flex items-center gap-2">
-            <span className="w-24">{t('floorplan.floor', 'Floor')}</span>
+            <span className="w-24">{t('floorplan.target', 'Plan for')}</span>
             <select
-              value={etage ?? ''}
+              value={ortWert(etage)}
               onChange={(e) => {
-                setEtage(e.target.value || null)
+                setEtage(ortAus(e.target.value))
                 setPdf(null)
                 setZuschnitt(false)
                 setMeldung(null)
@@ -168,11 +192,24 @@ export const GrundrissPanel = () => {
               data-testid="grundriss-etage"
             >
               <option value="">{t('floorplan.floorAll', 'All floors')}</option>
-              {floors.map((f) => (
-                <option key={f.name} value={f.name}>
-                  {f.name}
-                </option>
-              ))}
+              {floors.length > 0 && (
+                <optgroup label={t('floorplan.floors', 'Floors')}>
+                  {floors.map((f) => (
+                    <option key={f.name} value={ortWert(f.name)}>
+                      {f.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {raeume.length > 0 && (
+                <optgroup label={t('floorplan.frames', 'Frames')}>
+                  {raeume.map((l) => (
+                    <option key={l.id} value={ortWert({ rahmen: l.id })}>
+                      {[l.roomNumber, l.name].filter(Boolean).join(' ')}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
             </select>
           </label>
         )}
@@ -240,7 +277,12 @@ export const GrundrissPanel = () => {
               <div className="text-cp-text-secondary">{status}</div>
               {etage != null && (
                 <p className="text-cp-text-muted">
-                  {t('floorplan.floorScaleNote', 'Cable lengths use the scale of the plan for all floors.')}
+                  {istRahmenOrt(etage)
+                    ? t(
+                        'floorplan.frameScaleNote',
+                        'Two points resize this plan to the scale of the canvas, so the room is shown at true size here and in Building 3D.',
+                      )
+                    : t('floorplan.floorScaleNote', 'Cable lengths use the scale of the plan for all floors.')}
                 </p>
               )}
               <div className="flex flex-wrap items-center gap-2">
