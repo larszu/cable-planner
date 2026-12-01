@@ -51,7 +51,8 @@ Sie ist der Kern, auch im Mischer. Heute kennen Bridge und cable-planner nur `Ma
 | **Take-Modus** | vormerken, dann gemeinsam schalten | Bridge `preset/take`, Videohub `takeMode` |
 | **Lock/Protect** | Ziel gesperrt (alle) oder geschützt (nur der Besitzer schaltet) | Videohub `VIDEO OUTPUT LOCKS`, LW3 `lockDestination` |
 | **Namen** | lang, kurz und UMD je Quelle und Ziel | TSL-UMD: drei Namen |
-| **Kandidatenliste** | welche Quellen ein Ziel überhaupt bekommen darf | Steuersysteme |
+| **Kandidatenliste** | welche Quellen ein Ziel überhaupt bekommen darf, zusätzlich je Bedienpult | Steuersysteme |
+| **Ziel folgt Ziel** | ein Ausgang übernimmt die Quelle eines anderen (Monitor neben PGM) | Steuersysteme |
 | **Audio-Shuffling** | Kanal n der Quelle auf Kanal m des Ziels | NMOS IS-08, ATEM `AtemAudioConfig.matrix` |
 
 Ein Videohub nutzt davon Ebene 1, Namen, Salvo, Lock und Take. Eine Ultrix oder ein NV9000 nutzt alles. **Das Profil schaltet frei, die Oberfläche zeigt nur, was das Gerät hat.**

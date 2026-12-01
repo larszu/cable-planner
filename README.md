@@ -128,7 +128,7 @@
   media pool, in the browser as well. The *Desk* view runs the switcher
   against a simulation (Cut, Auto, T-bar, mix/dip/wipe, keyers, DSK, aux,
   macros, SuperSource boxes) and draws the resulting PGM, aux or multiviewer
-  picture from test patterns and the loaded stills. On a router you get a matrix with locks, take and salvos. On an ATEM, the setup file from ATEM Software Control loads into the plan
+  picture from test patterns and the loaded stills. On a router you get a matrix with locks, take and salvos; an output can follow another one (a monitor next to programme), and candidate lists limit the sources per output and, under *Operate as*, per panel or operator. On an ATEM, the setup file from ATEM Software Control loads into the plan
   and saves back with only the known values changed; the rest of the file
   stays byte for byte. In the desktop app the inner view can be offered on the network
   as an ATEM (UDP 9910) or Videohub (TCP 9990) emulator, so ATEM Software
@@ -136,7 +136,7 @@
   counts and limits come from the datasheet, with the source linked.
 - **NMOS.** *File → Export NMOS* writes the plan as IS-04 resources (nodes,
   devices, flows, senders, receivers with stable UUIDs), the planned
-  connections and router salvos as IS-05 bulk requests, the ATEM audio matrix
+  connections and router salvos as IS-05 bulk requests (following outputs included; a source outside an output’s candidate list is reported instead of exported), the ATEM audio matrix
   and router audio levels as IS-08 channel maps, and every switcher and router
   as an MS-05-02 block tree. *File → Import NMOS registry* turns an IS-04
   registry response (JSON file, or the Query API in the desktop app) into an

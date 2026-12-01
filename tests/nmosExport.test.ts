@@ -226,6 +226,60 @@ describe('IS-05 Soll-Verbindungen und Salvos', () => {
   })
 })
 
+describe('IS-05: Ziel folgt Ziel und Kandidatenlisten (#1347)', () => {
+  const variant = (patch: (rt: EquipmentItem) => void) => {
+    const p = project()
+    patch(p.equipment.find((e) => e.id === 'rt')!)
+    return { p, out: buildNmosExport(p, AT) }
+  }
+  const ids = (out: ReturnType<typeof buildNmosExport>) => {
+    const devId = (d: string) => out.is04.devices.find((x) => x.label === d)!.id
+    const find = (list: Record<string, unknown>[], label: string, d: string) => list.find((x) => x.label === label && x.device_id === devId(d))!.id as string
+    return {
+      mon: find(out.is04.receivers, 'IP IN', 'Monitor'),
+      mon2: find(out.is04.receivers, 'IP IN', 'Monitor 2'),
+      cam1: find(out.is04.senders, 'Video', 'Camera 1'),
+      cam2: find(out.is04.senders, 'Video', 'Camera 2'),
+    }
+  }
+  const senderOf = (list: { id: unknown; params: unknown }[], rx: string) =>
+    (list.find((b) => b.id === rx)?.params as { sender_id?: string } | undefined)?.sender_id
+
+  it('der folgende Ausgang bekommt den Sender des fuehrenden, auch im Salvo', () => {
+    const { out } = variant((rt) => {
+      rt.switching = {
+        ...rt.switching,
+        follows: { 'rt-o2': 'rt-o1' },
+        salvos: [{ id: 's1', name: 'Cam 2', crosspoints: { video: { 'rt-o1': 'rt-i2' } } }],
+      }
+    })
+    const i = ids(out)
+    expect(senderOf(out.is05.bulkReceivers, i.mon2)).toBe(i.cam1)
+    expect(out.is05.open).toEqual([])
+    const salvo = out.is05.salvos[0].bulkReceivers
+    expect(senderOf(salvo, i.mon)).toBe(i.cam2)
+    expect(senderOf(salvo, i.mon2)).toBe(i.cam2)
+    is05('bulk-receiver-post-schema.json', salvo)
+  })
+
+  it('eine Quelle ausserhalb der Kandidatenliste wird nicht ausgegeben, sondern gemeldet', () => {
+    const { out } = variant((rt) => {
+      rt.switching = { ...rt.switching, candidates: { 'rt-o1': ['rt-i2'] } }
+    })
+    const i = ids(out)
+    expect(senderOf(out.is05.bulkReceivers, i.mon)).toBeUndefined()
+    expect(out.is05.open.map((o) => [o.label, o.reason])).toContainEqual(['Monitor · IP IN', 'not-candidate'])
+  })
+
+  it('die Liste eines Bedienpults begrenzt den Soll-Zustand nicht', () => {
+    const { out } = variant((rt) => {
+      rt.switching = { ...rt.switching, panels: [{ id: 'p1', name: 'Pult 1', candidates: { 'rt-o1': ['rt-i2'] } }] }
+    })
+    const i = ids(out)
+    expect(senderOf(out.is05.bulkReceivers, i.mon)).toBe(i.cam1)
+  })
+})
+
 describe('IS-08 Kanalzuordnung', () => {
   const out = buildNmosExport(project(), AT)
 

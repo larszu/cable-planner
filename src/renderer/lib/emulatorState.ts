@@ -17,6 +17,7 @@ import {
   routePatch,
   routerMatrixOf,
   routerPatch,
+  setCrosspoint,
   switchingProfileFor,
   VIDEO_LEVEL,
   MONITOR_PREFIX,
@@ -239,25 +240,31 @@ export const videohubEmuValues = (device: EquipmentItem): EmuValues => {
 
 /** Kreuzpunkte vom Pult in den Plan. Beschriftungen bleiben Sache des Plans. */
 export const videohubPatchFromEmu = (device: EquipmentItem, changed: EmuValues): Partial<EquipmentItem> => {
-  const m = routerMatrixOf(device)
-  const video = { ...(m.levels[VIDEO_LEVEL] ?? {}) }
-  const monitor = { ...(m.monitor ?? {}) }
+  // Ueber `setCrosspoint` wie die Matrix: Kandidatenlisten, Sperren und
+  // Folgeziele gelten auch fuer das Pult am Emulator. Abgelehnt heisst: der
+  // Kreuzpunkt bleibt, und der naechste Stand an das Pult zeigt den alten.
+  let m = routerMatrixOf(device)
+  const profile = switchingProfileFor(device)
   let touched = false
   for (const [k, val] of Object.entries(changed)) {
     const [kind, idx] = k.split('.')
     if ((kind !== 'route' && kind !== 'mon') || typeof val !== 'number') continue
     const inp = device.inputs[val]
     if (!inp) continue
+    let dest: string
     if (kind === 'mon') {
       if (Number(idx) >= monitorCount(device)) continue
-      monitor[`${MONITOR_PREFIX}${Number(idx) + 1}`] = inp.id
+      dest = `${MONITOR_PREFIX}${Number(idx) + 1}`
     } else {
       const out = device.outputs[Number(idx)]
       if (!out) continue
-      video[out.id] = inp.id
+      dest = out.id
     }
+    const r = setCrosspoint(m, profile, { dest, source: inp.id, level: VIDEO_LEVEL, by: EMULATOR_PANEL })
+    if (r.refused) continue
+    m = r.state
     touched = true
   }
   if (!touched) return {}
-  return routerPatch(device, { ...m, monitor, levels: { ...m.levels, [VIDEO_LEVEL]: video } })
+  return routerPatch(device, m)
 }

@@ -224,6 +224,19 @@ export interface VirtualPort {
   members: Record<string, string>
 }
 
+/**
+ * Ein Bedienpult bzw. Bediener an der Kreuzschiene. Seine Kandidatenlisten
+ * schraenken zusaetzlich zu denen des Ziels ein: wer als dieses Pult
+ * schaltet, bekommt nur Quellen, die BEIDE Listen erlauben. Die `id` ist
+ * zugleich der Besitzer (`by`) seiner Sperren.
+ */
+export interface ControlPanel {
+  id: string
+  name: string
+  /** `ziel -> zulaessige Quellen`; fehlt ein Ziel: keine Einschraenkung durch dieses Pult. */
+  candidates?: Record<string, string[]>
+}
+
 /** Reservierung einer Tie-Line (Ausgang einer Kreuzschiene, der eine andere speist). */
 export interface TieLineReservation {
   /** Wer die Leitung belegt (Pult, Bediener, `plan`). */
@@ -304,6 +317,14 @@ export interface SwitchingState {
   monitor?: Record<string, string>
   /** Kandidatenlisten: welche Quellen (Port- oder virtuelle IDs) ein Ziel bekommen darf. */
   candidates?: Record<string, string[]>
+  /** Bedienpulte mit eigenen Kandidatenlisten. */
+  panels?: ControlPanel[]
+  /**
+   * Ziel folgt Ziel: `folgendes Ziel -> fuehrendes Ziel` (Port-ID bzw. `mon:n`).
+   * Das folgende Ziel bekommt auf jeder Ebene die Quelle des fuehrenden,
+   * etwa ein Monitor neben dem Programm. Ketten sind erlaubt, Kreise nicht.
+   */
+  follows?: Record<string, string>
   virtualSources?: VirtualPort[]
   virtualDests?: VirtualPort[]
   /** Belegte Tie-Lines dieser Kreuzschiene, Ausgangs-Port-ID -> Reservierung. */

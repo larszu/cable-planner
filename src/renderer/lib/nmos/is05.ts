@@ -27,6 +27,18 @@
 // `activate_scheduled_absolute` mit seiner Zeit (IS-05, Behaviour:
 // „Scheduled activations“). Die Zeit kennt nur er.
 //
+// ZIEL FOLGT ZIEL (#1347). Ein folgender Ausgang traegt die Quelle seines
+// fuehrenden; im Plan steht sie schon aufgeloest (`routerMatrixOf`). Ein
+// Salvo, der den fuehrenden Ausgang schaltet, nimmt die Receiver hinter den
+// folgenden mit ins selbe Bulk-Paket — sie schalten ja gemeinsam um.
+//
+// KANDIDATEN (#1347). IS-05 kennt weder Kandidatenlisten noch Bediener: es
+// schaltet Receiver, gleich wer fragt. Der Export uebertraegt die Listen
+// deshalb nicht, sondern prueft gegen sie: ein Kreuzpunkt, dessen Quelle
+// nicht in der Liste des Ausgangs steht, wird nicht ausgegeben, sondern als
+// offen gemeldet (`not-candidate`). Die Listen der Bedienpulte gelten nur
+// fuer das Pult und begrenzen den Soll-Zustand nicht.
+//
 // MULTICAST. Hat der Multicast-Plan dem Sender Gruppen vergeben, gehen sie
 // als `transport_params` mit (ein Eintrag je Bein, ST 2022-7). Sonst fehlt
 // das Feld, und der Receiver nimmt die Gruppe aus dem SDP des Senders.
@@ -37,7 +49,8 @@ import type { CablePlannerProject } from '../../types/project'
 import type { EquipmentItem } from '../../types/equipment'
 import { deviceCrosspoints } from '../deviceCrosspoints'
 import { flowKey } from '../multicastPlan'
-import { levelFormat, levelIds, VIDEO_LEVEL } from '../switching/matrix'
+import { isCandidate, levelFormat, levelIds, routerMatrixOf, VIDEO_LEVEL } from '../switching/matrix'
+import { followRoot, resolveFollows } from '../switching/follow'
 import { switchingProfileFor } from '../switching/state'
 import type { MatrixLevelFormat } from '../switching/types'
 import { portDisplayLabel } from '../portLabel'
@@ -49,7 +62,7 @@ export interface Is05Open {
   receiverId: string
   /** „Monitor 1 · IP IN 1“. */
   label: string
-  reason: 'no-cable' | 'switch' | 'no-crosspoint' | 'no-sender'
+  reason: 'no-cable' | 'switch' | 'no-crosspoint' | 'no-sender' | 'not-candidate'
 }
 
 export interface Is05Salvo {
@@ -77,9 +90,17 @@ export const levelForFormat = (dev: EquipmentItem, fmt: MatrixLevelFormat): stri
   return levelIds(p).find((l) => levelFormat(p, l) === fmt) ?? VIDEO_LEVEL
 }
 
-/** Kreuzpunkte einer Ebene, `Ausgang -> Eingang`. Video liest dieselbe Tabelle wie der Signalweg. */
+/** Kreuzpunkte einer Ebene, `Ausgang -> Eingang`, Folgeziele aufgeloest. Video liest dieselbe Tabelle wie der Signalweg. */
 const levelCrosspoints = (dev: EquipmentItem, level: string): Crosspoints =>
-  level === VIDEO_LEVEL ? deviceCrosspoints(dev) : new Map(Object.entries(dev.switching?.levels?.[level] ?? {}))
+  level === VIDEO_LEVEL ? deviceCrosspoints(dev) : new Map(Object.entries(routerMatrixOf(dev).levels[level] ?? {}))
+
+/** Steht `input` in der Kandidatenliste von `output`, direkt oder als Mitglied einer virtuellen Quelle? */
+const allowed = (dev: EquipmentItem, level: string, output: string, input: string): boolean => {
+  const sw = dev.switching
+  if (!sw?.candidates?.[output]) return true
+  if (isCandidate(sw, output, input)) return true
+  return (sw.virtualSources ?? []).some((v) => v.members[level] === input && isCandidate(sw, output, input, v.id))
+}
 
 interface Graph {
   byId: ReadonlyMap<string, EquipmentItem>
@@ -127,6 +148,7 @@ const resolveSender = (
   const xp = override?.device === dev.id && override.level === level ? override.crosspoints : own
   const input = xp.get(from.port)
   if (!input) return { reason: own.size || override || dev.switching?.levels ? 'no-crosspoint' : 'switch' }
+  if (!allowed(dev, level, from.port, input)) return { reason: 'not-candidate' }
   return resolveSender(plan, g, dev.id, input, fmt, override, new Set([...seen, dev.id]))
 }
 
@@ -203,9 +225,17 @@ export const buildIs05 = (
       const entries: Json[] = []
       const done = new Set<string>()
       for (const [level, xp] of Object.entries(s.levels)) {
-        const merged = new Map(levelCrosspoints(dev, level))
-        for (const [o, i] of xp) merged.set(o, i)
-        for (const outId of xp.keys()) {
+        const table = Object.fromEntries(levelCrosspoints(dev, level))
+        for (const [o, i] of xp) table[o] = i
+        const follows = dev.switching?.follows
+        const merged: Crosspoints = new Map(
+          Object.entries(resolveFollows({ [level]: table }, undefined, follows, dev.switching?.locks).levels[level] ?? {}),
+        )
+        const followers = Object.keys(follows ?? {}).filter((d) => {
+          const root = followRoot(follows, d)
+          return root !== undefined && xp.has(root)
+        })
+        for (const outId of [...xp.keys(), ...followers]) {
           for (const r of receiversBehind(plan, g, dev.id, outId)) {
             // Nur Receiver, deren Signalart ueber diese Ebene laeuft.
             if (done.has(r.id) || levelForFormat(dev, formatOf(r)) !== level) continue

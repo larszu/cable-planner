@@ -5,6 +5,7 @@ export * from './profilesByType'
 export * from './internalMatrix'
 export * from './innerPath'
 export * from './matrix'
+export * from './follow'
 export * from './tieLines'
 export {
   switchingProfileFor,
