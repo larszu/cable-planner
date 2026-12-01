@@ -26,6 +26,7 @@ export type LocationSlice = Pick<
   | 'deleteLocationWithContents'
   | 'moveLocationWithContents'
   | 'setFloors'
+  | 'importGebaeude'
   | 'renameFloor'
   | 'removeFloor'
 >
@@ -214,6 +215,17 @@ export const createLocationSlice: StateCreator<ProjectState, [], [], LocationSli
         }),
       }
     }),
+  importGebaeude: (floors, rahmen) => {
+    if (isProjectLocked(get())) return []
+    const neu = rahmen.map((r) => ({ ...r, id: uuidv4() }))
+    set((state) => {
+      const locations = [...(state.project.locations ?? []), ...neu]
+      return {
+        project: touchProject({ ...state.project, locations, floors: heileEtagen(floors, locations) }),
+      }
+    })
+    return neu.map((l) => l.id)
+  },
   renameFloor: (alt, neu) =>
     set((state) => {
       if (isProjectLocked(state)) return state

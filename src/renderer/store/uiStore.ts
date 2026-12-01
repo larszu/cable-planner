@@ -1214,6 +1214,10 @@ interface UiState extends PersistedUiState {
   gdtfImport: { open: boolean }
   openGdtfImport: () => void
   closeGdtfImport: () => void
+  /** #1352 — IFC-Import (Etagen und Raeume). */
+  ifcImportOpen: boolean
+  openIfcImport: () => void
+  closeIfcImport: () => void
   openCsvImport: () => void
   closeCsvImport: () => void
   /** "Neu aus Vorlage" — Projekt-Vorlagen-Galerie (#343). */
@@ -1795,6 +1799,9 @@ export const useUiStore = create<UiState>((set) => ({
   gdtfImport: { open: false },
   openGdtfImport: () => set({ gdtfImport: { open: true } }),
   closeGdtfImport: () => set({ gdtfImport: { open: false } }),
+  ifcImportOpen: false,
+  openIfcImport: () => set({ ifcImportOpen: true }),
+  closeIfcImport: () => set({ ifcImportOpen: false }),
   openCsvImport: () => set({ csvImport: { open: true } }),
   closeCsvImport: () => set({ csvImport: { open: false } }),
   templates: { open: false },
