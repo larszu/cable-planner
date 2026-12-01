@@ -146,7 +146,7 @@ export const CATALOGUES: ReadonlyArray<{ name: string; entries: readonly Evidenc
   { name: 'langBroadcast', entries: LANG_BROADCAST_CATALOG },
   { name: 'clearcom', entries: CLEARCOM_CATALOG },
   { name: 'lightware', entries: LIGHTWARE_CATALOG },
-  { name: 'opengear', entries: OPENGEAR_CATALOG },
+  { name: 'openGear', entries: OPENGEAR_CATALOG },
   { name: 'luminex', entries: LUMINEX_CATALOG },
   { name: 'netgearAv', entries: NETGEAR_AV_CATALOG },
   { name: 'cisco', entries: CISCO_CATALOG },
