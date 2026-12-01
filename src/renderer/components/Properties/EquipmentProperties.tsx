@@ -15,7 +15,7 @@ import { CategoryPropsSection } from './sections/CategoryPropsSection'
 import { DeviceConfigsBlock } from './sections/DeviceConfigsBlock'
 import { NetworkAccessSection } from './sections/NetworkAccessSection'
 import { StreamsSection } from './sections/StreamsSection'
-import { TestPatternSection } from './sections/TestPatternSection'
+import { SteuernZeile } from './sections/SteuernZeile'
 import { DeviceKindCards } from './sections/DeviceKindCards'
 import { OptionalFieldsSection } from './sections/OptionalFieldsSection'
 import { FotoSection } from './sections/FotoSection'
@@ -32,9 +32,6 @@ import { KartenrahmenSection } from './sections/KartenrahmenSection'
 import { RackInstanceCard } from './sections/RackInstanceCard'
 import { LifecycleSection } from './sections/LifecycleSection'
 import { ControlInterfacesSection } from './sections/ControlInterfacesSection'
-import { CameraControlsSection } from './sections/CameraControlsSection'
-import { PtzControlSection } from './sections/PtzControlSection'
-import { GreenGoLiveSection } from './sections/GreenGoLiveSection'
 import { OptikSection } from './sections/OptikSection'
 import { SourceIdentitySection } from './sections/SourceIdentitySection'
 import { abschnittSichtbar } from './abschnittRelevanz'
@@ -144,14 +141,12 @@ export const EquipmentProperties = () => {
       </Gruppe>
 
       <Gruppe titel={t('props.group.technical', 'Technical')}>
+        {/* #1420 — Live-Bedienung steht in der Steuerung am Geraet. */}
+        <SteuernZeile equipment={equipment} />
         <NetworkAccessSection equipment={equipment} />
         <NetworkConfigSection equipment={equipment} />
         {zeige('streams') && <StreamsSection equipment={equipment} />}
         <ControlInterfacesSection equipment={equipment} />
-        <CameraControlsSection equipment={equipment} />
-        <PtzControlSection equipment={equipment} />
-        <GreenGoLiveSection equipment={equipment} />
-        <TestPatternSection equipment={equipment} />
         <PowerConsumptionSection equipment={equipment} />
         {/* Schaltbild (Strom) direkt hinter dem Verbrauch: beides ist dieselbe
             Frage von zwei Seiten — wie viel zieht es, und wann. */}

@@ -67,9 +67,12 @@ export const InlineSelectionToolbar = () => {
   const addLocationAroundEquipment = useProjectStore((s) => s.addLocationAroundEquipment)
   const projectMode = useProjectStore((s) => s.project.mode ?? 'editing')
   const oeffneScopes = useScopeStore((s) => s.oeffne)
+  // #1420 — ueber der Innenansicht/Steuerung am Geraet gehoert keine
+  // Schnellaktion fuer die Auswahl im Plan darunter.
+  const innenansichtOffen = useUiStore((s) => s.innenansichtId !== null)
 
   // Im gesperrten/Viewer-Plan keine Edit-Schnellaktionen, und nur wenn aktiviert.
-  if (!enabled || projectMode !== 'editing') return null
+  if (!enabled || projectMode !== 'editing' || innenansichtOffen) return null
 
   const selected = nodes.filter((n) => n.selected)
   if (selected.length === 0) return null

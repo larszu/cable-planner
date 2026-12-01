@@ -57,6 +57,10 @@ const IMMER_ERREICHBAR: Record<string, string> = {
   rackInstanceStartUnit: 'RackInstanceCard',
   hidden: 'PropertiesPanel',
   kartenrahmen: 'KartenrahmenSection (erscheint, sobald gesetzt)',
+  cameraControlPath: 'Steuerung am Geraet (Eigenschaften › Steuern), an Kameras',
+  cameraControlFamily: 'Steuerung am Geraet, an Kameras',
+  cameraControlPort: 'Steuerung am Geraet, an Kameras',
+  bridgeCameraNumber: 'Steuerung am Geraet, an Kameras',
 }
 
 /** Felder, die nicht in der Eigenschaften-Leiste bearbeitet werden — mit Grund. */
@@ -196,5 +200,24 @@ describe('Eigenschaften: nur Relevantes (#1420)', () => {
     expect(istGesetzt([])).toBe(false)
     expect(istGesetzt({})).toBe(false)
     expect(istGesetzt(0)).toBe(true)
+  })
+})
+
+describe('Live-Steuerung steht am Geraet, nicht in den Eigenschaften (#1420)', () => {
+  const lies = (...t: string[]) => readFileSync(join(process.cwd(), ...t), 'utf8')
+  const PANEL = lies('src', 'renderer', 'components', 'Properties', 'EquipmentProperties.tsx')
+  const PULT = lies('src', 'renderer', 'components', 'Canvas', 'Innenansicht', 'GeraetSteuerung.tsx')
+
+  it('die Eigenschaften fuehren nur den Knopf „Steuern"', () => {
+    for (const live of ['<PtzControlSection', '<CameraControlsSection', '<GreenGoLiveSection', '<TestPattern', '<StreamLiveBlock']) {
+      expect(PANEL, live).not.toContain(live)
+    }
+    expect(PANEL).toContain('<SteuernZeile')
+  })
+
+  it('die Steuerung am Geraet traegt alle vier Live-Teile', () => {
+    for (const live of ['<PtzControlSection', '<CameraControlsSection', '<GreenGoLiveSection', '<TestPatternSlot', '<StreamLiveBlock']) {
+      expect(PULT, live).toContain(live)
+    }
   })
 })

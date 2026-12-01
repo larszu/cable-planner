@@ -45,6 +45,7 @@ import { useUiStore } from '../../store/uiStore'
 import { imFaecher, strangPlatzVon } from '../../lib/kabelStraenge'
 import { useModule, useSettingsStore } from '../../store/settingsStore'
 import { hatInnenansicht } from '../../lib/switching/entry'
+import { hatSteuerung } from '../../lib/geraetSteuerung'
 import { alleGrundrisse, etageAusKnotenId, grundrissKnotenId, grundrissVon, rahmenAm } from '../../lib/grundriss/etagenPlaene'
 import { netKeyOf } from '../../lib/offPageNet'
 import {
@@ -2644,6 +2645,9 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
               triggerRackBuilderEditFromBlackBox(node.id)
             } else if (eq && innenansichtAn && hatInnenansicht(eq)) {
               openInnenansicht(eq.id)
+            } else if (eq && hatSteuerung(eq)) {
+              // #1420 — Kamera, Green-GO, Display, Strom: Steuerung am Geraet.
+              openInnenansicht(eq.id, 'steuerung')
             }
           }
         }}
@@ -2934,6 +2938,25 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
                     <path d="M5 6h2M5 10h2M9 8h2" />
                   </svg>
                   <span>{t('canvas.nodeMenu.innerView', 'Inner view')}</span>
+                </button>
+                <div style={{ height: 1, background: '#334155', margin: '4px 0' }} />
+              </>
+            )}
+            {!isLocation && hatSteuerung(target as EquipmentItem) && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    openInnenansicht(nodeContextMenu.nodeId, 'steuerung')
+                    setNodeContextMenu(null)
+                  }}
+                  className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left hover:bg-cp-surface-3"
+                >
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <circle cx="8" cy="8" r="5.5" />
+                    <path d="M8 4.5v3.5l2.5 1.5" />
+                  </svg>
+                  <span>{t('steuerung.open', 'Control')}</span>
                 </button>
                 <div style={{ height: 1, background: '#334155', margin: '4px 0' }} />
               </>

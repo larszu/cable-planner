@@ -15,14 +15,26 @@ import { innenansichtRolle, switchingProfileFor } from '../../../lib/switching'
 import { MischerAufbau } from './MischerAufbau'
 import { KreuzschieneAufbau } from './KreuzschieneAufbau'
 import { MischerPult } from './MischerPult'
+import { GeraetSteuerung } from './GeraetSteuerung'
+import { hatSteuerung } from '../../../lib/geraetSteuerung'
 
 export const Innenansicht = () => {
   const t = useTranslation()
   const id = useUiStore((s) => s.innenansichtId)
   const close = useUiStore((s) => s.closeInnenansicht)
+  const start = useUiStore((s) => s.innenansichtStart)
   const device = useProjectStore((s) => s.project.equipment.find((e) => e.id === id))
   // „Aufbau | Pult“ (Stufe 3); Kreuzschienen haben nur ihre Matrix.
-  const [ansicht, setAnsicht] = useState<'aufbau' | 'pult'>('aufbau')
+  // #1420 — „Steuerung" (Kamera, Green-GO, Testbild, Live-Bild) als dritte
+  // Ansicht; Geraete ohne Mischer-/Kreuzschienen-Rolle haben nur sie.
+  // Die Wahl gilt fuer das Geraet, fuer das sie getroffen wurde; ein neues
+  // Oeffnen beginnt wieder mit der Startansicht (abgeleitet, kein Effekt).
+  type Ansicht = 'aufbau' | 'pult' | 'steuerung'
+  const [wahl, setWahl] = useState<{ fuer: string; ansicht: Ansicht } | null>(null)
+  const oeffnung = `${id ?? ''}|${start ?? ''}`
+  const ansicht: Ansicht =
+    wahl?.fuer === oeffnung ? wahl.ansicht : start === 'steuerung' ? 'steuerung' : 'aufbau'
+  const setAnsicht = (a: Ansicht) => setWahl({ fuer: oeffnung, ansicht: a })
 
   useEffect(() => {
     if (!id) return
@@ -40,7 +52,21 @@ export const Innenansicht = () => {
 
   if (!id || !device) return null
   const profile = switchingProfileFor(device)
-  const rolle = innenansichtRolle(device) ?? 'mixer'
+  const echteRolle = innenansichtRolle(device)
+  const rolle = echteRolle ?? 'mixer'
+  const steuerung = hatSteuerung(device)
+  const reiter: ('aufbau' | 'pult' | 'steuerung')[] = !echteRolle
+    ? []
+    : [...(rolle === 'router' ? (['aufbau'] as const) : (['aufbau', 'pult'] as const)), ...(steuerung ? (['steuerung'] as const) : [])]
+  const zeige = !echteRolle ? 'steuerung' : reiter.includes(ansicht) ? ansicht : 'aufbau'
+  const reiterName = (a: 'aufbau' | 'pult' | 'steuerung') =>
+    a === 'steuerung'
+      ? t('steuerung.tab', 'Control')
+      : a === 'pult'
+        ? t('switching.view.desk', 'Desk')
+        : rolle === 'router'
+          ? t('switching.view.matrix', 'Matrix')
+          : t('switching.view.layout', 'Layout')
 
   return (
     <div
@@ -65,34 +91,40 @@ export const Innenansicht = () => {
         </span>
         <span className="font-medium text-cp-text">{device.name}</span>
         <span className="ml-2 text-cp-xs text-cp-text-muted">
-          {rolle === 'router' ? t('switching.view.router', 'Router · matrix') : t('switching.view.mixerShort', 'Switcher')}
+          {!echteRolle
+            ? t('steuerung.tab', 'Control')
+            : rolle === 'router'
+              ? t('switching.view.router', 'Router · matrix')
+              : t('switching.view.mixerShort', 'Switcher')}
         </span>
-        {rolle !== 'router' && (
+        {reiter.length > 1 && (
           <div
             className="ml-3 flex rounded-cp-control border border-cp-border bg-cp-surface-2 p-0.5 text-cp-xs"
             role="tablist"
             aria-label={t('switching.view.mode', 'View')}
           >
-            {(['aufbau', 'pult'] as const).map((a) => (
+            {reiter.map((a) => (
               <button
                 key={a}
                 type="button"
                 role="tab"
-                aria-selected={ansicht === a}
+                aria-selected={zeige === a}
                 data-testid={`innenansicht-${a}`}
                 onClick={() => setAnsicht(a)}
-                className={`rounded-cp-s px-2.5 py-0.5 ${ansicht === a ? 'bg-cp-surface-raised font-medium text-cp-text shadow-cp-1' : 'text-cp-text-muted hover:text-cp-text'}`}
+                className={`rounded-cp-s px-2.5 py-0.5 ${zeige === a ? 'bg-cp-surface-raised font-medium text-cp-text shadow-cp-1' : 'text-cp-text-muted hover:text-cp-text'}`}
               >
-                {a === 'aufbau' ? t('switching.view.layout', 'Layout') : t('switching.view.desk', 'Desk')}
+                {reiterName(a)}
               </button>
             ))}
           </div>
         )}
       </nav>
       <div className="relative min-h-0 flex-1">
-        {rolle === 'router' ? (
+        {zeige === 'steuerung' ? (
+          <GeraetSteuerung device={device} />
+        ) : rolle === 'router' ? (
           <KreuzschieneAufbau device={device} profile={profile} />
-        ) : ansicht === 'pult' ? (
+        ) : zeige === 'pult' ? (
           <MischerPult device={device} profile={profile} />
         ) : (
           <MischerAufbau device={device} profile={profile} />

@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { useContext, useState, type ReactNode } from 'react'
+import { ImSteuerpult } from './steuerpultKontext'
 import { useTranslation } from '../../lib/i18n'
 import { useUiStore } from '../../store/uiStore'
 import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
@@ -74,6 +75,7 @@ export const PropertySection = ({
   children: ReactNode
 }) => {
   const t = useTranslation()
+  const imPult = useContext(ImSteuerpult)
   const gemerkt = useUiStore((s) => s.equipmentSectionOpen[id])
   const setOffen = useUiStore((s) => s.setEquipmentSectionOpen)
   const filter = useUiStore((s) => s.propsFilter)
@@ -89,6 +91,21 @@ export const PropertySection = ({
   // Ein eben aus der Leer-Zeile geoeffneter Abschnitt bleibt hinten stehen,
   // auch wenn das erste Feld ihn fuellt — sonst springt er beim Tippen weg.
   const hinten = leer || leerOffenFuer === offenKey
+
+  if (imPult) {
+    return (
+      <section
+        aria-label={textVon(title)}
+        className="rounded-cp-card border border-cp-border bg-cp-surface-1 p-3 shadow-cp-1"
+      >
+        <h3 className="mb-2 flex items-baseline gap-2 text-cp-sm font-semibold text-cp-text">
+          <span className="flex-1">{title}</span>
+          {subtitle && <span className="text-cp-xs font-normal text-cp-text-muted">{subtitle}</span>}
+        </h3>
+        {children}
+      </section>
+    )
+  }
 
   const suche = filter.trim().toLowerCase()
   const treffer =

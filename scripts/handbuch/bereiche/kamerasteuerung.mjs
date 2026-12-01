@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Abschnitt "Kamera-Steuerung (Brücke)" und Dialog "Videowand" — Aufnahme.
+// Steuerung am Geraet (Kamera-Steuerung, Brücke) und Dialog "Videowand" — Aufnahme.
+// Seit #1420 steht die Kamerasteuerung nicht mehr in den Eigenschaften,
+// sondern hinter „Steuern" in der Steuerung am Geraet.
 //   node scripts/handbuch/bereiche/kamerasteuerung.mjs de|en
 // Bilder: docs/manual/bilder/<sprache>/kamerasteuerung-<nn>-<name>.jpg.
 // Es wird keine Brücke verbunden; die Adresse ist ein Beispielwert, "Verbinden"
@@ -14,7 +16,7 @@ const win = a.win
 win.setDefaultTimeout(15000)
 const warte = (ms) => win.waitForTimeout(ms)
 const T = (k) => a.text(k)
-const inspektor = () => win.locator('aside').last()
+const inspektor = () => win.locator('[data-testid="geraet-steuerung"]')
 const abschnitt = () => inspektor().getByText(T('props.cameraControl.title'), { exact: false }).first()
 const S = (name, tun, ziel) => f.schritt(name, tun, { ziel: ziel ?? inspektor })
 
@@ -23,11 +25,9 @@ await S('kamera-gewaehlt', async () => {
   await warte(700)
 })
 await S('abschnitt', async () => {
-  const k = abschnitt()
-  await k.scrollIntoViewIfNeeded()
-  await k.click()
-  await warte(600)
-  await k.scrollIntoViewIfNeeded()
+  await win.locator('[data-testid="steuern"]').first().click()
+  await warte(900)
+  await abschnitt().scrollIntoViewIfNeeded()
 })
 await S('videowand', async () => {
   await inspektor().getByRole('button', { name: a.muster('app.menu.tools.cameraMultiview') }).first().click()

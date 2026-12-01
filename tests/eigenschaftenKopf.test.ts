@@ -87,7 +87,7 @@ describe('Eigenschaften-Leiste: der Kopf', () => {
       '<NetworkAccessSection',
       '<LifecycleSection',
       '<OptikSection',
-      '<CameraControlsSection',
+      '<SteuernZeile',
       '<PowerConsumptionSection',
       '<CircuitSection',
       '<AdapterSection',

@@ -700,8 +700,9 @@ await S('optik-sichtbar', async () => {
   texte['optik-sichtbar-anzahl'] = n
   if (n === 0) throw new Error('Optik-Abschnitt nicht sichtbar (kein MultiCam-Plan geladen)')
 })
-await SA('kamerasteuerung', T('props.cameraControls.title'), () => offen(T('props.cameraControls.title')))
-await zuklappen(T('props.cameraControls.title'))
+// #1420 — steuerbare Funktionen und Kamerasteuerung stehen in der Steuerung
+// am Geraet; in den Eigenschaften steht nur die Zeile mit „Steuern".
+await S('kamerasteuerung', async () => {}, () => insp().locator('[data-testid="steuern"]').locator('xpath=../..'))
 
 // Stromverbrauch
 await SA('strom-offen', T('power.title'), () => offen(T('power.title')))

@@ -266,10 +266,9 @@ if (process.env.CP_BRIDGE) {
     await kamera.click({ position: { x: 40, y: 10 } })
     await win.waitForTimeout(700)
     await win.locator('input[placeholder="192.168.1.10"]').first().fill('192.168.10.31').catch(() => {})
-    const kopf = win.getByText('Camera control (bridge)', { exact: true }).first()
-    await kopf.scrollIntoViewIfNeeded().catch(() => {})
-    await kopf.click().catch(() => {})
-    await win.waitForTimeout(400)
+    // #1420 — die Kamerasteuerung steht in der Steuerung am Geraet.
+    await win.locator('[data-testid="steuern"]').first().click().catch(() => {})
+    await win.waitForTimeout(900)
     await win.locator('input[placeholder="192.168.1.20"]').first().fill(bHost).catch(() => {})
     const portFeld = win.locator('input[placeholder="192.168.1.20"]').first().locator('xpath=../following-sibling::label[1]//input')
     await portFeld.fill(bPort).catch(() => {})
@@ -280,7 +279,7 @@ if (process.env.CP_BRIDGE) {
     // Das Bild beginnt beim Kopf des Abschnitts, damit Verbindung, Joystick
     // und Shots zusammen zu sehen sind.
     await win.getByText('Camera control (bridge)', { exact: true }).first().evaluate((el) => {
-      // Nur den Inspector scrollen: `scrollIntoView` verschiebt sonst auch das Fenster.
+      // Nur die Steuerung scrollen: `scrollIntoView` verschiebt sonst auch das Fenster.
       let p = el.parentElement
       while (p && !(p.scrollHeight > p.clientHeight && /(auto|scroll)/.test(getComputedStyle(p).overflowY))) p = p.parentElement
       if (p) p.scrollTop += el.getBoundingClientRect().top - p.getBoundingClientRect().top - 8

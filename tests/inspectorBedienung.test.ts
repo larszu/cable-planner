@@ -62,7 +62,6 @@ describe('Alle Accordions haben dasselbe Zeichen (#989)', () => {
       'GreenGoBeltpackSection',
       'DeviceConfigsBlock',
       'DisplayPropertiesBlock',
-      'TestPatternSection',
     ]) {
       expect(lies(`src/renderer/components/Properties/sections/${datei}.tsx`)).not.toMatch(/ChevronDown/)
     }

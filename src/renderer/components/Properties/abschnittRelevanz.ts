@@ -81,9 +81,6 @@ export const ABSCHNITTE: Record<string, Regel> = {
     felder: ['plannedCrosspoints', 'controlTarget', 'controlProtocol', 'controlPort', 'controlText', 'controlCompanion', 'labelFollow'],
     passt: (e) => (e.inputs?.length ?? 0) > 0 && (e.outputs?.length ?? 0) > 0,
   },
-  'camera-control': {
-    felder: ['cameraControlPath', 'cameraControlFamily', 'cameraControlPort', 'bridgeCameraNumber'],
-  },
   adapter: { felder: ['adapter'], passt: istAdapter },
   'sink-profile': { felder: ['senkenprofil'], passt: istBildSenke },
   dmx: {

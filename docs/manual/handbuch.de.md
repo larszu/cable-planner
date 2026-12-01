@@ -2096,9 +2096,9 @@ Streams, die das Gerät sendet oder empfängt. Benutzername, Passwort oder Passp
    | Element | Wirkung |
    |---|---|
    | Standbild unter dem Gerät im Canvas zeigen | zeigt das Vorschaubild am Knoten |
-   | Live-Bild | spielt den Stream ab, solange die Anzeige offen ist |
-   | Scopes | zeigt Waveform und Vectorscope des Streams live; *Große Scopes* zeigt Waveform, Vectorscope, Parade und Histogramm in einem großen Panel |
    | Live-Waveform unter dem Gerät im Canvas zeigen | zeigt die Waveform am Knoten |
+
+   *Live-Bild* und *Scopes* (Waveform und Vectorscope; *Große Scopes* zusätzlich Parade und Histogramm) stehen in der Steuerung am Gerät: *Steuern* in den Eigenschaften.
 
 Das Live-Bild spielt die Desktop-App für RTSP, RTMP, SRT, HLS und MJPEG ab (braucht ffmpeg), der Browser HLS, MJPEG und WebRTC (WHEP). Die Adresse muss im lokalen Netz liegen; höchstens vier Streams laufen gleichzeitig. Geht es nicht, nennt die Anzeige den Grund.
 
@@ -2123,9 +2123,22 @@ Erscheint, wenn das Modul Festinstallation oder Vermietung eingeschaltet ist.
 
 Bei Kameras aus einem MultiCam-Plan zeigt dieser Abschnitt nur lesend: Objektiv, Brennweitenbereich, eingestellte Brennweite, Extender, horizontalen Bildwinkel, Objektiv- und Kamera-Anschluss, Höhe, Schwenk, Neigung und eine Tabelle der Presets. Die Werte setzt der MultiCam-Planer; der nächste Kamera-Import aktualisiert sie.
 
+#### Steuerung am Gerät
+
+Live-Bedienung gehört nicht zu den Eigenschaften. Geräte, die sich live bedienen lassen, zeigen in der Gruppe *Technik* die Zeile *Steuerung am Gerät* mit dem Knopf *Steuern*; dasselbe öffnet ein Doppelklick auf das Gerät oder *Steuern* im Kontextmenü. Der Plan zeigt dann die Steuer-Ebene des Geräts mit den Brotkrumen *Plan › Gerät*:
+
+| Gerät | In der Steuerung |
+|---|---|
+| Kamera | Kamera-Steuerung (Brücke), steuerbare Funktionen |
+| Green-GO | Green-GO live |
+| Monitor, Projektor, Display | Testbild |
+| Gerät mit gesendetem Stream | Live-Bild und Scopes je Stream |
+
+Mischer und Kreuzschienen mit Innenansicht bekommen die Steuerung als weiteren Reiter neben *Aufbau* und *Pult*.
+
 #### Steuerbare Funktionen
 
-Bei Kameras listet der Abschnitt je Steuerfunktion (Schwenken und Neigen, Zoom, Schärfe, Blende, Verstärkung, Verschluss, ND-Filter, Weißabgleich, Farbtemperatur, Rot- und Blau-Anteil, Detail, Preset abrufen und speichern), ob das Modell sie unterstützt. *nicht belegt* heißt, dass dazu keine Angabe vorliegt.
+Bei Kameras listet die Steuerung je Steuerfunktion (Schwenken und Neigen, Zoom, Schärfe, Blende, Verstärkung, Verschluss, ND-Filter, Weißabgleich, Farbtemperatur, Rot- und Blau-Anteil, Detail, Preset abrufen und speichern), ob das Modell sie unterstützt. *nicht belegt* heißt, dass dazu keine Angabe vorliegt.
 
 ![Steuerbare Funktionen](bilder/de/eigenschaften-81-kamerasteuerung.jpg)
 
@@ -2135,7 +2148,7 @@ Für Geräte, deren Steuerschnittstellen die App kennt (etwa Kameras mit VISCA o
 
 #### Kamera-Steuerung (Brücke)
 
-Bei Kameras steht dieser Abschnitt unter den Schnittstellen. Gefahren wird ein Kamerakopf von der LZ Camera Bridge, einem Prozess im Regieraum. Der Abschnitt sagt ihr, wie sie den Kopf erreicht, schickt ihr den Raum und zeigt, was sie meldet. Die Zeile neben dem Titel nennt den Stand: *noch nicht auf der Brücke*, *Brücken-Slot n* oder *Brücken-Slot n · online*.
+Bei Kameras steht das in der Steuerung am Gerät. Gefahren wird ein Kamerakopf von der LZ Camera Bridge, einem Prozess im Regieraum. Der Abschnitt sagt ihr, wie sie den Kopf erreicht, schickt ihr den Raum und zeigt, was sie meldet. Die Zeile neben dem Titel nennt den Stand: *noch nicht auf der Brücke*, *Brücken-Slot n* oder *Brücken-Slot n · online*.
 
 ![Der Abschnitt Kamera-Steuerung](bilder/de/kamerasteuerung-02-abschnitt.jpg)
 

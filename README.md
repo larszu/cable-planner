@@ -55,6 +55,10 @@
   already holds a value always stays visible. The sections sit in three fixed
   groups (device · technical · location & stock); replace, save to library,
   print and the device tools live in the ⋯ menu next to the device name.
+  Live operation — camera head, Green-GO live, test pattern, live view and
+  scopes of a stream — is not in the properties but in the control at the
+  device: *Control* in the properties, a double-click on the device or its
+  context menu.
   A new cable starts with the type and length of the last cable drawn
   between the same connectors; its name stays empty and the label shows the
   type. A cable runs from an output to an input, whichever end you start at;
