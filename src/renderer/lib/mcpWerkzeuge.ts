@@ -35,6 +35,7 @@ import { findeGeraet, findePort } from './mcpAufloesen'
 import { locationForEquipment } from './equipmentLocation'
 import type { CablePlannerProject } from '../types/project'
 import type { EquipmentItem, EquipmentTemplate, Port } from '../types/equipment'
+import { portArtInListe } from './portArt'
 
 /** Die Namen der Werkzeuge. Eines je Frage, die #872 Stufe 1 nennt. */
 export const MCP_WERKZEUGE = [
@@ -158,8 +159,8 @@ const vorlageZeile = (t: EquipmentTemplate) => ({
   rackUnits: t.isRackDevice || t.rackUnits ? Math.max(1, t.rackUnits ?? 1) : null,
   manufacturerUrl: t.manufacturerUrl ?? null,
   ports: [
-    ...t.inputs.map((p) => ({ name: p.name, direction: p.direction === 'bidirectional' ? 'bidirectional' : 'in', connectorType: p.connectorType })),
-    ...t.outputs.map((p) => ({ name: p.name, direction: p.direction === 'bidirectional' ? 'bidirectional' : 'out', connectorType: p.connectorType })),
+    ...t.inputs.map((p) => ({ name: p.name, direction: portArtInListe(p, 'in'), connectorType: p.connectorType })),
+    ...t.outputs.map((p) => ({ name: p.name, direction: portArtInListe(p, 'out'), connectorType: p.connectorType })),
   ],
 })
 

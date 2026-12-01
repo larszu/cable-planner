@@ -63,6 +63,7 @@ import { locationForEquipment } from './equipmentLocation'
 import { etagenSchluessel } from './etagen'
 import type { Floor, LocationFrame } from '../types/location'
 import { templateFromGroups, type PortGroupDraft } from '../components/Library/libraryPanelHelpers'
+import { portArtInListe } from './portArt'
 
 /** Die Namen der schreibenden Werkzeuge. */
 export const MCP_SCHREIBWERKZEUGE = [
@@ -187,7 +188,7 @@ const rat = (von: ConnectorType, nach: ConnectorType): string => {
 const portZeile = (p: EquipmentItem['inputs'][number], direction: 'in' | 'out') => ({
   id: p.id,
   name: p.name,
-  direction: p.direction === 'bidirectional' ? 'bidirectional' : direction,
+  direction: portArtInListe(p, direction),
   connectorType: p.connectorType,
 })
 

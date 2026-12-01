@@ -37,3 +37,29 @@ export const ordnePortArten = <T extends PortListen>(listen: T): T => {
   outputs.push(...listen.inputs.filter((p) => p.direction === 'out').map(ohneRichtung))
   return { ...listen, inputs, outputs }
 }
+
+const NETZ_STECKER = new Set([
+  'Ethernet/RJ45', 'etherCON', 'GG45', 'SFP', 'SFP+', 'SFP28', 'QSFP', 'QSFP28', 'QSFP-DD',
+])
+const NETZ_STANDARD = /^(Eth-|NDI|Dante$|AES67$|ST2110|AVB$|AES50$|SRT$|RTMP$|HLS$|RTSP$|Art-Net$|sACN$|PTP$)/
+const NETZ_NAME = /sfp|\blan\b|ethernet|network|netzwerk|\bndi\b|dante|aes67/i
+
+/**
+ * Ein Netzwerk-Port (Ethernet, SFP, Dante, AES67, NDI …) hat keine Richtung:
+ * ein Switch-Port steckt in den Port des ATEM wie in den des Videohubs, und
+ * im Katalog stehen sie nur deshalb unter „Eingaenge", weil der Port eine
+ * Buchse ist. Ohne diese Regel lehnte `connect_many` Switch → ATEM als
+ * Eingang → Eingang ab (gefunden in #1056). Sie steht hier einmal, nicht je
+ * Geraet. Ein ausdruecklich gesetztes `direction` gewinnt; ein SDI-/HDMI-
+ * Standard am Port schliesst ihn aus (SDI ueber SFP bleibt gerichtet).
+ */
+export const istNetzwerkPort = (p: Port): boolean => {
+  if (p.standard) return NETZ_STANDARD.test(p.standard)
+  if (NETZ_STECKER.has(p.connectorType)) return true
+  const faser = p.connectorType === 'Fiber' || p.connectorType === 'Fiber Optic LC'
+  return faser && NETZ_NAME.test(p.name)
+}
+
+/** Richtung eines Ports in seiner Liste, Netzwerk-Ports bidirektional. */
+export const portArtInListe = (p: Port, liste: 'in' | 'out'): 'in' | 'out' | 'bidirectional' =>
+  p.direction ?? (istNetzwerkPort(p) ? 'bidirectional' : liste)
