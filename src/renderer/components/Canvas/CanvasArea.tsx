@@ -70,6 +70,7 @@ import { EINGEBAUTE_SYMBOLE } from '../../lib/symbole/eingebaut'
 import { useGrundrissUi } from '../../store/grundrissUiStore'
 import { PendingCableOverlay } from './PendingCableOverlay'
 import { InlineSelectionToolbar } from './InlineSelectionToolbar'
+import { hebeAusgewaehltesKabel } from '../../lib/kantenEbene'
 import { vergleichsStreams } from '../../lib/scopes'
 import { hasDesktopBridge } from '../../lib/bridge'
 import { useScopeStore } from '../../store/scopeStore'
@@ -130,6 +131,7 @@ const zeichnetLinie = () => !!useUiStore.getState().pendingCable
 // `mitAllenElementen` ab; MCP, Pruefen und DXF lesen den Store, nicht das DOM.
 const GROSSER_PLAN_KNOTEN = 150
 const GROSSER_PLAN_KANTEN = 250
+const EDGE_UPDATER_RADIUS = 10
 
 /** Haelt die Fluss-Animation an, wenn sie niemand sieht (`useFlowPause`). */
 const FlowPause = () => {
@@ -1004,6 +1006,16 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
       return e
     })
   }, [edges, sicht])
+
+  // #1317 — „Manchmal muss man eine Stufe rein- oder rauszoomen, damit man
+  // ein Kabel verschieben kann." Gemessen in der Greifzonen-Szene: am
+  // Zielende lag bei jedem Zoom der Port-Griff ueber dem Umsteck-Griff, am
+  // Quellende unter 75 % (dort waechst die Griff-Trefferflaeche, #1031) —
+  // darum half Zoomen manchmal. Begruendung in `lib/kantenEbene.ts`.
+  const kantenMitAuswahl = useMemo(
+    () => hebeAusgewaehltesKabel(angezeigteKanten, selectedCableId),
+    [angezeigteKanten, selectedCableId],
+  )
 
   // Helper: check if equipment position overlaps with others.
   // v7.9.69 / #183 — Ghost-Blocking-Fix:
@@ -2331,7 +2343,7 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
           if (sicht.gedimmteGeraete.has(n.id)) return { ...node, style: { ...node.style, opacity: 0.25 } }
           return node
         })}
-        edges={angezeigteKanten}
+        edges={kantenMitAuswahl}
         onlyRenderVisibleElements={
           !exportRendertAlles &&
           (rfNodes.length > GROSSER_PLAN_KNOTEN || angezeigteKanten.length > GROSSER_PLAN_KANTEN)
@@ -2380,7 +2392,12 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
         onEdgeUpdate={onEdgeUpdate}
         onEdgeUpdateStart={onEdgeUpdateStart}
         onEdgeUpdateEnd={onEdgeUpdateEnd}
-        edgeUpdaterRadius={16}
+        // #1317 — unter PORT_ROW/2 (=11), aus demselben Grund wie
+        // `connectionRadius`: das ausgewaehlte Kabel liegt jetzt ueber den
+        // Geraeten, und ein Umsteck-Griff mit 16 px reichte in den Nachbar-
+        // Port hinein — wer dort ein neues Kabel anfing, haette das
+        // ausgewaehlte umgesteckt.
+        edgeUpdaterRadius={EDGE_UPDATER_RADIUS}
         // Snap a dragged connection to the nearest port handle within this
         // pixel radius. Keep it below PORT_ROW/2 (=11) so adjacent ports
         // don't get confused: 28px was larger than the 22px row spacing and
