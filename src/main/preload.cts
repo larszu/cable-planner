@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 
 type UpdaterStatus = {
   state: string
@@ -375,6 +375,17 @@ contextBridge.exposeInMainWorld('cablePlanner', {
       ipcRenderer.invoke('attachment:reveal', projectPath, storedAs) as Promise<boolean>,
     preview: (projectPath: string | undefined, storedAs: string) =>
       ipcRenderer.invoke('attachment:preview', projectPath, storedAs) as Promise<unknown>,
+  },
+  // #1357 — das verknuepfte IFC-Modell. `pathForFile` ist kein IPC: Electron
+  // nennt den Pfad einer gewaehlten Datei seit v32 nur noch ueber webUtils.
+  ifcModel: {
+    pathForFile: (file: File) => webUtils.getPathForFile(file),
+    link: (projectPath: string | undefined, absPath: string) =>
+      ipcRenderer.invoke('ifcModel:link', projectPath, absPath) as Promise<unknown>,
+    read: (projectPath: string | undefined, pfad: string) =>
+      ipcRenderer.invoke('ifcModel:read', projectPath, pfad) as Promise<unknown>,
+    pack: (projectPath: string | undefined, pfad: string) =>
+      ipcRenderer.invoke('ifcModel:pack', projectPath, pfad) as Promise<unknown>,
   },
   /**
    * E-23 — der eingehende OSC-Lauscher.

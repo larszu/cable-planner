@@ -48,13 +48,14 @@ export interface IfcGebaeude {
 /** Der Teil der web-ifc-API, der hier gebraucht wird. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export interface IfcApiTeil {
-  OpenModel(data: Uint8Array): number
+  OpenModel(data: Uint8Array, settings?: { CIRCLE_SEGMENTS?: number; COORDINATE_TO_ORIGIN?: boolean }): number
   CloseModel(id: number): void
   GetModelSchema(id: number): string
   GetLine(id: number, expressId: number): any
   GetLineIDsWithType(id: number, type: number): { size(): number; get(i: number): number }
   GetGeometry(id: number, geometryExpressId: number): any
   GetVertexArray(ptr: number, size: number): Float32Array
+  GetIndexArray(ptr: number, size: number): Uint32Array
   StreamAllMeshesWithTypes(id: number, types: number[], cb: (mesh: any) => void): void
   properties: { getSpatialStructure(id: number): Promise<IfcKnoten> }
 }
@@ -90,7 +91,7 @@ const ZOLL_FUSS: Record<string, number> = { FOOT: 0.3048, INCH: 0.0254 }
  * Meter je Laengeneinheit des Projekts (`IfcProject.UnitsInContext`). Ohne
  * Angabe 1 — das schreibt IFC fuer diesen Fall vor (SI-Grundeinheit).
  */
-function meterJeEinheit(api: IfcApiTeil, id: number, typen: IfcTypen): number {
+export function meterJeEinheit(api: IfcApiTeil, id: number, typen: Pick<IfcTypen, 'IFCPROJECT'>): number {
   const projekte = api.GetLineIDsWithType(id, typen.IFCPROJECT)
   if (projekte.size() === 0) return 1
   const projekt = api.GetLine(id, projekte.get(0))
@@ -155,6 +156,35 @@ function grundflaeche(api: IfcApiTeil, id: number, mesh: { geometries: { size():
   return Number.isFinite(minX) && maxX - minX > 1e-3 && maxZ - minZ > 1e-3 ? { minX, maxX, minZ, maxZ } : null
 }
 
+/**
+ * Etagen mit Namen und Hoehe in m. Raumimport (#1352) und Huelle (#1357)
+ * benennen sie hier gemeinsam: der Name ist der Schluessel, ueber den die
+ * Huelle ihre Etage im Projekt findet.
+ */
+export function etagenBenennen(api: IfcApiTeil, id: number, storeys: readonly number[], meter: number) {
+  const etagenNamen = new Map<number, string>()
+  const etagen: IfcEtage[] = []
+  const vergeben = new Set<string>()
+  for (const sid of storeys) {
+    const s = api.GetLine(id, sid)
+    // Zwei Geschosse gleichen Namens (zwei Gebaeude auf einem Gelaende)
+    // waeren hier eine Etage — der Etagenname ist der Schluessel (#911).
+    // Sie bekommen deshalb eine laufende Nummer statt zu verschmelzen.
+    let name = text(s?.Name) ?? text(s?.LongName) ?? `Storey ${etagen.length + 1}`
+    for (let n = 2; vergeben.has(name.toLowerCase()); n++) name = `${text(s?.Name) ?? 'Storey'} (${n})`
+    vergeben.add(name.toLowerCase())
+    etagenNamen.set(sid, name)
+    const hoehe = zahl(s?.Elevation)
+    etagen.push({
+      name,
+      ...(hoehe !== undefined ? { elevationM: Math.round(hoehe * meter * 1000) / 1000 } : {}),
+      ...(text(s?.GlobalId) ? { guid: text(s?.GlobalId) } : {}),
+    })
+  }
+
+  return { etagen, etagenNamen }
+}
+
 export async function leseIfcGebaeude(api: IfcApiTeil, typen: IfcTypen, daten: Uint8Array): Promise<IfcGebaeude> {
   const id = api.OpenModel(daten)
   if (id < 0) throw new IfcLeseFehler('open')
@@ -163,25 +193,7 @@ export async function leseIfcGebaeude(api: IfcApiTeil, typen: IfcTypen, daten: U
     const meter = meterJeEinheit(api, id, typen)
     const { storeys, etageVonRaum } = raumbaum(await api.properties.getSpatialStructure(id))
 
-    const etagenNamen = new Map<number, string>()
-    const etagen: IfcEtage[] = []
-    const vergeben = new Set<string>()
-    for (const sid of storeys) {
-      const s = api.GetLine(id, sid)
-      // Zwei Geschosse gleichen Namens (zwei Gebaeude auf einem Gelaende)
-      // waeren hier eine Etage — der Etagenname ist der Schluessel (#911).
-      // Sie bekommen deshalb eine laufende Nummer statt zu verschmelzen.
-      let name = text(s?.Name) ?? text(s?.LongName) ?? `Storey ${etagen.length + 1}`
-      for (let n = 2; vergeben.has(name.toLowerCase()); n++) name = `${text(s?.Name) ?? 'Storey'} (${n})`
-      vergeben.add(name.toLowerCase())
-      etagenNamen.set(sid, name)
-      const hoehe = zahl(s?.Elevation)
-      etagen.push({
-        name,
-        ...(hoehe !== undefined ? { elevationM: Math.round(hoehe * meter * 1000) / 1000 } : {}),
-        ...(text(s?.GlobalId) ? { guid: text(s?.GlobalId) } : {}),
-      })
-    }
+    const { etagen, etagenNamen } = etagenBenennen(api, id, storeys, meter)
 
     const raeume: IfcRaum[] = []
     const mitGeometrie = new Set<number>()

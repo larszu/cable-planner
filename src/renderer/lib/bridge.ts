@@ -5,6 +5,7 @@ import type { CablePlannerProject } from '../types/project'
 import type { NetboxRack, NetboxSite, NetboxSnapshot } from '../types/netbox'
 import type { AttachResult, ReceiptContent } from '../types/receipt'
 import type { AnhangErgebnis } from '../types/anhang'
+import type { IfcModellAblehnung, IfcModellErgebnis, IfcModellVerweis } from '../types/ifcModell'
 import type { LauscherZustand, OscEmpfang, OscLauscherConfig } from '../types/showControl'
 import { downloadBlob } from './downloadBlob'
 import { createWebDeviceLibraryApi } from './deviceLibraryWeb'
@@ -320,6 +321,21 @@ export type CablePlannerApi = {
     reveal: (projectPath: string | undefined, storedAs: string) => Promise<boolean>
     /** #1186 — Bild oder PDF fuer die Vorschau; `null` fuer alles andere. */
     preview: (projectPath: string | undefined, storedAs: string) => Promise<{ mediaType: string; daten: Uint8Array } | null>
+  }
+  /**
+   * #1357 — das verknuepfte IFC-Modell (Huelle im Gebaeude 3D). Im Browser
+   * gibt es keinen Pfad: der Fallback haelt die gewaehlte Datei fuer diese
+   * Sitzung im Speicher, nach dem Neuladen ist sie neu zu waehlen.
+   */
+  ifcModel: {
+    /** Pfad einer im Dateidialog gewaehlten Datei; im Browser der blosse Name. */
+    pathForFile: (file: File) => string
+    link: (projectPath: string | undefined, absPath: string) => Promise<IfcModellErgebnis>
+    read: (
+      projectPath: string | undefined,
+      pfad: string,
+    ) => Promise<{ ok: true; daten: Uint8Array; verweis: IfcModellVerweis } | { ok: false; reason: IfcModellAblehnung }>
+    pack: (projectPath: string | undefined, pfad: string) => Promise<IfcModellErgebnis>
   }
   /**
    * E-23 — der eingehende OSC-Lauscher.
@@ -1232,6 +1248,27 @@ const webFallbackApi: CablePlannerApi = {
     reveal: async () => false,
     preview: async () => null,
   },
+  ifcModel: (() => {
+    const sitzung = new Map<string, File>()
+    return {
+      pathForFile: (file: File) => {
+        sitzung.set(file.name, file)
+        return file.name
+      },
+      link: async (_p: string | undefined, name: string) => {
+        const f = sitzung.get(name)
+        return f
+          ? { ok: true as const, verweis: { datei: f.name, pfad: f.name, bytes: f.size } }
+          : { ok: false as const, reason: 'missing' as const }
+      },
+      read: async (_p: string | undefined, pfad: string) => {
+        const f = sitzung.get(pfad)
+        if (!f) return { ok: false as const, reason: 'missing' as const }
+        return { ok: true as const, daten: new Uint8Array(await f.arrayBuffer()), verweis: { datei: f.name, pfad, bytes: f.size } }
+      },
+      pack: async () => ({ ok: false as const, reason: 'no-project-path' as const }),
+    }
+  })(),
   documentLog: (() => {
     // Sitzungs-Register: im Browser gibt es kein userData-Verzeichnis. Es
     // verhaelt sich sonst gleich, damit die Oberflaeche nicht zwei Faelle

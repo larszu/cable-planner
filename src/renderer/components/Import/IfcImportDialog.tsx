@@ -22,6 +22,7 @@ import { acceptFuerGeraet } from '../../lib/pickFile'
 import { DEFAULT_LENGTH_ESTIMATION } from '../../lib/cableLengthEstimate'
 import { ifcInsProjekt } from '../../lib/ifc/ifcInsProjekt'
 import type { IfcGebaeude } from '../../lib/ifc/ifcGebaeude'
+import { cablePlannerApi } from '../../lib/bridge'
 
 export const IfcImportDialog = () => {
   const t = useTranslation()
@@ -39,11 +40,17 @@ export const IfcImportDialog = () => {
   const [gebaeude, setGebaeude] = useState<IfcGebaeude | null>(null)
   const [liest, setLiest] = useState(false)
   const [fehler, setFehler] = useState<string | null>(null)
+  // #1357 — dieselbe Datei als Huelle im Gebaeude 3D verknuepfen (Vorgabe: ja).
+  const [ifcDatei, setIfcDatei] = useState<File | null>(null)
+  const [alsHuelle, setAlsHuelle] = useState(true)
+  const setIfcModell = useProjectStore((s) => s.setIfcModell)
+  const filePath = useProjectStore((s) => s.filePath)
 
   if (!open) return null
 
   const schliessen = () => {
     setDatei(null)
+    setIfcDatei(null)
     setGebaeude(null)
     setFehler(null)
     close()
@@ -53,6 +60,7 @@ export const IfcImportDialog = () => {
     const f = files?.[0]
     if (!f) return
     setDatei(f.name)
+    setIfcDatei(f)
     setGebaeude(null)
     setFehler(null)
     setLiest(true)
@@ -71,7 +79,11 @@ export const IfcImportDialog = () => {
 
   const uebernehmen = () => {
     if (!ergebnis) return
-    importGebaeude(ergebnis.floors, ergebnis.neueRahmen, ergebnis.ergaenzt)
+    if (ergebnis.neueRahmen.length > 0 || ergebnis.ergaenzt.length > 0) importGebaeude(ergebnis.floors, ergebnis.neueRahmen, ergebnis.ergaenzt)
+    if (alsHuelle && ifcDatei) {
+      const pfad = cablePlannerApi.ifcModel.pathForFile(ifcDatei)
+      void cablePlannerApi.ifcModel.link(filePath, pfad).then((r) => r.ok && setIfcModell(r.verweis), () => {})
+    }
     const n = ergebnis.neueRahmen.length
     const etagen = gebaeude?.etagen.length ?? 0
     schliessen()
@@ -94,7 +106,7 @@ export const IfcImportDialog = () => {
       footer={
         <div className="flex justify-end gap-2">
           <Button onClick={schliessen}>{t('common.cancel', 'Cancel')}</Button>
-          <Button variant="primary" onClick={uebernehmen} disabled={!ergebnis || (ergebnis.neueRahmen.length === 0 && ergebnis.ergaenzt.length === 0)}>
+          <Button variant="primary" onClick={uebernehmen} disabled={!ergebnis || (ergebnis.neueRahmen.length === 0 && ergebnis.ergaenzt.length === 0 && !(alsHuelle && ifcDatei))}>
             {t('ifcImport.apply', 'Add floors and rooms')}
           </Button>
         </div>
@@ -151,6 +163,10 @@ export const IfcImportDialog = () => {
                 </tbody>
               </table>
             )}
+            <label className="flex items-center gap-1 text-cp-xs text-cp-text-secondary">
+              <input type="checkbox" checked={alsHuelle} onChange={(e) => setAlsHuelle(e.target.checked)} />
+              {t('ifcImport.asShell', 'Also show the model as a see-through shell in Building 3D (the file is linked, not copied)')}
+            </label>
             {gebaeude.raeume.length === 0 && (
               <p className="text-cp-xs text-cp-warn">
                 {t('ifcImport.noRooms', 'The model has no rooms (IfcSpace). Ask the architect for an export with rooms.')}

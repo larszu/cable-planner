@@ -15,9 +15,21 @@ const dateien = (dir: string): string[] =>
 const quellen = ['src/renderer', 'src/viewer', 'src/mobile'].flatMap(dateien).map((p) => ({ p, c: stripComments(readFileSync(p, 'utf8')) }))
 
 describe('web-ifc bleibt lazy', () => {
-  it('nur lib/ifc/ifcLaden.ts importiert web-ifc', () => {
-    const treffer = quellen.filter(({ c }) => /from\s+'web-ifc(\/[^']*)?'|import\('web-ifc'\)/.test(c)).map(({ p }) => p)
-    expect(treffer).toEqual(['src/renderer/lib/ifc/ifcLaden.ts'])
+  it('nur lib/ifc/ifcLaden.ts und der Huellen-Worker (#1357) importieren web-ifc', () => {
+    const treffer = quellen.filter(({ c }) => /from\s+'web-ifc(\/[^']*)?'|import\('web-ifc'\)/.test(c)).map(({ p }) => p).sort()
+    expect(treffer).toEqual(['src/renderer/lib/ifc/ifcHuelleWorker.ts', 'src/renderer/lib/ifc/ifcLaden.ts'])
+  })
+
+  it('der Huellen-Worker wird nur als Worker erzeugt, nie importiert', () => {
+    const importiert = quellen.filter(({ c }) => /from\s+'[^']*ifcHuelleWorker'|import\('[^']*ifcHuelleWorker'\)/.test(c)).map(({ p }) => p)
+    expect(importiert).toEqual([])
+    const erzeugt = quellen.filter(({ c }) => /new Worker\(new URL\('\.\/ifcHuelleWorker\.ts', import\.meta\.url\)/.test(c)).map(({ p }) => p)
+    expect(erzeugt).toEqual(['src/renderer/lib/ifc/huelleLaden.ts'])
+  })
+
+  it('huelleLaden wird nirgends statisch importiert', () => {
+    const statisch = quellen.filter(({ c }) => /^import[^;]*from\s+'[^']*ifc\/huelleLaden'/m.test(c)).map(({ p }) => p)
+    expect(statisch).toEqual([])
   })
 
   it('ifcLaden wird nirgends statisch importiert', () => {
