@@ -70,7 +70,12 @@ wird, landet auf dem Canvas. Daran ändert dieses Konzept nichts.
 
 Bewusst **nicht**: Raytracing und Sternenhimmel. Für die Frage „wo liegt
 das Kabel" bringt ein schöneres Licht nichts. Tageslicht nur als AV-Frage —
-wann fällt Sonne auf LED-Wand oder in die Kameraachse (#1359).
+wann fällt Sonne auf LED-Wand oder in die Kameraachse (#1359, gebaut:
+Gebäude 3D → *Sonne*). Ort aus der Raumadresse, Norden als Projektwert
+(`nordDeg`), Fenster je Raumwand (`LocationFrame.fenster`) mit
+angenommenem Band 0,9–2,4 m, solange die IFC-Hülle (#1357) keine echten
+Fensterflächen liefert. Ein Strahl vom Gerät zur Sonne durch eine
+Fensterwand — mehr nicht (`lib/sonnenBlendung.ts`, suncalc).
 
 ## Bedienung
 

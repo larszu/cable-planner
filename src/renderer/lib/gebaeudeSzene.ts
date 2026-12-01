@@ -57,6 +57,8 @@ export interface SzeneRaum {
   breite: number
   tiefe: number
   hoehe: number
+  /** #1359 — Waende mit Fenstern (Plan-Seiten). */
+  fenster?: import('../types/location').FensterSeite[]
 }
 
 export interface SzeneGeraet {
@@ -267,6 +269,7 @@ export function gebaeudeSzene(
       breite: l.width * m,
       tiefe: l.height * m,
       hoehe: raumHoehe(opt.geschosshoeheM),
+      ...(l.fenster?.length ? { fenster: l.fenster } : {}),
     }))
 
   // Ein Plan auf einer Etage, die es nicht (mehr) in der Liste gibt, und der

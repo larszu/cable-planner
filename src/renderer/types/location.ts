@@ -44,7 +44,18 @@ export interface LocationFrame {
    * relativ zu seinen Kanten.
    */
   ifcBox?: { minX: number; maxX: number; minY: number; maxY: number }
+  /**
+   * #1359 — Waende des Rahmens mit Fenstern, als Seite auf dem Plan. Grundlage
+   * fuer die Frage, wann Sonne auf eine LED-Wand oder in eine Kamera faellt
+   * (`lib/sonnenBlendung.ts`), solange die IFC-Huelle (#1357) keine echten
+   * Fensterflaechen liefert.
+   */
+  fenster?: FensterSeite[]
 }
+
+/** #1359 — eine Wand des Rahmens, wie sie auf dem Plan liegt. */
+export type FensterSeite = 'oben' | 'rechts' | 'unten' | 'links'
+export const FENSTER_SEITEN: readonly FensterSeite[] = ['oben', 'rechts', 'unten', 'links']
 
 /**
  * #911 — eine Etage des Projekts.

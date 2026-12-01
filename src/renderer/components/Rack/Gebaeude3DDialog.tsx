@@ -43,6 +43,23 @@ import { RaumSichtbarkeit } from '../Canvas/RaumSichtbarkeit'
 import type { Floor, LocationFrame } from '../../types/location'
 import type { Cable } from '../../types/cable'
 import { BodyPortal } from '../shared/BodyPortal'
+import {
+  BRUESTUNG_M,
+  STURZ_M,
+  sonneAmOrt,
+  sonnenFensterAmTag,
+  sonnenOrt,
+  sonnenZiele,
+  sonneTrifft,
+} from '../../lib/sonnenBlendung'
+import type { FensterSeite } from '../../types/location'
+
+const zweistellig = (n: number) => String(n).padStart(2, '0')
+const uhrzeit = (d: Date) => `${zweistellig(d.getHours())}:${zweistellig(d.getMinutes())}`
+const heute = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${zweistellig(d.getMonth() + 1)}-${zweistellig(d.getDate())}`
+}
 
 const EMPTY_LOCATIONS: LocationFrame[] = []
 const EMPTY_FLOORS: Floor[] = []
@@ -268,7 +285,10 @@ const Szene = ({
   onStuetzpunktWeg,
   onNotiz,
   fokus,
+  sonne,
 }: {
+  /** #1359 — Richtung zur Sonne (Szene, Einheitsvektor) und die Geraete, die sie gerade trifft. */
+  sonne: { richtung: [number, number, number]; treffer: ReadonlySet<string> } | null
   szene: GebaeudeSzene
   /** #1356 — Klick auf eine Notiz-Nadel. */
   onNotiz: (id: string) => void
@@ -341,8 +361,57 @@ const Szene = ({
   )
   return (
     <>
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[20, 40, 20]} intensity={0.6} />
+      <ambientLight intensity={sonne ? 0.5 : 0.7} />
+      {sonne ? (
+        <directionalLight
+          position={[szene.mitte.x + sonne.richtung[0] * 50, szene.mitte.y + sonne.richtung[1] * 50, szene.mitte.z + sonne.richtung[2] * 50]}
+          intensity={sonne.richtung[1] > 0 ? 1.1 : 0.1}
+          color="#fff4d6"
+        />
+      ) : (
+        <directionalLight position={[20, 40, 20]} intensity={0.6} />
+      )}
+      {/* #1359 — Fensterband (Bruestung bis Sturz) an den Fensterwaenden. */}
+      {sonne &&
+        szene.raeume.flatMap((r) =>
+          (r.fenster ?? []).map((seite) => {
+            const quer = seite === 'oben' || seite === 'unten'
+            const lang = quer ? r.breite : r.tiefe
+            const x = seite === 'links' ? r.x : seite === 'rechts' ? r.x + r.breite : r.x + r.breite / 2
+            const z = seite === 'oben' ? r.z : seite === 'unten' ? r.z + r.tiefe : r.z + r.tiefe / 2
+            return (
+              <mesh
+                key={`${r.id}-${seite}`}
+                position={[x, r.y + (BRUESTUNG_M + STURZ_M) / 2, z]}
+                rotation={[0, quer ? 0 : Math.PI / 2, 0]}
+                raycast={() => null}
+              >
+                <planeGeometry args={[lang, STURZ_M - BRUESTUNG_M]} />
+                <meshBasicMaterial color="#fde68a" transparent opacity={0.45} side={DoubleSide} depthWrite={false} />
+              </mesh>
+            )
+          }),
+        )}
+      {/* #1359 — getroffene Geraete: gelber Ring und ein Strahl zur Sonne. */}
+      {sonne &&
+        szene.geraete
+          .filter((g) => sonne.treffer.has(g.id))
+          .map((g) => (
+            <group key={`sonne-${g.id}`}>
+              <mesh position={[g.pos.x, g.pos.y, g.pos.z]} raycast={() => null}>
+                <sphereGeometry args={[0.32, 16, 12]} />
+                <meshBasicMaterial color="#facc15" transparent opacity={0.45} depthWrite={false} />
+              </mesh>
+              <Line
+                points={[
+                  [g.pos.x, g.pos.y, g.pos.z],
+                  [g.pos.x + sonne.richtung[0] * 6, g.pos.y + sonne.richtung[1] * 6, g.pos.z + sonne.richtung[2] * 6],
+                ]}
+                color="#facc15"
+                lineWidth={2}
+              />
+            </group>
+          ))}
       {plaeneZeigen && szene.plaene.map((p) => <PlanFlaeche key={p.etage ?? ''} plan={p} />)}
       {szene.raeume.map((r) => (
         <group key={r.id} position={[r.x + r.breite / 2, r.y + r.hoehe / 2, r.z + r.tiefe / 2]}>
@@ -535,6 +604,50 @@ export const Gebaeude3DDialog = () => {
   // #1190 — das Kabel, dessen Fuehrung gerade gesetzt wird.
   const [gewaehlt, setGewaehlt] = useState<string | null>(null)
 
+  // #1359 — Sonnenstand: Tag und Uhrzeit (Zeitzone dieses Rechners), Norden im Plan.
+  const [sonneAn, setSonneAn] = useState(false)
+  const [tag, setTag] = useState(heute)
+  const [minute, setMinute] = useState(() => {
+    const d = new Date()
+    return Math.round((d.getHours() * 60 + d.getMinutes()) / 5) * 5
+  })
+  const nordDeg = useProjectStore((s) => s.project.nordDeg ?? 0)
+  const setNordDeg = useProjectStore((s) => s.setNordDeg)
+  const [nordEingabe, setNordEingabe] = useState(String(nordDeg))
+  const nordUebernehmen = () => {
+    const v = Number(nordEingabe.replace(',', '.'))
+    if (Number.isFinite(v)) setNordDeg(v)
+    else setNordEingabe(String(nordDeg))
+  }
+  const sonnenDaten = useMemo(() => {
+    if (!sonneAn) return null
+    const ort = sonnenOrt(locations)
+    const ziele = sonnenZiele({ equipment, locations })
+    const [j, mo, d] = tag.split('-').map(Number)
+    const datum = new Date(j, (mo || 1) - 1, d || 1)
+    const zeitpunkt = new Date(j, (mo || 1) - 1, d || 1, 0, minute)
+    const stand = ort ? sonneAmOrt(zeitpunkt, ort.lat, ort.lon, nordDeg) : null
+    const treffer = new Set(stand ? ziele.filter((z) => sonneTrifft(z, stand, metersPer100px)).map((z) => z.id) : [])
+    const tagesFenster = ort ? sonnenFensterAmTag(datum, ort, nordDeg, ziele, metersPer100px) : []
+    return { ort, ziele, stand, treffer, tagesFenster }
+  }, [sonneAn, locations, equipment, tag, minute, nordDeg, metersPer100px])
+  const sonnenAnsicht = sonnenDaten?.stand
+    ? (() => {
+        const st = sonnenDaten.stand
+        const e = (st.elevationDeg * Math.PI) / 180
+        return {
+          richtung: [st.plan.x * Math.cos(e), Math.sin(e), st.plan.y * Math.cos(e)] as [number, number, number],
+          treffer: sonnenDaten.treffer,
+        }
+      })()
+    : null
+  const seitenText: Record<FensterSeite, string> = {
+    oben: t('sonne.side.top', 'top'),
+    rechts: t('sonne.side.right', 'right'),
+    unten: t('sonne.side.bottom', 'bottom'),
+    links: t('sonne.side.left', 'left'),
+  }
+
   const { containerRef, containerStyle, headerProps } = useDraggablePosition('cable-planner:modal-pos:gebaeude-3d', open)
   const { panelRef, titleId, dialogProps } = useDialogA11y(open, close, { ref: containerRef })
   const backdrop = useBackdropClose(close)
@@ -657,11 +770,90 @@ export const Gebaeude3DDialog = () => {
               className="w-14 border border-cp-border bg-cp-surface-3 px-1 py-0.5"
             />
           </label>
+          <label className="flex items-center gap-1 text-cp-xs text-cp-text-secondary" title={t('sonne.toggleTitle', 'When does sun fall on a screen or into a camera? Date, time and the windows of the rooms.')}>
+            <input type="checkbox" checked={sonneAn} onChange={(e) => setSonneAn(e.target.checked)} />
+            {t('sonne.toggle', 'Sun')}
+          </label>
           <RaumSichtbarkeit />
           <button type="button" onClick={close} className="bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5">
             {t('common.close', 'Close')}
           </button>
         </header>
+        {sonneAn && sonnenDaten && (
+          <div className="flex flex-col gap-1 border-b border-cp-border px-4 py-2 text-cp-xs">
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                type="date"
+                value={tag}
+                onChange={(e) => e.target.value && setTag(e.target.value)}
+                aria-label={t('sonne.date', 'Date')}
+                className="rounded-cp-control border border-cp-border bg-cp-surface-3 px-1 py-0.5"
+              />
+              <label className="flex min-w-[220px] flex-1 items-center gap-2">
+                <span className="w-10 tabular-nums">{`${zweistellig(Math.floor(minute / 60))}:${zweistellig(minute % 60)}`}</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1435}
+                  step={5}
+                  value={minute}
+                  onChange={(e) => setMinute(Number(e.target.value))}
+                  aria-label={t('sonne.time', 'Time')}
+                  className="flex-1"
+                />
+              </label>
+              <label className="flex items-center gap-1 text-cp-text-secondary" title={t('sonne.northTitle', 'Where north points on the plan, in degrees clockwise from the top (90 = north on the right)')}>
+                {t('sonne.north', 'North (°)')}
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  value={nordEingabe}
+                  onChange={(e) => setNordEingabe(e.target.value)}
+                  onBlur={nordUebernehmen}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') nordUebernehmen()
+                  }}
+                  className="w-12 rounded-cp-control border border-cp-border bg-cp-surface-3 px-1 py-0.5"
+                />
+              </label>
+              {sonnenDaten.stand && (
+                <span className="text-cp-text-muted">
+                  {sonnenDaten.stand.elevationDeg > 0
+                    ? format(t('sonne.position', 'Sun {elevation}° high, bearing {azimuth}°'), {
+                        elevation: sonnenDaten.stand.elevationDeg.toFixed(0),
+                        azimuth: sonnenDaten.stand.azimutDeg.toFixed(0),
+                      })
+                    : t('sonne.below', 'Sun below the horizon')}
+                </span>
+              )}
+            </div>
+            {!sonnenDaten.ort ? (
+              <p className="text-cp-warn">{t('sonne.noPlace', 'Give a room an address (room properties) — the sun position needs the place.')}</p>
+            ) : sonnenDaten.ziele.length === 0 ? (
+              <p className="text-cp-text-muted">
+                {t('sonne.noTargets', 'No screen or camera in a room with windows. Mark the walls with windows in the room properties.')}
+              </p>
+            ) : sonnenDaten.tagesFenster.length === 0 ? (
+              <p className="text-cp-ok">{t('sonne.noSunAllDay', 'On this day no direct sun falls on a screen or into a camera through the windows.')}</p>
+            ) : (
+              <ul className="flex flex-wrap gap-x-4 gap-y-0.5">
+                {sonnenDaten.tagesFenster.map((f) => {
+                  const z = sonnenDaten.ziele.find((x) => x.id === f.zielId)
+                  return (
+                    <li key={`${f.zielId}-${f.von.getTime()}`} className={sonnenDaten.treffer.has(f.zielId) ? 'font-semibold text-cp-warn' : ''}>
+                      {format(
+                        z?.art === 'kamera'
+                          ? t('sonne.windowCamera', '{name}: sun in the picture {from}–{to} (window {side})')
+                          : t('sonne.windowScreen', '{name}: sun on it {from}–{to} (window {side})'),
+                        { name: z?.name ?? '', from: uhrzeit(f.von), to: uhrzeit(f.bis), side: seitenText[f.fenster] },
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        )}
         {angenommen.length > 0 && (
           <p className="border-b border-cp-border px-4 py-1 text-cp-xs text-cp-warn">
             {format(
@@ -723,6 +915,7 @@ export const Gebaeude3DDialog = () => {
                 onStuetzpunktWeg={stuetzpunktWeg}
                 onNotiz={(id) => openNotizen(id)}
                 fokus={fokus}
+                sonne={sonnenAnsicht}
               />
             </Canvas>
           )}

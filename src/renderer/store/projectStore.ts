@@ -12,6 +12,7 @@ import type { Floor, LocationFrame } from '../types/location'
 import { etageVon, heileEtagen } from '../lib/etagen'
 import { heileFotoZiel } from '../lib/fotoMasse'
 import { heileNotizen } from '../lib/notizen'
+import { FENSTER_SEITEN } from '../types/location'
 import { geraeteUmbenannt, kabelUmbenannt, type StammdatenArt } from '../lib/stammdaten'
 import type { CablePlannerProject } from '../types/project'
 import { useUiStore } from './uiStore'
@@ -468,6 +469,8 @@ export interface ProjectState {
   /** #911 — die Etagenliste ersetzen (Reihenfolge, Hoehen, neue Etagen). */
   setFloors: (floors: Floor[]) => void
   /** #1352 — Etagen und Raeume aus einem IFC-Modell in EINEM Schritt (ein Undo); liefert die neuen Ids. */
+  /** #1359 — wohin Norden auf dem Plan zeigt (Grad im Uhrzeigersinn von oben). */
+  setNordDeg: (grad: number) => void
   importGebaeude: (
     floors: Floor[],
     rahmen: Omit<LocationFrame, 'id'>[],
@@ -1889,7 +1892,19 @@ const healProjectPositions = (
       // #911 — die Schreibweise der Liste gilt: „1.og" am Rahmen und „1.OG"
       // in der Liste sind dieselbe Etage, die Auswahl zeigt nur eine davon.
       ...(loc.floor !== undefined ? { floor: etageVon(loc, etagen)?.name } : {}),
+      // #1359 — nur bekannte Seiten, jede einmal; leer heisst „keine Fenster".
+      ...(loc.fenster !== undefined
+        ? (() => {
+            const f = Array.isArray(loc.fenster) ? FENSTER_SEITEN.filter((s) => loc.fenster!.includes(s)) : []
+            return { fenster: f.length ? f : undefined }
+          })()
+        : {}),
     })),
+    // #1359 — Norden im Plan: eine endliche Zahl, auf 0..360 gebracht; 0 = oben.
+    nordDeg:
+      typeof project.nordDeg === 'number' && Number.isFinite(project.nordDeg) && ((project.nordDeg % 360) + 360) % 360 !== 0
+        ? ((project.nordDeg % 360) + 360) % 360
+        : undefined,
     // #911 — die Etagen. Freitext-Etagen alter Rahmen werden zur Liste, ohne
     // dass ein Rahmen seine Angabe verliert (lib/etagen.ts).
     floors: etagen,
