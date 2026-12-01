@@ -4986,6 +4986,7 @@ export const de: Dict = {
   'props.rentmanBadge.notTracked': 'Nicht im Rentman-Plan erfasst',
   'props.rentmanBadge.removed': 'In Rentman nicht mehr vorhanden!',
   'props.section.dragAria': 'Sektion verschieben',
+  'props.section.notSet': 'nicht gesetzt',
   'props.section.dragTitle':
     'Sektion ziehen, um Reihenfolge zu ändern (geräteübergreifend persistiert).',
   'prov.commanded': 'gesendet',

@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useTranslation } from '../../lib/i18n'
 import { useUiStore } from '../../store/uiStore'
+import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
+import { abschnittLeer } from './abschnittRelevanz'
 
 /**
  * #306 — SortableSection-Wrapper aus EquipmentProperties ausgelagert.
@@ -55,6 +57,7 @@ export const SortableSection = ({
   subtitle,
   defaultOpen = false,
   fest = false,
+  leer: leerVorgabe,
   children,
 }: {
   id: string
@@ -66,6 +69,9 @@ export const SortableSection = ({
    *  `useSortable` laeuft auch dann (Hook-Regel) und findet die Id schlicht
    *  nicht in der Liste — das ist beabsichtigt, nicht ein Fehler. */
   fest?: boolean
+  /** #1420 — ueberschreibt die Leer-Pruefung aus `abschnittRelevanz`, fuer
+   *  Abschnitte, deren Daten nicht am Geraet haengen (Fotos). */
+  leer?: boolean
   children: ReactNode
 }) => {
   const t = useTranslation()
@@ -74,6 +80,18 @@ export const SortableSection = ({
   const gemerkt = useUiStore((s) => s.equipmentSectionOpen[id])
   const setOffen = useUiStore((s) => s.setEquipmentSectionOpen)
   const filter = useUiStore((s) => s.propsFilter)
+  const geraet = useProjectStore((s) =>
+    s.project.equipment.find((e) => e.id === s.selectedEquipmentId),
+  )
+  // #1420 — ein leerer Abschnitt klappt nur fuer DIESES Geraet auf. Der
+  // gemerkte Offen-Zustand gilt fuer alle Geraete; wuerde er auch hier
+  // greifen, stuende ein einmal geoeffnetes „DMX" an jedem Monitor offen.
+  const [leerOffenFuer, setLeerOffenFuer] = useState<string | null>(null)
+  const offenKey = geraet?.id ?? '-'
+  const leer = leerVorgabe ?? (geraet ? abschnittLeer(id, geraet) : false)
+  // Ein eben aus der Leer-Zeile geoeffneter Abschnitt bleibt hinten stehen,
+  // auch wenn das erste Feld ihn fuellt — sonst springt er beim Tippen weg.
+  const hinten = leer || leerOffenFuer === offenKey
 
   const suche = filter.trim().toLowerCase()
   const treffer =
@@ -86,7 +104,40 @@ export const SortableSection = ({
 
   // Ein Treffer steht offen. Sonst gilt das Gemerkte, und ohne Merkung die
   // Vorgabe des Abschnitts — `undefined` heisst „nie angefasst", nicht „zu".
-  const offen = treffer ? true : (gemerkt ?? defaultOpen)
+  const offen = treffer
+    ? true
+    : leer
+      ? leerOffenFuer === offenKey
+      : (gemerkt ?? defaultOpen)
+
+  // #1420 — leer: eine Zeile, kein Kasten, und hinter die gefuellten. Wer sie
+  // oeffnet und etwas eintraegt, bekommt den Abschnitt beim naechsten Rendern
+  // als normalen Kasten — darum merkt sich das Oeffnen auch den Store-Zustand.
+  if (leer && !offen) {
+    return (
+      <details
+        ref={fest ? undefined : setNodeRef}
+        open={false}
+        data-leer=""
+        onToggle={(event) => {
+          if ((event.currentTarget as HTMLDetailsElement).open) {
+            setLeerOffenFuer(offenKey)
+            setOffen(id, true)
+          }
+        }}
+        className="rounded-cp-control [&_summary]:cursor-pointer"
+        style={fest ? undefined : { order: 1000 + (index < 0 ? 999 : index) }}
+      >
+        <summary className="flex items-center gap-2 rounded-cp-control px-3 py-1 text-cp-xs text-cp-text-muted hover:bg-cp-surface-2 hover:text-cp-text [&::-webkit-details-marker]:hidden list-none">
+          <span className="flex-1 truncate">
+            {title}
+            <span className="text-cp-text-faint"> · {t('props.section.notSet', 'not set')}</span>
+          </span>
+          <span aria-hidden="true" className="text-cp-sm leading-none">+</span>
+        </summary>
+      </details>
+    )
+  }
 
   return (
     <details
@@ -94,6 +145,7 @@ export const SortableSection = ({
       open={offen}
       onToggle={(event) => {
         const nun = (event.currentTarget as HTMLDetailsElement).open
+        if (leer && !nun) setLeerOffenFuer(null)
         if (nun !== offen) setOffen(id, nun)
       }}
       className={`overflow-hidden rounded-cp-control border border-cp-border bg-cp-surface-1 [&_summary]:cursor-pointer ${
@@ -103,7 +155,7 @@ export const SortableSection = ({
         fest
           ? undefined
           : {
-              order: index < 0 ? 999 : index,
+              order: (hinten ? 1000 : 0) + (index < 0 ? 999 : index),
               transform: CSS.Transform.toString(transform),
               transition,
             }

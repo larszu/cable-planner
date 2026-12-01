@@ -266,6 +266,7 @@ export const FotoSection = ({ ziel, id, typId }: { ziel: FotoZiel; id: string; t
       id={id}
       title={t('foto.section', 'Photos')}
       subtitle={anzahl > 0 ? String(anzahl) : undefined}
+      leer={anzahl === 0}
     >
       {typId ? (
         <div className="space-y-3">
