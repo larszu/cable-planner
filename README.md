@@ -77,7 +77,10 @@
   Building…* keeps what stays when the show leaves: floors and rooms under
   the building's own names, connection points (feed or outlet, fuse, RCD
   type, continuous rating only where the building states one),
-  distribution boards and circuits (*what trips together?*), cable routes
+  distribution boards and circuits (*what trips together?*; for outdoor
+  events each board carries rated current, meter number, set-up status,
+  a note such as a fuse change and its adapters — *Print notice…* makes
+  the sheet for the electrician on site), cable routes
   with their fill, house runs with end panels and cores (free / used is
   derived from the plan's cables), switch points, and the KNX / DALI /
   Crestron control hooks — KNX group addresses can be read from the ETS

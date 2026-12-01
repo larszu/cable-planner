@@ -221,7 +221,27 @@ export interface Verteilung {
   bezeichnung: string
   raumId: string
   art: 'schaltschrank' | 'unterverteilung'
+  /**
+   * Nennstrom des Verteilers in Ampere (#1364) — die Angabe auf dem Schild
+   * („125 A", „63 A"), keine zulaessige Dauerlast.
+   */
+  nennstromA?: number
+  /** Zaehler- oder Abrechnungsnummer, wie sie am Verteiler steht. */
+  zaehlerNr?: string
+  /** Stand im Aufbau. Fehlt er, hat niemand etwas gesagt. */
+  status?: VerteilerStatus
+  /** Hinweisschild am Verteiler („Sicherungswechsel 5 × 3 × NH2 315 A"). */
+  hinweis?: string
+  /** Adapter an diesem Verteiler, Freitext, mehrere mit Komma („63 → 32 A"). */
+  adapter?: string
 }
+
+/**
+ * Stand eines Verteilers im Aufbau einer Aussenveranstaltung (#1364).
+ * `keinAufbau`: der Platz bleibt leer. `eigenmessung`: der Abnehmer schliesst
+ * direkt an und misst selbst.
+ */
+export type VerteilerStatus = 'geplant' | 'aufgebaut' | 'keinAufbau' | 'eigenmessung'
 
 /**
  * Der Grundriss eines Raums — als Verweis, nicht als Bild (Issue #1).
