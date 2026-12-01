@@ -34,6 +34,8 @@ export const SWITCHING_PROFILES_BY_TYPE: Readonly<Record<string, SwitchingProfil
   '37276fa0-ee91-4334-98e7-b9a34e97b005': ross.PROFILE_ROSS_ULTRIX_FR1,
   '0035f21b-bc95-40a6-bcf2-6f93cb9fb33b': ross.PROFILE_ROSS_ULTRIX_FR2,
   'aa1dd919-e9ed-4170-a8cb-a6ac7c1bf975': ross.PROFILE_ROSS_ULTRIX_FR5,
+  'edfe640f-e837-4352-86eb-ec6e917614c4': ross.PROFILE_ROSS_ULTRIX_12RU,
+  '8aa8a195-9864-443f-88bd-a98ab1cf46c4': ross.PROFILE_ROSS_ULTRIX_30RU,
   '9f3f125f-823b-48c1-9e4e-8960a0cc6c49': ross.PROFILE_ROSS_NK_3G72,
   '2e14ed1e-284b-4b5d-bc76-caa07a433d8c': ross.PROFILE_ROSS_NK_3G16,
 

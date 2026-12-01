@@ -11,6 +11,7 @@ import {
   PROFILE_ATEM_4ME_CONSTELLATION_HD,
   PROFILE_ATEM_CONSTELLATION_8K,
   PROFILE_SMART_VIDEOHUB_12,
+  PROFILE_CLEANSWITCH_12,
   PROFILE_SMART_VIDEOHUB_20,
   PROFILE_SMART_VIDEOHUB_40,
   PROFILE_UNIVERSAL_VIDEOHUB_72,
@@ -163,6 +164,32 @@ export const BLACKMAGIC_CATALOG: BlackmagicEntry[] = [
       rackUnits: 1,
       width: 240,
       height: 260,
+    },
+  },
+  {
+    match: ['cleanswitch', '12x12'],
+    switchingProfile: PROFILE_CLEANSWITCH_12,
+    deviceTypeId: '71ebc57e-cd7e-416b-bd99-e1b2486c9ead',
+    kind: 'videohub',
+    videohubPresetKey: 'cleanswitch-12x12',
+    // Quelle: https://web.archive.org/web/20210507072830/https://www.blackmagicdesign.com/products/smartvideohub/techspecs/W-VHS-05
+    // Archivierte Techspecs: 12 SDI-Ein-/Ausgaenge bis 6G, Re-Sync auf allen
+    // Eingaengen, Reference Tri-Sync/Black Burst, Ethernet, RJ-6 RS-422.
+    template: {
+      manufacturerUrl: 'https://web.archive.org/web/20210507072830/https://www.blackmagicdesign.com/products/smartvideohub/techspecs/W-VHS-05',
+      name: 'Blackmagic Smart Videohub CleanSwitch 12x12',
+      category: 'Video Router',
+      inputs: [
+        ...sdiIn(12),
+        port('Ref In', 'BNC'),
+        port('Ethernet', 'Ethernet/RJ45'),
+        port('RS-422 Control In (RJ-6)', 'Generic'),
+      ],
+      outputs: sdiOut(12),
+      isRackDevice: true,
+      rackUnits: 1,
+      width: 240,
+      height: 220,
     },
   },
   {

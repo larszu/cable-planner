@@ -262,6 +262,16 @@ export const PROFILE_SMART_VIDEOHUB_40 = videohub(40)
 export const PROFILE_SMART_VIDEOHUB_20 = videohub(20)
 export const PROFILE_SMART_VIDEOHUB_12 = videohub(12)
 
+/**
+ * Smart Videohub CleanSwitch 12x12: „12 x 10-bit SD-SDI, HD-SDI and 6G-SDI“
+ * je Ein- und Ausgang, Re-Sync auf allen Eingaengen; Archivierte Techspecs-Seite (W-VHS-05; Blackmagic fuehrt das Modell nicht mehr),
+ * deckungsgleich mit dem Haendlerblatt von Wiltronics.
+ */
+export const PROFILE_CLEANSWITCH_12 = {
+  ...videohub(12),
+  manufacturerUrl: 'https://web.archive.org/web/20210507072830/https://www.blackmagicdesign.com/products/smartvideohub/techspecs/W-VHS-05',
+} satisfies SwitchingProfile
+
 // ─── ATEM Mini, Production Studio 4K, Television Studio Pro 4K ───────────
 // Live-Tech-Specs fuer die Modelle, die Blackmagic noch fuehrt, sonst die
 // archivierte Tech-Specs-Seite. Gelesen am 26.11.2026.

@@ -94,6 +94,9 @@ const ultrix = (n: number): SwitchingProfile => ({
 export const PROFILE_ROSS_ULTRIX_FR1 = ultrix(36)
 export const PROFILE_ROSS_ULTRIX_FR2 = ultrix(72)
 export const PROFILE_ROSS_ULTRIX_FR5 = ultrix(160)
+/** Herstellerseite: 12RU 288x288, 30RU 576x576 (Video), Audio „with MADI I/O fully equipped“. */
+export const PROFILE_ROSS_ULTRIX_12RU = ultrix(288)
+export const PROFILE_ROSS_ULTRIX_30RU = ultrix(576)
 
 /** NK-3G72: „up to 72“ Ein- und Ausgaenge, SDI. */
 export const PROFILE_ROSS_NK_3G72: SwitchingProfile = {
