@@ -176,7 +176,7 @@ describe('Wo ein Entwurf liegt, steht auch ein Schutz', () => {
   const MIT_ENTWURF = [
     'Cable/CableDialog.tsx',
     'Cable/CableTypeEditor.tsx',
-    'Library/LibraryPanel.tsx',
+    'Library/CreateDeviceDialog.tsx',
     'Rack/RackBuilderDialog.tsx',
     'Rack/RackImageCropDialog.tsx',
     'Rentman/NewRentmanDeviceWizard.tsx',

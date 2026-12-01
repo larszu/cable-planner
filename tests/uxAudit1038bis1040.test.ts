@@ -26,9 +26,12 @@ describe('#1038 — markierter Bibliothekseintrag sagt, wie man platziert', () =
 
 describe('#1039 — eigenes Geraet startet nicht in „Cameras"', () => {
   it('Vorgabe und Reset stehen auf Other', () => {
-    const src = readFileSync('src/renderer/components/Library/LibraryPanel.tsx', 'utf8')
+    // #1383 — der Dialog lebt in `CreateDeviceDialog`; die Vorgabe greift,
+    // wenn kein Drop eine Kategorie mitbringt.
+    const src = readFileSync('src/renderer/components/Library/CreateDeviceDialog.tsx', 'utf8')
     expect(src).not.toMatch(/setCategory\('Cameras'\)|useState\('Cameras'\)/)
-    expect(src).toContain("useState('Other')")
+    expect(src).toContain("useState(seed?.category || 'Other')")
+    expect(src).toContain("setCategory('Other')")
   })
 })
 

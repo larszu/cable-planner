@@ -47,7 +47,12 @@ export const useDialogA11y = (
     lastFocusedRef.current = (document.activeElement as HTMLElement | null) ?? null
     const panel = panelRef.current
     if (panel) {
-      const first = panel.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)
+      // Ein Feld mit `data-autofocus` gewinnt vor dem ersten Fokussierbaren.
+      // Sonst landet der Fokus im Kopf auf dem Schliessen-X, und wer nach dem
+      // Oeffnen tippt, tippt ins Leere (#1383). Reacts `autoFocus` hilft hier
+      // nicht: dieser Effekt laeuft danach und zog den Fokus wieder weg.
+      const wanted = panel.querySelector<HTMLElement>('[data-autofocus]')
+      const first = wanted ?? panel.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)
       ;(first ?? panel).focus()
     }
     return () => {

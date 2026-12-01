@@ -1,30 +1,13 @@
 import { useEffect, useMemo, useState, lazy, Suspense } from 'react'
-import { Settings, Globe, Sparkles, FileText } from 'lucide-react'
 import { v4 as uuidv4 } from 'uuid'
-import { Icon } from '../shared/Icon'
-import { Spinner } from '../shared/Spinner'
-import { FotoPortErkennung } from './FotoPortErkennung'
-import type { Foto } from '../../types/foto'
+import { CreateDeviceDialog, type CreateDeviceSeed } from './CreateDeviceDialog'
 import { useProjectStore } from '../../store/projectStore'
 import { useUiStore } from '../../store/uiStore'
 import { useModule } from '../../store/settingsStore'
-import { CategorySelect } from '../shared/CategorySelect'
 import { confirmDialog } from '../../lib/confirmDialog'
 import { infoDialog } from '../../lib/infoDialog'
 import { format, useTranslation } from '../../lib/i18n'
-import { useSettingsStore } from '../../store/settingsStore'
-import { type PortGroupHint } from '../../lib/portSuggestions'
-import { datenblattAusfuellen, felderAusfuellen, type AusfuellErgebnis } from '../../lib/felderAusfuellen'
-import { cablePlannerApi, hasDesktopBridge } from '../../lib/bridge'
-import {
-  getAiProviderConfig,
-  getApiKey,
-  getSelectedAiProvider,
-  setApiKey,
-} from '../../lib/aiSuggestions'
-import { ALL_CONNECTOR_TYPES } from '../../types/equipment'
-import type { ConnectorType, EquipmentTemplate, Port } from '../../types/equipment'
-import { nextPlacementPosition } from '../../lib/library'
+import type { EquipmentTemplate } from '../../types/equipment'
 import { presetFromBlackBoxRack, presetFromEquipmentSelection } from '../../lib/rackPreset'
 import {
   clearNetBoxIndexCache,
@@ -50,10 +33,6 @@ import { parseLibraryItemFile } from '../../lib/itemExport'
 import { pickTextFile } from '../../lib/pickFile'
 import { CableLibraryPanel } from './CableLibraryPanel'
 
-const connectorOptions = ALL_CONNECTOR_TYPES
-
-import { defaultGroup, richtungWechseln, templateFromGroups } from './libraryPanelHelpers'
-import type { PortGroupDraft } from './libraryPanelHelpers'
 import { PanelHint } from '../shared/PanelHint'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
@@ -67,8 +46,6 @@ import { BodyPortal } from '../shared/BodyPortal'
 
 export const LibraryPanel = () => {
   const t = useTranslation()
-  const addEquipment = useProjectStore((state) => state.addEquipment)
-  const equipmentCount = useProjectStore((state) => state.project.equipment.length)
   const equipmentItems = useProjectStore((state) => state.project.equipment)
   const customLibrary = useProjectStore((state) => state.customLibrary)
   const knownCategories = useProjectStore((state) => state.knownCategories)
@@ -97,21 +74,18 @@ export const LibraryPanel = () => {
     onDragMove: setFloatingPos,
     onDrop: () => window.setTimeout(triggerCanvasFitView, 60),
   })
-  const addKnownCategories = useProjectStore((state) => state.addKnownCategories)
   const groupPresets = useProjectStore((state) => state.groupPresets)
   const addGroupPreset = useProjectStore((state) => state.addGroupPreset)
+  const addKnownCategories = useProjectStore((state) => state.addKnownCategories)
   // v7.9.105 / Issue #224 — In-Place-Edit fuer Canvas-Racks.
   const replaceCanvasRackWithPreset = useProjectStore(
     (state) => state.replaceCanvasRackWithPreset,
   )
   const [showCreateDialog, setShowCreateDialog] = useState(false)
-  // v7.9.108 / Issue #225 — Wenn der User ein Equipment OHNE Ports auf
-  // den Canvas zieht, kommt es hier rein. Beim Speichern legen wir das
-  // Geraet an dieser Position auf dem Canvas an, nicht auf
-  // nextPlacementPosition. Wird beim Dialog-Close geleert.
-  const [pendingDropOnSave, setPendingDropOnSave] = useState<{ x: number; y: number } | null>(
-    null,
-  )
+  // v7.9.108 / Issue #225 — Vorbelegung des Anlege-Dialogs nach einem
+  // Empty-Port-Drop: Name, Kategorie und die Drop-Position, an der das Geraet
+  // landen soll. Wird beim Schliessen geleert.
+  const [createSeed, setCreateSeed] = useState<CreateDeviceSeed | null>(null)
   const [showNetBoxDialog, setShowNetBoxDialog] = useState(false)
   const [showRackBuilderDialog, setShowRackBuilderDialog] = useState(false)
   // When set, the rack builder opens in edit mode and seeds from this preset.
@@ -121,10 +95,6 @@ export const LibraryPanel = () => {
   // "Als Rack speichern". Lives in component state because it's
   // ephemeral (only valid while the dialog is open).
   const [seedPreset, setSeedPreset] = useState<import('../../types/equipment').GroupPreset | null>(null)
-  // Hochgezogen über die Drop-/Seed-Effekte, damit der React-Compiler die
-  // Setter vor ihrem Gebrauch im useEffect sieht (react-hooks/immutability).
-  const [name, setName] = useState('')
-  const [category, setCategory] = useState('Other')
   const [tab, setTab] = useState<'equipment' | 'cables' | 'groups' | 'racks'>('equipment')
   // v7.9.105 / Issue #224 — Wenn der RackBuilder aus dem Canvas-Toolbar-
   // 'Rack bearbeiten'-Button geoeffnet wurde, merken wir uns die
@@ -242,22 +212,15 @@ export const LibraryPanel = () => {
   useEffect(() => {
     if (!pendingEmptyDeviceDrop) return
     // eslint-disable-next-line react-hooks/set-state-in-effect -- One-shot Store-Trigger (Empty-Device-Drop), danach clearen
-    setName(pendingEmptyDeviceDrop.name || t('library.create.defaultName', 'New device'))
-    if (pendingEmptyDeviceDrop.category) setCategory(pendingEmptyDeviceDrop.category)
-    setPendingDropOnSave({ x: pendingEmptyDeviceDrop.x, y: pendingEmptyDeviceDrop.y })
+    setCreateSeed({
+      name: pendingEmptyDeviceDrop.name || t('library.create.defaultName', 'New device'),
+      category: pendingEmptyDeviceDrop.category,
+      drop: { x: pendingEmptyDeviceDrop.x, y: pendingEmptyDeviceDrop.y },
+    })
     setShowCreateDialog(true)
     clearEmptyDeviceDrop()
   }, [pendingEmptyDeviceDrop, clearEmptyDeviceDrop])
 
-  const [isRackDeviceDraft, setIsRackDeviceDraft] = useState(false)
-  const [rackUnitsDraft, setRackUnitsDraft] = useState<number | ''>('')
-  // 2026-09-28 — ohne Vorgabe-Gruppen. „Input 1"/„Output 1" vom Typ Custom
-  // waren Platzhalter, die als Anschluesse im Plan landeten, wenn man nur
-  // schnell ein Geraet haben wollte. Ports kommen jetzt, wenn sie bekannt
-  // sind — oder durch ein Kabel, das auf das Geraet gezogen wird.
-  const [groups, setGroups] = useState<PortGroupDraft[]>([])
-  // Fotos aus der Port-Erkennung, die mit dem Geraet gespeichert werden sollen.
-  const [fotosBehalten, setFotosBehalten] = useState<Foto[]>([])
   // Equipment sub-section: separates local templates from Rentman-imported ones
   // inside one shared tab, so the user always lives in "Equipment" and just
   // toggles the source.
@@ -266,21 +229,6 @@ export const LibraryPanel = () => {
   // auf „Keine Rentman-Geräte importiert" statt auf den 150+ Vorlagen.
   const deviceLibraryCount = useDeviceLibraryStore((s) => s.cache.entries.length)
   const [equipmentSection, setEquipmentSection] = useState<'local' | 'rentman' | 'deviceLibrary'>('local')
-  // #858 — EIN Zustand statt zweier. Vorher lief `aiLoading` und `webLoading`
-  // nebeneinander, weil zwei Knoepfe gleichzeitig drueckbar waren; jetzt gibt
-  // es einen Knopf, und er ist waehrend seines Laufs gesperrt.
-  const [ausfuellLaeuft, setAusfuellLaeuft] = useState(false)
-  // Die Quelle kommt aus den Einstellungen und nicht aus einem Knopf daneben
-  // (#858). Gelesen und nicht durchgereicht: der Dialog zeigt den Stand,
-  // nicht den Stand von vorhin.
-  const ausfuellQuelle = useSettingsStore((s) => s.ausfuellQuelle)
-  /** #858 — welche Vorlage uebernommen wurde: steht als Beleg unter dem
-   *  Namen und schaltet die Trefferliste ab. */
-  const [presetName, setPresetName] = useState<string | null>(null)
-  const [suggestError, setSuggestError] = useState('')
-  const [suggestInfo, setSuggestInfo] = useState('')
-  const [aiSettingsOpen, setAiSettingsOpen] = useState(false)
-  const [aiKeyDraft, setAiKeyDraft] = useState('')
   const [netBoxQuery, setNetBoxQuery] = useState('')
   const [netBoxResults, setNetBoxResults] = useState<NetBoxDeviceTypeSearchResult[]>([])
   const [netBoxBusy, setNetBoxBusy] = useState(false)
@@ -307,11 +255,6 @@ export const LibraryPanel = () => {
     [knownCategories, customLibrary],
   )
 
-  const nextPosition = useMemo(
-    () => nextPlacementPosition(equipmentCount, equipmentItems),
-    [equipmentCount, equipmentItems],
-  )
-
   const rackBuilderTemplates = useMemo<EquipmentTemplate[]>(() => {
     const byName = new Map<string, EquipmentTemplate>()
     for (const template of customLibrary) {
@@ -331,425 +274,10 @@ export const LibraryPanel = () => {
     return Array.from(byName.values())
   }, [customLibrary, equipmentItems])
 
-  /**
-   * Convert a list of PortGroupHints (from heuristics, Gemini, or Web search)
-   * into the local PortGroupDraft shape. The heuristic returns one hint per
-   * port-direction × connector-type group, which is exactly what the local
-   * dialog stores — only the field names differ.
-   */
-  /**
-   * Woher die aktuellen Port-Gruppen stammen — und der Beleg dazu.
-   *
-   * Drei Wege fuellen sie: KI, Web-Ableitung und Heuristik. Keiner davon ist
-   * ein Datenblatt. Der Web-Weg liefert sogar die Fundstelle UND den
-   * Textschnipsel, aus dem die Stecker gezaehlt wurden — beides endete
-   * bisher in einer Statusmeldung und war weg, sobald die Vorlage entstand.
-   *
-   * Bei einer LIBRARY-Vorlage wiegt das schwerer als bei einem einzelnen
-   * Geraet: jedes Geraet, das spaeter daraus entsteht, erbt die geratenen
-   * Ports.
-   */
-  const [groupsOrigin, setGroupsOrigin] = useState<string | null>(null)
-
-/**
- * Ports zu Gruppen zusammenfassen — der Rueckweg von `buildPorts` (#858).
- *
- * Der Dialog rechnet in Gruppen („4x BNC In"), eine Vorlage traegt einzelne
- * Ports. Ohne diese Umrechnung stuenden nach dem Uebernehmen acht Zeilen da,
- * die der Nutzer von Hand zusammenfassen muesste — genau die Arbeit, die ihm
- * die Vorlage abnehmen soll.
- *
- * Gruppiert wird nach Richtung, Steckertyp und dem Namen OHNE laufende
- * Nummer: „SDI In 1" und „SDI In 2" sind dieselbe Gruppe, „SDI In" und
- * „SDI Thru" nicht. Die Reihenfolge bleibt die der Vorlage — eine Map
- * behaelt ihre Einfuegereihenfolge, und eine alphabetische Sortierung
- * verschoebe die Anschluesse gegenueber dem Geraet.
- */
-const portsZuGruppen = (ports: Port[], direction: 'in' | 'out'): PortGroupDraft[] => {
-  const gruppen = new Map<string, PortGroupDraft>()
-  for (const port of ports) {
-    // `connectorType` ist das gepflegte Feld; `type` ist der Altbestand und
-    // eine freie Zeichenkette. Was dort nicht auf der Steckerliste steht,
-    // wird nicht geraten, sondern `Custom` — genau die Angabe, die es ist.
-    const roh = port.connectorType ?? port.type
-    const connectorType: ConnectorType = ALL_CONNECTOR_TYPES.includes(roh as ConnectorType)
-      ? (roh as ConnectorType)
-      : 'Custom'
-    // Die laufende Nummer am Ende faellt weg, der Rest ist der Gruppenname.
-    const label =
-      port.name.replace(/\s+\d+$/, '').trim() || (direction === 'in' ? 'Input' : 'Output')
-    const key = `${connectorType}|${label}`
-    const vorhanden = gruppen.get(key)
-    if (vorhanden) vorhanden.count = Number(vorhanden.count) + 1
-    else gruppen.set(key, { id: uuidv4(), direction, count: 1, connectorType, label })
-  }
-  return [...gruppen.values()]
-}
-
-/**
-   * Die Vorlagen, aus denen man beim Anlegen abschreiben kann (#858).
-   *
-   * Nutzer-Meldung: „Beim anlegen neuer Geraete soll man schon vorhandene
-   * Geraete als preset nehmen koennen um die Felder vorauszufuellen und nur
-   * noch Teile davon anpassen zu muessen."
-   *
-   * Die Liste IST die lokale Bibliothek — `runLibraryMigration` legt alle 17
-   * Katalogе dort ab, also stehen die 150+ mitgelieferten Geraete und die
-   * eigenen in derselben Aufzaehlung. Eine zweite Quelle daneben (etwa die
-   * Katalog-Module direkt) waere dieselbe Liste zweimal, und die zweite
-   * zeigte die selbst angelegten nicht.
-   */
-  const presetTreffer = useMemo(() => {
-    // #955 — das NAMENSFELD ist die Suche. Bis 2026-09-28 stand darueber ein
-    // zweites Suchfeld „Von einem vorhandenen Geraet ausgehen"; zwei Felder,
-    // in die man denselben Geraetenamen tippt, sind eins zu viel. Wer einen
-    // Namen eingibt, der in der Bibliothek steht, bekommt die Treffer unter
-    // dem Feld und kann einen als Vorlage nehmen. Wer von Hand anlegt, tippt
-    // weiter und die Liste verschwindet mit dem ersten Zeichen, das nicht
-    // mehr passt. Nach der Uebernahme ist die Liste weg (`presetName`).
-    const q = name.trim().toLowerCase()
-    if (q.length < 2 || presetName) return []
-    return customLibrary
-      .filter(
-        (tpl) =>
-          tpl.name.toLowerCase().includes(q) || (tpl.category ?? '').toLowerCase().includes(q),
-      )
-      .slice(0, 8)
-  }, [customLibrary, name, presetName])
-
-  /**
-   * Eine Vorlage in die Felder des Dialogs schreiben.
-   *
-   * Die Ports werden dabei zu GRUPPEN zusammengefasst und nicht einzeln
-   * uebernommen: der Dialog rechnet in Gruppen („4x BNC In"), und acht
-   * Einzelzeilen waeren genau das, was der Nutzer danach von Hand
-   * zusammenfassen muesste. Gruppiert wird nach Richtung, Steckertyp und
-   * dem Namen OHNE laufende Nummer — „SDI In 1" und „SDI In 2" sind
-   * dieselbe Gruppe, „SDI In" und „SDI Thru" nicht.
-   *
-   * Der NAME wird mitgenommen und bekommt einen Zusatz. Ohne ihn traegt die
-   * neue Vorlage denselben Namen wie die alte, und `addCustomTemplate`
-   * schreibt nach Name — das Original waere still ueberschrieben. Mit Zusatz
-   * sieht der Nutzer sofort, dass er ihn anpassen soll, und verliert nichts,
-   * wenn er es vergisst.
-   */
-  const presetUebernehmen = (tpl: EquipmentTemplate) => {
-    setName(`${tpl.name} ${t('library.create.preset.suffix', '(copy)')}`)
-    setCategory(tpl.category ?? 'Other')
-    setIsRackDeviceDraft(!!tpl.isRackDevice)
-    setRackUnitsDraft(tpl.isRackDevice ? (tpl.rackUnits ?? 1) : '')
-    setGroups([...portsZuGruppen(tpl.inputs, 'in'), ...portsZuGruppen(tpl.outputs, 'out')])
-    // Die Herkunft der Ports wandert MIT. Wer aus einer Vorlage abschreibt,
-    // deren Ports geraten waren, erbt die Vermutung — und soll das sehen.
-    setGroupsOrigin(
-      format(t('library.origin.preset', 'Copied from the library entry "{name}"'), { name: tpl.name }),
-    )
-    setPresetName(tpl.name)
-    setSuggestError('')
-    setSuggestInfo('')
-  }
-
-  const hintsToLocalDrafts = (hints: PortGroupHint[]): PortGroupDraft[] =>
-    hints.map((h) => ({
-      id: uuidv4(),
-      direction: h.direction,
-      count: h.count,
-      connectorType: h.connectorType,
-      label: h.label,
-    }))
-
-  /**
-   * DER EINE Ausfuellen-Knopf (#858).
-   *
-   * Vorher standen hier drei Handler nebeneinander — Heuristik, KI, Web —
-   * und in der Leiste drei Knoepfe dazu. Der Nutzer sollte entscheiden,
-   * welche Quelle fuer SEIN Geraet die beste ist, bevor er weiss, was sie
-   * liefert. Jetzt steht die Entscheidung einmal in den Einstellungen, und
-   * `felderAusfuellen` fragt die gewaehlte.
-   *
-   * Der Fehlerzweig fuer den fehlenden Schluessel bleibt, aber nur fuer die
-   * KI-Quelle: die Websuche braucht keinen.
-   */
-  /** Treffer der Websuche, der KI oder eines Datenblatts in die Gruppen uebernehmen. */
-  const ergebnisUebernehmen = (ergebnis: AusfuellErgebnis) => {
-    if (ergebnis.hints.length === 0) {
-      setSuggestError(
-        ergebnis.quelle === 'ki'
-          ? t('library.suggest.ai.noPorts', 'The model returned no ports.')
-          : ergebnis.schnipsel
-            ? format(
-                t(
-                  'library.suggest.web.noPlugs',
-                  'No connectors detected in the {source} snippet. Refine manufacturer + model.',
-                ),
-                { source: ergebnis.fundstelle ?? 'web' },
-              )
-            : ergebnis.eingeschraenkt
-              ? t(
-                  'library.suggest.web.browserOnly',
-                  'The full web search only runs in the desktop app. In the browser only Wikipedia is asked - upload a datasheet or use the AI source instead.',
-                )
-              : t('library.suggest.web.noHit', 'No hit on the web. Refine manufacturer + model.'),
-      )
-      return
-    }
-    setGroups(hintsToLocalDrafts(ergebnis.hints))
-    if (ergebnis.quelle === 'ki') {
-      setGroupsOrigin(
-        ergebnis.fundstelle
-          ? format(t('library.origin.aiDatasheet', 'AI reading of {source} — check against the datasheet'), {
-              source: ergebnis.fundstelle,
-            })
-          : t('library.origin.ai', 'AI suggestion with web search — check against the datasheet'),
-      )
-      setSuggestInfo(
-        format(t('library.suggest.ai.ok', '{n} port group(s) accepted from {provider}.'), {
-          n: ergebnis.hints.length,
-          provider: getAiProviderConfig(getSelectedAiProvider()).label,
-        }),
-      )
-    } else {
-      // Der Web-Weg ist der einzige, der eine echte Fundstelle mitbringt —
-      // und den Schnipsel, in dem die Stecker gezaehlt wurden. Genau der
-      // gehoert aufbewahrt: er macht die Angabe nachpruefbar, statt sie nur
-      // als „aus dem Web" zu kennzeichnen. Der Schnipsel wird gekuerzt,
-      // damit die Vorlage nicht einen halben Wikipedia-Artikel
-      // mitschleppt.
-      setGroupsOrigin(
-        format(
-          t('library.origin.web', 'Derived from {source} (connectors counted in the text): "{snippet}"'),
-          {
-            source: ergebnis.fundstelle ?? 'web',
-            snippet: (ergebnis.schnipsel ?? '').replace(/\s+/g, ' ').trim().slice(0, 160),
-          },
-        ),
-      )
-      setSuggestInfo(
-        format(t('library.suggest.web.ok', '{n} port group(s) accepted from {source}.'), {
-          n: ergebnis.hints.length,
-          source: ergebnis.fundstelle ?? 'web',
-        }),
-      )
-    }
-  }
-
-  /**
-   * Datenblatt-Upload: PDF ueber den Hauptprozess (`unpdf`), HTML/Text direkt.
-   * Danach dieselbe Uebernahme wie beim Ausfuellen.
-   */
-  const handleDatenblatt = async (file: File) => {
-    setSuggestError('')
-    setSuggestInfo('')
-    setAusfuellLaeuft(true)
-    try {
-      const istPdf = /\.pdf$/i.test(file.name) || file.type === 'application/pdf'
-      const text = istPdf
-        ? await cablePlannerApi.webSearch.pdfText(new Uint8Array(await file.arrayBuffer()))
-        : /\.html?$/i.test(file.name)
-          ? (new DOMParser().parseFromString(await file.text(), 'text/html').body?.innerText ?? '')
-          : await file.text()
-      if (!text.trim()) {
-        setSuggestError(
-          istPdf && !hasDesktopBridge
-            ? t('library.datasheet.desktopOnly', 'PDF datasheets can only be read in the desktop app.')
-            : t('library.datasheet.noText', 'No text found in the datasheet (scanned image?).'),
-        )
-        return
-      }
-      ergebnisUebernehmen(await datenblattAusfuellen(text, file.name, name, category))
-    } catch (err) {
-      setSuggestError(
-        err instanceof Error ? err.message : t('library.suggest.failed', 'Filling in failed.'),
-      )
-    } finally {
-      setAusfuellLaeuft(false)
-    }
-  }
-
-  const handleAusfuellen = async () => {
-    setSuggestError('')
-    setSuggestInfo('')
-    // ─── DER SCHLUESSEL DES GEWAEHLTEN ANBIETERS (2026-09-28) ─────────────
-    //
-    // Hier stand `getGeminiApiKey()`, und in der Tastenzeile darunter auch.
-    // Das sind die Alt-Kurzschluesse aus `aiSuggestions.ts`, und sie sind
-    // FEST auf Gemini verdrahtet (`getApiKey('gemini')`). Gemeldet als „in den
-    // KI Ausfuellen der Geraeteinfos ist immer Gemini hinterlegt, unabhaengig
-    // von dem was im Menue ausgewaehlt ist".
-    //
-    // Es waren zwei Fehler in einem:
-    //   1. Wer Claude oder OpenAI gewaehlt und dort einen Schluessel hinterlegt
-    //      hatte, bekam trotzdem „kein API-Key" — gefragt wurde der leere
-    //      Gemini-Platz.
-    //   2. Trug er den Schluessel dann in diesem Fenster nach, landete er
-    //      UNTER GEMINI. Der Aufruf ging danach an den gewaehlten Anbieter,
-    //      dessen Platz weiterhin leer war. Ein Schluessel, den man eingibt und
-    //      der nirgends ankommt, ist schlimmer als eine Fehlermeldung.
-    //
-    // Der Anbieter wird hier gelesen und nicht im Zustand gehalten: er kann
-    // sich in den Einstellungen aendern, waehrend dieses Fenster offen steht.
-    if (ausfuellQuelle === 'ki' && !getApiKey(getSelectedAiProvider())) {
-      setAiKeyDraft('')
-      setAiSettingsOpen(true)
-      // Der Anbieter steht IM Satz. „Kein API-Key" allein liess offen, welcher
-      // von drei gefragt wurde — und genau diese Frage war der gemeldete Fehler.
-      setSuggestError(
-        format(
-          t(
-            'library.suggest.ai.noKeyFor',
-            'No API key for {provider}. Enter one, pick another provider in the settings, or switch the source to web search.',
-          ),
-          { provider: getAiProviderConfig(getSelectedAiProvider()).label },
-        ),
-      )
-      return
-    }
-    setAusfuellLaeuft(true)
-    try {
-      const ergebnis = await felderAusfuellen(ausfuellQuelle, name, category)
-      ergebnisUebernehmen(ergebnis)
-    } catch (err) {
-      setSuggestError(
-        err instanceof Error ? err.message : t('library.suggest.failed', 'Filling in failed.'),
-      )
-    } finally {
-      setAusfuellLaeuft(false)
-    }
-  }
-
-  const updateGroup = (id: string, patch: Partial<PortGroupDraft>) => {
-    setGroups((current) => current.map((group) => (group.id === id ? { ...group, ...patch } : group)))
-  }
-
-  const addGroup = (direction: 'in' | 'out') => {
-    setGroups((current) => [...current, defaultGroup(direction)])
-  }
-
-  const removeGroup = (id: string) => {
-    setGroups((current) => current.filter((group) => group.id !== id))
-  }
-
-  const resetDialog = () => {
-    setName('')
-    setCategory('Other')
-    setIsRackDeviceDraft(false)
-    setRackUnitsDraft('')
-    setGroups([])
-    setGroupsOrigin(null)
-    // #858 — sonst stuende beim naechsten Oeffnen noch „Felder aus X
-    // uebernommen" unter einem Dialog, in dem nichts davon mehr steht.
-    setPresetName(null)
-    setSuggestError('')
-    setSuggestInfo('')
-    setFotosBehalten([])
-  }
-
-  /**
-   * Die Fotos aus der Port-Erkennung an das gerade platzierte Geraet haengen.
-   * `addEquipment` vergibt die Id im Store und gibt sie nicht zurueck; das
-   * neue Geraet ist das letzte der Liste.
-   */
-  const fotosAnsNeueGeraet = () => {
-    if (fotosBehalten.length === 0) return
-    const st = useProjectStore.getState()
-    const neu = st.project.equipment.at(-1)
-    if (!neu) return
-    for (const f of fotosBehalten) st.addFoto({ ...f, zeigtAuf: { equipmentId: neu.id } })
-  }
-
-  const buildTemplate = (): EquipmentTemplate => {
-    const basis = templateFromGroups({
-      name: name.trim() || t('library.create.defaultName', 'New device'),
-      category: category.trim() || 'Other',
-      groups,
-      rackUnits: isRackDeviceDraft ? (rackUnitsDraft === '' ? 1 : rackUnitsDraft) : undefined,
-    })
-    const { inputs, outputs } = basis
-    return {
-      ...basis,
-      // Die Herkunft wandert in die Vorlage mit. Ohne das waere sie beim
-      // Anlegen weg — und jedes Geraet, das spaeter aus dieser Vorlage
-      // entsteht, truege geratene Ports als Tatsache.
-      //
-      // Der festgehaltene Wert ist die Port-Zahl, wie beim AI-Port-Vorschlag:
-      // aendert der Nutzer die Gruppen danach, faellt sie auseinander und der
-      // Beleg gilt als ueberholt. Eine Aenderung, die die ZAHL nicht
-      // beruehrt (nur der Steckertyp), erkennt das nicht — dieselbe Grenze
-      // wie an den anderen Stellen, hier benannt statt verschwiegen.
-      ...(groupsOrigin && (inputs.length > 0 || outputs.length > 0)
-        ? {
-            specSource: {
-              ...(inputs.length > 0
-                ? { inputs: { value: `${inputs.length} In`, source: groupsOrigin } }
-                : {}),
-              ...(outputs.length > 0
-                ? { outputs: { value: `${outputs.length} Out`, source: groupsOrigin } }
-                : {}),
-            },
-          }
-        : {}),
-    }
-  }
-
+  // Die Kategorie einer NetBox-Vorlage wird bekannt, damit sie im Filter steht.
   const persistCategory = (template: EquipmentTemplate) => {
     const cat = template.category.trim()
     if (cat) addKnownCategories([cat])
-  }
-
-  const saveCustomToLibrary = () => {
-    const template = buildTemplate()
-    persistCategory(template)
-    addCustomTemplate(template)
-    setShowCreateDialog(false)
-    setPendingDropOnSave(null)
-    resetDialog()
-  }
-
-  const saveCustomAndPlace = () => {
-    const template = buildTemplate()
-    persistCategory(template)
-    addCustomTemplate(template)
-    // v7.9.108 / Issue #225 — Wenn der Dialog wegen eines Empty-Port-
-    // Drops geoeffnet wurde, platziere das Geraet an der Drop-Position
-    // statt auf nextPlacementPosition. Sonst springt es weg.
-    if (pendingDropOnSave) {
-      addEquipment({ ...template, x: pendingDropOnSave.x, y: pendingDropOnSave.y })
-    } else {
-      addEquipment({ ...template, ...nextPosition })
-    }
-    fotosAnsNeueGeraet()
-    setShowCreateDialog(false)
-    setPendingDropOnSave(null)
-    resetDialog()
-  }
-
-  /**
-   * Ein Geraet NUR fuer dieses Projekt — ohne Vorlage in der Bibliothek.
-   *
-   * Vorher legte jeder Weg durch diesen Dialog eine Vorlage an, und mit
-   * eingeschaltetem Auto-Upload ging sie an devices.zumpelars.de. Fuer ein
-   * Leihgeraet, einen Adapter aus der Kiste des Kunden oder einen Platzhalter
-   * „kommt noch" war das zu viel: die Bibliothek fuellte sich mit Einmal-
-   * Geraeten, und die Gemeinschaftsbibliothek bekam Vorschlaege, die niemand
-   * einreichen wollte. Soll es spaeter doch wiederverwendet werden: aus dem
-   * Canvas als Vorlage speichern, wie jedes andere Geraet.
-   */
-  const placeOnly = () => {
-    const template = buildTemplate()
-    persistCategory(template)
-    platzieren(template)
-  }
-
-  const platzieren = (template: EquipmentTemplate) => {
-    if (pendingDropOnSave) {
-      addEquipment({ ...template, x: pendingDropOnSave.x, y: pendingDropOnSave.y })
-    } else {
-      addEquipment({ ...template, ...nextPosition })
-    }
-    fotosAnsNeueGeraet()
-    setShowCreateDialog(false)
-    setPendingDropOnSave(null)
-    resetDialog()
   }
 
   const handleSearchNetBox = async () => {
@@ -906,20 +434,11 @@ const portsZuGruppen = (ports: Port[], direction: 'in' | 'out'): PortGroupDraft[
     dialogProps: netBoxProps,
   } = useDialogA11y(showNetBoxDialog, () => setShowNetBoxDialog(false))
 
-  // B-44 — die beiden Unter-Dialoge des Bibliotheks-Panels schliessen jetzt
-  // auch auf dem Hintergrund. Der NetBox-Dialog ist eine Auswahl und haelt
-  // keinen Entwurf; der Anlegen-Dialog haelt einen, und deshalb fragt er.
+  // B-44 — die Unter-Dialoge des Bibliotheks-Panels schliessen auch auf dem
+  // Hintergrund. Der NetBox-Dialog ist eine Auswahl und haelt keinen Entwurf;
+  // der Anlegen-Dialog (`CreateDeviceDialog`) haelt einen und fragt deshalb.
   const netBoxBackdrop = useBackdropClose(() => setShowNetBoxDialog(false))
   const seedBackdrop = useBackdropClose(() => setSeedPreset(null))
-  const anlegenBackdrop = useBackdropClose(() => setShowCreateDialog(false), {
-    schutz: () => name.trim() !== '' || groups.length > 0,
-    frage: t('library.closeUnsaved', 'Cancel creating and discard your input?'),
-  })
-  const {
-    panelRef: anlegenRef,
-    titleId: anlegenTitleId,
-    dialogProps: anlegenProps,
-  } = useDialogA11y(showCreateDialog, () => setShowCreateDialog(false))
   const {
     panelRef: dubletteRef,
     titleId: dubletteTitleId,
@@ -1126,7 +645,10 @@ const portsZuGruppen = (ports: Port[], direction: 'in' | 'out'): PortGroupDraft[
       )}
       {tab === 'equipment' && (equipmentSection === 'local' || (equipmentSection === 'rentman' && !rentmanEnabled)) && (
         <LocalEquipmentTab
-          onOpenCreateDialog={() => setShowCreateDialog(true)}
+          onOpenCreateDialog={() => {
+            setCreateSeed(null)
+            setShowCreateDialog(true)
+          }}
           onImportLibraryFile={handleImportLibraryFile}
         />
       )}
@@ -1285,428 +807,13 @@ const portsZuGruppen = (ports: Port[], direction: 'in' | 'out'): PortGroupDraft[
       )}
 
       {showCreateDialog && (
-        <BodyPortal>
-        <div
-          {...anlegenBackdrop}
-          className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
-        >
-          <div
-            ref={anlegenRef}
-            aria-labelledby={anlegenTitleId}
-            {...anlegenProps}
-            className="max-h-[90vh] w-full max-w-2xl overflow-auto border border-cp-border bg-cp-surface-1 p-4"
-          >
-            <h3 id={anlegenTitleId} className="mb-3 text-cp-xl font-semibold">
-              {t('library.create.title', 'Create your own device')}
-            </h3>
-            <div className="mb-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-cp-base">
-              <div className="relative block sm:col-span-3">
-                <label className="block">
-                  {t('common.name', 'Name')}
-                  <input
-                    // Der schnelle Weg: Name tippen, anlegen. Alles andere darf
-                    // fehlen und kommt spaeter. Das Feld ist zugleich die
-                    // Suche in der Bibliothek (#955, `presetTreffer`).
-                    autoFocus
-                    value={name}
-                    placeholder={t('library.create.defaultName', 'New device')}
-                    onChange={(event) => setName(event.target.value)}
-                    className="mt-1 w-full border border-cp-border bg-cp-surface-3 p-2"
-                  />
-                </label>
-                {presetTreffer.length > 0 && (
-                  <ul
-                    aria-label={t('library.create.preset.list', 'Matching library devices')}
-                    className="absolute left-0 right-0 z-10 mt-1 max-h-48 overflow-y-auto border border-cp-border bg-cp-surface-1"
-                  >
-                    {presetTreffer.map((tpl) => (
-                      <li key={`${tpl.category}-${tpl.name}`}>
-                        <button
-                          type="button"
-                          onClick={() => presetUebernehmen(tpl)}
-                          className="flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left text-cp-xs hover:bg-cp-surface-4"
-                        >
-                          <span className="min-w-0">
-                            <span className="block truncate">{tpl.name}</span>
-                            <span className="block text-cp-text-muted">
-                              {format(t('library.create.preset.ports', '{cat} · {in} in / {out} out'), {
-                                cat: tpl.category ?? '—',
-                                in: tpl.inputs.length,
-                                out: tpl.outputs.length,
-                              })}
-                            </span>
-                          </span>
-                          <span className="shrink-0 text-cp-accent">
-                            {t('library.create.preset.use', 'Use as template')}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {presetName && (
-                  <div className="mt-1 text-cp-xs text-emerald-300">
-                    {format(t('library.create.preset.taken', 'Fields taken from "{name}". Adjust what differs.'), {
-                      name: presetName,
-                    })}
-                  </div>
-                )}
-              </div>
-              <label className="block">
-                {t('library.create.category', 'Category')}
-                <CategorySelect
-                  value={category}
-                  onChange={setCategory}
-                  className="mt-1 w-full border border-cp-border bg-cp-surface-3 p-2"
-                />
-              </label>
-              <label className="block">
-                {t('library.create.rackDevice', '19" rack device')}
-                <label className="mt-2 flex items-center gap-2 text-cp-xs">
-                  <input
-                    type="checkbox"
-                    checked={isRackDeviceDraft}
-                    onChange={(event) => setIsRackDeviceDraft(event.target.checked)}
-                  />
-                  <span>{t('library.create.isRack', 'Is a rack device')}</span>
-                </label>
-                {isRackDeviceDraft && (
-                  <input
-                    type="number"
-                    min={1}
-                    step={1}
-                    value={rackUnitsDraft}
-                    onChange={(event) => setRackUnitsDraft(event.target.value ? Number(event.target.value) : '')}
-                    placeholder={t('library.create.hePlaceholder', 'U')}
-                    className="mt-2 w-full border border-cp-border bg-cp-surface-3 p-2"
-                  />
-                )}
-              </label>
-            </div>
-
-            <FotoPortErkennung
-              name={name}
-              vokabular={connectorOptions}
-              onFotosBehalten={setFotosBehalten}
-              onKatalogPlatzieren={platzieren}
-              onUebernehmen={({ groups: erkannt, name: modellName, herkunft }) => {
-                setGroups(erkannt)
-                if (modellName) setName(modellName)
-                setGroupsOrigin(herkunft)
-                setPresetName(null)
-                setSuggestError('')
-                setSuggestInfo(
-                  format(t('library.photo.applied', '{n} port group(s) taken from the photo.'), { n: erkannt.length }),
-                )
-              }}
-            />
-
-            <div className="mb-2 border border-violet-800/60 bg-violet-950/30 p-2 text-cp-xs">
-              <div className="mb-1 flex flex-wrap items-center justify-between gap-y-1 gap-x-2">
-                <span className="font-semibold text-violet-200">
-                  {t('library.suggest.heading', 'Guess the ports from the device name')}
-                </span>
-                {/* Immer sichtbar: auch bei der Websuche ist das der Weg zum
-                    API-Schluessel, falls die Suche nichts findet und man auf
-                    die KI umsteigen will. */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAiKeyDraft(getApiKey(getSelectedAiProvider()))
-                    setAiSettingsOpen(true)
-                  }}
-                  className="text-cp-xs text-violet-300 hover:underline"
-                  title={t('library.create.aiSettings', 'AI settings')}
-                >
-                  <Icon icon={Settings} size="xs" className="mr-1 inline-block align-text-bottom" />
-                  {ausfuellQuelle === 'ki'
-                    ? t('library.create.aiSettingsLabel', 'AI settings')
-                    : t('library.create.aiKeyAdd', 'Add API key (AI)')}
-                </button>
-              </div>
-              {/*
-                EIN Knopf (#858). Hier standen drei — „Heuristik", „Web",
-                „Gemini" — und der Nutzer sollte vorab entscheiden, welche
-                Quelle fuer sein Geraet die beste ist. Die Heuristik ist ganz
-                weg (sie log, siehe `lib/portSuggestions.ts`); die Wahl
-                zwischen den beiden uebrigen steht jetzt in den Einstellungen
-                und wird hier nur noch GENANNT, damit niemand raten muss, wen
-                der Knopf gleich fragt.
-              */}
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={ausfuellLaeuft}
-                  onClick={handleAusfuellen}
-                  className="bg-cp-ok text-white px-2 py-1 hover:brightness-110 disabled:opacity-50"
-                  title={t('library.create.fill.title', 'Fill the port groups in from the source chosen in the settings')}
-                >
-                  {ausfuellLaeuft ? (
-                    <span className="inline-flex items-center gap-1">
-                      <Spinner size="xs" /> {t('library.create.fill.busy', 'Filling in…')}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1">
-                      <Icon icon={ausfuellQuelle === 'ki' ? Sparkles : Globe} size="xs" />{' '}
-                      {t('library.create.fill', 'Fill in')}
-                    </span>
-                  )}
-                </button>
-                <label
-                  className={`cursor-pointer border border-violet-700/70 px-2 py-1 text-violet-200 hover:bg-violet-900/40 ${ausfuellLaeuft ? 'pointer-events-none opacity-50' : ''}`}
-                  title={t('library.datasheet.title', 'Read the port groups from a datasheet (PDF, HTML or text)')}
-                >
-                  <Icon icon={FileText} size="xs" className="mr-1 inline-block align-text-bottom" />
-                  {t('library.datasheet.upload', 'Datasheet…')}
-                  <input
-                    type="file"
-                    accept=".pdf,.html,.htm,.txt,application/pdf,text/html,text/plain"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0]
-                      e.target.value = ''
-                      if (file) void handleDatenblatt(file)
-                    }}
-                  />
-                </label>
-                <span className="text-cp-text-muted">
-                  {ausfuellQuelle === 'ki'
-                    ? t('library.create.fill.fromAi', 'from the AI model — needs an API key')
-                    : t('library.create.fill.fromWeb', 'from a web search — no API key needed')}
-                </span>
-              </div>
-              {suggestError && (
-                <div className="mt-1 text-amber-300">{suggestError}</div>
-              )}
-              {suggestInfo && (
-                <div className="mt-1 text-emerald-300">{suggestInfo}</div>
-              )}
-            </div>
-
-            {aiSettingsOpen && (
-              <div className="mb-2 border border-cp-border bg-cp-surface-3 p-2 text-cp-xs">
-                {/* Der NAME des Anbieters steht im Titel, nicht „Gemini". Ein
-                    Fenster, das nach einem Gemini-Schluessel fragt, waehrend
-                    Claude gewaehlt ist, laedt genau zu dem Fehler ein, den es
-                    ausloest. */}
-                <div className="mb-1 font-semibold text-cp-text-bright">
-                  {format(t('library.create.aiKey.labelFor', '{provider} API key'), {
-                    provider: getAiProviderConfig(getSelectedAiProvider()).label,
-                  })}
-                </div>
-                <div className="flex gap-1">
-                  <input
-                    type="password"
-                    value={aiKeyDraft}
-                    onChange={(e) => setAiKeyDraft(e.target.value)}
-                    placeholder={getAiProviderConfig(getSelectedAiProvider()).keyHint}
-                    className="flex-1 border border-cp-border bg-cp-surface-1 px-2 py-1 font-mono"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setApiKey(getSelectedAiProvider(), aiKeyDraft.trim())
-                      setAiSettingsOpen(false)
-                      setSuggestError('')
-                    }}
-                    className="bg-cp-ok text-white px-2 py-1 hover:brightness-110"
-                  >
-                    {t('common.save', 'Save')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAiSettingsOpen(false)}
-                    className="bg-cp-surface-4 px-2 py-1 hover:bg-cp-surface-5"
-                  >
-                    {t('common.cancel', 'Cancel')}
-                  </button>
-                </div>
-                <div className="mt-1 text-cp-xs text-cp-text-muted">
-                  {t('library.create.aiKey.hintPrefix', 'Stored locally in localStorage only. Create a key at')}{' '}
-                  {/* Auch die Adresse gehoert dem gewaehlten Anbieter. Sie stand
-                      fest auf aistudio.google.com — ein Verweis, der jemanden mit
-                      Claude-Auswahl zum falschen Dashboard schickt. */}
-                  <a
-                    href={getAiProviderConfig(getSelectedAiProvider()).consoleUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline"
-                  >
-                    {new URL(getAiProviderConfig(getSelectedAiProvider()).consoleUrl).hostname}
-                  </a>{' '}
-                  {t('library.create.aiKey.hintSuffix', '.')}
-                </div>
-              </div>
-            )}
-
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-y-1 gap-x-2">
-              <div className="text-cp-base font-semibold">
-                {t('library.create.portGroups', 'Port groups')}
-              </div>
-              <div className="flex flex-wrap gap-2 text-cp-xs">
-                <button
-                  type="button"
-                  onClick={() => addGroup('in')}
-                  className="bg-cp-accent text-cp-accent-text px-2 py-1 hover:bg-cp-accent-hover"
-                >
-                  {t('library.create.addInputGroup', '+ Input group')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => addGroup('out')}
-                  className="bg-green-700 px-2 py-1 hover:bg-green-600"
-                >
-                  {t('library.create.addOutputGroup', '+ Output group')}
-                </button>
-              </div>
-            </div>
-
-            <div className="mb-3 space-y-2">
-              {groups.map((group) => (
-                <div
-                  key={group.id}
-                  className="grid grid-cols-[80px_70px_1fr_1fr_40px] items-center gap-2 border border-cp-border bg-cp-surface-3 p-2 text-cp-xs"
-                >
-                  <select
-                    value={group.direction}
-                    onChange={(event) =>
-                      // #832 — die Vorgabe-Beschriftung folgt der Richtung; eine
-                      // selbst vergebene bleibt stehen. Ohne das hiessen Ausgaenge
-                      // weiter „Input 1", „Input 2".
-                      updateGroup(group.id, richtungWechseln(group, event.target.value as 'in' | 'out'))
-                    }
-                    className="border border-cp-border bg-cp-surface-1 p-1"
-                  >
-                    <option value="in">{t('library.create.directionInput', 'Input')}</option>
-                    <option value="out">{t('library.create.directionOutput', 'Output')}</option>
-                  </select>
-                  <input
-                    type="number"
-                    min={1}
-                    value={group.count}
-                    onChange={(event) => {
-                      // #832 — Ein leeres Feld BLEIBT leer. `Number('')` ist 0,
-                      // und die 0 kam vorher sofort ins Feld zurueck: wer die 1
-                      // loeschte, um eine 12 zu tippen, sah eine 0 und danach
-                      // „012".
-                      const roh = event.target.value
-                      if (roh === '') {
-                        updateGroup(group.id, { count: '' })
-                        return
-                      }
-                      const n = Math.floor(Number(roh))
-                      if (!Number.isFinite(n)) return
-                      updateGroup(group.id, { count: Math.max(0, n) })
-                    }}
-                    className="border border-cp-border bg-cp-surface-1 p-1"
-                  />
-                  <select
-                    value={group.connectorType}
-                    onChange={(event) =>
-                      updateGroup(group.id, {
-                        connectorType: event.target.value as ConnectorType,
-                      })
-                    }
-                    className="border border-cp-border bg-cp-surface-1 p-1"
-                  >
-                    {connectorOptions.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    value={group.label}
-                    onChange={(event) => updateGroup(group.id, { label: event.target.value })}
-                    placeholder={t('library.create.groupLabelPrefix', 'Label prefix')}
-                    className="border border-cp-border bg-cp-surface-1 p-1"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeGroup(group.id)}
-                    className="bg-red-700 px-2 py-1 hover:bg-red-600"
-                    title={t('library.create.removeGroup', 'Remove group')}
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
-              {groups.length === 0 && (
-                <div className="text-cp-xs text-cp-text-muted">
-                  {t(
-                    'library.create.noPortGroups',
-                    'No ports yet — that is fine. Add them now or later; a cable dropped onto the device adds one.',
-                  )}
-                </div>
-              )}
-              {/*
-                #832 — Eine Gruppe ohne Anzahl verschwindet beim Speichern
-                lautlos: `buildPorts` baut null Ports daraus. Lautlos ist die
-                teure Eigenschaft — das Geraet landet ohne die Ports in der
-                Bibliothek, und man sucht sie in der Vorlage statt hier.
-              */}
-              {groups.some((g) => g.count === '' || g.count === 0) && (
-                <div className="border border-amber-700 bg-amber-950/40 px-2 py-1 text-cp-xs text-amber-200">
-                  {t(
-                    'library.create.emptyCount',
-                    'A group has no count — it will produce no ports.',
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowCreateDialog(false)
-                  // v7.9.108 — Cancel raeumt auch den Empty-Drop-Trigger
-                  // weg, damit der naechste Drop nicht aus Versehen das
-                  // alte Save-Target verwendet.
-                  setPendingDropOnSave(null)
-                  resetDialog()
-                }}
-                className="bg-cp-surface-4 px-3 py-1 text-cp-base hover:bg-cp-surface-5"
-              >
-                {t('common.cancel', 'Cancel')}
-              </button>
-              <button
-                type="button"
-                onClick={saveCustomToLibrary}
-                className="bg-cp-accent text-cp-accent-text px-3 py-1 text-cp-base hover:bg-cp-accent-hover"
-                title={t(
-                  'library.create.saveTitle',
-                  'Save to custom library for re-use',
-                )}
-              >
-                {t('library.create.save', 'Save to library')}
-              </button>
-              <button
-                type="button"
-                onClick={placeOnly}
-                className="border border-cp-border bg-cp-surface-3 px-3 py-1 text-cp-base hover:bg-cp-surface-4"
-                title={t(
-                  'library.create.placeOnlyTitle',
-                  'Place the device in this project only: no template in the library, nothing is uploaded. Good for loan gear, placeholders and one-offs.',
-                )}
-              >
-                {t('library.create.placeOnly', 'Place in project only')}
-              </button>
-              <button
-                type="button"
-                onClick={saveCustomAndPlace}
-                className="bg-cp-ok text-white px-3 py-1 text-cp-base hover:brightness-110"
-                title={t(
-                  'library.create.savePlaceTitle',
-                  'Save and drop one on the canvas',
-                )}
-              >
-                {t('library.create.savePlace', 'Save + place')}
-              </button>
-            </div>
-          </div>
-        </div>
-        </BodyPortal>
+        <CreateDeviceDialog
+          seed={createSeed}
+          onClose={() => {
+            setShowCreateDialog(false)
+            setCreateSeed(null)
+          }}
+        />
       )}
 
       {/* Der Rack-Builder zieht Three.js (~1,25 MB) nach. Er wird deshalb erst

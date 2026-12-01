@@ -59,6 +59,8 @@ interface ModalShellProps {
   /** Haelt der Dialog ungesicherte Eingaben? Dann fragt der Hintergrund-Klick
    *  nach (B-44, siehe `useBackdropClose`). */
   schutz?: () => boolean
+  /** Die Rueckfrage dazu; ohne Angabe die allgemeine aus `useBackdropClose`. */
+  frage?: string
   children: ReactNode
 }
 
@@ -74,6 +76,7 @@ export const ModalShell = ({
   zIndex = 50,
   closeOnBackdrop = true,
   schutz,
+  frage,
   children,
 }: ModalShellProps) => {
   const t = useTranslation()
@@ -92,7 +95,7 @@ export const ModalShell = ({
     ref: draggableKey ? drag.containerRef : undefined,
   })
 
-  const backdrop = useBackdropClose(onClose, { aus: !closeOnBackdrop, schutz })
+  const backdrop = useBackdropClose(onClose, { aus: !closeOnBackdrop, schutz, frage })
 
   if (!open) return null
 

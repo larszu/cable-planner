@@ -84,7 +84,7 @@ const CLASSIFIED: Site[] = [
       'offen (siehe planGeneration.ts) und gehoert dem Eigentuemer.',
   },
   {
-    file: 'components/Library/LibraryPanel.tsx',
+    file: 'components/Library/CreateDeviceDialog.tsx',
     verdict: 'markiert',
     reason:
       'Der eine Ausfuellen-Knopf (#858) holt Port-Gruppen aus Web ODER Modell — ' +
@@ -147,7 +147,7 @@ describe('jede Stelle, an der eine Maschine Plan-Werte erfindet, ist eingeordnet
 
 describe('die Library-Vorlage traegt ihre Herkunft', () => {
   it('jeder Weg in die Vorlage setzt eine Herkunft', async () => {
-    const src = (await import('../src/renderer/components/Library/LibraryPanel.tsx?raw')).default
+    const src = (await import('../src/renderer/components/Library/CreateDeviceDialog.tsx?raw')).default
     // Drei Wege, drei Belege. `library.origin.heuristic` steht hier nicht
     // mehr: die Heuristik ist mit #858 entfernt. `library.origin.preset` ist
     // der neue dritte — das Abschreiben von einer vorhandenen Vorlage.
@@ -163,7 +163,7 @@ describe('die Library-Vorlage traegt ihre Herkunft', () => {
     const lib = (await import('../src/renderer/lib/portSuggestions.ts?raw')).default
     expect(lib).not.toContain('export const suggestPortGroups')
     for (const datei of [
-      '../src/renderer/components/Library/LibraryPanel.tsx?raw',
+      '../src/renderer/components/Library/CreateDeviceDialog.tsx?raw',
       '../src/renderer/components/Rentman/NewRentmanDeviceWizard.tsx?raw',
     ]) {
       const src = (await import(/* @vite-ignore */ datei)).default as string
@@ -174,20 +174,20 @@ describe('die Library-Vorlage traegt ihre Herkunft', () => {
   it('der Web-Weg bewahrt Fundstelle UND Schnipsel', async () => {
     // Der Punkt: er hatte beides als einziger und warf es weg. Ein blosses
     // „aus dem Web" waere kein Beleg, sondern nur ein Etikett.
-    const src = (await import('../src/renderer/components/Library/LibraryPanel.tsx?raw')).default
+    const src = (await import('../src/renderer/components/Library/CreateDeviceDialog.tsx?raw')).default
     expect(src).toMatch(/source: ergebnis\.fundstelle/)
     expect(src).toMatch(/snippet: \(ergebnis\.schnipsel \?\? ''\)/)
   })
 
   it('die Vorlage bekommt die Herkunft, nicht nur der Dialog', async () => {
-    const src = (await import('../src/renderer/components/Library/LibraryPanel.tsx?raw')).default
+    const src = (await import('../src/renderer/components/Library/CreateDeviceDialog.tsx?raw')).default
     expect(src).toContain('groupsOrigin && (inputs.length > 0 || outputs.length > 0)')
   })
 
   it('ein Zuruecksetzen loescht die Herkunft mit', async () => {
     // Sonst truege die naechste, von Hand gebaute Vorlage den Beleg der
     // vorherigen — eine Herkunft, die nie stattgefunden hat.
-    const src = (await import('../src/renderer/components/Library/LibraryPanel.tsx?raw')).default
+    const src = (await import('../src/renderer/components/Library/CreateDeviceDialog.tsx?raw')).default
     expect(src).toContain('setGroupsOrigin(null)')
   })
 })
@@ -196,7 +196,7 @@ describe('die Messung selbst', () => {
   it('findet die Stelle, die ich nicht im Kopf hatte', () => {
     // Die Gegenprobe zur Begruendung oben: `LibraryPanel` fehlte in meiner
     // aufgeschriebenen Liste vollstaendig.
-    expect(measured()).toContain('components/Library/LibraryPanel.tsx')
+    expect(measured()).toContain('components/Library/CreateDeviceDialog.tsx')
   })
 
   it('nimmt eine Datei NICHT mit, die nur Schluessel verwaltet', () => {
