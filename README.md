@@ -77,6 +77,12 @@
   cables* each cable is a tube in its signal colour with its catalogue
   diameter; click it, then the floor or a wall, to route it through the room
   — the length along that route is what the length estimate and the BOM use.
+- **Racks side by side as one set.** In the rack builder, *Add rack alongside*
+  turns a rack into a rack set: each rack keeps its own height and depth, the
+  strip above the elevation shows all of them and picks the one you edit
+  (double-click renames), the 3D view shows the whole set, and the set is
+  saved, placed and exported as one unit — on the canvas each rack becomes
+  its own rack instance named *set · rack*.
 - **Every list for the build day.** Pull list, patch list, termination list,
   BOM, patch sheets, faceplates, acceptance record, QR labels — one report
   editor, preview equals export. The installation handover hands every

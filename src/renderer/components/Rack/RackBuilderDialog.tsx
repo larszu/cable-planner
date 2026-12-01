@@ -25,10 +25,13 @@ import type {
   RackPlacementDraft,
 } from './rackBuilderTypes'
 import { presetFromDraft } from '../../lib/rackPreset'
+import { addBay, isRackSet, rackSetWidthMm, moveToBay, placementBay, rackBays, removeBay, updateBay, withBay } from '../../lib/rackSet'
+import { RackBayStrip } from './RackBayStrip'
 import { RACK_MOUNT_WIDTH_MM } from './rackBuilderTypes'
 import * as THREE from 'three'
 import { useDraggablePosition } from '../../hooks/useDraggablePosition'
 import { confirmDialog } from '../../lib/confirmDialog'
+import { promptDialog } from '../../lib/promptDialog'
 import { LIMITS } from '../../lib/layoutConstants'
 import { STORAGE_KEYS } from '../../lib/storageKeys'
 
@@ -173,6 +176,9 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
   // v7.9.73 / #170 — Tab in der Rack-Layout-Spalte: 2D-Panel-Ansicht
   // (default, identisch mit bisherigem Verhalten) vs. 3D-Orbit-Ansicht.
   const [viewTab, setViewTab] = useState<'2d' | '3d'>('2d')
+  // #1351 — Rack set: the 2D editor works on ONE rack (the active one), the
+  // bay strip shows all of them side by side, the 3D view shows the whole set.
+  const [activeBayRaw, setActiveBay] = useState(0)
   // v7.9.75 / #170 — Patch-Panel-Creation-Dialog.
   const [patchPanelDialogOpen, setPatchPanelDialogOpen] = useState(false)
   const [shelfDialogOpen, setShelfDialogOpen] = useState(false)
@@ -279,14 +285,23 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
   // ResizeObserver hasn't fired yet so the initial render isn't 0 px.
   // v7.7.0 — at zoom=1 the panel exactly fits paneWidth.
   // v7.9.10 — at zoom=1 the panel fits BOTH paneWidth and paneHeight.
+  const bays = rackBays(draft)
+  const activeBay = Math.min(activeBayRaw, bays.length - 1)
+  const totalUnits = bays[activeBay].totalUnits
+  const bayDepthMm = bays[activeBay].depthMm
+  const bayPlacements = useMemo(
+    () => draft.placements.filter((p) => placementBay(p) === activeBay),
+    [draft.placements, activeBay],
+  )
+
   const rowHeight = useMemo(() => {
     if (paneWidth <= 0) return DEFAULT_ROW_HEIGHT
     const widthFit = paneWidth / RACK_PANEL_ASPECT_PER_1HE
-    const heightFit = paneHeight > 0 ? paneHeight / Math.max(1, draft.totalUnits) : widthFit
+    const heightFit = paneHeight > 0 ? paneHeight / Math.max(1, totalUnits) : widthFit
     // Auto-fit = Minimum: damit das Rack in beide Dimensionen passt
     const autoFit = Math.min(widthFit, heightFit)
     return Math.max(MIN_ROW_HEIGHT, Math.min(MAX_ROW_HEIGHT, autoFit * zoom))
-  }, [paneWidth, paneHeight, draft.totalUnits, zoom])
+  }, [paneWidth, paneHeight, totalUnits, zoom])
 
   const filteredTemplates = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -343,7 +358,13 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
 
   const conflicts = useMemo(() => {
     const issues: string[] = []
-    for (const placement of draft.placements) {
+    // #1351 — checked rack by rack: two devices in different racks of a set
+    // never collide, and each rack has its own height.
+    const set = isRackSet(draft)
+    rackBays(draft).forEach((bay, bayIndex) => {
+    const placements = draft.placements.filter((p) => placementBay(p) === bayIndex)
+    const before = issues.length
+    for (const placement of placements) {
       if (!placement.isRackDevice) {
         issues.push(
           format(t('rack.conflict.notRackDevice', '{name}: not marked as a rack device.'), { name: placement.name }),
@@ -354,7 +375,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
           format(t('rack.conflict.startHe', '{name}: start U must be >= 1.'), { name: placement.name }),
         )
       }
-      if (placement.startUnit + placement.rackUnits - 1 > draft.totalUnits) {
+      if (placement.startUnit + placement.rackUnits - 1 > bay.totalUnits) {
         issues.push(
           format(
             t('rack.conflict.doesNotFit', '{name}: {units} does not fit starting at U {start} in {total}.'),
@@ -362,16 +383,16 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
               name: placement.name,
               units: formatRackUnits(placement.rackUnits),
               start: String(placement.startUnit),
-              total: formatRackUnits(draft.totalUnits),
+              total: formatRackUnits(bay.totalUnits),
             },
           ),
         )
       }
     }
-    for (let i = 0; i < draft.placements.length; i += 1) {
-      for (let j = i + 1; j < draft.placements.length; j += 1) {
-        const a = draft.placements[i]
-        const b = draft.placements[j]
+    for (let i = 0; i < placements.length; i += 1) {
+      for (let j = i + 1; j < placements.length; j += 1) {
+        const a = placements[i]
+        const b = placements[j]
         if (
           isOverlapping(
             a.startUnit,
@@ -388,16 +409,21 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
         }
       }
     }
+    if (set) {
+      for (let k = before; k < issues.length; k += 1) issues[k] = `${bay.name}: ${issues[k]}`
+    }
+    })
     return issues
   }, [draft, t])
 
   useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Draft beim Dialog-Öffnen seeden (keyed sync)
+    setActiveBay(0)
     // Edit mode: seed straight from the preset and skip the localStorage draft
     // so existing autosaves of an unrelated "new rack" don't leak in.
     if (initialPreset) {
       const seeded = normalizeDraft(draftFromPreset(initialPreset))
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- Draft beim Dialog-Öffnen seeden (keyed sync)
       setDraft(seeded)
       setLastSavedSnapshot(JSON.stringify(seeded))
       setSelectedPlacementId(seeded.placements[0]?.id ?? null)
@@ -495,29 +521,29 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
     if (
       typeof options?.preferStartUnit === 'number' &&
       options.preferStartUnit >= 1 &&
-      options.preferStartUnit + units - 1 <= draft.totalUnits
+      options.preferStartUnit + units - 1 <= totalUnits
     ) {
       targetUnit = options.preferStartUnit
     } else {
-      const occupied = draft.placements
+      const occupied = bayPlacements
         .map((item) => ({ start: item.startUnit, end: item.startUnit + item.rackUnits - 1 }))
         .sort((a, b) => a.start - b.start)
       for (const block of occupied) {
         if (targetUnit + units - 1 < block.start) break
         targetUnit = block.end + 1
       }
-      if (targetUnit + units - 1 > draft.totalUnits) {
-        targetUnit = Math.max(1, draft.totalUnits - units + 1)
+      if (targetUnit + units - 1 > totalUnits) {
+        targetUnit = Math.max(1, totalUnits - units + 1)
       }
     }
     let placement = toPlacement(effectiveTemplate, targetUnit)
     // #1051 — Halbbreite zuerst neben ein einzelnes Halbbreiten-Geraet setzen.
     if (placement.rackHalfWidth && typeof options?.preferStartUnit !== 'number') {
-      const partner = draft.placements.find(
+      const partner = bayPlacements.find(
         (p) =>
           p.rackHalfWidth &&
           p.rackUnits === units &&
-          !draft.placements.some((q) => q !== p && q.rackHalfWidth && q.startUnit === p.startUnit),
+          !bayPlacements.some((q) => q !== p && q.rackHalfWidth && q.startUnit === p.startUnit),
       )
       if (partner) {
         placement = {
@@ -533,6 +559,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
     if (options?.mountSide && options.mountSide !== 'full') {
       placement.mountSide = options.mountSide
     }
+    if (bays.length > 1) placement = withBay(placement, activeBay)
     setDraft((current) => ({ ...current, placements: [...current.placements, placement] }))
     setSelectedPlacementId(placement.id)
   }
@@ -567,6 +594,37 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
       ),
     }))
     if (selectedPlacementId === id) setSelectedPlacementId(null)
+  }
+
+  const addRackToSet = () => {
+    setDraft((current) => addBay(current, activeBay))
+    setActiveBay(bays.length)
+    setSelectedPlacementId(null)
+  }
+
+  const removeRackFromSet = async (index: number) => {
+    const bay = bays[index]
+    const count = draft.placements.filter((p) => placementBay(p) === index).length
+    if (count > 0) {
+      const ok = await confirmDialog(
+        format(t('rack.bay.confirmRemove.title', 'Remove "{name}" with {count} devices?'), { name: bay.name, count }),
+        {
+          body: t('rack.bay.confirmRemove.body', 'Its devices and their internal cables are removed from the rack set.'),
+          okLabel: t('common.remove', 'Remove'),
+          destructive: true,
+        },
+      )
+      if (!ok) return
+    }
+    setDraft((current) => removeBay(current, index))
+    setActiveBay(Math.max(0, index - 1))
+    setSelectedPlacementId(null)
+  }
+
+  const renameRackInSet = async (index: number) => {
+    const next = await promptDialog(t('rack.bay.rename', 'Rack name'), bays[index].name)
+    if (next == null || !next.trim()) return
+    setDraft((current) => updateBay(current, index, { name: next.trim() }))
   }
 
   const saveRack = () => {
@@ -659,6 +717,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
               rackName={draft.rackName}
               totalUnits={draft.totalUnits}
               depthMm={draft.depthMm}
+              rackWidthMm={rackSetWidthMm(bays.length)}
               buildPreset={() => presetFromDraft(draft, editingId)}
               rackCanvasRef={rackCanvasRef}
               canvas3DRefs={canvas3DRefs}
@@ -678,7 +737,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
             Zoom hat jetzt explizite +/- Buttons für Tastatur/Maus-User. */}
         <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
           <label className="block text-cp-xs font-medium text-cp-text-secondary lg:col-span-2">
-            {t('rack.field.name', 'Rack name')} *
+            {isRackSet(draft) ? t('rack.field.setName', 'Rack set name') : t('rack.field.name', 'Rack name')} *
             <input
               ref={rackNameInputRef}
               value={draft.rackName}
@@ -697,25 +756,25 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
             />
           </label>
           <label className="block text-cp-xs font-medium text-cp-text-secondary">
-            {t('rack.field.height', 'Height')} <span className="text-cp-text-faint">(HE)</span>
+            {t('rack.field.height', 'Height')} <span className="text-cp-text-faint">(HE{bays.length > 1 ? ` · ${bays[activeBay].name}` : ''})</span>
             <NumberInput
               min={1}
               max={LIMITS.MAX_RACK_HEIGHT_HE}
-              value={draft.totalUnits}
-              onChange={(totalUnits) => setDraft((current) => ({ ...current, totalUnits }))}
+              value={totalUnits}
+              onChange={(units) => setDraft((current) => updateBay(current, activeBay, { totalUnits: units }))}
               className="mt-1 w-full border border-cp-border bg-cp-surface-3 px-2.5 py-1.5 text-cp-base font-normal text-cp-text focus:border-cp-accent focus:outline-none focus:ring-1 focus:ring-sky-500"
             />
           </label>
           {/* v7.9.73 / #170 — Rack-Tiefe in mm. Wird vom 3D-Builder genutzt
               um zu prüfen ob hinten noch Platz für Patchblenden ist. */}
           <label className="block text-cp-xs font-medium text-cp-text-secondary">
-            {t('rack.field.depth', 'Depth')} <span className="text-cp-text-faint">(mm)</span>
+            {t('rack.field.depth', 'Depth')} <span className="text-cp-text-faint">(mm{bays.length > 1 ? ` · ${bays[activeBay].name}` : ''})</span>
             <NumberInput
               min={200}
               max={1500}
               step={50}
-              value={draft.depthMm ?? 800}
-              onChange={(depthMm) => setDraft((current) => ({ ...current, depthMm }))}
+              value={bayDepthMm ?? 800}
+              onChange={(depthMm) => setDraft((current) => updateBay(current, activeBay, { depthMm }))}
               className="mt-1 w-full border border-cp-border bg-cp-surface-3 px-2.5 py-1.5 text-cp-base font-normal text-cp-text focus:border-cp-accent focus:outline-none focus:ring-1 focus:ring-sky-500"
               title={t('rack.depthTitle', 'Rack depth in mm. Default: 800 mm. Common values: 350/450/600/800/1000/1200.')}
             />
@@ -1011,7 +1070,19 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                 </div>
               </div>
             </div>
-            {draft.placements.length === 0 && (
+            <RackBayStrip
+              bays={bays}
+              placements={draft.placements}
+              active={activeBay}
+              onSelect={(index) => {
+                setActiveBay(index)
+                setSelectedPlacementId(null)
+              }}
+              onAdd={addRackToSet}
+              onRemove={(index) => void removeRackFromSet(index)}
+              onRename={(index) => void renameRackInSet(index)}
+            />
+            {bayPlacements.length === 0 && viewTab === '2d' && (
               <div className="border border-dashed border-cp-border bg-cp-surface-3/40 p-8 text-center text-cp-xs text-cp-text-faint">
                 <div className="mb-2 flex justify-center"><Icon icon={Server} size={28} /></div>
                 <div className="mb-1 font-semibold text-cp-text-secondary">{t('rack.empty', 'Rack is empty')}</div>
@@ -1027,13 +1098,20 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
               <RackBuilder3DTab
                 totalUnits={draft.totalUnits}
                 rackDepthMm={draft.depthMm}
+                bays={draft.bays}
                 placements={draft.placements}
                 internalCables={draft.internalCables}
                 templates={templates}
                 selectedPlacementId={selectedPlacementId}
                 renderMode={renderMode}
                 showSymbols={showConnectorSymbols}
-                onSelectPlacement={setSelectedPlacementId}
+                onSelectPlacement={(id) => {
+                  setSelectedPlacementId(id)
+                  // #1351 — a click on a device in another rack of the set
+                  // makes that rack the one the 2D editor and fields work on.
+                  const hit = id ? draft.placements.find((p) => p.id === id) : null
+                  if (hit) setActiveBay(placementBay(hit))
+                }}
                 onSetRenderMode={setRenderMode}
                 onCanvasRefsReady={(refs) => {
                   canvas3DRefs.current = refs
@@ -1127,21 +1205,21 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                     </span>
                     <span className="text-cp-xs text-cp-text-muted">
                       {format(t('rack.builder.frontRear', 'Front to rear: {mm} mm'), {
-                        mm: draft.depthMm ?? 800,
+                        mm: bayDepthMm ?? 800,
                       })}
                     </span>
                   </div>
                   {(() => {
-                    const depthMm = draft.depthMm ?? 800
+                    const depthMm = bayDepthMm ?? 800
                     const sideWidthPx = rowHeight * RACK_PANEL_ASPECT_PER_1HE
                     const sidePxPerMm = sideWidthPx / depthMm
                     return (
                       <div
                         className="relative mx-auto overflow-hidden border border-cp-border bg-cp-surface-1"
-                        style={{ width: sideWidthPx, height: draft.totalUnits * rowHeight }}
+                        style={{ width: sideWidthPx, height: totalUnits * rowHeight }}
                       >
                         {/* HE-Grid */}
-                        {Array.from({ length: draft.totalUnits }).map((_, idx) => {
+                        {Array.from({ length: totalUnits }).map((_, idx) => {
                           const unit = idx + 1
                           return (
                             <div
@@ -1157,7 +1235,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                         <div className="pointer-events-none absolute inset-y-0 left-0 w-0.5 bg-green-700/60" title={t('rack.frontRail', 'Front rail')} />
                         <div className="pointer-events-none absolute inset-y-0 right-0 w-0.5 bg-purple-700/60" title={t('rack.rearRail', 'Rear rail')} />
                         {/* Placements als horizontale Streifen (Front-of-Box bis Rear-of-Box) */}
-                        {draft.placements.map((item) => {
+                        {bayPlacements.map((item) => {
                           const top = (item.startUnit - 1) * rowHeight
                           const height = item.rackUnits * rowHeight - 1
                           const tpl = templates.find((t) => t.name === item.templateName)
@@ -1219,7 +1297,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                     // width once rowHeight hits MAX_ROW_HEIGHT.
                     style={{
                       width: rowHeight * RACK_PANEL_ASPECT_PER_1HE,
-                      height: draft.totalUnits * rowHeight,
+                      height: totalUnits * rowHeight,
                     }}
                     // v7.9.76 / #170 — Drag&Drop von Library-Cards auf
                     // diese Panel-Seite. Drop-Y → Start-HE, Panel-Seite
@@ -1248,7 +1326,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                         const y = clamp(event.clientY - host.top, 0, host.height)
                         const dropUnit = Math.max(
                           1,
-                          Math.min(draft.totalUnits, Math.floor(y / rowHeight) + 1),
+                          Math.min(totalUnits, Math.floor(y / rowHeight) + 1),
                         )
                         const mount: 'front' | 'rear' | 'full' =
                           side === 'front' ? 'front' : 'rear'
@@ -1264,17 +1342,17 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                       // #521(b) — Alt gedrückt = freie (Off-Grid-)Höhe; sonst rastet
                       // die HE-Position ganzzahlig ein (Backward-Compat, unverändert).
                       const unitAtPointer = event.altKey
-                        ? Math.max(1, Math.min(draft.totalUnits, y / rowHeight + 1))
-                        : Math.max(1, Math.min(draft.totalUnits, Math.floor(y / rowHeight) + 1))
-                      const placement = draft.placements.find((p) => p.id === dragState.placementId)
+                        ? Math.max(1, Math.min(totalUnits, y / rowHeight + 1))
+                        : Math.max(1, Math.min(totalUnits, Math.floor(y / rowHeight) + 1))
+                      const placement = bayPlacements.find((p) => p.id === dragState.placementId)
                       if (!placement) return
-                      const rawStart = Math.max(1, Math.min(draft.totalUnits - placement.rackUnits + 1, unitAtPointer - dragState.offsetUnits))
+                      const rawStart = Math.max(1, Math.min(totalUnits - placement.rackUnits + 1, unitAtPointer - dragState.offsetUnits))
                       const nextStart = event.altKey ? Math.round(rawStart * 100) / 100 : rawStart
                       updatePlacement(placement.id, { startUnit: nextStart })
                     }}
                     onPointerUp={() => setDragState(null)}
                   >
-                    {Array.from({ length: draft.totalUnits }).map((_row, index) => {
+                    {Array.from({ length: totalUnits }).map((_row, index) => {
                       const unit = index + 1
                       return (
                         <div
@@ -1287,7 +1365,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                       )
                     })}
 
-                    {draft.placements.map((item) => {
+                    {bayPlacements.map((item) => {
                       const top = (item.startUnit - 1) * rowHeight
                       const height = item.rackUnits * rowHeight
                       const image = side === 'front' ? item.frontPanelImageUrl : item.rearPanelImageUrl
@@ -1363,7 +1441,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                             event.currentTarget.setPointerCapture?.(event.pointerId)
                             const host = event.currentTarget.parentElement?.getBoundingClientRect()
                             if (!host) return
-                            const pointerUnit = Math.max(1, Math.min(draft.totalUnits, Math.floor((event.clientY - host.top) / rowHeight) + 1))
+                            const pointerUnit = Math.max(1, Math.min(totalUnits, Math.floor((event.clientY - host.top) / rowHeight) + 1))
                             setSelectedPlacementId(item.id)
                             setDragState({ placementId: item.id, offsetUnits: pointerUnit - item.startUnit, pointerId: event.pointerId })
                           }}
@@ -1374,11 +1452,11 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                             const y = clamp(event.clientY - host.top, 0, host.height)
                             // #521(b) — Alt = freie (Off-Grid-)Höhe; sonst ganzzahlig (unverändert).
                             const unitAtPointer = event.altKey
-                              ? Math.max(1, Math.min(draft.totalUnits, y / rowHeight + 1))
-                              : Math.max(1, Math.min(draft.totalUnits, Math.floor(y / rowHeight) + 1))
-                            const placement = draft.placements.find((p) => p.id === dragState.placementId)
+                              ? Math.max(1, Math.min(totalUnits, y / rowHeight + 1))
+                              : Math.max(1, Math.min(totalUnits, Math.floor(y / rowHeight) + 1))
+                            const placement = bayPlacements.find((p) => p.id === dragState.placementId)
                             if (!placement) return
-                            const rawStart = Math.max(1, Math.min(draft.totalUnits - placement.rackUnits + 1, unitAtPointer - dragState.offsetUnits))
+                            const rawStart = Math.max(1, Math.min(totalUnits - placement.rackUnits + 1, unitAtPointer - dragState.offsetUnits))
                             const nextStart = event.altKey ? Math.round(rawStart * 100) / 100 : rawStart
                             const patch: Partial<RackPlacementDraft> = { startUnit: nextStart }
                             // #506 — Vertikales Stapeln-Snap: an die Ober-/Unter-
@@ -1387,7 +1465,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                             // Schwelle 1 HE — analog zum horizontalen Edge-Snap.
                             {
                               let bestVDelta = 2
-                              for (const other of draft.placements) {
+                              for (const other of bayPlacements) {
                                 if (other.id === placement.id) continue
                                 const vTargets = [
                                   other.startUnit,
@@ -1397,7 +1475,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                                 for (const target of vTargets) {
                                   const clampedT = Math.max(
                                     1,
-                                    Math.min(draft.totalUnits - placement.rackUnits + 1, target),
+                                    Math.min(totalUnits - placement.rackUnits + 1, target),
                                   )
                                   const d = Math.abs(nextStart - clampedT)
                                   if (d < bestVDelta) {
@@ -1434,7 +1512,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                               const SNAP_MM = 5
                               const myWidth = rackTpl.widthMm
                               const candidates: number[] = [0, maxOffset]
-                              for (const other of draft.placements) {
+                              for (const other of bayPlacements) {
                                 if (other.id === placement.id) continue
                                 const otherTpl = templates.find(
                                   (t) => t.name === other.templateName,
@@ -1564,7 +1642,10 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
             <RackLivePreview
               rackName={draft.rackName}
               totalUnits={draft.totalUnits}
-              placements={draft.placements.map((p) => ({
+              placements={draft.placements
+                .slice()
+                .sort((a, b) => placementBay(a) - placementBay(b))
+                .map((p) => ({
                 id: p.id,
                 name: p.name,
                 startUnit: p.startUnit,
@@ -1601,8 +1682,13 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
           <RackPlacementProperties
             open={placementPropsOpen}
             selectedPlacement={selectedPlacement}
-            totalUnits={draft.totalUnits}
-            rackDepthMm={draft.depthMm}
+            totalUnits={bays[Math.min(placementBay(selectedPlacement), bays.length - 1)].totalUnits}
+            rackDepthMm={bays[Math.min(placementBay(selectedPlacement), bays.length - 1)].depthMm}
+            bayNames={bays.length > 1 ? bays.map((b) => b.name) : undefined}
+            onMoveToBay={(id, bay) => {
+              setDraft((current) => moveToBay(current, id, bay))
+              setActiveBay(bay)
+            }}
             templates={templates}
             categoryOptions={categoryOptions}
             onClose={() => setPlacementPropsOpen(false)}
@@ -1623,7 +1709,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
         <RackBuilderFooter
           devicesCount={draft.placements.length}
           occupiedUnits={draft.placements.reduce((sum, p) => sum + p.rackUnits, 0)}
-          totalUnits={draft.totalUnits}
+          totalUnits={bays.reduce((sum, b) => sum + b.totalUnits, 0)}
           internalCablesCount={draft.internalCables.length}
           conflictsCount={conflicts.length}
           dirty={dirty}

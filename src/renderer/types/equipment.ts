@@ -801,7 +801,7 @@ export interface EquipmentItem {
   rackInternalSnapshot?: {
     /** #335 — `rentmanId` pro Inhalt: ein als Rack importiertes Black-Box-Rack
      *  behält die individuellen Rentman-IDs seiner Geräte im Snapshot. */
-    items: Array<{ name: string; startUnit: number; rackUnits: number; rentmanId?: string }>
+    items: Array<{ name: string; startUnit: number; rackUnits: number; rentmanId?: string; bay?: number }>
     cables: Array<{
       fromItemIndex: number
       fromPortName: string
@@ -810,6 +810,8 @@ export interface EquipmentItem {
       color?: string
     }>
     totalUnits: number
+    /** #1351 — racks of a rack set; missing for a single rack. */
+    bays?: Array<{ name: string; totalUnits: number; depthMm?: number }>
   }
   /** Issue #61: Sub-canvas-per-rack. When a GroupPreset with `rack`
    *  metadata is placed via `placeGroupPreset`, every equipment item
@@ -1640,7 +1642,14 @@ export interface GroupPreset {
       shelfOffsetZ?: number
       /** #1051 — Haelfte eines Halbbreiten-Geraets (Vorderansicht). Fehlt → 'left'. */
       rackHalf?: 'left' | 'right'
+      /** #1351 — Index into `bays` of a rack set. Missing → 0. */
+      bay?: number
     }>
+    /** #1351 — Rack set: two or more racks side by side, saved and placed as
+     *  one unit. Missing = a single rack described by `totalUnits`/`depthMm`.
+     *  When present, `totalUnits`/`depthMm` hold the largest bay so readers
+     *  that predate sets still get a rack every device fits into. */
+    bays?: Array<{ name: string; totalUnits: number; depthMm?: number }>
     /** v7.9.14 — Canvas-Positionen für den RackInternalCanvas. Wird
      *  vom Rack-Builder beim Speichern befüllt, falls der User Geräte
      *  in der Internal-Verkabelungs-Ansicht frei verschoben hat.

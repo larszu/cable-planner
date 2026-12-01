@@ -877,7 +877,9 @@ const RackGroupSection = ({ onClose }: { onClose: () => void }) => {
               <span className="min-w-0 flex-1 truncate">
                 <span className="font-medium">{p.name}</span>
                 <span className="ml-2 text-cp-text-faint">
-                  {p.rack
+                  {p.rack?.bays && p.rack.bays.length >= 2
+                    ? t('export.rack.setBadge', 'Rack set · {n} racks').replace('{n}', String(p.rack.bays.length))
+                    : p.rack
                     ? t('export.rack.rackBadge', 'Rack · {n} U').replace('{n}', String(p.rack.totalUnits))
                     : t('export.rack.groupBadge', 'Group')}
                   {' · '}

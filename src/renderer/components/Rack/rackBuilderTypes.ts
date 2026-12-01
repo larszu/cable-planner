@@ -48,6 +48,17 @@ export interface RackPlacementDraft {
    *  als Rack-Inhalt importiert wurde). Bleibt über Save/Reload erhalten und
    *  landet beim Platzieren auf dem EquipmentItem. */
   rentmanId?: string
+  /** #1351 — Index of the rack in a rack set this device sits in. Missing = 0
+   *  (the first rack); a single rack never carries it. */
+  bay?: number
+}
+
+/** #1351 — One rack of a rack set (several racks side by side, planned and
+ *  placed as one unit). */
+export interface RackBayDraft {
+  name: string
+  totalUnits: number
+  depthMm?: number
 }
 
 export interface InternalCableDraft {
@@ -75,6 +86,10 @@ export interface RackDraft {
   viewMode: 'front' | 'rear' | 'both' | 'side'
   /** v7.9.73 / #170 — Rack-Tiefe in mm. Default 800 mm. */
   depthMm?: number
+  /** #1351 — Rack set: present only with two or more racks. Then each rack
+   *  carries its own height and depth; `totalUnits`/`depthMm` above hold the
+   *  largest values so older readers still see a rack that fits everything. */
+  bays?: RackBayDraft[]
   placements: RackPlacementDraft[]
   /** v7.8.5 — internal wiring between rack devices. Authored in the
    *  RackInternalWireDialog and persisted into the GroupPreset on save.

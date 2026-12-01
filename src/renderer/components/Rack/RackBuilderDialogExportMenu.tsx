@@ -32,6 +32,8 @@ export interface RackBuilderDialogExportMenuProps {
   rackName: string
   totalUnits: number
   depthMm?: number
+  /** #1351 — full width of a rack set; missing = one 19″ rack. */
+  rackWidthMm?: number
   /**
    * Baut den aktuellen Draft in ein `GroupPreset` — DIESELBE Funktion, die
    * der Speichern-Pfad benutzt (lib/rackPreset.ts). Als Callback statt als
@@ -55,6 +57,7 @@ export const RackBuilderDialogExportMenu = ({
   rackName,
   totalUnits,
   depthMm,
+  rackWidthMm,
   buildPreset,
   rackCanvasRef,
   canvas3DRefs,
@@ -106,7 +109,7 @@ export const RackBuilderDialogExportMenu = ({
               }
               await exportRack3DAsPngs(refs.gl, refs.scene, refs.camera, {
                 rackName: rackName || 'rack',
-                rackWidthMm: 482.6,
+                rackWidthMm: rackWidthMm ?? 482.6,
                 rackHeightMm: totalUnits * 44.45,
                 rackDepthMm: depthMm ?? 800,
               })

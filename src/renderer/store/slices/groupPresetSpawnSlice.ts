@@ -90,6 +90,10 @@ const buildRackInternalSnapshot = (preset: import('../../types/equipment').Group
         1,
       // #335 — Rentman-ID des Inhalts mitschnappen (für späteren Sync/Export).
       ...(item.rentmanId ? { rentmanId: item.rentmanId } : {}),
+      // #1351 — Rack eines Rack-Sets, damit „Rack bearbeiten" das Set zurückbaut.
+      ...(preset.rack?.placements?.find((pl) => pl.itemIndex === idx)?.bay
+        ? { bay: preset.rack.placements.find((pl) => pl.itemIndex === idx)!.bay }
+        : {}),
     })),
     cables: preset.cables.map((c) => ({
       fromItemIndex: c.fromItemIndex,
@@ -99,6 +103,9 @@ const buildRackInternalSnapshot = (preset: import('../../types/equipment').Group
       color: c.color,
     })),
     totalUnits,
+    ...(preset.rack?.bays && preset.rack.bays.length >= 2
+      ? { bays: preset.rack.bays.map((b) => ({ ...b })) }
+      : {}),
   }
 }
 
@@ -122,14 +129,24 @@ export const createGroupPresetSpawnSlice: StateCreator<
       // `rackInstanceId` + the preset name so the Rack-Editor can later
       // filter the canvas down to "just this rack" without us needing a
       // dedicated rack entity in the data model.
-      const rackInstanceId = preset.rack ? `rack:${uuidv4()}` : undefined
-      const rackInstanceLabel = preset.rack ? preset.name : undefined
-      const placementByIndex = new Map<number, { startUnit: number; heightUnits: number }>()
+      // #1351 — a rack set gets one rack instance PER RACK: the Rack-Editor,
+      // patch-panel checks and labels all mean one physical cabinet by it.
+      // The set stays recognisable through the shared label prefix.
+      const setBays = preset.rack?.bays && preset.rack.bays.length >= 2 ? preset.rack.bays : null
+      const bayInstances = preset.rack
+        ? (setBays ?? [null]).map((bay) => ({
+            id: `rack:${uuidv4()}`,
+            label: bay ? `${preset.name} · ${bay.name}` : preset.name,
+          }))
+        : []
+      const placementByIndex = new Map<number, { startUnit: number; heightUnits: number; bay: number }>()
       if (preset.rack) {
         for (const p of preset.rack.placements) {
-          placementByIndex.set(p.itemIndex, { startUnit: p.startUnit, heightUnits: p.heightUnits })
+          const bay = setBays ? Math.min(Math.max(0, p.bay ?? 0), setBays.length - 1) : 0
+          placementByIndex.set(p.itemIndex, { startUnit: p.startUnit, heightUnits: p.heightUnits, bay })
         }
       }
+      const instanceOf = (idx: number) => bayInstances[placementByIndex.get(idx)?.bay ?? 0]
       // v7.9.33 — Stempelt jedes platzierte Gerät mit dem aktuellen
       // Group-File-Stand damit Update-Prompt beim Projekt-Öffnen erkennt
       // wenn die Gruppe in der Library aktualisiert wurde.
@@ -142,8 +159,8 @@ export const createGroupPresetSpawnSlice: StateCreator<
         y: y + item.offsetY,
         inputs: item.inputs.map((p) => ({ ...p, id: uuidv4() })),
         outputs: item.outputs.map((p) => ({ ...p, id: uuidv4() })),
-        rackInstanceId,
-        rackInstanceLabel,
+        rackInstanceId: instanceOf(idx)?.id,
+        rackInstanceLabel: instanceOf(idx)?.label,
         rackInstanceStartUnit: placementByIndex.get(idx)?.startUnit,
         libraryRef: groupRef,
       }))

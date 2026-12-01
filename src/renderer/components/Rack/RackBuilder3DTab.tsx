@@ -2,7 +2,7 @@ import type * as THREE from 'three'
 import type { EquipmentTemplate } from '../../types/equipment'
 import { useTranslation } from '../../lib/i18n'
 import { Rack3DView } from './Rack3DView'
-import type { InternalCableDraft, RackPlacementDraft } from './rackBuilderTypes'
+import type { InternalCableDraft, RackBayDraft, RackPlacementDraft } from './rackBuilderTypes'
 
 /** v7.9.73 / #170 — 3D-Tab: nur lesende Orbit-Ansicht.
  *  Bearbeitung geht weiter im 2D-Tab.
@@ -18,6 +18,8 @@ export type Rack3DRenderMode = 'all' | 'free' | 'released'
 export interface RackBuilder3DTabProps {
   totalUnits: number
   rackDepthMm?: number
+  /** #1351 — racks of a rack set; missing for a single rack. */
+  bays?: RackBayDraft[]
   placements: RackPlacementDraft[]
   internalCables: InternalCableDraft[]
   templates: EquipmentTemplate[]
@@ -45,6 +47,7 @@ export interface RackBuilder3DTabProps {
 export const RackBuilder3DTab = ({
   totalUnits,
   rackDepthMm,
+  bays,
   placements,
   internalCables,
   templates,
@@ -134,6 +137,7 @@ export const RackBuilder3DTab = ({
           <Rack3DView
             totalUnits={totalUnits}
             rackDepthMm={rackDepthMm}
+            bays={bays}
             showSymbols={showSymbols}
             placements={(() => {
               // Berechne pro Placement wie viele Ports schon intern verkabelt
@@ -182,6 +186,7 @@ export const RackBuilder3DTab = ({
                     isRackShelf: p.isRackShelf,
                     shelfOffsetX: p.shelfOffsetX,
                     shelfOffsetZ: p.shelfOffsetZ,
+                    bay: p.bay,
                     // v7.9.81 / #170 — Port-Side aus port.rackSide (Default
                     // 'rear' wenn nicht gesetzt). Inputs UND Outputs werden
                     // in einen Topf geworfen und nach rackSide aufgesplittet.
