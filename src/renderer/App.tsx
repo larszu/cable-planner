@@ -4,6 +4,7 @@ import { hasMobileDrops } from './types/mobileReport'
 import { v4 as uuidv4 } from 'uuid'
 import { beantworteWerkzeug } from './lib/mcpWerkzeuge'
 import { MCP_SCHREIBWERKZEUGE } from './lib/mcpSchreiben'
+import { KI_BEARBEITUNGS_WERKZEUGE, beantworteKiBearbeitung } from './lib/kiVorschlag'
 import { uiBefehl } from './lib/mcpBedienung'
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
 import { useIsNarrow } from './hooks/useBreakpoint'
@@ -104,6 +105,7 @@ import { ShortcutsHelp } from './components/Layout/ShortcutsHelp'
 import { CommandPalette } from './components/Layout/CommandPalette'
 import { RevisionsDialog } from './components/Project/RevisionsDialog'
 import { AiPlanGenDialog } from './components/Project/AiPlanGenDialog'
+import { KiVorschlagDialog } from './components/Project/KiVorschlagDialog'
 import { PlanFrageDialog } from './components/Help/PlanFrageDialog'
 import { CsvImportDialog } from './components/Import/CsvImportDialog'
 import { GdtfMvrImportDialog } from './components/Import/GdtfMvrImportDialog'
@@ -893,6 +895,12 @@ export default function App() {
           cablePlannerApi.mcp.beantworten({ id: frage.id, ...uiBefehl(frage.args) })
           return
         }
+        // #1384 — Auswahl lesen und Bearbeitungen VORSCHLAGEN; geschrieben
+        // wird erst nach Zustimmung im KiVorschlagDialog.
+        if ((KI_BEARBEITUNGS_WERKZEUGE as readonly string[]).includes(frage.werkzeug)) {
+          cablePlannerApi.mcp.beantworten({ id: frage.id, ...beantworteKiBearbeitung(frage.werkzeug, frage.args) })
+          return
+        }
         // #873 — schreibende Werkzeuge gehen durch den Store-Slice (ein
         // Aufruf, ein Undo-Schritt, eine Nachweiszeile). Lesende bleiben
         // rein.
@@ -1654,6 +1662,7 @@ export default function App() {
       <CommandPalette />
       <RevisionsDialog />
       <AiPlanGenDialog />
+      <KiVorschlagDialog />
       <PlanFrageDialog />
       <CsvImportDialog />
       <GdtfMvrImportDialog />

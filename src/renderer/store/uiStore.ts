@@ -1229,6 +1229,12 @@ interface UiState extends PersistedUiState {
   aiPlanGen: { open: boolean }
   openAiPlanGen: () => void
   closeAiPlanGen: () => void
+  /** #1384 — Aenderungen, die die KI vorschlaegt und der Mensch noch bestaetigen muss. */
+  kiVorschlag: {
+    bearbeitungen: unknown[]
+    auswahl: import('../lib/planBearbeitung').Auswahl
+  } | null
+  setKiVorschlag: (v: UiState['kiVorschlag']) => void
   /** Generischer Equipment-CSV-Import in die Library (#354). */
   csvImport: { open: boolean }
   /** #1206 — GDTF/MVR-Import. */
@@ -1828,6 +1834,8 @@ export const useUiStore = create<UiState>((set) => ({
   aiPlanGen: { open: false },
   openAiPlanGen: () => set({ aiPlanGen: { open: true } }),
   closeAiPlanGen: () => set({ aiPlanGen: { open: false } }),
+  kiVorschlag: null,
+  setKiVorschlag: (kiVorschlag) => set({ kiVorschlag }),
   csvImport: { open: false },
   gdtfImport: { open: false },
   openGdtfImport: () => set({ gdtfImport: { open: true } }),
