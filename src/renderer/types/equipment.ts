@@ -946,6 +946,9 @@ export interface EquipmentItem {
   igmpQuerier?: boolean
   /** #1363 — wie viele Fluesse das Geraet traegt (Kanaele, Lizenz). Fehlt = keine Angabe. */
   flowLimit?: { senders?: number; receivers?: number }
+  /** #1363 — aus welcher Geraetegruppe dieses Geraet platziert wurde: die Kopie, die
+   *  Gruppe und sein Platz darin. Damit laesst sich ein neuer Stand der Gruppe uebernehmen. */
+  groupInstance?: { id: string; presetId: string; index: number }
   username?: string
   password?: string
   notes?: string

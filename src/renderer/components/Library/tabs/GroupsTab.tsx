@@ -6,7 +6,8 @@ import { PresetDndWrapper } from '../LibraryDndWrappers'
 import { SortablePresetCard } from '../LibrarySortables'
 import { format, useTranslation } from '../../../lib/i18n'
 import { promptDialog } from '../../../lib/promptDialog'
-import { Download, Pencil } from 'lucide-react'
+import { Download, Pencil, RefreshCw } from 'lucide-react'
+import { copiesBehind } from '../../../lib/groupInstances'
 import { Icon } from '../../shared/Icon'
 
 /**
@@ -22,6 +23,9 @@ export const GroupsTab = () => {
   const deleteGroupPreset = useProjectStore((s) => s.deleteGroupPreset)
   const renameGroupPreset = useProjectStore((s) => s.renameGroupPreset)
   const canvasState = useProjectStore((s) => s.project.canvasState)
+  const equipment = useProjectStore((s) => s.project.equipment)
+  const cables = useProjectStore((s) => s.project.cables)
+  const updateGroupCopies = useProjectStore((s) => s.updateGroupCopies)
 
   return (
     <div className="flex flex-1 min-h-0 flex-col">
@@ -58,6 +62,7 @@ export const GroupsTab = () => {
                   const zoom = canvasState.zoom || 1
                   const cx = (-canvasState.x + 400) / zoom
                   const cy = (-canvasState.y + 250) / zoom
+                  const hinten = copiesBehind(equipment, cables, preset)
                   const totalRackUnits = preset.items.reduce(
                     (sum, item) => sum + (item.rackUnits ?? 0),
                     0,
@@ -99,6 +104,23 @@ export const GroupsTab = () => {
                           <div className="mt-0.5 truncate text-cp-xs text-cp-text-muted">
                             {preset.items.map((i) => i.name).join(', ')}
                           </div>
+                          {hinten > 0 && (
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                updateGroupCopies(preset.id)
+                              }}
+                              title={t(
+                                'library.tabs.groups.updateCopiesTitle',
+                                'Adopt ports, missing devices and missing cables in the placed copies. Nothing is deleted.',
+                              )}
+                              className="mt-1 inline-flex min-h-8 items-center gap-1 rounded-cp-control border border-cp-border px-2 text-cp-xs text-cp-text hover:bg-cp-surface-3"
+                            >
+                              <Icon icon={RefreshCw} size="xs" />
+                              {format(t('library.tabs.groups.updateCopies', 'Update {n} placed copies'), { n: hinten })}
+                            </button>
+                          )}
                         </div>
                         <div className="flex flex-wrap justify-end ml-auto gap-0.5 [&>*]:shrink-0 cp-hover-actions">
                           {/* #425 — Inline-Rename. Duplikat-Check verhindert

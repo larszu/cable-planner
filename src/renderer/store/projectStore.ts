@@ -610,6 +610,8 @@ export interface ProjectState {
   groupPresets: GroupPreset[]
   addGroupPreset: (preset: GroupPreset) => void
   saveGroupPreset: (name: string, equipmentIds: string[]) => void
+  /** #1363 — den Stand einer Gruppe in ihre platzierten Kopien uebernehmen; liefert die Zahl der geaenderten Kopien. */
+  updateGroupCopies: (presetId: string) => number
   deleteGroupPreset: (id: string) => void
   placeGroupPreset: (presetId: string, x: number, y: number) => void
   /** v7.9.15 — Black-Box-Einfügen eines GroupPreset/Rack-Presets:
