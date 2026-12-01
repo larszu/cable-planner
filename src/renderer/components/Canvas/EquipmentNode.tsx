@@ -41,12 +41,14 @@ import { PatternCheckRow } from './PatternCheckRow'
 import { useCircuitStore, istSchaltbar } from '../../store/circuitStore'
 import { CIRCUIT_KIND_INFO } from '../../types/circuit'
 import { optikKurz } from '../../lib/kameraOptik'
-import { hatAdressZeile } from '../../lib/equipmentLayout'
+import { hatAdressZeile, kastenMass } from '../../lib/equipmentLayout'
 import { StreamPreviewTile } from './StreamPreviewTile'
 import { ScopeBadge } from './ScopeBadge'
 import { portZielUeberstand } from '../../lib/griffFlaeche'
-import { GeraeteGroessenGriff } from './GeraeteGroessenGriff'
-import { SKALA_STUFE, skalaGrenzen } from '../../lib/raster'
+import { GroessenGriffe, type ZugInfo } from './GroessenGriffe'
+import { SKALA_MAX, SKALA_MIN, SKALA_VORGABE, skalaGrenzen } from '../../lib/raster'
+import type { Rechteck } from '../../lib/groessenZiehen'
+import { projectHistory } from '../../store/projectHistory'
 // 2026-09-12 — Diese fuenf Zahlen standen hier als Modul-Konstanten und waren
 // damit fuer die Lebensdauer des Moduls festgenagelt. Sie folgen jetzt der im
 // Menue eingestellten Rastergroesse und werden deshalb IN der Komponente
@@ -90,20 +92,27 @@ const GeraeteKante = ({ farbe }: { farbe: string }) => (
 const KEINE_KABEL: readonly Cable[] = []
 const KEINE_GERAETE: readonly EquipmentItem[] = []
 
-const EquipmentNodeInner = ({ id, data, selected }: NodeProps<EquipmentNodeData>) => {
+/** #1423 — was ein Zug an den Griffen am Geraet bedeutet: ohne Shift der
+ *  Kasten (`boxWidth`/`boxHeight`), mit Shift der Faktor (`sizeScale`). */
+interface GroessenAbsicht {
+  skala: number
+  boxW: number | undefined
+  boxH: number | undefined
+}
+
+const EquipmentNodeInner = ({ id, data, selected, xPos, yPos }: NodeProps<EquipmentNodeData>) => {
   const projektApi = useCanvasProjectStoreInstance()
   // Das Raster in der Groesse DIESES Geraets. `data.sizeScale` ist der vom
-  // Nutzer am Griff unten rechts gezogene Faktor; die Masse rasten danach
+  // Nutzer mit Shift an den Griffen gezogene Faktor; die Masse rasten danach
   // genauso ein wie immer, damit die Buchsen auf Gitterpunkten bleiben
   // (Begruendung in `lib/raster.ts`).
   // Waehrend am Griff gezogen wird, gilt dieser Zwischenstand statt des
   // gespeicherten Faktors. Lokal und nur fuer die Dauer der Geste: so folgt
   // die Kachel dem Finger, ohne dass 60 Mal je Sekunde ein Projektzustand,
   // ein Undo-Eintrag und ein Autosave entstehen (Begruendung im Kopf von
-  // `GeraeteGroessenGriff`). Es ist kein zwischengespeicherter Projektwert —
+  // `GroessenGriffe`). Es ist kein zwischengespeicherter Projektwert —
   // beim Loslassen gilt wieder allein der Store.
-  const [skalaVorschau, setSkalaVorschau] = useState<number | null>(null)
-  const [ueberfahren, setUeberfahren] = useState(false)
+  const [vorschau, setVorschau] = useState<(GroessenAbsicht & { zug: ZugInfo }) | null>(null)
   const {
     HEADER_HEIGHT,
     HEADER_HEIGHT_WITH_IP,
@@ -114,7 +123,9 @@ const EquipmentNodeInner = ({ id, data, selected }: NodeProps<EquipmentNodeData>
     DEFAULT_WIDTH,
     EXTRA_LINE,
     SKALA,
-  } = useRasterFuer(skalaVorschau ?? data.sizeScale)
+  } = useRasterFuer(vorschau ? vorschau.skala : data.sizeScale)
+  const boxW = vorschau ? vorschau.boxW : data.boxWidth
+  const boxH = vorschau ? vorschau.boxH : data.boxHeight
   // Schriftgroessen sind keine Rastermasse — sie rasten nicht ein, muessen
   // aber mitwachsen, sonst steht in einer doppelt grossen Karte dieselbe
   // 9-px-Schrift. Eine Stelle hinterm Komma: ganze Pixel liessen 9 px und
@@ -449,76 +460,138 @@ const EquipmentNodeInner = ({ id, data, selected }: NodeProps<EquipmentNodeData>
   const snapUp = (n: number) => Math.ceil(n / GRID_SIZE) * GRID_SIZE
 
   /**
-   * Die gezogene Groesse festschreiben — auf dieses Geraet, und wenn es Teil
-   * einer Mehrfachauswahl ist, auf alle markierten. Geschrieben wird in
-   * `sizeScale`, nie in `width`/`height`: die beiden sind das Abbild der
-   * Messung (`lib/equipmentLayout.ts`).
+   * Was ein Zug bedeutet. Ohne Shift zieht er den KASTEN: Breite und Hoehe
+   * frei, aber nie unter das, was Ports und Beschriftung brauchen — darunter
+   * bleibt das Feld leer, und das Geraet folgt wie immer seinem Inhalt.
+   * Mit Shift zieht er den FAKTOR: Schrift, Port-Reihen und ein gesetzter
+   * Kasten wachsen gemeinsam, das Verhaeltnis bleibt.
    */
-  const legeSkalaFest = (wert: number) => {
+  const absicht = (r: Rechteck, zug: ZugInfo, innenBreite: number, innenHoehe: number): GroessenAbsicht => {
+    const s0 = skalaGrenzen(data.sizeScale)
+    if (zug.proportional) {
+      const f = r.breite / zug.start.breite
+      return {
+        skala: skalaGrenzen(s0 * f),
+        boxW: data.boxWidth ? Math.round(data.boxWidth * f) : undefined,
+        boxH: data.boxHeight ? Math.round(data.boxHeight * f) : undefined,
+      }
+    }
+    return {
+      skala: s0,
+      boxW: r.breite > innenBreite ? r.breite : undefined,
+      boxH: r.hoehe > innenHoehe ? r.hoehe : undefined,
+    }
+  }
+
+  /**
+   * Festschreiben — auf dieses Geraet und, wenn es Teil einer Mehrfachauswahl
+   * ist, auf alle markierten (so stellt man einen ganzen Plan einheitlich
+   * ein). Geschrieben wird in `sizeScale`/`boxWidth`/`boxHeight`, nie in
+   * `width`/`height`: die beiden sind das Abbild der Messung
+   * (`lib/equipmentLayout.ts`). Ein Undo-Schritt.
+   */
+  const schreibeGroesse = (a: GroessenAbsicht, lage?: { x: number; y: number }) => {
     const { updateEquipment } = projektApi.getState()
     const markiert = flowApi
       .getNodes()
       .filter((n) => n.selected && n.type === 'equipment')
       .map((n) => n.id)
     const ziele = markiert.includes(id) ? markiert : [id]
-    for (const zielId of ziele) updateEquipment(zielId, { sizeScale: wert })
+    const patch = {
+      sizeScale: a.skala === SKALA_VORGABE ? undefined : a.skala,
+      boxWidth: a.boxW,
+      boxHeight: a.boxH,
+    }
+    projectHistory.beginTransaction()
+    try {
+      for (const zielId of ziele) updateEquipment(zielId, zielId === id && lage ? { ...patch, ...lage } : patch)
+    } finally {
+      projectHistory.endTransaction()
+    }
+    // Die Lage bestehender Knoten gehoert ReactFlow; der Store→RF-Abgleich
+    // in `CanvasArea` uebernimmt sie bewusst nicht.
+    if (lage) flowApi.setNodes((ns) => ns.map((n) => (n.id === id ? { ...n, position: lage } : n)))
   }
 
-  /**
-   * Eine Stufe weiter — ausgehend vom STORE-Stand, nicht von `data`.
-   *
-   * Der Unterschied ist nicht theoretisch: auf gedrueckter Pfeiltaste laufen
-   * die Tastendruecke schneller ein, als React neu rendert. Aus `data` gelesen
-   * rechneten dann alle vom selben alten Wert, und 24 Druecke ergaeben eine
-   * einzige Stufe (gemessen am 2026-10-27).
-   */
-  const stufeSkala = (richtung: number, grob: boolean) => {
-    const stand = projektApi.getState().project.equipment.find((e) => e.id === id)
-    const schritt = (grob ? SKALA_STUFE * 4 : SKALA_STUFE) * richtung
-    legeSkalaFest(skalaGrenzen(skalaGrenzen(stand?.sizeScale) + schritt))
-  }
-
-  /** Griff + Prozentanzeige, in beiden Kachel-Formen identisch. Die
-   *  gerenderte Groesse kommt als Argument: sie ist in der eingeklappten und
-   *  in der vollen Kachel eine andere, und der Griff rechnet das gezogene
-   *  Verhaeltnis daran. */
-  const groessenGriff = (breite: number, hoehe: number) => isProjectLocked ? null : (
-    <>
-      <GeraeteGroessenGriff
-        skala={data.sizeScale}
-        breite={breite}
-        hoehe={hoehe}
-        sichtbar={!!selected || ueberfahren}
-        farbe={selected ? 'var(--cp-accent)' : tokens.border}
-        onVorschau={setSkalaVorschau}
-        onFestlegen={legeSkalaFest}
-        onStufe={stufeSkala}
-      />
-      {/* Die Prozentzahl steht NUR waehrend des Ziehens. Ein Dauer-Etikett an
-          jedem Geraet waere eine Angabe, die im Plan niemand braucht. */}
-      {skalaVorschau != null && (
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            right: 0,
-            top: -20,
-            padding: '1px 6px',
-            borderRadius: 'var(--cp-r-s)',
-            background: 'var(--cp-accent)',
-            color: '#fff',
-            fontSize: 11,
-            fontWeight: 600,
-            lineHeight: '16px',
-            whiteSpace: 'nowrap',
-            pointerEvents: 'none',
+  /** Griffe + Prozentanzeige, in beiden Kachel-Formen identisch. `innen*`
+   *  ist die Groesse, die der Inhalt braucht — die Untergrenze des Kastens. */
+  const groessenGriff = (breite: number, hoehe: number, innenBreite: number, innenHoehe: number) => {
+    if (isProjectLocked) return null
+    const s0 = skalaGrenzen(data.sizeScale)
+    return (
+      <>
+        <GroessenGriffe
+          rechteck={{ x: xPos, y: yPos, breite, hoehe }}
+          sichtbar={!!selected}
+          farbe={selected ? 'var(--cp-accent)' : tokens.border}
+          raster={GRID_SIZE}
+          maxTreffer={PORT_ROW}
+          grenzen={(proportional, start) =>
+            proportional
+              ? {
+                  minBreite: (start.breite * SKALA_MIN) / s0,
+                  minHoehe: (start.hoehe * SKALA_MIN) / s0,
+                  maxBreite: (start.breite * SKALA_MAX) / s0,
+                  maxHoehe: (start.hoehe * SKALA_MAX) / s0,
+                }
+              : { minBreite: innenBreite, minHoehe: innenHoehe }
+          }
+          onVorschau={(r, zug) => setVorschau(r ? { ...absicht(r, zug, innenBreite, innenHoehe), zug } : null)}
+          onFestlegen={(r, zug) => {
+            const a = absicht(r, zug, innenBreite, innenHoehe)
+            const links = zug.griff.includes('left')
+            const oben = zug.griff.includes('top')
+            // Das echte Mass ist das der letzten Vorschau — aus dem Layout
+            // nachgerechnet waere es fuer eingeklappte und Rack-Kacheln ein
+            // anderes, und die festgehaltene Kante spraenge.
+            const gezeichnet = zug.gezeichnet ?? { breite, hoehe }
+            const lage =
+              links || oben
+                ? {
+                    x: links ? zug.start.x + zug.start.breite - gezeichnet.breite : zug.start.x,
+                    y: oben ? zug.start.y + zug.start.hoehe - gezeichnet.hoehe : zug.start.y,
+                  }
+                : undefined
+            schreibeGroesse(a, lage)
           }}
-        >
-          {Math.round(skalaVorschau * 100)} %
-        </div>
-      )}
-    </>
-  )
+          onZuruecksetzen={() => schreibeGroesse({ skala: SKALA_VORGABE, boxW: undefined, boxH: undefined })}
+        />
+        {/* Die Prozentzahl steht NUR waehrend eines proportionalen Zugs. */}
+        {vorschau?.zug.proportional && (
+          <div
+            aria-hidden="true"
+            style={{
+              position: 'absolute',
+              right: 0,
+              top: -20,
+              padding: '1px 6px',
+              borderRadius: 'var(--cp-r-s)',
+              background: 'var(--cp-accent)',
+              color: '#fff',
+              fontSize: 11,
+              fontWeight: 600,
+              lineHeight: '16px',
+              whiteSpace: 'nowrap',
+              pointerEvents: 'none',
+            }}
+          >
+            {Math.round(vorschau.skala * 100)} %
+          </div>
+        )}
+      </>
+    )
+  }
+
+  /** Waehrend des Ziehens an einem linken oder oberen Griff bleibt die
+   *  GEGENUEBERLIEGENDE Kante stehen. Die Lage im Store aendert sich erst
+   *  beim Loslassen; bis dahin verschiebt die Vorschau die Kachel. */
+  const vorschauVersatz = (breite: number, hoehe: number): string | undefined => {
+    if (!vorschau) return undefined
+    const { griff, start } = vorschau.zug
+    const dx = griff.includes('left') ? start.breite - breite : 0
+    const dy = griff.includes('top') ? start.hoehe - hoehe : 0
+    return dx || dy ? `translate(${dx}px, ${dy}px)` : undefined
+  }
 
   // Collapsed view (issue #37): render a small label-only badge with port
   // dots evenly distributed on the edges. No port labels, just the icon and
@@ -534,14 +607,17 @@ const EquipmentNodeInner = ({ id, data, selected }: NodeProps<EquipmentNodeData>
     const rightPorts = [...inRight, ...outRight]
     // Auch die eingeklappte Kachel folgt der gezogenen Groesse — sonst waere
     // sie das einzige Geraet im Plan, das den Faktor ignoriert.
-    const cWidth = snapUp(130 * SKALA)
-    const cHeight = Math.max(sk(36), Math.max(leftPorts.length, rightPorts.length) * sk(12) + sk(14))
+    const cInnenBreite = snapUp(130 * SKALA)
+    const cInnenHoehe = Math.max(sk(36), Math.max(leftPorts.length, rightPorts.length) * sk(12) + sk(14))
+    const cWidth = kastenMass(cInnenBreite, boxW, GRID_SIZE)
+    const cHeight = kastenMass(cInnenHoehe, boxH, GRID_SIZE)
     return (
       <div
         style={{
           position: 'relative',
           width: cWidth,
           height: cHeight,
+          transform: vorschauVersatz(cWidth, cHeight),
           background: tokens.body,
           border: `1px solid ${selected ? 'var(--cp-accent)' : tokens.border}`,
           // Design-Vertrag 2026-10: Geraetekacheln sind weiche Karten (Radius m
@@ -556,11 +632,9 @@ const EquipmentNodeInner = ({ id, data, selected }: NodeProps<EquipmentNodeData>
           padding: `${sk(4)}px ${sk(12)}px`,
         }}
         title={`${data.name}${data.subtitle ? ' — ' + data.subtitle : ''}`}
-        onPointerEnter={() => setUeberfahren(true)}
-        onPointerLeave={() => setUeberfahren(false)}
       >
         {effectiveNodeColor && <GeraeteKante farbe={effectiveNodeColor} />}
-        {groessenGriff(cWidth, cHeight)}
+        {groessenGriff(cWidth, cHeight, cInnenBreite, cInnenHoehe)}
         {icon && <span style={{ fontSize: sk(14), flexShrink: 0 }}>{icon}</span>}
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 600 }}>
           {data.name}
@@ -652,20 +726,22 @@ const EquipmentNodeInner = ({ id, data, selected }: NodeProps<EquipmentNodeData>
   // truth"), und trotzdem lief sie doppelt — beim Beheben haette man die eine
   // Fassung aendern und die andere vergessen koennen, und der Knoten stuende
   // an einer anderen Stelle als seine Kabel-Enden.
-  const width = snapUp(Math.max(DEFAULT_WIDTH, labelWidth * 2, nameWidth))
-  const height = snapUp(headerHeight + portRows * PORT_ROW + PADDING)
+  const innenBreite = snapUp(Math.max(DEFAULT_WIDTH, labelWidth * 2, nameWidth))
+  const innenHoehe = snapUp(headerHeight + portRows * PORT_ROW + PADDING)
+  // #1423 — der gezogene Kasten, nie kleiner als der Inhalt (`kastenMass`).
+  const width = kastenMass(innenBreite, boxW, GRID_SIZE)
+  const height = kastenMass(innenHoehe, boxH, GRID_SIZE)
 
   // Y offset for the handle dot: aligns to vertical center of the row.
   const rowCenter = (index: number) => headerHeight + index * PORT_ROW + PORT_ROW / 2
 
   return (
     <div
-      onPointerEnter={() => setUeberfahren(true)}
-      onPointerLeave={() => setUeberfahren(false)}
       style={{
         position: 'relative',
         width,
         height,
+        transform: vorschauVersatz(width, height),
         // Ruhige Kachel (2026-10-14): neutrale Flaeche, die Geraete- oder
         // Kategoriefarbe steht nur noch als schmale Kante links (siehe
         // `GeraeteKante`). Vorher fuellte sie Koerper, Kopf und Rahmen — fuenf
@@ -710,7 +786,7 @@ const EquipmentNodeInner = ({ id, data, selected }: NodeProps<EquipmentNodeData>
       }}
     >
       {effectiveNodeColor && <GeraeteKante farbe={effectiveNodeColor} />}
-      {groessenGriff(width, height)}
+      {groessenGriff(width, height, innenBreite, innenHoehe)}
       {/* Header */}
       <div style={{
         borderRadius: 'var(--cp-r-m) var(--cp-r-m) 0 0',

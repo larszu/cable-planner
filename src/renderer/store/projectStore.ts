@@ -1763,9 +1763,19 @@ const healProjectPositions = (
       // Vorgabe 1 gehoert nicht in die Datei, sie ist das Verhalten ohne Feld.
       const skala =
         base.sizeScale === undefined ? undefined : skalaGrenzen(base.sizeScale)
+      // #1423 — der gezogene Kasten, ebenso aus einer Datei: nur eine
+      // positive, endliche Zahl ist einer; alles andere faellt weg, und das
+      // Geraet folgt wieder seinem Inhalt.
+      const kasten = (n: unknown): number | undefined =>
+        typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.round(n) : undefined
+      const { boxWidth: _bw, boxHeight: _bh, ...ohneKasten } = base
+      const boxWidth = kasten(_bw)
+      const boxHeight = kasten(_bh)
       return {
-        ...base,
+        ...ohneKasten,
         ...(skala === undefined ? {} : { sizeScale: skala }),
+        ...(boxWidth === undefined ? {} : { boxWidth }),
+        ...(boxHeight === undefined ? {} : { boxHeight }),
         x: r(base.x),
         y: r(base.y),
         width:

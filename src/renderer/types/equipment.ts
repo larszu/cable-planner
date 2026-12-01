@@ -899,6 +899,15 @@ export interface EquipmentItem {
    * Gitterpunkten bleiben.
    */
   sizeScale?: number
+  /**
+   * #1423 — der an den Griffen gezogene Kasten in Flow-Pixeln, wie beim
+   * Rahmen. Fehlt er, ist das Geraet so gross, wie sein Inhalt es braucht;
+   * kleiner als der Inhalt wird es nie (`kastenMass` in
+   * `lib/equipmentLayout.ts`). Wie `sizeScale` eine Absicht, getrennt von
+   * `width`/`height`, die nur berichten.
+   */
+  boxWidth?: number
+  boxHeight?: number
   /** Optional network/access info for devices that have it (cameras, switches, servers).
    *
    *  **Diese vier Felder SIND Schnittstelle 0** (Bedarf 19, siehe

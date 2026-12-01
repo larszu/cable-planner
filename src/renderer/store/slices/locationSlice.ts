@@ -33,6 +33,10 @@ export type LocationSlice = Pick<
   | 'removeFloor'
 >
 
+/** Groesse eines neuen Rahmens — und die, auf die ein Doppelklick auf einen
+ *  seiner Griffe zuruecksetzt (#1423). */
+export const RAHMEN_VORGABE = { width: 360, height: 240 } as const
+
 export const createLocationSlice: StateCreator<ProjectState, [], [], LocationSlice> = (set, get) => ({
   pasteLocations: (locations, offset) => {
     if (locations.length === 0 || isProjectLocked(get())) return []
@@ -60,8 +64,8 @@ export const createLocationSlice: StateCreator<ProjectState, [], [], LocationSli
         name: partial?.name ?? 'Location',
         x: partial?.x ?? 100,
         y: partial?.y ?? 100,
-        width: partial?.width ?? 360,
-        height: partial?.height ?? 240,
+        width: partial?.width ?? RAHMEN_VORGABE.width,
+        height: partial?.height ?? RAHMEN_VORGABE.height,
         color: partial?.color ?? '#38bdf8',
         // v7.9.81 / #194 — Default ist jetzt 'Inhalt mitbewegen' = true.
         // Erwartung: wenn ich eine Location verschiebe, geht der Inhalt

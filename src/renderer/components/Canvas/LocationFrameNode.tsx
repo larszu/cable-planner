@@ -1,9 +1,13 @@
-import { memo } from 'react'
-import { NodeResizer, type NodeProps } from 'reactflow'
+import { memo, useState } from 'react'
+import { useReactFlow, type NodeProps } from 'reactflow'
 import type { LocationFrame } from '../../types/location'
 import { useUiStore } from '../../store/uiStore'
 import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
 import { useTranslation, format } from '../../lib/i18n'
+import { useRaster } from '../../lib/aktuellesRaster'
+import type { Rechteck } from '../../lib/groessenZiehen'
+import { RAHMEN_VORGABE } from '../../store/slices/locationSlice'
+import { GroessenGriffe } from './GroessenGriffe'
 
 type LocationFrameNodeData = LocationFrame & {
   exportThemeOverride?: 'dark' | 'light'
@@ -23,7 +27,7 @@ type LocationFrameNodeData = LocationFrame & {
  * durch, Drag/Resize sind ausgeschaltet. Nur das Name+Schloss-Plate bleibt
  * klickbar damit der User entsperren / Settings aufrufen kann.
  */
-export const LocationFrameNode = memo(({ id, data, selected }: NodeProps<LocationFrameNodeData>) => {
+export const LocationFrameNode = memo(({ id, data, selected, xPos, yPos }: NodeProps<LocationFrameNodeData>) => {
   const t = useTranslation()
   const color = data.color || '#38bdf8'
   const canvasTheme = useUiStore((s) => s.canvasTheme)
@@ -31,16 +35,39 @@ export const LocationFrameNode = memo(({ id, data, selected }: NodeProps<Locatio
   const updateLocation = useProjectStore((s) => s.updateLocation)
   const setSelection = useProjectStore((s) => s.setSelection)
   const locked = data.positionLocked === true
+  const snapToGrid = useUiStore((s) => s.snapToGrid)
+  const { GRID_SIZE } = useRaster()
+  const { setNodes } = useReactFlow()
+  // #1423 — Zwischenstand waehrend des Ziehens, lokal; der Store bekommt
+  // beim Loslassen EINEN Wert (ein Undo-Schritt).
+  const [vorschau, setVorschau] = useState<Rechteck | null>(null)
+  const rechteck: Rechteck = { x: xPos, y: yPos, breite: data.width, hoehe: data.height }
+  const festlegen = (r: Rechteck) => {
+    // Die Lage nur, wenn sie sich bewegt hat (linker oder oberer Griff):
+    // Store und ReactFlow koennen nach einem Klick um Bruchteile auseinander
+    // liegen, und ein Eckzug unten rechts soll daran nichts aendern.
+    const bewegt = r.x !== xPos || r.y !== yPos
+    updateLocation(id, { width: r.breite, height: r.hoehe, ...(bewegt ? { x: r.x, y: r.y } : {}) })
+    // Die Lage bestehender Knoten gehoert ReactFlow (der Store→RF-Abgleich in
+    // `CanvasArea` uebernimmt sie bewusst nicht) — sie muss auch dort ankommen.
+    if (bewegt) setNodes((ns) => ns.map((n) => (n.id === id ? { ...n, position: { x: r.x, y: r.y } } : n)))
+  }
   return (
     <div
       style={{
-        width: '100%',
-        height: '100%',
+        ...(vorschau
+          ? {
+              position: 'absolute',
+              left: vorschau.x - xPos,
+              top: vorschau.y - yPos,
+              width: vorschau.breite,
+              height: vorschau.hoehe,
+            }
+          : { position: 'relative', width: '100%', height: '100%' }),
         minWidth: 40,
         minHeight: 40,
         border: `2px ${selected ? 'solid' : locked ? 'dotted' : 'dashed'} ${color}`,
         background: locked ? `${color}06` : `${color}12`,
-        position: 'relative',
         boxSizing: 'border-box',
         // v7.9.86 / #201 — pointer-events:none auf dem ganzen Body wenn
         // locked. Lock-Plate (siehe unten) hat eigenes pointer-events:all
@@ -49,18 +76,17 @@ export const LocationFrameNode = memo(({ id, data, selected }: NodeProps<Locatio
       }}
     >
       {!locked && (
-        <NodeResizer
-          isVisible={!!selected}
-          minWidth={40}
-          minHeight={40}
-          color={color}
-          lineStyle={{
-            borderColor: color,
-            borderWidth: 1,
-            margin: -2,
-            padding: 2,
-          }}
-          handleStyle={{ background: color, width: 10, height: 10 }}
+        <GroessenGriffe
+          rechteck={rechteck}
+          sichtbar={!!selected}
+          farbe={color}
+          raster={snapToGrid ? GRID_SIZE : 0}
+          grenzen={() => ({ minBreite: 40, minHoehe: 40 })}
+          onVorschau={setVorschau}
+          onFestlegen={festlegen}
+          onZuruecksetzen={() =>
+            festlegen({ x: xPos, y: yPos, breite: RAHMEN_VORGABE.width, hoehe: RAHMEN_VORGABE.height })
+          }
         />
       )}
       {/* Name + Lock-Plate. Immer pointer-events:all damit es auch im
