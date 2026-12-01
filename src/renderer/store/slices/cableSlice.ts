@@ -523,6 +523,14 @@ export const createCableSlice: StateCreator<ProjectState, [], [], CableSlice> = 
             ? { ...c, fromEquipmentId: equipmentId, fromPortId: portId }
             : { ...c, toEquipmentId: equipmentId, toPortId: portId }
         if (!inheritType) return moved
+        // Nur ein anderer Stecker am neuen Port aendert den Kabeltyp. Bleibt
+        // der Stecker gleich (BNC -> BNC), behaelt das Kabel seinen Typ:
+        // auch einer, der von der Ableitung abweicht, ist Absicht.
+        const connectorOf = (eqId: string, pId: string) => {
+          const eq = equipment.find((e) => e.id === eqId)
+          return [...(eq?.inputs ?? []), ...(eq?.outputs ?? [])].find((p) => p.id === pId)?.connectorType
+        }
+        if (connectorOf(oldEquipmentId, oldPortId) === connectorOf(equipmentId, portId)) return moved
         const patch = cableTypePatchFromPorts(moved, equipment)
         return patch ? { ...moved, ...patch } : moved
       })
