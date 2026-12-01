@@ -14,6 +14,7 @@ import { colorForConnector } from '../../lib/cableColors'
 import { defaultIconForEquipment } from '../../lib/deviceKind'
 import { findIntercomStationForEquipment } from '../../lib/greengoSync'
 import { rackBandColor } from '../../lib/rackBandColors'
+import { hatPortBaender, platzierePortBaender, type PortBand } from '../../lib/portBaender'
 import { portDisplayLabel, genderSymbol } from '../../lib/portLabel'
 import {
   RackBandsOverlay,
@@ -403,95 +404,29 @@ const EquipmentNodeInner = ({ id, data, selected }: NodeProps<EquipmentNodeData>
       ? (data.subtitle ? HEADER_HEIGHT_WITH_IP + EXTRA_HEADER_LINE : HEADER_HEIGHT_WITH_IP)
       : (data.subtitle ? HEADER_HEIGHT + EXTRA_HEADER_LINE : HEADER_HEIGHT)
   ) + beltpackLine + optikLine
-  const inputPlacement = new Map<string, { side: 'left' | 'right'; slot: number }>()
-  const outputPlacement = new Map<string, { side: 'left' | 'right'; slot: number }>()
-  const sideCounts: Record<'left' | 'right', number> = { left: 0, right: 0 }
-
-  // v7.9.14 — Black-Box-Rack-Mode: wenn das Equipment einen
-  // rackInternalSnapshot hat UND die Ports rackOriginDeviceIndex
-  // mitbringen, gruppieren wir die Ports nach Quell-Gerät und stapeln
-  // sie als "Bänder" — In + Out desselben Geräts landen auf gleicher
-  // horizontaler Höhe. Jedes Gerät bekommt zusätzlich ein farbiges
-  // Hintergrund-Band (siehe rackBandColor) und Geräte-Name-Label,
-  // damit man auf einen Blick erkennt welcher Port zu welchem Gerät
-  // gehört (User-Request: "in der blackbox ist nicht ersichtlich
-  // welche ports zu welchem gerät gehören").
-  type RackBand = {
-    deviceIndex: number
-    deviceName: string
-    color: string
-    topSlot: number
-    rowSpan: number
-    inputs: typeof data.inputs
-    outputs: typeof data.outputs
-  }
-  const rackBands: RackBand[] = []
+  // v7.9.14 — Black-Box-Rack und (#1393) bestueckter Kartenrahmen: Ports
+  // nach Herkunft als Baender gestapelt, In + Out derselben Herkunft auf
+  // gleicher Hoehe, je Band ein farbiger Hintergrund mit Namen (User-Request:
+  // "in der blackbox ist nicht ersichtlich welche ports zu welchem gerät
+  // gehören"). Die Rechnung teilt sich der Knoten mit `equipmentLayout`.
   const isRackBlackBox =
     !!data.rackInternalSnapshot &&
     (data.inputs.some((p) => p.rackOriginDeviceIndex !== undefined) ||
       data.outputs.some((p) => p.rackOriginDeviceIndex !== undefined))
+  const hatBaender = hatPortBaender(data)
+  let inputPlacement = new Map<string, { side: 'left' | 'right'; slot: number }>()
+  let outputPlacement = new Map<string, { side: 'left' | 'right'; slot: number }>()
+  let sideCounts: Record<'left' | 'right', number> = { left: 0, right: 0 }
+  const rackBands: Array<PortBand & { color: string }> = []
 
-  if (isRackBlackBox) {
-    const snap = data.rackInternalSnapshot!
-    const portsByDevice = new Map<number, RackBand>()
-    const ensureBand = (idx: number, name: string): RackBand => {
-      let band = portsByDevice.get(idx)
-      if (!band) {
-        band = {
-          deviceIndex: idx,
-          deviceName: name,
-          color: rackBandColor(name),
-          topSlot: 0,
-          rowSpan: 0,
-          inputs: [],
-          outputs: [],
-        }
-        portsByDevice.set(idx, band)
-      }
-      return band
+  if (hatBaender) {
+    const platz = platzierePortBaender(data, (p, standard) => resolvePortSide(p, standard, !!data.portsFlipped))
+    inputPlacement = platz.inputPlacement
+    outputPlacement = platz.outputPlacement
+    sideCounts = platz.sideCounts
+    for (const band of platz.baender) {
+      if (band.name !== undefined) rackBands.push({ ...band, color: rackBandColor(band.name) })
     }
-    for (const port of data.inputs) {
-      if (port.rackOriginDeviceIndex == null) continue
-      const item = snap.items[port.rackOriginDeviceIndex]
-      const name = port.rackOriginDeviceName ?? item?.name ?? `#${port.rackOriginDeviceIndex}`
-      ensureBand(port.rackOriginDeviceIndex, name).inputs.push(port)
-    }
-    for (const port of data.outputs) {
-      if (port.rackOriginDeviceIndex == null) continue
-      const item = snap.items[port.rackOriginDeviceIndex]
-      const name = port.rackOriginDeviceName ?? item?.name ?? `#${port.rackOriginDeviceIndex}`
-      ensureBand(port.rackOriginDeviceIndex, name).outputs.push(port)
-    }
-    // Sort by HE-position (snap.items[idx].startUnit)
-    const sortedBands = Array.from(portsByDevice.values()).sort((a, b) => {
-      const aTop = snap.items[a.deviceIndex]?.startUnit ?? a.deviceIndex
-      const bTop = snap.items[b.deviceIndex]?.startUnit ?? b.deviceIndex
-      return aTop - bTop
-    })
-    // 1 Slot Gap zwischen Geräten (= sichtbare Trennung im Body).
-    const GAP_BETWEEN_BANDS = 1
-    // 1 Header-Row pro Band für den Geräte-Namen (kleines Label oben).
-    const HEADER_ROW_PER_BAND = 1
-    let cursor = 0
-    for (const band of sortedBands) {
-      const ports = Math.max(band.inputs.length, band.outputs.length, 1)
-      band.topSlot = cursor
-      band.rowSpan = HEADER_ROW_PER_BAND + ports
-      band.inputs.forEach((p, i) => {
-        const side = resolvePortSide(p, 'left', !!data.portsFlipped)
-        const slot = band.topSlot + HEADER_ROW_PER_BAND + i
-        inputPlacement.set(p.id, { side, slot })
-        sideCounts[side] = Math.max(sideCounts[side], slot + 1)
-      })
-      band.outputs.forEach((p, i) => {
-        const side = resolvePortSide(p, 'right', !!data.portsFlipped)
-        const slot = band.topSlot + HEADER_ROW_PER_BAND + i
-        outputPlacement.set(p.id, { side, slot })
-        sideCounts[side] = Math.max(sideCounts[side], slot + 1)
-      })
-      cursor += band.rowSpan + GAP_BETWEEN_BANDS
-    }
-    rackBands.push(...sortedBands)
   } else {
     // Standard layout: slots per side, fortlaufend in Definitionsreihenfolge.
     for (const port of data.inputs) {
@@ -1097,14 +1032,14 @@ const EquipmentNodeInner = ({ id, data, selected }: NodeProps<EquipmentNodeData>
           war das Rendering inline hier; RackLivePreview im 2D-Builder
           hatte eine eigene Implementierung — beide sind jetzt eine
           geteilte Komponente. */}
-      {isRackBlackBox && (
+      {hatBaender && (
         <RackBandsOverlay
           bands={rackBands.map((band): BlackBoxBand => ({
-            key: String(band.deviceIndex),
+            key: band.key,
             topSlot: band.topSlot,
             rowSpan: band.rowSpan,
             color: band.color,
-            deviceName: band.deviceName,
+            deviceName: band.name ?? '',
             inputCount: band.inputs.length,
             outputCount: band.outputs.length,
           }))}

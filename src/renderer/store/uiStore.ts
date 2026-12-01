@@ -489,6 +489,9 @@ const defaults: PersistedUiState = {
     // Abschnitt, der immer oben stehen soll, braucht keinen Griff.
     'source-identity',
     'modes',
+    // #1393 — die Slot-Ansicht eines Kartenrahmens, neben den Modi: beides
+    // bestimmt, welche Ports das Geraet hat.
+    'card-frame',
     'network',
     'sdi',
     'power',

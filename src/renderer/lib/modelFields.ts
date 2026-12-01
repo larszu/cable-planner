@@ -66,6 +66,10 @@ export const MODEL_FIELDS = [
   'outputs',
   'portsUnknown',
   'modes',
+  // #1393 — Kartenrahmen und Karte: Slots, Budget und die gesteckten Karten
+  // gehen mit den Ports, die sie erzeugen (types/kartenrahmen.ts).
+  'kartenrahmen',
+  'karte',
 
   // Rolle im Signalfluss — Eigenschaft des Geraets, nicht des Exemplars
   'isConverter',

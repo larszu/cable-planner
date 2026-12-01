@@ -45,6 +45,7 @@ import { SectionFilterBar } from './SectionFilterBar'
 import { IdentityBlock, NotesBlock } from './sections/IdentityBlock'
 import { NetworkConfigSection } from './sections/NetworkConfigSection'
 import { ModesSection } from './sections/ModesSection'
+import { KartenrahmenSection } from './sections/KartenrahmenSection'
 import { RackInstanceCard } from './sections/RackInstanceCard'
 import { ReplaceDeviceSection } from './sections/ReplaceDeviceSection'
 import { LifecycleSection } from './sections/LifecycleSection'
@@ -215,6 +216,8 @@ export const EquipmentProperties = () => {
       <NetworkConfigSection equipment={equipment} />
 
       <ModesSection equipment={equipment} />
+
+      <KartenrahmenSection equipment={equipment} />
 
       <RackSection equipment={equipment} />
 

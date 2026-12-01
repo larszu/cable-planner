@@ -129,6 +129,12 @@
   A1 …), revision, logos, state code — and a border grid (1–4 / A–C) to point
   at a spot on the sheet. Frame colours stay in print. Rows and grid can be
   switched off per project.
+- **Card frames (openGear and others).** Drag a card from the library onto a
+  frame on the canvas, or onto a slot in the frame's *Card slots* section.
+  The card's rear-module ports appear on the frame, grouped by slot, and are
+  cabled like any other port; removing the card removes its cables. Slot
+  count, double-width cards, card system and the power supply budget are
+  checked, and an overloaded frame shows up in the plan check.
 - **Every list for the build day.** Pull list, patch list, termination list,
   BOM, patch sheets, faceplates, acceptance record, QR labels — one report
   editor, preview equals export. The installation handover hands every

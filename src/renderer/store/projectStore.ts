@@ -453,6 +453,15 @@ export interface ProjectState {
    *  set. Cables whose ports no longer exist stay in the project but
    *  show as "orphaned" until the user re-routes them. */
   setActiveDeviceMode: (equipmentId: string, modeId: string | null) => void
+  /** #1393 — Karte aus einer Vorlage in einen Kartenrahmen stecken. Liefert
+   *  den Fehlergrund, wenn sie nicht passt (Slots voll, falsche Familie …). */
+  steckeKarte: (
+    rahmenId: string,
+    vorlage: EquipmentTemplate,
+    slot?: number,
+  ) => import('../lib/kartenrahmen').SteckFehler | null
+  /** #1393 — Karte ziehen; Kabel an ihren Ports werden mit entfernt. */
+  zieheKarte: (rahmenId: string, kartenId: string) => void
   setSelection: (equipmentId?: string, cableId?: string, locationId?: string) => void
   /** #1308 — Kabel zur Buendel-Auswahl hinzufuegen oder wieder herausnehmen.
    *  Ein schon ausgewaehltes Kabel wird dabei zum Leitkabel. */
