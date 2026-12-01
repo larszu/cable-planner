@@ -487,6 +487,21 @@
     margin: 0 0 var(--steg-3);
   }
 
+  /* Stand eines Verteilers (#1364): ein Punkt VOR dem Wort, nie statt ihm. */
+  .verteiler-status {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: var(--steg-2);
+    background: var(--cp-border-strong);
+  }
+  .status-zelle { display: flex; align-items: center; }
+  .status-zelle .verteiler-status { flex: none; }
+  .verteiler-status.aufgebaut { background: var(--cp-accent); }
+  .verteiler-status.keinAufbau { background: var(--cp-danger); }
+  .verteiler-status.eigenmessung { background: var(--cp-ok); }
+
   .schmal-zahl { width: 4.5rem; }
   .hinweis-block { margin-bottom: var(--steg-3); }
 

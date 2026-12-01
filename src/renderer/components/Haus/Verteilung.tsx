@@ -12,20 +12,26 @@
 // niemandem", und das hat das Gebäude nie gesagt.
 // ───────────────────────────────────────────────────────────────────────────
 import { useState } from 'react'
-import { useT } from './i18n'
+import { locale, useT } from './i18n'
 import { TabelleRahmen } from './TabelleRahmen'
 import { Anlegen, Feld } from './Formular'
 import { useGebaeudeStore } from '../../haus/gebaeudeStore'
 import { kreisGeschwister } from '../../haus/vertrag'
+import { aushangHtml, VERTEILER_STATUS, verteilerStatusText } from '../../haus/stromlageplan'
+import type { VerteilerStatus } from '../../haus/modell'
+import { printHtmlDocument } from '../../lib/printHtml'
 
 export function Verteilung() {
-  const { t } = useT()
+  const { t, format, sprache } = useT()
   const gebaeude = useGebaeudeStore((s) => s.gebaeude)
   const verteilungAnlegen = useGebaeudeStore((s) => s.verteilungAnlegen)
   const kreisAnlegen = useGebaeudeStore((s) => s.kreisAnlegen)
+  const verteilungAendern = useGebaeudeStore((s) => s.verteilungAendern)
+  const statusText = verteilerStatusText(t)
   const [name, setName] = useState('')
   const [kreisName, setKreisName] = useState('')
   const [rcd, setRcd] = useState('')
+  const [kreisVerteilung, setKreisVerteilung] = useState('')
 
   const nachId = new Map(gebaeude.punkte.map((p) => [p.id, p.bezeichnung]))
 
@@ -63,7 +69,10 @@ export function Verteilung() {
             if (!b) return
             kreisAnlegen({
               bezeichnung: b,
-              verteilungId: gebaeude.verteilungen[0].id,
+              // Vorgabe ist der erste Verteiler; gewaehlt wird nur, wenn es mehrere gibt.
+              verteilungId: gebaeude.verteilungen.some((v) => v.id === kreisVerteilung)
+                ? kreisVerteilung
+                : gebaeude.verteilungen[0].id,
               // Leer heisst „nicht angegeben" und wird nicht zu einer leeren
               // Zeichenkette: die waere ein RCD mit dem Namen „".
               ...(rcd.trim() ? { rcdId: rcd.trim() } : {}),
@@ -79,6 +88,17 @@ export function Verteilung() {
               placeholder={t('geb.dist.circuit.placeholder', 'New circuit')}
             />
           </Feld>
+          {gebaeude.verteilungen.length > 1 && (
+            <Feld name={t('geb.dist.circuit.board', 'Distribution board')}>
+              <select value={kreisVerteilung} onChange={(e) => setKreisVerteilung(e.target.value)}>
+                {gebaeude.verteilungen.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.bezeichnung}
+                  </option>
+                ))}
+              </select>
+            </Feld>
+          )}
           <Feld name="RCD">
             <input
               value={rcd}
@@ -103,6 +123,14 @@ export function Verteilung() {
         </div>
       ) : (
         <>
+          <div className="leiste">
+            <button
+              type="button"
+              onClick={() => printHtmlDocument(aushangHtml(gebaeude, t, new Date().toLocaleDateString(locale(sprache))))}
+            >
+              {t('geb.dist.notice.print', 'Print notice…')}
+            </button>
+          </div>
           <TabelleRahmen>
             <table>
               <caption>{t('geb.dist.table.boards', 'Distribution boards')}</caption>
@@ -111,6 +139,11 @@ export function Verteilung() {
                   <th>{t('geb.common.name', 'Name')}</th>
                   <th>{t('geb.common.kind', 'Kind')}</th>
                   <th className="rechts">{t('geb.dist.col.circuits', 'Circuits')}</th>
+                  <th>{t('geb.dist.col.rated', 'Rated current')}</th>
+                  <th>{t('geb.dist.col.meter', 'Meter no.')}</th>
+                  <th>{t('geb.dist.col.status', 'Status')}</th>
+                  <th>{t('geb.dist.col.note', 'Note')}</th>
+                  <th>{t('geb.dist.col.adapter', 'Adapters')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -124,6 +157,59 @@ export function Verteilung() {
                     </td>
                     <td className="rechts">
                       {gebaeude.stromkreise.filter((k) => k.verteilungId === v.id).length}
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        min={0}
+                        className="schmal"
+                        aria-label={format(t('geb.dist.rated.aria', 'Rated current of {name} in amperes'), { name: v.bezeichnung })}
+                        value={v.nennstromA ?? ''}
+                        onChange={(e) => {
+                          const a = Number(e.target.value)
+                          verteilungAendern(v.id, { nennstromA: e.target.value !== '' && Number.isFinite(a) && a > 0 ? a : undefined })
+                        }}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        aria-label={format(t('geb.dist.meter.aria', 'Meter number of {name}'), { name: v.bezeichnung })}
+                        value={v.zaehlerNr ?? ''}
+                        onChange={(e) => verteilungAendern(v.id, { zaehlerNr: e.target.value })}
+                      />
+                    </td>
+                    <td>
+                      <div className="status-zelle">
+                      <span className={`verteiler-status ${v.status ?? 'offen'}`} aria-hidden="true" />
+                      <select
+                        aria-label={format(t('geb.dist.status.aria', 'Status of {name}'), { name: v.bezeichnung })}
+                        value={v.status ?? ''}
+                        onChange={(e) => verteilungAendern(v.id, { status: (e.target.value || undefined) as VerteilerStatus | undefined })}
+                      >
+                        <option value="">{t('geb.common.notStated', 'not stated')}</option>
+                        {VERTEILER_STATUS.map((st) => (
+                          <option key={st} value={st}>
+                            {statusText[st]}
+                          </option>
+                        ))}
+                      </select>
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        aria-label={format(t('geb.dist.note.aria', 'Note at {name}'), { name: v.bezeichnung })}
+                        value={v.hinweis ?? ''}
+                        placeholder={t('geb.dist.note.placeholder', 'e.g. fuse change')}
+                        onChange={(e) => verteilungAendern(v.id, { hinweis: e.target.value })}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        aria-label={format(t('geb.dist.adapter.aria', 'Adapters at {name}'), { name: v.bezeichnung })}
+                        value={v.adapter ?? ''}
+                        placeholder={t('geb.dist.adapter.placeholder', 'e.g. 63 → 32 A')}
+                        onChange={(e) => verteilungAendern(v.id, { adapter: e.target.value })}
+                      />
                     </td>
                   </tr>
                 ))}

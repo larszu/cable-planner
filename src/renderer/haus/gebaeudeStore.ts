@@ -88,6 +88,7 @@ interface GebaeudeState {
   punktAendern: (id: string, patch: Partial<Omit<Anschlusspunkt, 'id'>>) => void
   kreisAnlegen: (k: Omit<Stromkreis, 'id'>) => string
   verteilungAnlegen: (v: Omit<Verteilung, 'id'>) => string
+  verteilungAendern: (id: string, patch: Partial<Omit<Verteilung, 'id'>>) => void
   klinkeAnlegen: (k: Omit<Steuerklinke, 'id'>) => string
   trasseAnlegen: (t: Omit<Trasse, 'id'>) => string
   schaltstelleAnlegen: (s: Omit<Schaltstelle, 'id'>) => string
@@ -222,6 +223,18 @@ const AKTIONEN: Omit<GebaeudeState, 'gebaeude'> = {
     mit(set, (g) => ({ ...g, verteilungen: [...g.verteilungen, { ...v, id }] }))
     return id
   },
+  // Ein leeres Feld heisst „nicht angegeben" und faellt deshalb WEG, statt als
+  // `undefined` oder leere Zeichenkette in der Datei zu stehen.
+  verteilungAendern: (id, patch) =>
+    mit(set, (g) => ({
+      ...g,
+      verteilungen: g.verteilungen.map((v) => {
+        if (v.id !== id) return v
+        const neu: Record<string, unknown> = { ...v, ...patch }
+        for (const [k, w] of Object.entries(neu)) if (w === undefined || w === '') delete neu[k]
+        return neu as unknown as Verteilung
+      }),
+    })),
   klinkeAnlegen: (k) => {
     const id = uuidv4()
     mit(set, (g) => ({ ...g, klinken: [...g.klinken, { ...k, id }] }))
