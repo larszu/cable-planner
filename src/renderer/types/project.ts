@@ -306,6 +306,10 @@ export interface CablePlannerProject {
    *  hält einen vollständigen Snapshot des Plans, sodass ein früherer Stand
    *  wiederhergestellt werden kann. Optional → alte Projekte laden sauber. */
   revisions?: ProjectRevision[]
+  /** #1382 — Laufender Umbau: welche zwei Revisionen Ist und Soll halten und
+   *  welcher Stand gerade offen ist. Fehlt, wenn kein Umbau läuft. Siehe
+   *  docs/konzept-ist-soll-umbau.md. */
+  umbau?: UmbauZeiger
   /** #871 — Verbindung zu einem Cloud-Projekt. Nur gesetzt, wenn jemand das
    *  Projekt ausdruecklich in die Cloud gelegt hat. `rev` ist der Stand, auf
    *  dem die lokale Datei beruht — Grundlage fuer die Konfliktpruefung. */
@@ -622,6 +626,9 @@ export interface ProjectRevision {
   createdAt: string
   /** Markiert diese Revision als As-Built (gebauter Endzustand). */
   asBuilt: boolean
+  /** #1382 — Arbeitsstand eines laufenden Umbaus. Anders als eine gewöhnliche
+   *  Revision wird ihr Snapshot beim Umschalten Ist/Soll fortgeschrieben. */
+  stage?: UmbauStand
   /** Vollständiger Snapshot des Plans zum Zeitpunkt des Festschreibens.
    *  Enthält selbst KEINE `revisions` (kein rekursives Wachstum). */
   snapshot: RevisionSnapshot
@@ -629,6 +636,20 @@ export interface ProjectRevision {
 
 /** Der in einer Revision gespeicherte Plan-Stand (Project ohne `revisions`). */
 export type RevisionSnapshot = Omit<CablePlannerProject, 'revisions'>
+
+/** #1382 — Die beiden Stände eines Umbaus. */
+export type UmbauStand = 'ist' | 'soll'
+
+/** #1382 — Zeiger auf einen laufenden Umbau (Ist/Soll). */
+export interface UmbauZeiger {
+  istRevisionId: string
+  sollRevisionId: string
+  /** Welcher Stand gerade der offene Plan ist. */
+  offen: UmbauStand
+  /** Gesetzt, wenn der Umbau einen Raum betrifft statt den ganzen Plan. */
+  locationId?: string
+  startedAt: string
+}
 
 /** v7.9.3 — Anmerkung eines Reviewers an einem Canvas-Element. */
 export interface ProjectAnnotation {

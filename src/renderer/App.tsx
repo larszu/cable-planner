@@ -104,6 +104,8 @@ import { InventoryDialog } from './lager/index'
 import { ShortcutsHelp } from './components/Layout/ShortcutsHelp'
 import { CommandPalette } from './components/Layout/CommandPalette'
 import { RevisionsDialog } from './components/Project/RevisionsDialog'
+import { UmbauBar } from './components/Project/UmbauBar'
+import { UmbauDialog } from './components/Project/UmbauDialog'
 import { AiPlanGenDialog } from './components/Project/AiPlanGenDialog'
 import { KiVorschlagDialog } from './components/Project/KiVorschlagDialog'
 import { PlanFrageDialog } from './components/Help/PlanFrageDialog'
@@ -1558,6 +1560,8 @@ export default function App() {
           <CanvasArea />
           {/* #1240 — Innenansicht eines Mischers/einer Kreuzschiene als zweite Ebene ueber dem Plan. */}
           <Innenansicht />
+          {/* #1382 — Ist/Soll-Umschalter eines laufenden Umbaus. */}
+          <UmbauBar />
         </div>
         <Splitter side="right" onResize={(delta) => setPropertiesWidth(propertiesWidth + delta)} />
         <PropertiesPanel />
@@ -1661,6 +1665,7 @@ export default function App() {
       <ShortcutsHelp />
       <CommandPalette />
       <RevisionsDialog />
+      <UmbauDialog />
       <AiPlanGenDialog />
       <KiVorschlagDialog />
       <PlanFrageDialog />

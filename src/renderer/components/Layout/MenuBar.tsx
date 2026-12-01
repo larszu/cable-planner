@@ -1,3 +1,4 @@
+import { sollStandAnlegen } from '../Project/umbauAktion'
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ChangeEvent } from 'react'
 import {
   BarChart3,
@@ -63,6 +64,7 @@ import {
   ChevronDown,
   ClipboardList,
   FileStack,
+  GitBranch,
 } from 'lucide-react'
 import { Icon } from '../shared/Icon'
 import { setThemeChoice, useThemeChoice } from '../../lib/themeChoice'
@@ -704,6 +706,7 @@ export const MenuBar = ({
   const gebaeudeEnabled = useModule('gebaeude')
   // Modulares UI — Festinstallations-Doku nur zeigen, wenn das Modul an ist.
   const festinstallationModule = useModule('festinstallation')
+  const umbauLaeuft = useProjectStore((s) => !!s.project.umbau)
   // WELCHE GERAETE-WERKZEUGE DER PLAN UEBERHAUPT BRAUCHT (2026-09-07).
   //
   // „ATEM Multiviewer-Layout", „ATEM Audio-Routing", „ATEM Input-Labels",
@@ -1245,6 +1248,15 @@ export const MenuBar = ({
           >
             {t('app.menu.tools.aiPlanGen', 'Generate AI plan…')}
           </MenuItem>
+          {festinstallationModule && (
+            <MenuItem onClick={() => sollStandAnlegen()} icon={<Icon icon={GitBranch} size="sm" />}
+              note={t('app.menu.tools.umbau.note', 'Plan a conversion: as-is and target, with a work list')}
+            >
+              {umbauLaeuft
+                ? t('app.menu.tools.umbauList', 'Conversion list…')
+                : t('app.menu.tools.umbau', 'Create target state…')}
+            </MenuItem>
+          )}
           <MenuItem onClick={() => useUiStore.getState().openRevisions()} icon={<Icon icon={History} size="sm" />}
             note={t('app.menu.tools.revisions.note', 'Save and compare states')}
           >

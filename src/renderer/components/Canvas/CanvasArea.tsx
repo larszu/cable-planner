@@ -1,3 +1,4 @@
+import { sollStandAnlegen } from '../Project/umbauAktion'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { TranslatedControls } from './TranslatedControls'
 import { useKartenHinweis } from '../../store/kartenHinweisStore'
@@ -40,7 +41,7 @@ import { PLAN_PDF, planFehlerText, ungeeignetCode, ursprungUm } from '../../lib/
 import { planUebernehmen } from '../Grundriss/planUebernehmen'
 import { useUiStore } from '../../store/uiStore'
 import { imFaecher, strangPlatzVon } from '../../lib/kabelStraenge'
-import { useSettingsStore } from '../../store/settingsStore'
+import { useModule, useSettingsStore } from '../../store/settingsStore'
 import { hatInnenansicht } from '../../lib/switching/entry'
 import { alleGrundrisse, etageAusKnotenId, grundrissKnotenId, grundrissVon } from '../../lib/grundriss/etagenPlaene'
 import { netKeyOf } from '../../lib/offPageNet'
@@ -280,6 +281,7 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
   // Annotations setzen (UI in CanvasToolbar + AnnotationsPanel).
   const projectMode = useProjectStore((s) => s.project.mode ?? 'editing')
   const projectIsLocked = projectMode === 'finalized' || projectMode === 'viewer'
+  const festinstallationModul = useModule('festinstallation')
   // v7.9.67 / #177 — Toolbar-Sperren für ganze Objektarten.
   const canvasToolbarVisible = useUiStore((s) => s.canvasToolbarVisible)
   const lockFrames = useUiStore((s) => s.lockFrames)
@@ -3023,6 +3025,38 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
                   <path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3" />
                 </svg>
                 <span>{t('canvas.nodeMenu.roomDocs', 'Export room documentation…')}</span>
+              </button>
+            )}
+            {/* #1382 — Umbau dieses Raums planen (Ist/Soll). */}
+            {isLocation && mode === 'main' && !projectIsLocked && festinstallationModul && (
+              <button
+                type="button"
+                onClick={() => {
+                  sollStandAnlegen(nodeContextMenu.nodeId)
+                  setNodeContextMenu(null)
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  width: '100%',
+                  padding: '6px 10px',
+                  background: 'transparent',
+                  color: 'inherit',
+                  border: 'none',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = '#334155')}
+                onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
+              >
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <circle cx="4" cy="3.5" r="1.5" />
+                  <circle cx="4" cy="12.5" r="1.5" />
+                  <circle cx="12" cy="5.5" r="1.5" />
+                  <path d="M4 5v6M12 7c0 3-8 2-8 4" />
+                </svg>
+                <span>{t('canvas.nodeMenu.umbau', 'Create target state for this room…')}</span>
               </button>
             )}
             {isLocation && !projectIsLocked && (

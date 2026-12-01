@@ -260,6 +260,16 @@
   belongs to the installation, a cable, a device, a device type or a room,
   carries tags, and PDFs and images have a preview. The status bar counts
   them; the attachment index goes into the handover.
+- **Conversions (as-is / target).** *Tools → Create target state…*, or in a
+  room's properties or right-click menu *Create target state for this room*,
+  keeps the current plan as **as-is** and makes the open plan the **target**.
+  A bar above the canvas switches between the two (both stay editable), opens
+  the **conversion list** — what to remove, re-patch, relocate, add and
+  otherwise change, limited to the room if one was chosen — exportable as CSV
+  and PDF with the fingerprints of both states, and *Accept target* after the
+  work: the target becomes the plan and an as-built revision, the old as-is
+  stays in the revision history. Both states are ordinary revisions
+  ([concept](docs/konzept-ist-soll-umbau.md)).
 - **On site.** Phones join by QR code, tick off work and send photos back into
   the plan. Photos attach to a single device or to its device type (shown on
   every device of that type), to a room, or to a mark in the plan that opens

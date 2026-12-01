@@ -1226,6 +1226,10 @@ interface UiState extends PersistedUiState {
   closeInventory: () => void
   /** Revisionen/Snapshots-Verwaltung (#412). */
   revisions: { open: boolean }
+  /** #1382 — Umbauliste (Ist → Soll). */
+  umbauListe: { open: boolean }
+  openUmbauListe: () => void
+  closeUmbauListe: () => void
   openRevisions: () => void
   closeRevisions: () => void
   /** KI-Plan-Generierung aus Text-Prompt (#414). */
@@ -1832,6 +1836,9 @@ export const useUiStore = create<UiState>((set) => ({
   openInventory: () => set({ inventory: { open: true } }),
   closeInventory: () => set({ inventory: { open: false } }),
   revisions: { open: false },
+  umbauListe: { open: false },
+  openUmbauListe: () => set({ umbauListe: { open: true } }),
+  closeUmbauListe: () => set({ umbauListe: { open: false } }),
   openRevisions: () => set({ revisions: { open: true } }),
   closeRevisions: () => set({ revisions: { open: false } }),
   aiPlanGen: { open: false },

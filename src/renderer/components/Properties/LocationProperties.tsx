@@ -1,4 +1,6 @@
-import { ClipboardList } from 'lucide-react'
+import { ClipboardList, GitBranch } from 'lucide-react'
+import { useModule } from '../../store/settingsStore'
+import { sollStandAnlegen } from '../Project/umbauAktion'
 import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
 import { useUiStore } from '../../store/uiStore'
 import { confirmDialog } from '../../lib/confirmDialog'
@@ -33,6 +35,8 @@ export const LocationProperties = () => {
     (state) => state.deleteLocationWithContents,
   )
   const openLocationBom = useUiStore((state) => state.openLocationBom)
+  const festinstallationModul = useModule('festinstallation')
+  const umbauLaeuft = useProjectStore((state) => !!state.project.umbau)
   const floors = useProjectStore((state) => state.project.floors ?? EMPTY_FLOORS)
   const setFloors = useProjectStore((state) => state.setFloors)
   const m100 = useProjectStore(
@@ -230,6 +234,24 @@ export const LocationProperties = () => {
           <Icon icon={ClipboardList} size="xs" className="mr-1 inline-block align-text-bottom" />
           {t('location.action.bom', 'Export BOM')}
         </button>
+        {/* #1382 — Umbau dieses Raums planen. Läuft schon einer, öffnet derselbe
+            Knopf die Umbauliste. */}
+        {festinstallationModul && (
+          <button
+            type="button"
+            onClick={() => sollStandAnlegen(location.id)}
+            className="w-full rounded-cp-control bg-cp-accent-soft px-2 py-1 text-cp-xs text-cp-text-bright hover:bg-cp-surface-4"
+            title={t(
+              'location.action.umbauTitle',
+              'Keep the current state as as-is and plan the target for this room — with a list of what to remove, add, re-patch and relocate',
+            )}
+          >
+            <Icon icon={GitBranch} size="xs" className="mr-1 inline-block align-text-bottom" />
+            {umbauLaeuft
+              ? t('app.menu.tools.umbauList', 'Conversion list…')
+              : t('location.action.umbau', 'Create target state for this room')}
+          </button>
+        )}
         <button
           type="button"
           onClick={async () => {

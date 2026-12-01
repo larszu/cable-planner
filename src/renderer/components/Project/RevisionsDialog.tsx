@@ -142,6 +142,11 @@ export const RevisionsDialog = () => {
                 >
                   {rev.label}
                 </span>
+                {rev.stage && (
+                  <span className="rounded-cp-s bg-cp-accent-soft px-1.5 py-0.5 text-cp-text-bright">
+                    {t('revisions.stageTag', 'Conversion')}
+                  </span>
+                )}
                 <span className="min-w-0 flex-1">
                   <span className="text-cp-text-secondary">{rev.note || '—'}</span>
                   <span className="ml-2 text-cp-text-faint">{fmtDate(rev.createdAt)}</span>
@@ -149,6 +154,10 @@ export const RevisionsDialog = () => {
                     <span className="ml-1 text-amber-400">· {t('revisions.asBuiltTag', 'As-built')}</span>
                   )}
                 </span>
+                {/* #1382 — Arbeitsstände eines Umbaus werden über die Umbau-Leiste
+                    umgeschaltet, übernommen oder verworfen, nicht hier. */}
+                {!rev.stage && (
+                <>
                 <button
                   type="button"
                   onClick={() => void restore(rev.id, rev.label)}
@@ -165,6 +174,8 @@ export const RevisionsDialog = () => {
                 >
                   <Icon icon={Trash2} size="xs" />
                 </button>
+                </>
+                )}
               </li>
             ))}
           </ul>

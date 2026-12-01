@@ -1,3 +1,4 @@
+import { umbauStaende } from '../lib/umbau'
 import { ordnePortArten } from '../lib/portArt'
 import { checkProjectSetRate } from './projectRateGuard'
 import { skalaGrenzen } from '../lib/raster'
@@ -877,6 +878,14 @@ export interface ProjectState {
   commitRevision: (label: string, note: string, asBuilt: boolean) => void
   restoreRevision: (id: string) => void
   deleteRevision: (id: string) => void
+  /** #1382 — Soll-Stand anlegen (ganzer Plan oder ein Raum). */
+  startUmbau: (locationId?: string) => void
+  /** #1382 — Ist oder Soll öffnen. */
+  switchUmbau: (ziel: import('../types/project').UmbauStand) => void
+  /** #1382 — Soll ist gebaut: wird der Plan und As-Built-Revision. */
+  acceptUmbau: () => void
+  /** #1382 — Umbau abbrechen, zurück zum Ist. */
+  discardUmbau: () => void
   /** #350 — Schätzt die Längen aller Kabel aus der Canvas-Geometrie und
    *  schreibt sie in `cable.length`. Liefert die Anzahl aktualisierter
    *  Kabel. */
@@ -1928,6 +1937,10 @@ const healProjectPositions = (
     floors: etagen,
     // #412 — Revisionen sind optional; alte Projekte heilen zu [].
     revisions: project.revisions ?? [],
+    // #1382 — ein Umbau-Zeiger ohne seine beiden Revisionen ist kein Umbau
+    // mehr (z. B. von Hand bearbeitete Datei): weg damit statt einer Leiste,
+    // die einen Stand anbietet, den es nicht gibt.
+    ...(project.umbau && !umbauStaende(project) ? { umbau: undefined } : {}),
     // Festinstallation — Änderungsprotokoll ist optional; alte Projekte
     // heilen zu [].
     changelog: project.changelog ?? [],
