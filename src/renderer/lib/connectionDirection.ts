@@ -1,5 +1,6 @@
 import type { EquipmentItem } from '../types/equipment'
 import { isPatchPanelDevice } from './patchPanel'
+import { portArtInListe } from './portArt'
 
 /**
  * #1029 — Signalrichtung einer neuen Verbindung.
@@ -38,9 +39,9 @@ export const portRichtung = (
   if (!eq) return undefined
   const passiv = isPatchPanelDevice(eq)
   const input = eq.inputs.find((p) => p.id === portId)
-  if (input) return passiv ? 'bidirectional' : input.direction ?? 'in'
+  if (input) return passiv ? 'bidirectional' : portArtInListe(input, 'in')
   const output = eq.outputs.find((p) => p.id === portId)
-  if (output) return passiv ? 'bidirectional' : output.direction ?? 'out'
+  if (output) return passiv ? 'bidirectional' : portArtInListe(output, 'out')
   return undefined
 }
 

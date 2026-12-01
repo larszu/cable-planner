@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { ordnePortArten } from '../src/renderer/lib/portArt'
-import { inZeichenrichtung } from '../src/renderer/lib/connectionDirection'
+import { ordnePortArten, istNetzwerkPort, portArtInListe } from '../src/renderer/lib/portArt'
+import { blackmagicTemplates } from '../src/renderer/lib/blackmagicCatalog'
+import { richteVerbindungAus, inZeichenrichtung } from '../src/renderer/lib/connectionDirection'
 import { portAmKoerper } from '../src/renderer/lib/portAmKoerper'
 import type { EquipmentItem, Port } from '../src/renderer/types/equipment'
 
@@ -88,5 +89,37 @@ describe('#1228 — Migration beim Laden', () => {
     expect(g.inputs[0]).not.toHaveProperty('direction')
     expect(g.modes![0].inputs[0]).not.toHaveProperty('direction')
     expect(useProjectStore.getState().project.cables[0]).toMatchObject({ fromPortId: 'x', toPortId: 'i' })
+  })
+})
+
+describe('Netzwerk-Ports sind bidirektional (Katalogvorlagen)', () => {
+  const finde = (liste: { name: string; inputs: Port[]; outputs: Port[] }[], teil: string) => {
+    const v = liste.find((t) => t.name.includes(teil))
+    if (!v) throw new Error(`Vorlage ${teil} fehlt`)
+    return v
+  }
+  const geraet = (v: { name: string; inputs: Port[]; outputs: Port[] }, id: string): EquipmentItem =>
+    ({ id, name: v.name, inputs: v.inputs.map((p, i) => ({ ...p, id: `${id}-i${i}` })), outputs: v.outputs.map((p, i) => ({ ...p, id: `${id}-o${i}` })) }) as unknown as EquipmentItem
+
+  it('Videohub-Ethernet → ATEM-LAN (Eingang → Eingang) wird nicht abgelehnt', () => {
+    const hub = geraet(finde(blackmagicTemplates, 'Smart Videohub 12x12'), 'hub')
+    const atem = geraet(finde(blackmagicTemplates, 'ATEM Mini Pro'), 'atem')
+    const lan = (g: EquipmentItem) => [...g.inputs, ...g.outputs].find((p) => p.connectorType === 'Ethernet/RJ45')!
+    const r = richteVerbindungAus([hub, atem], { source: 'hub', sourceHandle: lan(hub).id, target: 'atem', targetHandle: lan(atem).id })
+    expect(r.ok).toBe(true)
+  })
+
+  it('ein SDI-Eingang bleibt gerichtet', () => {
+    const hub = geraet(finde(blackmagicTemplates, 'Smart Videohub 12x12'), 'hub')
+    const r = richteVerbindungAus([hub], { source: 'hub', sourceHandle: hub.inputs[0].id, target: 'hub', targetHandle: hub.inputs[1].id })
+    expect(r.ok).toBe(false)
+  })
+
+  it('SFP-Port ueber Fiber und SDI-Standard', () => {
+    expect(istNetzwerkPort({ id: 'x', name: 'LAN 9 SFP+', type: 'Fiber', connectorType: 'Fiber' })).toBe(true)
+    expect(istNetzwerkPort({ id: 'x', name: 'SDI 1', type: 'Fiber', connectorType: 'Fiber' })).toBe(false)
+    expect(istNetzwerkPort({ id: 'x', name: 'SDI over SFP', type: 'SFP', connectorType: 'SFP', standard: 'SDI-12G' })).toBe(false)
+    expect(istNetzwerkPort({ id: 'x', name: 'Dante', type: 'Dante', connectorType: 'Generic', standard: 'Dante' })).toBe(true)
+    expect(portArtInListe({ id: 'x', name: 'LAN', type: 'RJ45', connectorType: 'Ethernet/RJ45', direction: 'in' }, 'in')).toBe('in')
   })
 })
