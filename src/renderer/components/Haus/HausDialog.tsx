@@ -9,8 +9,8 @@
 // Strecken, Klinken), liest dieselben Daten ueber `project.hausAuskunft`.
 //
 // NICHT HIER: die isometrische Ansicht und der Grundriss je Raum (das Haus
-// wird Quelle der einen Raum-Szene) und die Maengel (kommen als Notizen,
-// #1356). Ihre Daten bleiben im Gebaeude erhalten.
+// wird Quelle der einen Raum-Szene). Ihre Daten bleiben im Gebaeude erhalten.
+// Maengel werden gezeigt und an die Notizen (#1356) weitergegeben.
 //
 // MODUL „Building", STANDARDMAESSIG AUS. Wer nur eine Show zeichnet, sieht
 // davon nichts.
@@ -34,6 +34,7 @@ import { Trassen } from './Trassen'
 import { Strecken } from './Strecken'
 import { Schaltstellen } from './Schaltstellen'
 import { Steuerung } from './Steuerung'
+import { Maengel } from './Maengel'
 import '../../haus/haus.css'
 
 type Reiter =
@@ -44,6 +45,7 @@ type Reiter =
   | 'strecken'
   | 'schaltstellen'
   | 'steuerung'
+  | 'maengel'
 
 type UebersetzFn = (key: string, en: string) => string
 
@@ -56,6 +58,7 @@ const reiterListe = (t: UebersetzFn): { id: Reiter; titel: string; frage: string
   { id: 'strecken', titel: t('geb.tab.runs', 'House runs'), frage: t('geb.tab.runs.q', 'Which fixed line can a plan cable use — and which of its cores are still free?') },
   { id: 'schaltstellen', titel: t('geb.tab.switchPoints', 'Switch points'), frage: t('geb.tab.switchPoints.q', 'Who switches this outlet off — and where do they sit?') },
   { id: 'steuerung', titel: t('geb.tab.control', 'Control'), frage: t('geb.tab.control.q', 'Which hooks of the building control are open to the show?') },
+  { id: 'maengel', titel: t('geb.tab.defects', 'Defects'), frage: t('geb.tab.defects.q', 'What has somebody from outside reported about this building?') },
 ]
 
 /** Was in der gewaehlten Sicht gezaehlt wird — Anzahlen aus dem Modell, keine Wertung. */
@@ -84,6 +87,8 @@ const zaehler = (
       return format(t('geb.status.switchPoints', '{n} switch points'), { n: g.schaltstellen.length })
     case 'steuerung':
       return format(t('geb.status.control', '{n} control hooks'), { n: g.klinken.length })
+    case 'maengel':
+      return format(t('geb.status.defects', '{n} defects reported'), { n: g.maengel.length })
     default:
       return format(t('geb.status.points', '{n} connection points · {r} rooms'), {
         n: g.punkte.length,
@@ -184,6 +189,7 @@ export const HausDialog = () => {
           {reiter === 'strecken' && <Strecken />}
           {reiter === 'schaltstellen' && <Schaltstellen />}
           {reiter === 'steuerung' && <Steuerung />}
+          {reiter === 'maengel' && <Maengel />}
         </div>
       </div>
     </ModalShell>
