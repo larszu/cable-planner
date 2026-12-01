@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { belegtDurch, istVollstaendig, teileSatz, versteheSprache, zerlegeSaetze } from '../src/renderer/lib/sprachKabel'
+import { belegtDurch, istVollstaendig, normalisiere, teileSatz, verbindeGetrennte, versteheEnde, versteheSprache, zerlegeSaetze } from '../src/renderer/lib/sprachKabel'
 import type { CablePlannerProject } from '../src/renderer/types/project'
 
 // #1056 — Spracheingabe. Gemessen wird, welche Geraete und Ports aus einem
@@ -159,5 +159,33 @@ describe('#1056 — Geraete und Ports', () => {
       ['c2o1', 'ai2'],
       ['ao1', 'm3i1'],
     ])
+  })
+})
+
+describe('#1056 — gesprochenes Deutsch aus dem Diktat', () => {
+  it.each([
+    ['HDMI-Ausgang', 'hdmi ausgang'],
+    ['Video-Hook aus Gang 3', 'video hook ausgang 3'],
+    ['Kamera 1 -> Monitor', 'kamera 1 -> monitor'],
+  ])('normalisiere %s', (roh, soll) => {
+    expect(normalisiere(roh)).toBe(soll)
+  })
+
+  it('zusammengeschriebene Woerter werden getrennt', () => {
+    expect(teileSatz('Kamera 1 Aufenmischer, Eingang 6')).toEqual({ von: 'kamera 1', nach: 'mischer eingang 6' })
+    expect(versteheEnde('Kreuzschieneneingang 20', []).nummer).toBe(20)
+    expect(versteheEnde('ein Netzwerkkabel vom Switch', []).signal).toBe('netzwerk')
+  })
+
+  it('getrennt gesprochener Name wird ein Wort', () => {
+    const vorrat = new Set(['videohub', 'hyperdeck', 'video'])
+    expect(verbindeGetrennte(['video', 'hub'], vorrat)).toEqual(['videohub'])
+    expect(verbindeGetrennte(['video', 'hook'], vorrat)).toEqual(['videohub'])
+    expect(verbindeGetrennte(['hyper', 'deck'], vorrat)).toEqual(['hyperdeck'])
+    expect(verbindeGetrennte(['video', 'assist'], vorrat)).toEqual(['video', 'assist'])
+  })
+
+  it('Selbstkorrektur: das Letztgesagte gilt', () => {
+    expect(versteheEnde('Kamera 2, äh nee, Kamera 3', []).suche).toEqual(['kamera', '3'])
   })
 })

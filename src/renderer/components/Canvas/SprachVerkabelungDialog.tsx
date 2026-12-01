@@ -15,6 +15,7 @@ import {
   findeWandlerVorlage,
   fuehreSprachAuftraegeAus,
   loeseEnde,
+  portVonEnde,
   versteheSprache,
   waehlePort as portFuer,
   type SprachAuftrag,
@@ -112,7 +113,8 @@ const Inhalt = ({ onClose }: { onClose: () => void }) => {
   const waehleGeraet = (i: number, seite: 'von' | 'nach', id: string) => {
     if (!kabel) return
     const k = kabel[i]
-    const neu = loeseEnde(project, k[seite].wunsch, seite === 'von' ? 'from' : 'to', id || undefined)
+    const anderes = k[seite === 'von' ? 'nach' : 'von']
+    const neu = loeseEnde(project, k[seite].wunsch, seite === 'von' ? 'from' : 'to', id || undefined, portVonEnde(project, anderes))
     setKabel(kabel.map((x, j) => (j === i ? { ...x, [seite]: { ...neu, kandidaten: k[seite].kandidaten } } : x)))
   }
 

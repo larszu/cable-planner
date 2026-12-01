@@ -26,17 +26,36 @@ export const normalisiere = (s: string): string =>
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/→|->/g, ' -> ')
+    // Ein Bindestrich ausserhalb des Pfeils verbindet nur Woerter: „HDMI-Ausgang",
+    // „Kreuzschienen-Eingang" (so schreibt Whisper), „PXW-FX9".
+    .replace(/-(?!>)/g, ' ')
     .replace(/[^a-z0-9>\-\s]/g, ' ')
+    // Whisper hoert „Ausgang 3" gern als „aus Gang 3".
+    .replace(/\b(aus|ein) (gang|gange)\b/g, '$1$2')
     .replace(/(\d)([a-z])/g, '$1 $2')
     .replace(/([a-z])(\d)/g, '$1 $2')
     .replace(/\s+/g, ' ')
     .trim()
 
-const woerter = (s: string): string[] => normalisiere(s).split(' ').filter(Boolean)
+// Zusammengeschriebenes, wie es Whisper liefert, wieder trennen:
+// „Netzwerkkabel" (Kabel ist Fuellwort, das Signal davor zaehlt),
+// „Kreuzschieneneingang", und „auf'n Mischer" als „Aufenmischer".
+const zerlege = (w: string): string[] => {
+  const kabel = /^(.{2,}?)kabel$/.exec(w)
+  if (kabel) return [kabel[1], 'kabel']
+  const port = /^(.{3,}?)(eingange|ausgange|eingang|ausgang)$/.exec(w)
+  if (port) return [port[1], port[2]]
+  const auf = /^auf(?:en|em|n|m)?(.{4,})$/.exec(w)
+  if (auf && gattungVon(auf[1])) return ['auf', auf[1]]
+  return [w]
+}
+
+const woerter = (s: string): string[] => normalisiere(s).split(' ').filter(Boolean).flatMap(zerlege)
 
 const ZAHLWORT: Record<string, number> = {
   eins: 1, ein: 1, one: 1, zwei: 2, two: 2, drei: 3, three: 3, vier: 4, four: 4, fuenf: 5, funf: 5, five: 5,
   sechs: 6, six: 6, sieben: 7, seven: 7, acht: 8, eight: 8, neun: 9, nine: 9, zehn: 10, ten: 10,
+  elf: 11, eleven: 11, zwoelf: 12, zwolf: 12, twelve: 12, zwo: 2,
   erste: 1, ersten: 1, first: 1, zweite: 2, zweiten: 2, second: 2, dritte: 3, dritten: 3, third: 3,
 }
 
@@ -94,10 +113,19 @@ const GATTUNG: Record<string, string[]> = {
   recorder: ['recorder', 'rekorder', 'hyperdeck'],
   kreuzschiene: ['videohub', 'router', 'kreuzschiene', 'matrix'],
   router: ['videohub', 'router', 'kreuzschiene', 'matrix'],
+  switch: ['switch', 'networking', 'netzwerk', 'network'],
   konverter: ['converter', 'konverter', 'wandler'],
   converter: ['converter', 'konverter', 'wandler'],
   wandler: ['converter', 'konverter', 'wandler'],
 }
+
+/** Gattung auch fuer Mehrzahl und Fugen: „Kreuzschienen-Eingang", „Kameras". */
+const gattungVon = (q: string): string[] | undefined =>
+  [q, ...['n', 'en', 's', 'e'].filter((e) => q.endsWith(e)).map((e) => q.slice(0, -e.length))].map((x) => GATTUNG[x]).find(Boolean)
+
+/** „Projectors" ist ein Projector: Katalogkategorien stehen in der Mehrzahl. */
+const gattungPasst = (gattung: readonly string[], n: string) =>
+  gattung.some((g) => n === g || (n.startsWith(g) && n.length - g.length <= 2))
 
 /** Fuellwoerter, die kein Geraet benennen. */
 const FUELL = new Set(
@@ -106,7 +134,9 @@ const FUELL = new Set(
     'von vom aus nach in ins im an am auf zum zur zu mit und hangt hangen steht stehen ist sind da dort hier ' +
     'wand links rechts oben unten hinten vorne neben kabel verbinde verbinden stecke stecken lege legen leg ' +
     'the a an from to into onto of on at with and please cable connect plug run wall left right which that is hangs some any ' +
-    'port anschluss buchse'
+    'port anschluss buchse ' +
+    // Gesprochenes: Zoegern, Umgangssprache („auf'n Mischer"), Verben am Pult.
+    'ah ahm ehm hm also noch jetzt einfach halt n nen nem ner mach machen geht gehen raus rein ruber per als'
   ).split(' '),
 )
 
@@ -176,8 +206,18 @@ export interface EndeWunsch {
 
 const raumWoerter = (l: LocationFrame) => woerter(l.name)
 
+/** Selbstkorrektur am Pult: „Kamera 2, äh nee, Kamera 3" meint Kamera 3. */
+const KORREKTUR = /\b(nee|nein|quatsch|korrektur|sorry|ich meine?|i mean|no wait)\b/g
+
+const nachKorrektur = (text: string): string => {
+  const n = normalisiere(text)
+  let rest = n
+  for (const m of n.matchAll(KORREKTUR)) rest = n.slice((m.index ?? 0) + m[0].length)
+  return /[a-z0-9]/.test(rest) ? rest : n
+}
+
 export const versteheEnde = (text: string, locations: readonly LocationFrame[]): EndeWunsch => {
-  let w = woerter(text)
+  let w = woerter(nachKorrektur(text))
   // Raum: das am besten passende Rahmen-Namenswort (Unschaerfe: „Foxer").
   let raum: LocationFrame | undefined
   let raumGuete = 0
@@ -256,28 +296,65 @@ const geraeteWoerter = (e: EquipmentItem): string[] => {
 
 const geraetGuete = (e: EquipmentItem, suche: readonly string[]): number => {
   const nw = geraeteWoerter(e)
-  const namensZahlen = woerter(e.name).filter((x) => /^\d+$/.test(x))
+  const zahlen = (s?: string) => (s ? woerter(s).filter((x) => /^\d+$/.test(x)) : [])
+  const modellZahlen = zahlen(e.name)
+  // Gesagt wird die Beschriftung („Kamera 2"), nicht die Modellnummer: eine
+  // Zahl im Untertitel/Kurznamen wiegt mehr als die „2" in „URSA Broadcast G2".
+  const beschriftung = [...zahlen(e.subtitle), ...zahlen(e.shortName)]
   let summe = 0
   let wortTreffer = 0
   for (const q of suche) {
     if (/^\d+$/.test(q)) {
-      if (namensZahlen.includes(q)) summe += 1
-      else if (namensZahlen.length) summe -= 1
+      if (beschriftung.includes(q)) summe += 1.5
+      else if (modellZahlen.includes(q)) summe += 1
+      else if (modellZahlen.length || beschriftung.length) summe -= 1
       continue
     }
     let best = Math.max(0, ...nw.map((n) => wortPasst(q, n)))
-    const gattung = GATTUNG[q]
-    if (gattung && best < 1) best = Math.max(best, ...nw.map((n) => (gattung.includes(n) ? 0.9 : 0)))
+    const gattung = gattungVon(q)
+    if (gattung && best < 1) best = Math.max(best, ...nw.map((n) => (gattungPasst(gattung, n) ? 0.9 : 0)))
     if (best > 0) wortTreffer++
     summe += best
   }
   return wortTreffer === 0 ? 0 : summe
 }
 
+/**
+ * „Video Hub", „Hyper Deck": ein Name, als zwei Woerter gesprochen. Passt das
+ * zusammengeschriebene Paar (exakt oder bis auf ein Drittel der Buchstaben,
+ * „Video Hook")
+ * auf ein Namenswort im Vorrat, steht dieses Wort fuer beide.
+ */
+export const verbindeGetrennte = (suche: readonly string[], vorrat: ReadonlySet<string>): string[] => {
+  const aus: string[] = []
+  for (let i = 0; i < suche.length; i++) {
+    const a = suche[i]
+    const b = suche[i + 1]
+    if (b !== undefined && !/^\d+$/.test(a) && !/^\d+$/.test(b) && !vorrat.has(b)) {
+      const j = a + b
+      const treffer = vorrat.has(j)
+        ? j
+        : j.length >= 7
+          ? [...vorrat].find((n) => Math.abs(n.length - j.length) <= 2 && levenshtein(j, n) <= Math.floor(j.length / 3))
+          : undefined
+      if (treffer) {
+        aus.push(treffer)
+        i++
+        continue
+      }
+    }
+    aus.push(a)
+  }
+  return aus
+}
+
+const vorratVon = (geraete: readonly EquipmentItem[]) => new Set(geraete.flatMap(geraeteWoerter))
+
 export const findeGeraete = (
   project: Readonly<CablePlannerProject>,
-  wunsch: EndeWunsch,
+  roh: EndeWunsch,
 ): EquipmentItem[] => {
+  const wunsch = { ...roh, suche: verbindeGetrennte(roh.suche, vorratVon(project.equipment)) }
   const locations = project.locations ?? []
   let pool = project.equipment
   if (wunsch.raum) {
@@ -303,6 +380,11 @@ const portHatSignal = (p: Port, signal: string): boolean => {
   return SIGNALE[signal].some((s) => merkmale.some((m) => m === s || m.startsWith(s)))
 }
 
+const NEBENPORT =
+  /\b(sync|ref|genlock|timecode|tc|control|remote|serial|rs|power|mains|dc|usb|lan|ethernet|talkback|headphones?|tally|gpi|gpo|console|lens|lanc|mgmt)\b/
+
+const istNebenport = (p: Port) => NEBENPORT.test(woerter(`${p.name} ${p.type ?? ''}`).join(' '))
+
 export interface PortWahl {
   port?: Port
   richtung: 'in' | 'out'
@@ -315,16 +397,23 @@ export const waehlePort = (
   wunsch: EndeWunsch,
   rolle: 'from' | 'to',
   belegt: (geraetId: string, portId: string) => boolean = () => false,
+  /** Port am anderen Ende: ohne Signalwort passt ein gleichartiger. */
+  gegenstueck?: Port,
 ): PortWahl => {
   const richtung = wunsch.richtung ?? (rolle === 'from' ? 'out' : 'in')
   const seite = richtung === 'out' ? geraet.outputs : geraet.inputs
   const bidi = (richtung === 'out' ? geraet.inputs : geraet.outputs).filter((p) => p.direction === 'bidirectional')
   const alle = [...seite.map((p, i) => ({ p, n: portNummer(p, i) })), ...bidi.map((p, i) => ({ p, n: portNummer(p, i) }))]
-  let kandidaten = alle
+  // „Den Multiview vom ATEM": ein Suchwort, das im Portnamen steht, waehlt den Port.
+  const imPortnamen = (p: Port) =>
+    wunsch.suche.filter((q) => q.length >= 4 && !/^\d+$/.test(q) && woerter(p.name).some((n) => wortPasst(q, n) >= 0.85)).length
+  const besterName = Math.max(0, ...alle.map((x) => imPortnamen(x.p)))
+  let kandidaten = besterName > 0 ? alle.filter((x) => imPortnamen(x.p) === besterName) : alle
   let signalFehlt = false
   if (wunsch.signal) {
-    const mit = alle.filter((x) => portHatSignal(x.p, wunsch.signal as string))
-    if (mit.length) kandidaten = mit
+    const signal = wunsch.signal
+    const mit = kandidaten.some((x) => portHatSignal(x.p, signal)) ? kandidaten : alle
+    if (mit.some((x) => portHatSignal(x.p, signal))) kandidaten = mit.filter((x) => portHatSignal(x.p, signal))
     else signalFehlt = alle.length > 0
   }
   if (wunsch.nummer !== undefined && !signalFehlt) {
@@ -335,6 +424,18 @@ export const waehlePort = (
     // Gibt es den Port mit der Nummer nicht, kein Ersatz: ein Kabel auf
     // Eingang 1, wenn Eingang 9 gesagt wurde, ist falsch, nicht „fast richtig".
     return { port: (imNamen ?? nachNr ?? nachPos)?.p, richtung, signalFehlt }
+  }
+  // „Kamera 1 HDMI raus auf den Video Assist": gesagt ist das Signal nur an
+  // einem Ende; das andere nimmt einen Port, der ohne Wandler passt.
+  // Ohne Signalwort ist ein Bild-/Tonweg gemeint, nicht Sync, Steuerung oder
+  // Strom — sonst landet SDI am „Multi Projector Sync In" (gleicher BNC).
+  // Ist das andere Ende selbst ein Netz-/Steuerport, gilt das umgekehrt.
+  if (!wunsch.signal && besterName === 0) {
+    const neben = gegenstueck ? istNebenport(gegenstueck) : false
+    const art = kandidaten.filter((x) => istNebenport(x.p) === neben)
+    if (art.length) kandidaten = art
+    const direkt = gegenstueck ? kandidaten.filter((x) => !brauchtWandler(gegenstueck.connectorType, x.p.connectorType)) : []
+    if (direkt.length) kandidaten = direkt
   }
   const frei = kandidaten.find((x) => !belegt(geraet.id, x.p.id)) ?? kandidaten[0]
   return { port: frei?.p, richtung, signalFehlt }
@@ -368,14 +469,27 @@ export const loeseEnde = (
   wunsch: EndeWunsch,
   rolle: 'from' | 'to',
   geraetId?: string,
+  gegenstueck?: Port,
 ): SprachEnde => {
   const kandidaten = findeGeraete(project, wunsch)
   const id = geraetId ?? (kandidaten.length === 1 ? kandidaten[0].id : undefined)
   const geraet = id ? project.equipment.find((e) => e.id === id) : undefined
   if (!geraet) return { wunsch, kandidaten, signalFehlt: false }
   const belegt = (g: string, p: string) => project.cables.some((c) => c.toEquipmentId === g && c.toPortId === p)
-  const wahl = waehlePort(geraet, wunsch, rolle, belegt)
+  const wahl = waehlePort(geraet, wunsch, rolle, belegt, gegenstueck)
   return { wunsch, kandidaten, geraetId: geraet.id, portId: wahl.port?.id, signalFehlt: wahl.signalFehlt }
+}
+
+/** Der Port, den ein aufgeloestes Ende gewaehlt hat. */
+export const portVonEnde = (project: Readonly<CablePlannerProject>, e: SprachEnde): Port | undefined =>
+  portVon(project.equipment.find((x) => x.id === e.geraetId), e.portId)
+
+/** Beide Enden; ein Ende ohne Signalwort richtet sich nach dem anderen. */
+const loeseKabel = (project: Readonly<CablePlannerProject>, von: EndeWunsch, nach: EndeWunsch) => {
+  let q = loeseEnde(project, von, 'from')
+  const z = loeseEnde(project, nach, 'to', undefined, portVonEnde(project, q))
+  if (!von.signal && nach.signal) q = loeseEnde(project, von, 'from', undefined, portVonEnde(project, z))
+  return { von: q, nach: z }
 }
 
 export const versteheSprache = (project: Readonly<CablePlannerProject>, text: string): SprachErgebnis => {
@@ -390,13 +504,11 @@ export const versteheSprache = (project: Readonly<CablePlannerProject>, text: st
       const vorher = kabel.at(-1)
       if (vorher) {
         const zusatz = `${vorher.nachText} ${satz}`
-        kabel[kabel.length - 1] = { ...vorher, satz: `${vorher.satz} ${satz}`, nachText: zusatz, nach: loeseEnde(project, versteheEnde(zusatz, locations), 'to') }
+        kabel[kabel.length - 1] = { ...vorher, satz: `${vorher.satz} ${satz}`, nachText: zusatz, ...loeseKabel(project, vorher.von.wunsch, versteheEnde(zusatz, locations)) }
       } else unverstanden.push(satz)
       continue
     }
-    const von = loeseEnde(project, versteheEnde(teile.von, locations), 'from')
-    const nach = loeseEnde(project, versteheEnde(teile.nach, locations), 'to')
-    kabel.push({ satz, nachText: teile.nach, von, nach })
+    kabel.push({ satz, nachText: teile.nach, ...loeseKabel(project, versteheEnde(teile.von, locations), versteheEnde(teile.nach, locations)) })
   }
   return { kabel, unverstanden }
 }
@@ -443,8 +555,10 @@ export const findeVorlage = (
   wunsch: EndeWunsch,
 ): EquipmentTemplate | undefined => {
   if (!wunsch.suche.length) return undefined
+  const geraete = bibliothek.map(alsGeraet)
+  const suche = verbindeGetrennte(wunsch.suche, vorratVon(geraete))
   const bewertet = bibliothek
-    .map((t) => ({ t, g: geraetGuete(alsGeraet(t), wunsch.suche) }))
+    .map((t, i) => ({ t, g: geraetGuete(geraete[i], suche) }))
     .filter((x) => x.g >= 0.85)
     .sort((a, b) => b.g - a.g || a.t.name.length - b.t.name.length)
   return bewertet[0]?.t
