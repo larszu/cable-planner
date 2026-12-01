@@ -92,7 +92,8 @@
   CSV export. Files of the former LZ Facility Planner (`.avfacility`, v1
   and v2) load completely and can be written back. The plan check, the
   house connection of a device and the house run of a cable read the same
-  building.
+  building. Defects that came in with a building file are listed under
+  *Defects* and become notes with one click.
 - **Rooms, floors, risers, 3D.** Every cable end reads *floor · room · device ·
   port*; the signal path shows the whole chain through plates and house runs.
   A room carries a room number and an address; with an address set, the
