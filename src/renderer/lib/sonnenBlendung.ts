@@ -12,10 +12,12 @@
 // - Ort: die aufgeloeste Adresse des Raums (`LocationFrame.geo`, #952).
 // - Norden: `project.nordDeg`, im Uhrzeigersinn von Plan-oben — dieselbe
 //   Konvention wie `avplan/scene3d/sonne.ts` und der light-planner.
-// - Fenster: je Raum die Waende mit Fenstern (`LocationFrame.fenster`), solange
-//   die IFC-Huelle (#1357) keine echten Fensterflaechen liefert. Ein
+// - Fenster: ist ein IFC-Modell verknuepft und geladen (#1357), die echten
+//   Fenster des Raums aus dem Modell — Lage, Breite, Bruestung, Sturz.
+//   Sonst je Raum die Waende mit Fenstern (`LocationFrame.fenster`): ein
 //   Fensterband von Bruestung bis Sturz ueber die ganze Wand ist eine
 //   Annahme, keine Messung — sie zeigt eher zu viel Sonne als zu wenig.
+//   Kennt das Modell fuer einen Raum Fenster, gilt nur das Modell.
 //
 // ─── WAS ES NICHT WEISS ────────────────────────────────────────────────────
 //
@@ -28,6 +30,8 @@
 // ───────────────────────────────────────────────────────────────────────────
 import SunCalc from 'suncalc'
 import type { FensterSeite, LocationFrame } from '../types/location'
+import type { PlanFenster } from './ifc/huellenLage'
+import { etagenSchluessel } from './etagen'
 
 const GRAD = Math.PI / 180
 
@@ -68,10 +72,17 @@ export interface SonnenZiel {
   panGrad?: number
   /** Nur Kamera: halber horizontaler Bildwinkel. */
   halbwinkelDeg?: number
+  /** #1357 — die Fenster des Raums aus dem IFC-Modell; ersetzen `raum.fenster`. */
+  ifcFenster?: readonly PlanFenster[]
 }
 
+/** Seite eines angenommenen Fensterbands oder `ifc` fuer ein Fenster aus dem Modell. */
+export type FensterQuelle = FensterSeite | 'ifc'
+
 export interface Treffer {
-  fenster: FensterSeite
+  fenster: FensterQuelle
+  /** #1357 — Name des IFC-Fensters, wenn das Modell einen hat. */
+  fensterName?: string
   /** Kamera mit bekannter Blickrichtung: steht die Sonne im Bild? */
   imBild?: boolean
 }
@@ -91,9 +102,42 @@ const NORMALE: Record<FensterSeite, { x: number; y: number }> = {
  */
 export function sonneTrifft(z: SonnenZiel, s: Sonne, metersPer100px: number): Treffer | null {
   if (s.elevationDeg <= 0) return null
-  const r = z.raum
   const m = metersPer100px / 100
   const steig = Math.tan(s.elevationDeg * GRAD)
+  const imBild = (): boolean | undefined => {
+    if (z.art !== 'kamera' || z.panGrad === undefined) return undefined
+    const blick = { x: Math.cos(z.panGrad * GRAD), y: Math.sin(z.panGrad * GRAD) }
+    const winkel = Math.acos(Math.max(-1, Math.min(1, blick.x * s.plan.x + blick.y * s.plan.y))) / GRAD
+    return winkel <= (z.halbwinkelDeg ?? 30) + 5
+  }
+  // Bei einer Kamera mit Blickrichtung zaehlt nur, was im Bild steht.
+  const treffer = (t: Omit<Treffer, 'imBild'>): Treffer | null => {
+    const b = imBild()
+    if (b === false) return null
+    return b === undefined ? t : { ...t, imBild: b }
+  }
+
+  if (z.ifcFenster?.length) {
+    for (const f of z.ifcFenster) {
+      // Strahl z + t*sonne gegen die Fensterstrecke a + u*(b - a).
+      const ex = f.bx - f.ax
+      const ey = f.by - f.ay
+      const kreuz = s.plan.x * ey - s.plan.y * ex
+      if (Math.abs(kreuz) < 1e-9) continue
+      const wx = f.ax - z.x
+      const wy = f.ay - z.y
+      const t = (wx * ey - wy * ex) / kreuz
+      const u = (wx * s.plan.y - wy * s.plan.x) / kreuz
+      if (t < 0 || u < 0 || u > 1) continue
+      const hoehe = z.hoeheM + t * m * steig
+      if (hoehe < f.untenM || hoehe > f.obenM) continue
+      const r = treffer({ fenster: 'ifc', ...(f.name ? { fensterName: f.name } : {}) })
+      if (r) return r
+    }
+    return null
+  }
+
+  const r = z.raum
   for (const seite of r.fenster ?? []) {
     const n = NORMALE[seite]
     const zu = s.plan.x * n.x + s.plan.y * n.y
@@ -108,14 +152,8 @@ export function sonneTrifft(z: SonnenZiel, s: Sonne, metersPer100px: number): Tr
     if (quer < a || quer > b) continue
     const hoehe = z.hoeheM + t * m * steig
     if (hoehe < BRUESTUNG_M || hoehe > STURZ_M) continue
-    if (z.art === 'kamera' && z.panGrad !== undefined) {
-      const blick = { x: Math.cos(z.panGrad * GRAD), y: Math.sin(z.panGrad * GRAD) }
-      const winkel = Math.acos(Math.max(-1, Math.min(1, blick.x * s.plan.x + blick.y * s.plan.y))) / GRAD
-      const imBild = winkel <= (z.halbwinkelDeg ?? 30) + 5
-      if (!imBild) continue
-      return { fenster: seite, imBild }
-    }
-    return { fenster: seite }
+    const tr = treffer({ fenster: seite })
+    if (tr) return tr
   }
   return null
 }
@@ -124,7 +162,8 @@ export interface SonnenFenster {
   zielId: string
   von: Date
   bis: Date
-  fenster: FensterSeite
+  fenster: FensterQuelle
+  fensterName?: string
 }
 
 /**
@@ -151,7 +190,7 @@ export function sonnenFensterAmTag(
       const tr = t < ende.getTime() ? sonneTrifft(z, s, metersPer100px) : null
       const lauf = offen.get(z.id)
       if (tr && lauf) lauf.bis = jetzt
-      else if (tr) offen.set(z.id, { zielId: z.id, von: jetzt, bis: jetzt, fenster: tr.fenster })
+      else if (tr) offen.set(z.id, { zielId: z.id, von: jetzt, bis: jetzt, fenster: tr.fenster, ...(tr.fensterName ? { fensterName: tr.fensterName } : {}) })
       else if (lauf) {
         out.push(lauf)
         offen.delete(z.id)
@@ -190,8 +229,14 @@ export const istKamera = (e: Pick<Geraet, 'category' | 'optik'>): boolean => e.c
  * jedes Raums oder in einem Raum ohne Fenster kann keine Sonne abbekommen —
  * nicht, weil es dunkel waere, sondern weil der Plan keine Oeffnung kennt.
  */
-export function sonnenZiele(projekt: { equipment: readonly Geraet[]; locations?: readonly LocationFrame[] }): SonnenZiel[] {
+export function sonnenZiele(
+  projekt: { equipment: readonly Geraet[]; locations?: readonly LocationFrame[] },
+  /** #1357 — Fenster aus dem IFC-Modell (`fensterImPlan`). */
+  ifcFenster: readonly PlanFenster[] = [],
+  metersPer100px = 1,
+): SonnenZiel[] {
   const raeume = (projekt.locations ?? []).filter((l) => !l.steigschacht)
+  const fensterVon = new Map(raeume.map((l) => [l.id, ifcFensterImRaum(l, ifcFenster, metersPer100px)]))
   const out: SonnenZiel[] = []
   for (const e of projekt.equipment) {
     const art: ZielArt | undefined = istKamera(e) ? 'kamera' : istBildschirm(e) ? 'bildschirm' : undefined
@@ -199,7 +244,8 @@ export function sonnenZiele(projekt: { equipment: readonly Geraet[]; locations?:
     const x = e.x + (e.width ?? 0) / 2
     const y = e.y + (e.height ?? 0) / 2
     const raum = raeume.find((l) => x >= l.x && x <= l.x + l.width && y >= l.y && y <= l.y + l.height)
-    if (!raum?.fenster?.length) continue
+    const ausModell = raum ? fensterVon.get(raum.id)! : []
+    if (!raum || (!raum.fenster?.length && ausModell.length === 0)) continue
     out.push({
       id: e.id,
       name: e.name,
@@ -210,9 +256,30 @@ export function sonnenZiele(projekt: { equipment: readonly Geraet[]; locations?:
       raum,
       ...(art === 'kamera' && e.optik?.panGrad !== undefined ? { panGrad: e.optik.panGrad } : {}),
       ...(art === 'kamera' && e.optik?.bildwinkelGrad ? { halbwinkelDeg: e.optik.bildwinkelGrad / 2 } : {}),
+      ...(ausModell.length ? { ifcFenster: ausModell } : {}),
     })
   }
   return out
+}
+
+/** Wie weit ein Fenster ausserhalb des Rahmens liegen darf: Wanddicke plus Zeichenungenauigkeit, in m. */
+const WAND_RAND_M = 0.6
+
+/**
+ * Die IFC-Fenster eines Raums: auf seiner Etage, die Mitte im Rahmen oder
+ * knapp ausserhalb — ein Fenster sitzt in der Aussenwand, und der Rahmen
+ * eines importierten Raums endet an deren Innenseite.
+ */
+export function ifcFensterImRaum(raum: LocationFrame, fenster: readonly PlanFenster[], metersPer100px: number): PlanFenster[] {
+  const rand = (WAND_RAND_M * 100) / metersPer100px
+  return fenster.filter((f) => {
+    if (raum.floor && f.etage != null && etagenSchluessel(raum.floor) !== etagenSchluessel(f.etage)) return false
+    const x = (f.ax + f.bx) / 2
+    const y = (f.ay + f.by) / 2
+    return (
+      x >= raum.x - rand && x <= raum.x + raum.width + rand && y >= raum.y - rand && y <= raum.y + raum.height + rand
+    )
+  })
 }
 
 /**

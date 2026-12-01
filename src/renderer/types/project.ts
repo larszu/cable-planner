@@ -477,6 +477,12 @@ export interface CablePlannerProject {
    * `avplan/scene3d/sonne.ts` und der light-planner.
    */
   nordDeg?: number
+  /**
+   * #1357 — das IFC-Modell, als halbtransparente Huelle im Gebaeude 3D.
+   * Nur der Verweis (Pfad relativ zur Projektdatei), nie der Inhalt: ein
+   * Architektenmodell hat 20–500 MB. Siehe `types/ifcModell.ts`.
+   */
+  ifcModell?: import('./ifcModell').IfcModellVerweis
   /** #1356 — Maengel und Notizen am Ort (`types/notiz.ts`). */
   notizen?: import('./notiz').Notiz[]
   /**

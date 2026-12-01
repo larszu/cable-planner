@@ -29,6 +29,7 @@ export type LocationSlice = Pick<
   | 'setFloors'
   | 'importGebaeude'
   | 'setNordDeg'
+  | 'setIfcModell'
   | 'renameFloor'
   | 'removeFloor'
 >
@@ -230,6 +231,11 @@ export const createLocationSlice: StateCreator<ProjectState, [], [], LocationSli
       if (isProjectLocked(state)) return state
       const n = ((grad % 360) + 360) % 360
       return { project: touchProject({ ...state.project, nordDeg: n === 0 ? undefined : n }) }
+    }),
+  setIfcModell: (verweis) =>
+    set((state) => {
+      if (isProjectLocked(state)) return state
+      return { project: touchProject({ ...state.project, ifcModell: verweis }) }
     }),
   importGebaeude: (floors, rahmen, ergaenzt = []) => {
     if (isProjectLocked(get())) return []

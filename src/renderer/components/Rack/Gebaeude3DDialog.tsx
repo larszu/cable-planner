@@ -12,7 +12,7 @@
  * denselben Schaltern wie auf dem Canvas (uiStore) — zwei Filter fuer
  * dieselbe Frage liefen auseinander.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, type ThreeEvent } from '@react-three/fiber'
 import { BoxGeometry, CurvePath, DoubleSide, LineCurve3, Plane, Quaternion, SRGBColorSpace, TextureLoader, TubeGeometry, Vector3, type Texture } from 'three'
 import { Edges, Html, Line, OrbitControls } from '@react-three/drei'
@@ -53,6 +53,13 @@ import {
   sonneTrifft,
 } from '../../lib/sonnenBlendung'
 import type { FensterSeite } from '../../types/location'
+import { ifcFensterImRaum, type FensterQuelle } from '../../lib/sonnenBlendung'
+import { fensterImPlan, huellenLage, type HuellenLage } from '../../lib/ifc/huellenLage'
+import type { IfcHuelle } from '../../lib/ifc/ifcHuelle'
+import { cablePlannerApi, hasDesktopBridge } from '../../lib/bridge'
+import { acceptFuerGeraet } from '../../lib/pickFile'
+import { IfcHuelleSzene } from './IfcHuelle3D'
+import { useIfcHuelle } from './useIfcHuelle'
 
 const zweistellig = (n: number) => String(n).padStart(2, '0')
 const uhrzeit = (d: Date) => `${zweistellig(d.getHours())}:${zweistellig(d.getMinutes())}`
@@ -286,9 +293,17 @@ const Szene = ({
   onNotiz,
   fokus,
   sonne,
+  huelle,
+  verborgeneEtagen,
+  raeumeMitIfcFenster,
 }: {
   /** #1359 — Richtung zur Sonne (Szene, Einheitsvektor) und die Geraete, die sie gerade trifft. */
   sonne: { richtung: [number, number, number]; treffer: ReadonlySet<string> } | null
+  /** #1357 — die IFC-Huelle und wo sie liegt. */
+  huelle: { h: IfcHuelle; lage: HuellenLage } | null
+  verborgeneEtagen: ReadonlySet<string>
+  /** #1357 — Raeume, deren Fenster aus dem Modell kommen: kein angenommenes Fensterband. */
+  raeumeMitIfcFenster: ReadonlySet<string>
   szene: GebaeudeSzene
   /** #1356 — Klick auf eine Notiz-Nadel. */
   onNotiz: (id: string) => void
@@ -373,7 +388,7 @@ const Szene = ({
       )}
       {/* #1359 — Fensterband (Bruestung bis Sturz) an den Fensterwaenden. */}
       {sonne &&
-        szene.raeume.flatMap((r) =>
+        szene.raeume.filter((r) => !raeumeMitIfcFenster.has(r.id)).flatMap((r) =>
           (r.fenster ?? []).map((seite) => {
             const quer = seite === 'oben' || seite === 'unten'
             const lang = quer ? r.breite : r.tiefe
@@ -413,6 +428,15 @@ const Szene = ({
             </group>
           ))}
       {plaeneZeigen && szene.plaene.map((p) => <PlanFlaeche key={p.rahmen ? 'r:' + p.rahmen : (p.etage ?? '')} plan={p} />)}
+      {huelle && (
+        <IfcHuelleSzene
+          huelle={huelle.h}
+          lage={huelle.lage}
+          verborgeneEtagen={verborgeneEtagen}
+          durchsicht={durchsicht}
+          {...(setzen ? { onFlaeche: onStuetzpunkt } : {})}
+        />
+      )}
       {szene.raeume.map((r) => (
         <group key={r.id} position={[r.x + r.breite / 2, r.y + r.hoehe / 2, r.z + r.tiefe / 2]}>
           <RaumHuelle
@@ -605,6 +629,41 @@ export const Gebaeude3DDialog = () => {
   // #1190 — das Kabel, dessen Fuehrung gerade gesetzt wird.
   const [gewaehlt, setGewaehlt] = useState<string | null>(null)
 
+  // #1357 — das verknuepfte IFC-Modell als Huelle.
+  const ifcModell = useProjectStore((s) => s.project.ifcModell)
+  const filePath = useProjectStore((s) => s.filePath)
+  const setIfcModell = useProjectStore((s) => s.setIfcModell)
+  const [huelleAn, setHuelleAn] = useState(true)
+  const [modellMeldung, setModellMeldung] = useState<string | null>(null)
+  const modellWahl = useRef<HTMLInputElement | null>(null)
+  const huellenZustand = useIfcHuelle(ifcModell, filePath, open && huelleAn, setIfcModell)
+  const modellGrund = (reason: string) =>
+    reason === 'not-ifc'
+      ? t('ifcHuelle.notIfc', 'This is not an .ifc file.')
+      : reason === 'too-large'
+        ? t('ifcHuelle.tooLarge', 'The model is larger than 500 MB.')
+        : reason === 'no-project-path'
+          ? t('ifcHuelle.saveFirst', 'Save the project first — the model is copied next to it.')
+          : t('ifcHuelle.missing', 'The model file was not found.')
+  const modellVerknuepfen = async (f: File | undefined) => {
+    if (!f) return
+    setModellMeldung(null)
+    const r = await cablePlannerApi.ifcModel.link(filePath, cablePlannerApi.ifcModel.pathForFile(f)).catch(() => null)
+    if (r?.ok) {
+      setIfcModell(r.verweis)
+      setHuelleAn(true)
+    } else setModellMeldung(modellGrund(r?.reason ?? 'missing'))
+  }
+  const modellEinpacken = async () => {
+    if (!ifcModell) return
+    setModellMeldung(null)
+    const r = await cablePlannerApi.ifcModel.pack(filePath, ifcModell.pfad).catch(() => null)
+    if (r?.ok) {
+      setIfcModell(r.verweis)
+      setModellMeldung(t('ifcHuelle.packed', 'Copied into the project folder (Modelle/). Save the project; hand on the whole folder.'))
+    } else setModellMeldung(modellGrund(r?.reason ?? 'missing'))
+  }
+
   // #1359 — Sonnenstand: Tag und Uhrzeit (Zeitzone dieses Rechners), Norden im Plan.
   const [sonneAn, setSonneAn] = useState(false)
   const [tag, setTag] = useState(heute)
@@ -620,34 +679,14 @@ export const Gebaeude3DDialog = () => {
     if (Number.isFinite(v)) setNordDeg(v)
     else setNordEingabe(String(nordDeg))
   }
-  const sonnenDaten = useMemo(() => {
-    if (!sonneAn) return null
-    const ort = sonnenOrt(locations)
-    const ziele = sonnenZiele({ equipment, locations })
-    const [j, mo, d] = tag.split('-').map(Number)
-    const datum = new Date(j, (mo || 1) - 1, d || 1)
-    const zeitpunkt = new Date(j, (mo || 1) - 1, d || 1, 0, minute)
-    const stand = ort ? sonneAmOrt(zeitpunkt, ort.lat, ort.lon, nordDeg) : null
-    const treffer = new Set(stand ? ziele.filter((z) => sonneTrifft(z, stand, metersPer100px)).map((z) => z.id) : [])
-    const tagesFenster = ort ? sonnenFensterAmTag(datum, ort, nordDeg, ziele, metersPer100px) : []
-    return { ort, ziele, stand, treffer, tagesFenster }
-  }, [sonneAn, locations, equipment, tag, minute, nordDeg, metersPer100px])
-  const sonnenAnsicht = sonnenDaten?.stand
-    ? (() => {
-        const st = sonnenDaten.stand
-        const e = (st.elevationDeg * Math.PI) / 180
-        return {
-          richtung: [st.plan.x * Math.cos(e), Math.sin(e), st.plan.y * Math.cos(e)] as [number, number, number],
-          treffer: sonnenDaten.treffer,
-        }
-      })()
-    : null
   const seitenText: Record<FensterSeite, string> = {
     oben: t('sonne.side.top', 'top'),
     rechts: t('sonne.side.right', 'right'),
     unten: t('sonne.side.bottom', 'bottom'),
     links: t('sonne.side.left', 'left'),
   }
+  const fensterText = (f: FensterQuelle, name?: string) =>
+    f === 'ifc' ? (name ?? t('sonne.side.model', 'from the model')) : seitenText[f]
 
   const { containerRef, containerStyle, headerProps } = useDraggablePosition('cable-planner:modal-pos:gebaeude-3d', open)
   const { panelRef, titleId, dialogProps } = useDialogA11y(open, close, { ref: containerRef })
@@ -667,6 +706,41 @@ export const Gebaeude3DDialog = () => {
       },
     )
   }, [equipment, cables, locations, floors, grundriss, etagenGrundrisse, rahmenGrundrisse, notizen, metersPer100px, geschosshoeheM, ausgeblendeteRaeume, ausgeblendeteEtagen, layerVisibility])
+
+  const huelle = useMemo(() => {
+    if (huellenZustand.art !== 'da') return null
+    const h = huellenZustand.huelle
+    const lage = huellenLage(h, locations, szene.etagen, metersPer100px)
+    return { h, lage, fenster: fensterImPlan(h, lage, metersPer100px) }
+  }, [huellenZustand, locations, szene.etagen, metersPer100px])
+  const raeumeMitIfcFenster = useMemo(
+    () => new Set(huelle ? locations.filter((l) => ifcFensterImRaum(l, huelle.fenster, metersPer100px).length > 0).map((l) => l.id) : []),
+    [huelle, locations, metersPer100px],
+  )
+  const verborgeneEtagen = useMemo(() => new Set(ausgeblendeteEtagen), [ausgeblendeteEtagen])
+
+  const sonnenDaten = useMemo(() => {
+    if (!sonneAn) return null
+    const ort = sonnenOrt(locations)
+    const ziele = sonnenZiele({ equipment, locations }, huelle?.fenster, metersPer100px)
+    const [j, mo, d] = tag.split('-').map(Number)
+    const datum = new Date(j, (mo || 1) - 1, d || 1)
+    const zeitpunkt = new Date(j, (mo || 1) - 1, d || 1, 0, minute)
+    const stand = ort ? sonneAmOrt(zeitpunkt, ort.lat, ort.lon, nordDeg) : null
+    const treffer = new Set(stand ? ziele.filter((z) => sonneTrifft(z, stand, metersPer100px)).map((z) => z.id) : [])
+    const tagesFenster = ort ? sonnenFensterAmTag(datum, ort, nordDeg, ziele, metersPer100px) : []
+    return { ort, ziele, stand, treffer, tagesFenster }
+  }, [sonneAn, locations, equipment, tag, minute, nordDeg, metersPer100px, huelle])
+  const sonnenAnsicht = sonnenDaten?.stand
+    ? (() => {
+        const st = sonnenDaten.stand
+        const e = (st.elevationDeg * Math.PI) / 180
+        return {
+          richtung: [st.plan.x * Math.cos(e), Math.sin(e), st.plan.y * Math.cos(e)] as [number, number, number],
+          treffer: sonnenDaten.treffer,
+        }
+      })()
+    : null
 
   // #1190 — Durchmesser aus dem Katalog (#1178): eigener Wert des Kabels vor
   // dem des Kabeltyps; fehlt beides, ein Standard — gezeichnet wird trotzdem.
@@ -775,6 +849,31 @@ export const Gebaeude3DDialog = () => {
             <input type="checkbox" checked={sonneAn} onChange={(e) => setSonneAn(e.target.checked)} />
             {t('sonne.toggle', 'Sun')}
           </label>
+          {ifcModell ? (
+            <label className="flex items-center gap-1 text-cp-xs text-cp-text-secondary" title={t('ifcHuelle.toggleTitle', "The architect's IFC model as a see-through shell: walls, slabs, windows, doors")}>
+              <input type="checkbox" checked={huelleAn} onChange={(e) => setHuelleAn(e.target.checked)} />
+              {t('ifcHuelle.toggle', 'IFC model')}
+            </label>
+          ) : (
+            <button
+              type="button"
+              onClick={() => modellWahl.current?.click()}
+              title={t('ifcHuelle.linkTitle', "Show the architect's IFC model as a see-through shell. The file is linked, not copied.")}
+              className="rounded-cp-control border border-cp-border px-2 py-0.5 text-cp-xs text-cp-text-secondary hover:text-cp-text"
+            >
+              {t('ifcHuelle.link', 'IFC model…')}
+            </button>
+          )}
+          <input
+            ref={modellWahl}
+            type="file"
+            accept={acceptFuerGeraet('.ifc')}
+            className="hidden"
+            onChange={(e) => {
+              void modellVerknuepfen(e.target.files?.[0])
+              e.target.value = ''
+            }}
+          />
           <RaumSichtbarkeit />
           <button type="button" onClick={close} className="bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5">
             {t('common.close', 'Close')}
@@ -846,13 +945,58 @@ export const Gebaeude3DDialog = () => {
                         z?.art === 'kamera'
                           ? t('sonne.windowCamera', '{name}: sun in the picture {from}–{to} (window {side})')
                           : t('sonne.windowScreen', '{name}: sun on it {from}–{to} (window {side})'),
-                        { name: z?.name ?? '', from: uhrzeit(f.von), to: uhrzeit(f.bis), side: seitenText[f.fenster] },
+                        { name: z?.name ?? '', from: uhrzeit(f.von), to: uhrzeit(f.bis), side: fensterText(f.fenster, f.fensterName) },
                       )}
                     </li>
                   )
                 })}
               </ul>
             )}
+          </div>
+        )}
+        {(modellMeldung || (ifcModell && huelleAn)) && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-cp-border px-4 py-1 text-cp-xs text-cp-text-muted">
+            {ifcModell && huelleAn && (
+              <>
+                <span className="text-cp-text" title={ifcModell.pfad}>{ifcModell.datei}</span>
+                {huellenZustand.art === 'laedt' && <span>{t('ifcHuelle.loading', 'Reading the model…')}</span>}
+                {huellenZustand.art === 'fehlt' && <span className="text-cp-warn">{modellGrund(huellenZustand.reason)}</span>}
+                {huellenZustand.art === 'fehler' && <span className="text-cp-danger">{t('ifcHuelle.failed', 'The model could not be read.')}</span>}
+                {huelle && (
+                  <span>
+                    {format(
+                      huelle.h.vereinfacht > 0
+                        ? t('ifcHuelle.statsSimplified', '{triangles} triangles, {simplified} parts as boxes, {windows} windows')
+                        : t('ifcHuelle.stats', '{triangles} triangles, {windows} windows'),
+                      {
+                        triangles: huelle.h.dreiecke.toLocaleString(),
+                        simplified: huelle.h.vereinfacht,
+                        windows: huelle.h.fenster.length,
+                      },
+                    )}
+                  </span>
+                )}
+                {huelle && !huelle.lage.ausgerichtet && (
+                  <span className="text-cp-warn">
+                    {t('ifcHuelle.notAligned', 'No room of this model in the project — import its rooms (File → Import IFC building) to line the shell up with the frames.')}
+                  </span>
+                )}
+                <span className="ml-auto flex gap-2">
+                  {hasDesktopBridge && !/^Modelle\//.test(ifcModell.pfad) && (
+                    <button type="button" onClick={() => void modellEinpacken()} className="rounded-cp-control border border-cp-border px-2 py-0.5 text-cp-text-secondary hover:text-cp-text" title={t('ifcHuelle.packTitle', 'Copy the model next to the project, so it travels with the project folder')}>
+                      {t('ifcHuelle.pack', 'Pack into project')}
+                    </button>
+                  )}
+                  <button type="button" onClick={() => modellWahl.current?.click()} className="rounded-cp-control border border-cp-border px-2 py-0.5 text-cp-text-secondary hover:text-cp-text">
+                    {t('ifcHuelle.replace', 'Other file…')}
+                  </button>
+                  <button type="button" onClick={() => { setIfcModell(undefined); setModellMeldung(null) }} className="rounded-cp-control border border-cp-border px-2 py-0.5 text-cp-text-secondary hover:text-cp-text">
+                    {t('ifcHuelle.unlink', 'Unlink')}
+                  </button>
+                </span>
+              </>
+            )}
+            {modellMeldung && <span className="basis-full">{modellMeldung}</span>}
           </div>
         )}
         {angenommen.length > 0 && (
@@ -895,7 +1039,7 @@ export const Gebaeude3DDialog = () => {
           </div>
         )}
         <div className="relative min-h-0 flex-1" style={{ background: isLight ? '#f1f5f9' : '#0b1220' }}>
-          {szene.raeume.length === 0 && szene.plaene.length === 0 ? (
+          {szene.raeume.length === 0 && szene.plaene.length === 0 && !huelle ? (
             <p className="p-4 text-cp-xs text-cp-text-muted">
               {t('gebaeude3d.empty', 'No rooms yet. Draw frames on the canvas and give them a floor — each frame becomes a room here.')}
             </p>
@@ -917,6 +1061,9 @@ export const Gebaeude3DDialog = () => {
                 onNotiz={(id) => openNotizen(id)}
                 fokus={fokus}
                 sonne={sonnenAnsicht}
+                huelle={huelle}
+                verborgeneEtagen={verborgeneEtagen}
+                raeumeMitIfcFenster={raeumeMitIfcFenster}
               />
             </Canvas>
           )}

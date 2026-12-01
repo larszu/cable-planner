@@ -114,7 +114,12 @@
   sits on the canvas; *Plans* hides them. *File → Import IFC building*
   takes floors (with height) and rooms (name, room number, footprint) from
   an architect's IFC model; each room becomes a frame on its floor, and a
-  second import of the same model adds only what is new. Under *Single
+  second import of the same model adds only what is new. The same model can
+  show as a see-through shell (walls, slabs, windows, doors) around the
+  rooms: tick it in the import, or *Building 3D → IFC model…*. The file is
+  linked (path relative to the project), not copied; *Pack into project*
+  copies it to `Modelle/` next to the project for handing on. Hidden floors
+  hide their part of the shell, *See inside* drops the ceilings. Under *Single
   cables* each cable is a tube in its signal colour with its catalogue
   diameter; click it, then the floor or a wall, to route it through the room
   — the length along that route is what the length estimate and the BOM use.
@@ -125,7 +130,9 @@
   a camera's picture (with its pan and angle of view from the camera plan);
   hit devices glow with a ray towards the sun. *North (°)* says where north
   points on the plan. No ray tracing: neighbouring buildings, trees and
-  blinds are not known, and the window band is assumed from 0.9 to 2.4 m.
+  blinds are not known. The window band is assumed from 0.9 to 2.4 m —
+  unless the IFC shell is shown: then the model's real windows count for
+  the rooms it has windows for.
 - **Notes and defects on site.** *Notes* (toolbar, also in the command
   palette) lists every point with title, details, photos, assignee, due date
   and status — all optional. *New note* attaches to the selected device,

@@ -23,6 +23,7 @@ import { registerLogIpc } from './ipc/logIpc.js'
 import { registerDocumentLogIpc } from './ipc/documentLogIpc.js'
 import { registerReceiptIpc } from './ipc/receiptIpc.js'
 import { registerAttachmentIpc } from './ipc/attachmentIpc.js'
+import { registerIfcModelIpc } from './ipc/ifcModelIpc.js'
 import { registerShowControlIpc } from './ipc/showControlIpc.js'
 import { registerTallyIpc } from './ipc/tallyIpc.js'
 import { registerCameraIpc } from './ipc/cameraIpc.js'
@@ -413,6 +414,7 @@ app.whenReady().then(async () => {
   registerDocumentLogIpc()
   registerReceiptIpc()
   registerAttachmentIpc()
+  registerIfcModelIpc()
   registerShowControlIpc()
   registerTallyIpc()
   registerCameraIpc()

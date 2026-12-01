@@ -481,6 +481,8 @@ export interface ProjectState {
   /** #1352 — Etagen und Raeume aus einem IFC-Modell in EINEM Schritt (ein Undo); liefert die neuen Ids. */
   /** #1359 — wohin Norden auf dem Plan zeigt (Grad im Uhrzeigersinn von oben). */
   setNordDeg: (grad: number) => void
+  /** #1357 — das IFC-Modell verknuepfen, ersetzen oder loesen (`undefined`). */
+  setIfcModell: (verweis: import('../types/ifcModell').IfcModellVerweis | undefined) => void
   importGebaeude: (
     floors: Floor[],
     rahmen: Omit<LocationFrame, 'id'>[],
@@ -1955,6 +1957,15 @@ const healProjectPositions = (
     nordDeg:
       typeof project.nordDeg === 'number' && Number.isFinite(project.nordDeg) && ((project.nordDeg % 360) + 360) % 360 !== 0
         ? ((project.nordDeg % 360) + 360) % 360
+        : undefined,
+    // #1357 — ein Modell-Verweis ohne Pfad ist keiner; Groesse ist Anzeige.
+    ifcModell:
+      project.ifcModell && typeof project.ifcModell.pfad === 'string' && project.ifcModell.pfad.trim()
+        ? {
+            datei: typeof project.ifcModell.datei === 'string' && project.ifcModell.datei ? project.ifcModell.datei : project.ifcModell.pfad.split('/').pop()!,
+            pfad: project.ifcModell.pfad,
+            bytes: Number.isFinite(project.ifcModell.bytes) ? project.ifcModell.bytes : 0,
+          }
         : undefined,
     // #911 — die Etagen. Freitext-Etagen alter Rahmen werden zur Liste, ohne
     // dass ein Rahmen seine Angabe verliert (lib/etagen.ts).

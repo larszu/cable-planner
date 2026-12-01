@@ -73,10 +73,23 @@ wird, landet auf dem Canvas. Daran ändert dieses Konzept nichts.
    IfcSpace in der Auswahl (`lib/bcf.ts`). Vom Telefon: eine übernommene
    Problem-Meldung wird zur Notiz, offene Notizen lassen sich abhaken
    (Meldung `notiz-erledigt`).
-4. **IFC-Modell als Hülle im 3D** *(#1357)*. Wände und Decken
-   halbtransparent hinter den Räumen, zum Prüfen von Durchbrüchen und
-   Trassen. Braucht eine Entscheidung, wo das Modell liegt (Anhang statt
-   Projektdatei).
+4. **IFC-Modell als Hülle im 3D** *(#1357, gebaut)*. Wände, Böden, Decken,
+   Fenster und Türen halbtransparent um die Räume, zum Prüfen von
+   Durchbrüchen und Trassen. Entschieden (01.12.2026): das Modell wird
+   **verknüpft**, nicht ins Projekt kopiert — `project.ifcModell` trägt nur
+   den Pfad relativ zur Projektdatei (`ifcModel:*`,
+   `services/ifcModelStore.ts`). Zum Weitergeben packt *Ins Projekt
+   einpacken* eine Kopie nach `Modelle/` neben das Projekt.
+   Gelesen wird im Worker (`lib/ifc/ifcHuelleWorker.ts`), lazy erst beim
+   Öffnen von Gebäude 3D; je Etage und Art ein Netz (wenige Draw-Calls),
+   Fenster und Türen als Kasten, zu feine Bauteile und alles über 3 Mio.
+   Dreiecke ebenso, keine Normalen im Speicher. Die Lage kommt aus den
+   importierten Räumen desselben Modells (`ifcBox`, Median) — keine zweite,
+   gespeicherte Lage. Etagen blenden mit der Etagen-Sichtbarkeit aus,
+   *Durchsicht* nimmt die Decken weg, und im Modus *Einzelne Kabel* setzt
+   ein Klick auf Wand oder Decke einen Stützpunkt.
+   Offen: das Abnahmekriterium „reales Architekten-IFC > 20 MB dreht mit
+   > 30 fps" ist an einer echten Datei auf echter Hardware zu messen.
 5. **AR vor Ort** *(#1358)*. Geräte und Kabelwege im Kamerabild des
    Tablets. WebXR geht nur auf wenigen Geräten; der Nutzen ist hoch, der
    Aufwand auch. Erst nach 3.
@@ -86,8 +99,9 @@ das Kabel" bringt ein schöneres Licht nichts. Tageslicht nur als AV-Frage —
 wann fällt Sonne auf LED-Wand oder in die Kameraachse (#1359, gebaut:
 Gebäude 3D → *Sonne*). Ort aus der Raumadresse, Norden als Projektwert
 (`nordDeg`), Fenster je Raumwand (`LocationFrame.fenster`) mit
-angenommenem Band 0,9–2,4 m, solange die IFC-Hülle (#1357) keine echten
-Fensterflächen liefert. Ein Strahl vom Gerät zur Sonne durch eine
+angenommenem Band 0,9–2,4 m — oder, ist die IFC-Hülle geladen, die echten
+Fenster des Raums aus dem Modell (Lage, Breite, Brüstung, Sturz); dann gilt
+für diesen Raum nur das Modell. Ein Strahl vom Gerät zur Sonne durch eine
 Fensterwand — mehr nicht (`lib/sonnenBlendung.ts`, suncalc).
 
 ## Bedienung
