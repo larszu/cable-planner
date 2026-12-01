@@ -143,7 +143,8 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
     // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
     // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
     // 2089 -> 2091 am 2026-12-01: tally-pi, tally-pi I/O-Interface (#1063).
-    expect(pairs().length).toBe(2091)
+    // 2091 -> 2102 am 2026-12-01: openGear-Rahmen OG3-FR und neun Karten (#1393).
+    expect(pairs().length).toBe(2102)
   })
 
   it('deckt die Kataloge ab, die Belege fuehren', () => {
@@ -187,6 +188,7 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
       'miscCatalog.ts',
       'monitorCatalog.ts',
       'netgearAvCatalog.ts',
+      'openGearCatalog.ts',
       'pixelhueCatalog.ts',
       'pixeraCatalog.ts',
       'projectorCatalog.ts',
@@ -334,6 +336,6 @@ describe('der Beleg zeigt auf den Hersteller, nicht auf einen Haendler', () => {
     // 2071 -> 2074 am 2026-11-26: For-A HVS-100, HVS-2000, HVS-6000 (#1240)
     // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
     // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
-    expect(pairs().filter((p) => p.field).length).toBe(2091)
+    expect(pairs().filter((p) => p.field).length).toBe(2102)
   })
 })
