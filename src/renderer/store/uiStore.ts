@@ -290,6 +290,9 @@ interface PersistedUiState {
    *  fuer aufgeraeumte Plan-Ansicht beim Praesentieren ohne dass jedes
    *  Kabel einzeln umgestellt werden muss. */
   hideAllCableLabels: boolean
+  /** #1202 — Kabel zwischen demselben Geraetepaar (ab drei) als ein enger
+   *  Strang zeichnen, der erst an den Buchsen auffaechert. Reine Darstellung. */
+  kabelStraenge: boolean
   /** #507 — Off-Page-Connector: Netzname/Gegenstück werden standardmäßig
    *  ausgeblendet (flacher, überlappt nicht), nur per Hover eingeblendet.
    *  Wenn true, sind sie dauerhaft sichtbar — praktisch für die Druck-
@@ -446,6 +449,7 @@ const defaults: PersistedUiState = {
   canvasSearchVisible: true,
   canvasToolbarVisible: true,
   hideAllCableLabels: false,
+  kabelStraenge: true,
   offPageShowNames: false,
   showCableEndpointLabels: false,
   swapLabelsOnReconnect: false,
@@ -602,6 +606,7 @@ const load = (): PersistedUiState => {
       merged.librarySortMode = defaults.librarySortMode
     if (typeof merged.annotationAuthor !== 'string')
       merged.annotationAuthor = defaults.annotationAuthor
+    if (typeof merged.kabelStraenge !== 'boolean') merged.kabelStraenge = defaults.kabelStraenge
     if (typeof merged.orthogonalCollisionShift !== 'boolean')
       merged.orthogonalCollisionShift = defaults.orthogonalCollisionShift
     if (!merged.hotkeys || typeof merged.hotkeys !== 'object') merged.hotkeys = defaults.hotkeys
@@ -883,6 +888,7 @@ interface UiState extends PersistedUiState {
   setCanvasSearchVisible: (value: boolean) => void
   setCanvasToolbarVisible: (value: boolean) => void
   setHideAllCableLabels: (value: boolean) => void
+  setKabelStraenge: (value: boolean) => void
   setOffPageShowNames: (value: boolean) => void
   setShowCableEndpointLabels: (value: boolean) => void
   setSwapLabelsOnReconnect: (value: boolean) => void
@@ -1539,6 +1545,7 @@ export const useUiStore = create<UiState>((set) => ({
   setCanvasSearchVisible: (value) => set(applyPatch({ canvasSearchVisible: value })),
   setCanvasToolbarVisible: (value) => set(applyPatch({ canvasToolbarVisible: value })),
   setHideAllCableLabels: (value) => set(applyPatch({ hideAllCableLabels: value })),
+  setKabelStraenge: (value) => set(applyPatch({ kabelStraenge: value })),
   setOffPageShowNames: (value) => set(applyPatch({ offPageShowNames: value })),
   setShowCableEndpointLabels: (value) => set(applyPatch({ showCableEndpointLabels: value })),
   setSwapLabelsOnReconnect: (value) => set(applyPatch({ swapLabelsOnReconnect: value })),

@@ -31,6 +31,7 @@ export type MetaSlice = Pick<
   | 'setCanvasState'
   | 'setSelection'
   | 'toggleKabelAuswahl'
+  | 'setKabelAuswahl'
   | 'setSelectedTemplateName'
   | 'updateGreenGoConfig'
   | 'updateIntercomPlan'
@@ -103,6 +104,14 @@ export const createMetaSlice: StateCreator<ProjectState, [], [], MetaSlice> = (s
       selectedCableId: cableId,
       kabelAuswahl: undefined,
       selectedLocationId: locationId,
+      selectedTemplateName: undefined,
+    }),
+  setKabelAuswahl: (cableIds) =>
+    set({
+      kabelAuswahl: cableIds.length > 1 ? cableIds : undefined,
+      selectedCableId: cableIds[0],
+      selectedEquipmentId: undefined,
+      selectedLocationId: undefined,
       selectedTemplateName: undefined,
     }),
   toggleKabelAuswahl: (cableId) =>

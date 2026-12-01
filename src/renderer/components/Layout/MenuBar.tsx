@@ -725,6 +725,7 @@ export const MenuBar = ({
   const themeChoice = useThemeChoice()
   const snapToGrid = useUiStore((s) => s.snapToGrid)
   const hideAllCableLabels = useUiStore((s) => s.hideAllCableLabels)
+  const kabelStraenge = useUiStore((s) => s.kabelStraenge)
   const offPageShowNames = useUiStore((s) => s.offPageShowNames)
   const cableColorMode = useUiStore((s) => s.cableColorMode)
   const annotationsPanelOpen = useUiStore((s) => s.annotationsPanelOpen)
@@ -1346,6 +1347,12 @@ export const MenuBar = ({
             icon={hideAllCableLabels ? <Icon icon={Check} size="sm" /> : null}
           >
             {t('app.menu.view.hideLabels', 'Hide cable labels')}
+          </MenuItem>
+          <MenuItem
+            onClick={() => useUiStore.getState().setKabelStraenge(!kabelStraenge)}
+            icon={kabelStraenge ? <Icon icon={Check} size="sm" /> : null}
+          >
+            {t('app.menu.view.cableSnakes', 'Parallel cables as one strand')}
           </MenuItem>
           <MenuItem
             onClick={() => useUiStore.getState().setOffPageShowNames(!offPageShowNames)}

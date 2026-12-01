@@ -34,6 +34,7 @@ import { useTranslation } from '../../lib/i18n'
 import { useEdgeFlow } from '../../hooks/useCanvasFlow'
 import { useEdgeEnergised } from '../../hooks/useCircuit'
 import { abschnittDash } from '../../lib/kabelAusstattung'
+import { strangPlatzVon } from '../../lib/kabelStraenge'
 
 interface CableEdgeData {
   cable: Cable
@@ -414,6 +415,15 @@ const CableEdgeInner = ({
   // Anschlussseite zu beachten. Jetzt liefert `legeAnfahrt` den ganzen
   // Streckenzug — Stummel an beiden Enden, Form gewaehlt statt angenommen.
   // Siehe `src/renderer/lib/cableApproach.ts` fuer die Messung dahinter.
+  // #1202 — Strang: parallele Kabel zwischen demselben Geraetepaar laufen
+  // eng zusammen (`lib/kabelStraenge.ts`). Einzeln ausgewaehlt zeigt die Ader
+  // ihren eigenen Weg — nur dort lassen sich ihre Wegpunkte sinnvoll ziehen.
+  const straengeAn = useUiStore((s) => s.kabelStraenge)
+  const ohneSammelAuswahl = useProjectStore((state) => !state.kabelAuswahl?.length)
+  const strang = useProjectStore((state) =>
+    straengeAn && !data?.stummel ? strangPlatzVon(state.project, raster, id) : undefined,
+  )
+  const strangWeg = strang && !(selectedCableId === id && ohneSammelAuswahl) ? strang.weg : undefined
   const gezeichneterWeg = useMemo(
     () =>
       cable && (cable.routing ?? 'orthogonal') === 'orthogonal'
@@ -422,12 +432,12 @@ const CableEdgeInner = ({
             quelleSeite: anschlussseite(sourcePosition),
             ziel: { x: targetX, y: targetY },
             zielSeite: anschlussseite(targetPosition),
-            zwischen: orthogonalWaypoints,
-            jitter: collisionShiftOn ? midlineJitter(cable.id) : 0,
+            zwischen: strangWeg ?? orthogonalWaypoints,
+            jitter: collisionShiftOn && !strangWeg ? midlineJitter(cable.id) : 0,
             meide: meideRechtecke,
           })
         : [],
-    [cable, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, orthogonalWaypoints, collisionShiftOn, meideRechtecke],
+    [cable, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, orthogonalWaypoints, strangWeg, collisionShiftOn, meideRechtecke],
   )
   // #1204 — das Kontextmenue reiht „Wegpunkt hier" nach diesem Weg ein.
   useEffect(() => {
@@ -754,7 +764,15 @@ const CableEdgeInner = ({
   // vor Ort) kriegen ein 📱-Prefix damit der Planer sie auf einen Blick
   // erkennt.
   const mobilePrefix = cable?.addedFromMobile ? '📱 ' : ''
-  const displayLabel = label
+  // #1202 — auf dem Strang laegen alle Mitten-Beschriftungen uebereinander.
+  // Das Leitkabel nennt die Zahl der Adern, die anderen schweigen dort;
+  // Beschriftungen an den Enden liegen im Faecher und bleiben.
+  const strangMitte = !!strangWeg && Math.abs(labelT - 0.5) < 0.02
+  const displayLabel = strangMitte
+    ? strang?.leitId === id
+      ? `×${strang.ids.length}`
+      : undefined
+    : label
     ? `${mobilePrefix}${label}${wirelessSuffix}`
     : wirelessSuffix.trim()
       ? `${mobilePrefix}${wirelessSuffix.trim()}`

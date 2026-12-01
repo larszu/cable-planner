@@ -972,6 +972,7 @@ export const de: Dict = {
   'toolbar.more.title': 'Mehr: Ansichten, Prüfbild, Abschließen, Anmerkungen, Hallenplan, Symbole',
   'app.menu.view.fullscreen': 'Vollbild',
   'app.menu.view.hideLabels': 'Kabel-Labels ausblenden',
+  'app.menu.view.cableSnakes': 'Parallele Kabel als Strang',
   'app.menu.view.light': 'Helle Darstellung',
   'app.menu.view.offPageNames': 'Off-Page-Namen anzeigen',
   'app.menu.view.snap': 'Am Raster ausrichten',

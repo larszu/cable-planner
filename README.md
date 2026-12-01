@@ -57,6 +57,11 @@
   Shift-click the others (or *Select for bundling* in the cable's context
   menu) and press *Bundle* in the toolbar: they run in parallel along that
   route, each entering and leaving at its own port.
+  Three or more cables between the same two devices are drawn as one tight
+  strand that fans out to the ports (*View → Parallel cables as one strand*,
+  on by default). A click on the strand selects all its cables; Alt-click or
+  a click near a port selects a single one, which then shows its own route.
+  A cable you routed elsewhere by hand keeps its route.
   Library categories can have subcategories (Audio → Lautsprecher).
   The plan check tests the amplifier load per channel from impedance and
   power data.

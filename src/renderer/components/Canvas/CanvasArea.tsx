@@ -38,6 +38,7 @@ import { planAblage, ziehtDateien } from '../../avplan/floorplan/planDatei'
 import { PLAN_PDF, planFehlerText, ungeeignetCode, ursprungUm } from '../../lib/grundriss/planUebernahme'
 import { planUebernehmen } from '../Grundriss/planUebernehmen'
 import { useUiStore } from '../../store/uiStore'
+import { imFaecher, strangPlatzVon } from '../../lib/kabelStraenge'
 import { useSettingsStore } from '../../store/settingsStore'
 import { hatInnenansicht } from '../../lib/switching/entry'
 import { alleGrundrisse, etageAusKnotenId, grundrissKnotenId, grundrissVon } from '../../lib/grundriss/etagenPlaene'
@@ -224,6 +225,9 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
   const queueConnection = useProjectStore((state) => state.queueConnection)
   const setSelection = useProjectStore((state) => state.setSelection)
   const toggleKabelAuswahl = useProjectStore((state) => state.toggleKabelAuswahl)
+  const setKabelAuswahl = useProjectStore((state) => state.setKabelAuswahl)
+  const kabelStraenge = useUiStore((s) => s.kabelStraenge)
+  const raster = useRaster()
   const selectedCableId = useProjectStore((state) => state.selectedCableId)
   const setCanvasState = useProjectStore((state) => state.setCanvasState)
   const deleteSelected = useProjectStore((state) => state.deleteSelected)
@@ -2535,11 +2539,17 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
         onNodeDragStop={onNodeDragStop}
         // #1308 — mit Umschalt (oder Strg/Cmd, wie bei den Geraeten) sammelt
         // der Klick Kabel fuer das Buendeln; ohne waehlt er wie bisher eines.
-        onEdgeClick={(event, edge) =>
-          event.shiftKey || event.metaKey || event.ctrlKey
-            ? toggleKabelAuswahl(edge.id)
-            : setSelection(undefined, edge.id, undefined)
-        }
+        //
+        // #1202 — ein Klick auf einen Strang waehlt alle seine Adern. Die
+        // einzelne Ader: Klick in ihren Faecher an der Buchse oder mit Alt.
+        onEdgeClick={(event, edge) => {
+          if (event.shiftKey || event.metaKey || event.ctrlKey) return toggleKabelAuswahl(edge.id)
+          const platz = kabelStraenge && !event.altKey ? strangPlatzVon(project, raster, edge.id) : undefined
+          if (platz && !imFaecher(platz, screenToFlowPosition({ x: event.clientX, y: event.clientY }))) {
+            return setKabelAuswahl(platz.ids)
+          }
+          setSelection(undefined, edge.id, undefined)
+        }}
         onEdgeDoubleClick={(_event, edge) => openCableEdit(edge.id)}
         // v7.8.7 / Issues #106 + #117 — right-click on a cable opens the
         // context menu (rename, add/remove waypoint, change routing,
