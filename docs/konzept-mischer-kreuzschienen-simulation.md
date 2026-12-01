@@ -99,7 +99,7 @@ Einfach bleiben:
 
 ### Das Ergebnisbild
 
-Jeder Eingang zeigt sein Namensschild. Das Prüfbild mit Quellennamen gibt es schon (`testPattern.ts`). Ein geladenes PNG ersetzt es, etwa ein Kamerastandbild vom letzten Job.
+Jeder Eingang zeigt sein Namensschild. Das Prüfbild mit Quellennamen gibt es schon (`testPattern.ts`). Ein Bild am Eingang ersetzt es, etwa ein Kamerastandbild vom letzten Job (#1376, `switching.inputSources`). Luma- und Chroma-Keys stanzen über die Bildpunkte (`lib/switching/keying.ts`), damit ein Key mit echten Bildern geprüft werden kann. Live-Feeds über die Eingangs-Engine von lz-scopes sind der nächste Schritt.
 
 Die Simulation setzt daraus PGM, Aux und die Multiviewer-Fenster zusammen: Boxen, Keys, DSK und Übergänge als 2D-Komposition im Browser (Canvas/WebGL). Bildqualität ist dafür nicht nötig, nur die richtige Anordnung. Deshalb ist kein GStreamer nötig. lz-vision-mixer bleibt der echte Mischer für echte Signale.
 

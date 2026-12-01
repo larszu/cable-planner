@@ -23,6 +23,7 @@ import {
   buildInnerMatrix,
   innerPathsFrom,
   innerPathsInto,
+  inputSourceRef,
   routePatch,
   setKeyer,
   stillRef,
@@ -50,6 +51,8 @@ interface BlockData {
   removeLabel?: string
   /** Nur Mediaplayer: Bild laden, Vorschau, entfernen. */
   media?: { ref?: MediaSlotState; onFile: (f: File) => void; onClear?: () => void; clearLabel: string }
+  /** Nur Eingaenge: Bild, das die Simulation statt des Pruefbilds zeigt (#1376). */
+  eingang?: { ref?: MediaSlotState; onFile: (f: File) => void; onClear?: () => void; loadLabel: string; clearLabel: string }
 }
 
 const ROW = 20
@@ -102,6 +105,36 @@ const BlockNode = memo(({ data, selected }: NodeProps<BlockData>) => {
               </button>
             )}
           </div>
+        </BildAblage>
+      )}
+      {data.eingang && (
+        <BildAblage
+          onFile={data.eingang.onFile}
+          className="nodrag mx-2 mb-1 flex items-center gap-1 rounded-cp-s"
+          testId={`in-ablage-${block.index}`}
+        >
+          {data.eingang.ref && <StillVorschau refState={data.eingang.ref} />}
+          <BildLadenKnopf
+            onFile={data.eingang.onFile}
+            ersetzen={!!data.eingang.ref}
+            label={data.eingang.ref ? undefined : data.eingang.loadLabel}
+            testId={`in-laden-${block.index}`}
+          />
+          {data.eingang.onClear && (
+            <button
+              type="button"
+              aria-label={data.eingang.clearLabel}
+              title={data.eingang.clearLabel}
+              data-testid={`in-leeren-${block.index}`}
+              onClick={(e) => {
+                e.stopPropagation()
+                data.eingang?.onClear?.()
+              }}
+              className="nodrag ml-auto rounded-cp-s px-1 text-cp-text-muted hover:bg-cp-surface-3 hover:text-cp-danger"
+            >
+              ×
+            </button>
+          )}
         </BildAblage>
       )}
       {data.dests.map((d) => (
@@ -172,16 +205,23 @@ const COL_X: Record<InnerBlock['kind'], number> = {
 
 /** Hoehe der Bildflaeche im Mediaplayer-Knoten. */
 const MEDIA_H = 62
+/** Hoehe der Bildzeile im Eingangsknoten (Vorschau h-8 plus Rand). */
+const EINGANG_H = 36
 
 const heightOf = (b: InnerBlock, hasSub: boolean) =>
-  HEAD + (hasSub ? 14 : 0) + b.dests.length * ROW + 4 + (b.kind === 'mediaPlayer' ? MEDIA_H : 0)
+  HEAD +
+  (hasSub ? 14 : 0) +
+  b.dests.length * ROW +
+  4 +
+  (b.kind === 'mediaPlayer' ? MEDIA_H : 0) +
+  (b.kind === 'input' ? EINGANG_H : 0)
 
 const Flaeche = ({ device, profile }: { device: EquipmentItem; profile: SwitchingProfile | null }) => {
   const t = useTranslation()
   const updateEquipment = useProjectStore((s) => s.updateEquipment)
   const anhaenge = useProjectStore((s) => s.project.anhaenge)
   const fotos = useProjectStore((s) => s.project.fotos)
-  const { inPlayer, leeren } = useStandbildLaden(device.id)
+  const { inPlayer, leeren, aufEingang, eingangLeeren, fehler } = useStandbildLaden(device.id)
   const [auswahl, setAuswahl] = useState<string | null>(null)
   const [kante, setKante] = useState<string | null>(null)
   const state = device.switching
@@ -278,6 +318,20 @@ const Flaeche = ({ device, profile }: { device: EquipmentItem; profile: Switchin
                 }
               })()
             : {}),
+          ...(b.kind === 'input'
+            ? (() => {
+                const ref = inputSourceRef(state, b.id)
+                return {
+                  eingang: {
+                    ref,
+                    onFile: (f: File) => void aufEingang(b.id, f),
+                    onClear: ref ? () => eingangLeeren(b.id) : undefined,
+                    loadLabel: t('switching.input.loadImage', 'Image…'),
+                    clearLabel: t('switching.input.clearImage', 'Back to test pattern'),
+                  },
+                }
+              })()
+            : {}),
           ...(keyer
             ? {
                 onAir: state?.keyers?.[b.id]?.onAir === true,
@@ -293,7 +347,7 @@ const Flaeche = ({ device, profile }: { device: EquipmentItem; profile: Switchin
       })
     }
     return out
-  }, [matrix, routes, state, t, highlighted, auswahl, anhaenge, fotos, device.id, updateEquipment, inPlayer, leeren])
+  }, [matrix, routes, state, t, highlighted, auswahl, anhaenge, fotos, device.id, updateEquipment, inPlayer, leeren, aufEingang, eingangLeeren])
 
   const edges = useMemo<Edge[]>(() => {
     const out: Edge[] = []
@@ -399,6 +453,14 @@ const Flaeche = ({ device, profile }: { device: EquipmentItem; profile: Switchin
         >
           <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
         </ReactFlow>
+        {fehler && (
+          <p
+            role="alert"
+            className="absolute left-3 top-3 rounded-cp-card border border-cp-danger bg-cp-surface-raised px-3 py-1.5 text-cp-xs text-cp-danger shadow-cp-2"
+          >
+            {fehler}
+          </p>
+        )}
         {kante?.startsWith('r:') && (
           <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-cp-card border border-cp-border bg-cp-surface-raised px-3 py-1.5 text-cp-xs shadow-cp-2">
             <span>{t('switching.route.selected', 'Route selected')}</span>

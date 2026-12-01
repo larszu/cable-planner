@@ -18,6 +18,7 @@ import { DEFAULT_DVE, FULL, boxPictureRect, boxRect, dveRect, fullBox, inRect, m
 import type { InnerMatrix } from './internalMatrix'
 import { runOf, transitionOf, type SimState } from './simulation'
 import type { WipePattern } from './types'
+import { keySpecFor, type KeySpec } from './keying'
 
 export type Clip = { kind: 'rect'; rect: Rect } | { kind: 'wipe'; pattern: WipePattern; k: number; frame: Rect }
 
@@ -27,6 +28,8 @@ export interface DrawOp {
   rect: Rect
   clips: Clip[]
   alpha: number
+  /** Liegt die Quelle als Fill in einem Keyer: wie er stanzt (#1376). */
+  key?: KeySpec
 }
 
 export interface ComposeInput {
@@ -73,26 +76,33 @@ export function composeSource(input: ComposeInput, sourceId: string): DrawOp[] {
   const { matrix, routes, sim } = input
   const state = sim.switching
 
-  const draw = (id: string | undefined, rect: Rect, clips: Clip[], alpha: number, seen: ReadonlySet<string>) => {
+  const draw = (
+    id: string | undefined,
+    rect: Rect,
+    clips: Clip[],
+    alpha: number,
+    seen: ReadonlySet<string>,
+    key?: KeySpec,
+  ) => {
     if (!id || alpha <= 0) return
     // Eine Schleife (M/E 1 in Box 1 von SuperSource 1 auf M/E 1) zeigt Schwarz.
     if (seen.has(id)) {
-      ops.push({ leaf: 'black', rect, clips, alpha })
+      ops.push({ leaf: 'black', rect, clips, alpha, ...(key ? { key } : {}) })
       return
     }
     const next = new Set(seen).add(id)
     if (id === 'pgm') {
-      draw('me:1', rect, clips, alpha, next)
+      draw('me:1', rect, clips, alpha, next, key)
       for (const b of matrix.blocks) {
         if (b.kind !== 'downstreamKeyer' || state.keyers?.[b.id]?.onAir !== true) continue
-        draw(routes.get(`${b.id}/fill`), rect, clips, alpha, next)
+        draw(routes.get(`${b.id}/fill`), rect, clips, alpha, next, keySpecFor(matrix, routes, state, b.id))
       }
       return
     }
     const block = matrix.byId.get(id)
     if (!block) return
     if (LEAF_KINDS.has(block.kind)) {
-      ops.push({ leaf: id, rect, clips, alpha })
+      ops.push({ leaf: id, rect, clips, alpha, ...(key ? { key } : {}) })
       return
     }
     if (block.kind === 'mixEffect') {
@@ -100,36 +110,36 @@ export function composeSource(input: ComposeInput, sourceId: string): DrawOp[] {
       const pvw = routes.get(`${id}/pvw`)
       const k = runOf(sim, id).progress
       const t = transitionOf(state, id)
-      if (k <= 0) draw(pgm, rect, clips, alpha, next)
+      if (k <= 0) draw(pgm, rect, clips, alpha, next, key)
       else if (t.style === 'mix') {
-        draw(pgm, rect, clips, alpha, next)
-        draw(pvw, rect, clips, alpha * k, next)
+        draw(pgm, rect, clips, alpha, next, key)
+        draw(pvw, rect, clips, alpha * k, next, key)
       } else if (t.style === 'dip') {
         if (k < 0.5) {
-          draw(pgm, rect, clips, alpha, next)
-          draw(t.dipSource, rect, clips, alpha * k * 2, next)
+          draw(pgm, rect, clips, alpha, next, key)
+          draw(t.dipSource, rect, clips, alpha * k * 2, next, key)
         } else {
-          draw(t.dipSource, rect, clips, alpha, next)
-          draw(pvw, rect, clips, alpha * (k * 2 - 1), next)
+          draw(t.dipSource, rect, clips, alpha, next, key)
+          draw(pvw, rect, clips, alpha * (k * 2 - 1), next, key)
         }
       } else {
-        draw(pgm, rect, clips, alpha, next)
-        draw(pvw, rect, [...clips, { kind: 'wipe', pattern: t.wipe, k, frame: rect }], alpha, next)
+        draw(pgm, rect, clips, alpha, next, key)
+        draw(pvw, rect, [...clips, { kind: 'wipe', pattern: t.wipe, k, frame: rect }], alpha, next, key)
       }
-      for (const key of matrix.blocks) {
-        if (key.kind !== 'upstreamKeyer' || key.parent !== id) continue
-        const ks = state.keyers?.[key.id]
+      for (const keyBlock of matrix.blocks) {
+        if (keyBlock.kind !== 'upstreamKeyer' || keyBlock.parent !== id) continue
+        const ks = state.keyers?.[keyBlock.id]
         if (ks?.onAir !== true) continue
-        const fill = routes.get(`${key.id}/fill`)
+        const fill = routes.get(`${keyBlock.id}/fill`)
         const into = ks.type === 'dve' ? mapRect(rect, toUnit(dveRect(DEFAULT_DVE))) : rect
         const kc = ks.type === 'dve' ? [...clips, { kind: 'rect' as const, rect: into }] : clips
-        draw(fill, into, kc, alpha, next)
+        draw(fill, into, kc, alpha, next, key ?? keySpecFor(matrix, routes, state, keyBlock.id))
       }
       return
     }
     if (block.kind === 'superSource') {
       const art = routes.get(`${id}/art-fill`)
-      if (art) draw(art, rect, clips, alpha, next)
+      if (art) draw(art, rect, clips, alpha, next, key)
       else ops.push({ leaf: 'black', rect, clips, alpha })
       const boxes = block.dests.filter((d) => d.role === 'box').reverse()
       for (const d of boxes) {
@@ -138,20 +148,20 @@ export function composeSource(input: ComposeInput, sourceId: string): DrawOp[] {
         if (!src || !b.enabled) continue
         const pic = mapRect(rect, boxPictureRect(b))
         const vis = mapRect(rect, toUnit(boxRect(b)))
-        draw(src, pic, [...clips, { kind: 'rect', rect: vis }], alpha, next)
+        draw(src, pic, [...clips, { kind: 'rect', rect: vis }], alpha, next, key)
       }
       return
     }
     if (block.kind === 'aux') {
-      draw(routes.get(id), rect, clips, alpha, next)
+      draw(routes.get(id), rect, clips, alpha, next, key)
     }
     if (block.kind === 'derived') {
       // Vorschau: was auf dem Vorschau-Bus liegt. Clean Feed: M/E 1 ohne
       // Downstream-Keyer. Key eines Mediaplayers: dessen Bild. Masken sind
       // ein eigenes Pruefbild.
-      if (block.tap === 'preview' && block.parent) draw(routes.get(`${block.parent}/pvw`), rect, clips, alpha, next)
-      else if (block.tap === 'cleanFeed') draw('me:1', rect, clips, alpha, next)
-      else if (block.tap === 'mediaKey' && block.parent) draw(block.parent, rect, clips, alpha, next)
+      if (block.tap === 'preview' && block.parent) draw(routes.get(`${block.parent}/pvw`), rect, clips, alpha, next, key)
+      else if (block.tap === 'cleanFeed') draw('me:1', rect, clips, alpha, next, key)
+      else if (block.tap === 'mediaKey' && block.parent) draw(block.parent, rect, clips, alpha, next, key)
       else ops.push({ leaf: id, rect, clips, alpha })
     }
   }

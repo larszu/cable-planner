@@ -7,6 +7,7 @@ import { testPatternDataUri } from '../../../lib/testPattern'
 import {
   composeMultiviewer,
   composeTarget,
+  inputSourceRef,
   stillRef,
   stillSlotNumber,
   type ComposeInput,
@@ -14,7 +15,7 @@ import {
 } from '../../../lib/switching'
 import type { EquipmentItem } from '../../../types/equipment'
 import { blockLabel } from './labels'
-import { zeichne, zeichneFenster, type LeafLook } from './ergebnisbildZeichnen'
+import { zeichne, zeichneFenster, type KeyCache, type LeafLook } from './ergebnisbildZeichnen'
 
 const FARBEN = ['#b91c1c', '#1d4ed8', '#15803d', '#a16207']
 
@@ -32,6 +33,7 @@ export const Ergebnisbild = ({
   const fotos = useProjectStore((s) => s.project.fotos)
   const canvas = useRef<HTMLCanvasElement>(null)
   const cache = useRef(new Map<string, HTMLImageElement>())
+  const keyCache = useRef<KeyCache>(new Map())
   const [geladen, setGeladen] = useState(0)
   const { matrix, sim } = input
 
@@ -47,8 +49,11 @@ export const Ergebnisbild = ({
   // Wie jede Quelle aussieht: Pruefbild mit Namen oder das geladene Bild.
   const quelle = useMemo(() => {
     const out = new Map<string, string>()
+    const fotoVon = (id: string | undefined) => (id ? fotos?.find((f) => f.id === id)?.dataUri : undefined)
     for (const b of matrix.blocks) {
-      if (b.kind === 'input' || b.kind === 'bars' || b.tap === 'keyMask' || b.tap === 'dskMask') {
+      const amEingang = b.kind === 'input' ? fotoVon(inputSourceRef(sim.switching, b.id)?.fotoId) : undefined
+      if (amEingang) out.set(b.id, amEingang)
+      else if (b.kind === 'input' || b.kind === 'bars' || b.tap === 'keyMask' || b.tap === 'dskMask') {
         out.set(b.id, testPatternDataUri({ name: blockLabel(b, t), zeile2: b.sourceId !== undefined ? `#${b.sourceId}` : undefined, breite: 640 }))
       } else if (b.kind === 'mediaPlayer') {
         const slot = stillSlotNumber(sim.switching.routes?.[`mp:${b.index}/still`])
@@ -91,7 +96,7 @@ export const Ergebnisbild = ({
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d')
     if (!ctx) return
-    zeichne(ctx, bild.ops, look)
+    zeichne(ctx, bild.ops, look, keyCache.current)
     if (bild.windows.length) zeichneFenster(ctx, bild.windows, fensterName, tally)
   })
 

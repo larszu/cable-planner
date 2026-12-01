@@ -1,13 +1,83 @@
 // #1240 Stufe 3 — Zeichenschritte (`compose.ts`) auf ein Canvas2D bringen.
 //
-// Bildqualitaet ist nicht das Ziel, nur die richtige Anordnung: jede Quelle
-// ist ihr Pruefbild mit Namen (`testPattern.ts`) oder ihr geladenes PNG.
-import type { Clip, DrawOp, MvWindow, Rect, WipePattern } from '../../../lib/switching'
+// Jede Quelle ist ihr Pruefbild mit Namen (`testPattern.ts`) oder das Bild,
+// das am Eingang bzw. im Media-Pool liegt. Liegt eine Quelle als Fill in
+// einem Keyer, wird sie ueber ihre Pixel gestanzt (#1376, `keying.ts`).
+import { applyKey, type Clip, type DrawOp, type KeySpec, type MvWindow, type Rect, type WipePattern } from '../../../lib/switching'
 
 /** Was fuer eine Quelle gezeichnet wird: ein Bild oder eine Flaeche. */
 export interface LeafLook {
   img?: CanvasImageSource
   fill?: string
+}
+
+/** Gestanzte Fills je Quelle, Regler und Groesse — Rechnen kostet, Zeichnen nicht. */
+export type KeyCache = Map<string, HTMLCanvasElement | null>
+
+const lookId = (l: LeafLook): string | undefined =>
+  l.img ? (l.img as HTMLImageElement).src || undefined : l.fill
+
+const flaeche = (w: number, h: number) => {
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  return c
+}
+
+const malen = (ctx: CanvasRenderingContext2D, l: LeafLook, w: number, h: number) => {
+  if (l.img) ctx.drawImage(l.img, 0, 0, w, h)
+  else {
+    ctx.fillStyle = l.fill ?? '#000'
+    ctx.fillRect(0, 0, w, h)
+  }
+}
+
+/**
+ * Den Fill gestanzt als eigene Flaeche. `null`, solange ein Bild noch laedt
+ * oder der Browser die Pixel nicht herausgibt — dann zeichnet `zeichne`
+ * ungestanzt, wie vor #1376.
+ */
+function gestanzt(
+  leaf: string,
+  key: KeySpec,
+  look: (leaf: string) => LeafLook,
+  w: number,
+  h: number,
+  cache: KeyCache,
+): HTMLCanvasElement | null {
+  const fill = look(leaf)
+  const matteLeaf = key.type === 'chroma' ? undefined : key.matte
+  const matte = matteLeaf ? look(matteLeaf) : undefined
+  const fillId = lookId(fill)
+  const matteId = matte ? lookId(matte) : ''
+  if (!fillId || matteId === undefined) return null
+  const id = `${fillId}|${matteId}|${JSON.stringify(key)}|${w}x${h}`
+  if (cache.has(id)) return cache.get(id) ?? null
+  let out: HTMLCanvasElement | null = null
+  try {
+    const c = flaeche(w, h)
+    const ctx = c.getContext('2d', { willReadFrequently: true })
+    if (ctx) {
+      malen(ctx, fill, w, h)
+      const fd = ctx.getImageData(0, 0, w, h)
+      let md: Uint8ClampedArray | null = null
+      if (matte) {
+        const m = flaeche(w, h).getContext('2d', { willReadFrequently: true })
+        if (m) {
+          malen(m, matte, w, h)
+          md = m.getImageData(0, 0, w, h).data
+        }
+      }
+      applyKey(fd.data, md, key)
+      ctx.putImageData(fd, 0, 0)
+      out = c
+    }
+  } catch {
+    out = null
+  }
+  if (cache.size > 64) cache.clear()
+  cache.set(id, out)
+  return out
 }
 
 const px = (r: Rect, w: number, h: number) => ({ x: r.x * w, y: r.y * h, w: r.w * w, h: r.h * h })
@@ -64,6 +134,7 @@ export function zeichne(
   ctx: CanvasRenderingContext2D,
   ops: readonly DrawOp[],
   look: (leaf: string) => LeafLook,
+  keyCache?: KeyCache,
 ): void {
   const W = ctx.canvas.width
   const H = ctx.canvas.height
@@ -77,7 +148,12 @@ export function zeichne(
     for (const c of op.clips) applyClip(ctx, c, W, H)
     ctx.globalAlpha = op.alpha
     const r = px(op.rect, W, H)
-    if (l.img) ctx.drawImage(l.img, r.x, r.y, r.w, r.h)
+    const k =
+      op.key && keyCache
+        ? gestanzt(op.leaf, op.key, look, Math.max(1, Math.round(r.w)), Math.max(1, Math.round(r.h)), keyCache)
+        : null
+    if (k) ctx.drawImage(k, r.x, r.y, r.w, r.h)
+    else if (l.img) ctx.drawImage(l.img, r.x, r.y, r.w, r.h)
     else {
       ctx.fillStyle = l.fill ?? '#3a3a3a'
       ctx.fillRect(r.x, r.y, r.w, r.h)
