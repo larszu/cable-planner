@@ -25,7 +25,7 @@ import type {
   RackPlacementDraft,
 } from './rackBuilderTypes'
 import { presetFromDraft } from '../../lib/rackPreset'
-import { rackCaseType } from '../../lib/rackCaseTypes'
+import { caseCount, rackCaseType } from '../../lib/rackCaseTypes'
 import { RackCaseSection } from './RackCaseSection'
 import { addBay, applyCaseType, isRackSet, rackSetWidthMm, moveToBay, placementBay, rackBays, removeBay, updateBay, withBay } from '../../lib/rackSet'
 import { RackBayStrip } from './RackBayStrip'
@@ -745,7 +745,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
               totalUnits={draft.totalUnits}
               depthMm={draft.depthMm}
               rackWidthMm={rackCaseType(draft.enclosure)
-                ? rackCaseType(draft.enclosure)!.outer.widthMm * bays.length
+                ? rackCaseType(draft.enclosure)!.outer.widthMm * caseCount(rackCaseType(draft.enclosure)!, bays.length)
                 : rackSetWidthMm(bays.length)}
               buildPreset={() => presetFromDraft(draft, editingId)}
               rackCanvasRef={rackCanvasRef}
@@ -1138,7 +1138,8 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                   const c = rackCaseType(draft.enclosure)
                   return c
                     ? {
-                        outerWidthMm: c.outer.widthMm,
+                        // one shell per rack bay: a case with several bays is drawn in equal parts
+                        outerWidthMm: c.outer.widthMm / (c.baysPerCase ?? 1),
                         outerDepthMm: c.outer.depthMm,
                         outerHeightMm: c.outer.heightMm,
                         casterMm: c.casterMm,

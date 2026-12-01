@@ -38,8 +38,18 @@ describe('Case-Typen: Katalog', () => {
     expect(shock.outer.heightMm).toBeCloseTo(860.4, 1)
   })
 
-  it('ohne veroeffentlichte Schienentiefe bleibt sie leer', () => {
-    expect(rackCaseType('compactWorkstation')!.railDepthMm).toBeUndefined()
+  it('Compact-Station: Schienentiefe 17.25″; Flypack ohne Deckelmasse bleibt leer', () => {
+    expect(rackCaseType('compactWorkstation')!.railDepthMm).toBeCloseTo(438.15, 2)
+    expect(rackCaseType('flypackWorkstation')!.monitorLid).toBeUndefined()
+  })
+
+  it('Armor WS-FP2-S: zwei Schaechte mit 10 HE in einem Case', () => {
+    const a = rackCaseType('armorWorkstation')!
+    expect([a.rackUnits, a.baysPerCase, a.railDepthMm]).toEqual([10, 2, 619.6])
+    expect(a.outer).toEqual({ widthMm: 1200, depthMm: 800, heightMm: 1060.2 })
+    const d = applyCaseType(draft(), 'armorWorkstation')
+    expect(rackBays(d).map((b) => [b.totalUnits, b.depthMm])).toEqual([[10, 620], [10, 620]])
+    expect(rackBays(applyCaseType(addBay(addBay(draft())), 'armorWorkstation'))).toHaveLength(4)
   })
 
   it('Monitordeckel: groesstes 16:9-Panel aus der nutzbaren Flaeche', () => {
@@ -58,10 +68,10 @@ describe('Case-Typen: am Rack-Set', () => {
     ])
   })
 
-  it('unbekannte Schienentiefe laesst die eigene Tiefe stehen', () => {
+  it('Compact-Station: Hoehe und Schienentiefe folgen dem Typ', () => {
     const d = applyCaseType(draft(), 'compactWorkstation')
     expect(d.totalUnits).toBe(9)
-    expect(d.depthMm).toBe(800)
+    expect(d.depthMm).toBe(438)
   })
 
   it('zurueck auf offenes Rack nimmt nur das Gehaeuse weg', () => {

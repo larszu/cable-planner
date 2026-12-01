@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react'
 import { format, useTranslation } from '../../lib/i18n'
-import { RACK_CASE_TYPES, maxDiagonal169Inch, rackCaseType, type RackCaseTypeId } from '../../lib/rackCaseTypes'
+import { RACK_CASE_TYPES, caseCount, maxDiagonal169Inch, rackCaseType, type RackCaseTypeId } from '../../lib/rackCaseTypes'
 import { Icon } from '../shared/Icon'
 
 /**
@@ -22,6 +22,7 @@ export const RackCaseSection = ({ enclosure, bayCount, onChange }: RackCaseSecti
     shockRack: t('rack.case.shockRack', 'Shock rack with front and rear lids'),
     flypackWorkstation: t('rack.case.flypackWorkstation', 'Flypack workstation with monitor lid and work surface'),
     compactWorkstation: t('rack.case.compactWorkstation', 'Compact production workstation with monitor lid'),
+    armorWorkstation: t('rack.case.armorWorkstation', 'Workstation with two rack bays and dual monitor lid'),
   }
   const extras: Record<RackCaseTypeId, string[]> = {
     shockRack: [],
@@ -29,6 +30,11 @@ export const RackCaseSection = ({ enclosure, bayCount, onChange }: RackCaseSecti
       t('rack.case.extra.patchInWorkSurface', '2 RU patch section in the work surface'),
       t('rack.case.extra.keyboardDrawer', 'slide-out keyboard drawer'),
       t('rack.case.extra.threeDrawers', '3 drawers'),
+    ],
+    armorWorkstation: [
+      t('rack.case.extra.twoBays', 'two rack bays in one case'),
+      t('rack.case.extra.dualVesa', 'VESA mounts for two 24″ monitors in the lid'),
+      t('rack.case.extra.keyboardTray', 'slide-out keyboard tray'),
     ],
     compactWorkstation: [
       t('rack.case.extra.rackDrawer', '3 RU locking rack drawer, 15″ deep'),
@@ -62,7 +68,7 @@ export const RackCaseSection = ({ enclosure, bayCount, onChange }: RackCaseSecti
                 w: mm(c.outer.widthMm),
                 d: mm(c.outer.depthMm),
                 h: c.outer.heightMm ? ` × ${mm(c.outer.heightMm)}` : '',
-                count: bayCount,
+                count: caseCount(c, bayCount),
               },
             )}
             {c.railDepthMm
