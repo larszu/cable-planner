@@ -161,7 +161,6 @@ describe('#1052 — eigenes Geraet', () => {
     expect(namen('in')).toEqual([
       ...Array.from({ length: 20 }, (_, i) => `SDI In ${i + 1}`),
       'Ref In 1',
-      'Ethernet 1',
       'Audio In 1',
       'Audio In 2',
     ])
@@ -170,6 +169,8 @@ describe('#1052 — eigenes Geraet', () => {
       'Multiview Out 1',
       'Multiview Out 2',
     ])
+    // Netzwerk-Ports tragen keine Richtung (#1433).
+    expect(namen('bidirectional')).toEqual(['Ethernet 1'])
     expect(ports.find((p) => p.name === 'Audio In 1')?.connectorType).toBe('Jack 6.35 mm TRS')
     const geraet = useProjectStore.getState().project.equipment.find((e) => e.name === MISCHER)
     expect(geraet?.isRackDevice).toBe(true)
