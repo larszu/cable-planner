@@ -227,7 +227,8 @@
   follower per link, switches without a PTP role, devices on another domain
   than their clock). Flows are counted per device against an optional limit
   (channels or licence), so a gateway that is asked for more than it carries
-  shows up.
+  shows up. *File → New from template → IP control room (ST 2110)* opens a
+  worked example with both networks, clock, gateways and three breakouts.
 - **Scopes at the device.** Waveform, vectorscope, parade and histogram
   ([LZ Scopes](https://github.com/larszu/lz-scopes)) live from a device's
   RTSP, RTMP, SRT, HLS or MJPEG stream: *Scopes* next to the stream in the
