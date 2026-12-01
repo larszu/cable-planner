@@ -947,6 +947,15 @@ export interface ProjectState {
     werkzeug: string,
     args: Record<string, unknown>,
   ) => { ok: boolean; text: string; daten: Record<string, unknown> }
+  /**
+   * #1384 — einen bestaetigten KI-Vorschlag anwenden (neu gerechnet gegen den
+   * Plan von jetzt). Den Undo-Schritt klammert der Aufrufer.
+   */
+  kiBearbeitungAnwenden: (
+    bearbeitungen: readonly unknown[],
+    raster: import('../lib/raster').Raster,
+    auswahl: import('../lib/planBearbeitung').Auswahl,
+  ) => import('../lib/planBearbeitung').Vorschlag | null
   setPolaritaetsnormId: (id: string | undefined) => void
   /** B-45 — die Anschluss des Projekts ersetzen. */
   setAnschluss: (anschlussListe: import('../types/conductor').Anschluss[]) => void

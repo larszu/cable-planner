@@ -291,6 +291,15 @@
   and goes in as one undo step; each new device and cable names the document
   it came from. Without documents the dialog builds a new system from a
   plain-language description.
+- **Edit the open plan by instruction.** With devices in the plan, the same
+  dialog takes an instruction instead — e.g. *"Lay all cables from Camera 1
+  to the switcher along the selected cable, slightly apart"*. The canvas
+  selection is part of the request ("this cable"). Possible edits: lay
+  cables in parallel along a lead cable, reconnect a cable end, move or
+  rename a device, remove a cable, add a cable between existing devices.
+  The changes are listed under *Proposed changes*; nothing is written
+  before *Apply*, and *Apply* is one undo step. If the instruction needs
+  new devices, the dialog builds them as before.
 - **AI without the cloud.** Settings → AI → *Local (Ollama)* sends every AI
   request to an [Ollama](https://ollama.com) server on your machine or in
   your network (port 11434) instead of Gemini, Claude or OpenAI: no key, no
@@ -312,7 +321,11 @@
   `create_floor`, `set_floor`; room number and address included; an ambiguous room name is
   refused), and a
   check against a cable list (`verify_cabling`). Each write call is one undo
-  step.
+  step. `get_selection` tells Claude what is selected on the canvas;
+  `edit_plan` proposes edits to the existing plan (lay cables along a lead
+  cable, reconnect, move, rename, remove, add — "selected" means the canvas
+  selection). These show in the planner as *Proposed changes* and only apply
+  when you confirm.
 - **Connecting Claude.** *Settings → MCP* starts the server on
   `http://127.0.0.1:4187/mcp` (port changeable there; if it is busy, a random
   one is used and the tab says so). The on/off and write switches are

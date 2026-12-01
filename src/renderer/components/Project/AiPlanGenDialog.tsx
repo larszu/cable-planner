@@ -5,6 +5,11 @@
 //
 // NICHTS wird ohne Bestätigung geschrieben: erst Vorschau (Räume, Geräte,
 // Kabel, Ergänzungen, Warnungen), dann „Einfügen".
+//
+// #1384 — Steht schon etwas im Plan, ist der Text eine Anweisung an DIESEN
+// Plan („lege die Kabel entlang des markierten"). Die Änderungen erscheinen
+// im KiVorschlagDialog zur Bestätigung; nur wenn das Modell sagt, dass neue
+// Geräte gebraucht werden, geht es den bisherigen Weg.
 
 import { useRef, useState } from 'react'
 import { Sparkles, AlertTriangle, FileUp, X } from 'lucide-react'
@@ -17,6 +22,8 @@ import { useTranslation, format } from '../../lib/i18n'
 import { hasAnyAiKey } from '../../lib/aiSuggestions'
 import { generatePlanFromPrompt, type GeneratedPlan } from '../../lib/planGeneration'
 import { vervollstaendigePlan, type PlanErgaenzung } from '../../lib/planVervollstaendigung'
+import { frageBearbeitung } from '../../lib/kiBearbeitungFrage'
+import { aktuelleAuswahl, schlageVor } from '../../lib/kiVorschlag'
 import {
   leseDokument,
   PLAN_DOKUMENT_ACCEPT,
@@ -40,6 +47,7 @@ export const AiPlanGenDialog = () => {
   const [ergaenzung, setErgaenzung] = useState<PlanErgaenzung | null>(null)
   const [dokumente, setDokumente] = useState<PlanDokument[]>([])
   const [ziehen, setZiehen] = useState(false)
+  const hatGeraete = useProjectStore((s) => s.project.equipment.length > 0)
   const dateiFeld = useRef<HTMLInputElement>(null)
 
   if (!open) return null
@@ -71,8 +79,22 @@ export const AiPlanGenDialog = () => {
     setPlan(null)
     setErgaenzung(null)
     try {
+      const offen = useProjectStore.getState().project
       if (dokumente.length > 0) {
-        setErgaenzung(await vervollstaendigePlan(useProjectStore.getState().project, dokumente, prompt))
+        setErgaenzung(await vervollstaendigePlan(offen, dokumente, prompt))
+      } else if (offen.equipment.length > 0) {
+        const antwort = await frageBearbeitung(offen, aktuelleAuswahl(), prompt)
+        if (antwort.newDevices && antwort.edits.length === 0) {
+          setPlan(await generatePlanFromPrompt(prompt))
+        } else {
+          const v = schlageVor(antwort.edits)
+          if (v.aenderungen.length > 0) {
+            reset()
+            close()
+          } else {
+            setError([t('aiPlan.noEdit', 'The AI found nothing to change.'), ...v.abgelehnt].join(' · '))
+          }
+        }
       } else {
         setPlan(await generatePlanFromPrompt(prompt))
       }
@@ -192,7 +214,9 @@ export const AiPlanGenDialog = () => {
           <span className="mb-1 block text-cp-xs text-cp-text-muted">
             {dokumente.length > 0
               ? t('aiPlan.notesLabel', 'Note for the AI (optional)')
-              : t('aiPlan.promptLabel', 'Describe the system in plain language')}
+              : hatGeraete
+                ? t('aiPlan.editLabel', 'Describe what to change or add')
+                : t('aiPlan.promptLabel', 'Describe the system in plain language')}
           </span>
           <textarea
             value={prompt}
@@ -201,10 +225,12 @@ export const AiPlanGenDialog = () => {
             placeholder={
               dokumente.length > 0
                 ? t('aiPlan.notesPlaceholder', 'e.g. "Only seminar rooms 1–5; the IP list is authoritative"')
-                : t(
-                    'aiPlan.promptPlaceholder',
-                    'e.g. "2 cameras over SDI into a switcher, PGM out to a recorder and a multiviewer monitor"',
-                  )
+                : hatGeraete
+                  ? t('aiPlan.editPlaceholder', 'e.g. "Lay all cables from Camera 1 to the switcher along the selected cable, slightly apart"')
+                  : t(
+                      'aiPlan.promptPlaceholder',
+                      'e.g. "2 cameras over SDI into a switcher, PGM out to a recorder and a multiviewer monitor"',
+                    )
             }
             className="w-full rounded-cp-control border border-cp-border bg-cp-surface-3 p-2 text-cp-xs"
           />

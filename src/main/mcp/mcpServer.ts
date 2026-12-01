@@ -284,7 +284,45 @@ const baueServer = (): McpServer => {
     async (args) => werkzeugAntwort('list_floors', args as Record<string, unknown>),
   )
 
+  // #1384 — „dieses markierte Kabel": was der Mensch gerade ausgewaehlt hat.
+  mcp.registerTool(
+    'get_selection',
+    {
+      title: 'Current selection',
+      description:
+        'What the user has selected on the canvas: one device and/or cables (the first cable is the lead cable). In edit_plan, "selected" refers to exactly this.',
+      annotations: { readOnlyHint: true },
+      inputSchema: {},
+    },
+    async (args) => werkzeugAntwort('get_selection', args as Record<string, unknown>),
+  )
+
   if (state.schreibenErlaubt) {
+    // #1384 — einen bestehenden Plan bearbeiten. Schreibt NICHT selbst: der
+    // Vorschlag erscheint im Planer, der Mensch uebernimmt oder verwirft ihn.
+    mcp.registerTool(
+      'edit_plan',
+      {
+        title: 'Propose edits to the plan',
+        description:
+          'Propose edits to the open plan. Nothing changes until the user confirms in the planner; applied edits are one undo step. Devices and cables by id, exact name or cable number; "selected" means the canvas selection (see get_selection). Ops: route_along {leadCable, cables?, from?, to?, offset?} lays cables parallel along the path of the lead cable (without cables: every cable running between the devices named in from and to, default the two devices of the lead cable; offset in px, default 8 = slightly apart); reconnect {cable, end: "from"|"to", device, port}; move_device {device, x?, y? | dx?, dy?}; rename_device {device, name}; delete_cable {cable}; add_cable {from, fromPort, to, toPort, type?, length?} between existing devices. Example: "lay all cables from X to Y along the selected cable" = [{op:"route_along", leadCable:"selected", from:"X", to:"Y"}].',
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+        inputSchema: {
+          edits: z
+            .array(
+              z
+                .object({
+                  op: z.enum(['route_along', 'reconnect', 'move_device', 'rename_device', 'delete_cable', 'add_cable']),
+                })
+                .passthrough(),
+            )
+            .min(1)
+            .max(200),
+        },
+      },
+      async (args) => werkzeugAntwort('edit_plan', args as Record<string, unknown>),
+    )
+
     // #1183 — Bedienung fuer Stream Deck/Companion: dieselben Befehle wie die
     // Tastenkuerzel. `status` liefert die Rueckmeldung fuer die Tasten.
     mcp.registerTool(

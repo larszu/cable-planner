@@ -2,7 +2,8 @@ import { v4 as uuidv4 } from 'uuid'
 import type { StateCreator } from 'zustand'
 import { scheduleProjectAutosave } from '../projectAutosave'
 import { isProjectLocked } from '../projectStoreHelpers'
-import { fuehreSchreibwerkzeugAus, type Aktionen } from '../../lib/mcpSchreiben'
+import { fuehreSchreibwerkzeugAus } from '../../lib/mcpSchreiben'
+import { wendeBearbeitungAn, type BearbeitungsAktionen } from '../../lib/planBearbeitung'
 import { nextPlacementPosition } from '../../lib/library'
 import { useUiStore } from '../uiStore'
 import { mitEintrag } from '../../types/mcpLog'
@@ -34,7 +35,34 @@ import { ohneRateGuard } from '../projectRateGuard'
  * wenn dazwischen etwas schiefgeht — und ein Nachweis mit Luecken ist
  * schlimmer als keiner, weil man ihm glaubt.
  */
-export type McpSlice = Pick<ProjectState, 'mcpSchreiben'>
+export type McpSlice = Pick<ProjectState, 'mcpSchreiben' | 'kiBearbeitungAnwenden'>
+
+/** Die Store-Aktionen, die MCP und KI-Vorschlag benutzen duerfen. */
+const storeAktionen = (get: () => ProjectState): BearbeitungsAktionen => {
+  const zustand = get()
+  return {
+    addCablesBulk: zustand.addCablesBulk,
+    deleteCable: zustand.deleteCable,
+    updateCable: zustand.updateCable,
+    updateEquipment: zustand.updateEquipment,
+    addEquipment: zustand.addEquipment,
+    addCustomTemplate: zustand.addCustomTemplate,
+    addKnownCategories: zustand.addKnownCategories,
+    addGroupPreset: zustand.addGroupPreset,
+    addLocation: zustand.addLocation,
+    updateLocation: zustand.updateLocation,
+    deleteLocation: zustand.deleteLocation,
+    moveLocationWithContents: zustand.moveLocationWithContents,
+    setFloors: zustand.setFloors,
+    renameFloor: zustand.renameFloor,
+    aktuell: () => get().project,
+    bibliothek: () => get().customLibrary,
+    letzteKabelwahl: () => useUiStore.getState().lastCableByConnector,
+    naechsterPlatz: () => nextPlacementPosition(get().project.equipment.length, get().project.equipment),
+    buendleKabel: zustand.buendleKabel,
+    reconnectCable: zustand.reconnectCable,
+  }
+}
 
 export const createMcpSlice: StateCreator<ProjectState, [], [], McpSlice> = (set, get) => ({
   mcpSchreiben: (werkzeug, args) => ohneRateGuard(() => {
@@ -50,26 +78,7 @@ export const createMcpSlice: StateCreator<ProjectState, [], [], McpSlice> = (set
     }
 
     {
-      const aktionen: Aktionen = {
-        addCablesBulk: zustand.addCablesBulk,
-        deleteCable: zustand.deleteCable,
-        updateCable: zustand.updateCable,
-        updateEquipment: zustand.updateEquipment,
-        addEquipment: zustand.addEquipment,
-        addCustomTemplate: zustand.addCustomTemplate,
-        addKnownCategories: zustand.addKnownCategories,
-        addGroupPreset: zustand.addGroupPreset,
-        addLocation: zustand.addLocation,
-        updateLocation: zustand.updateLocation,
-        deleteLocation: zustand.deleteLocation,
-        moveLocationWithContents: zustand.moveLocationWithContents,
-        setFloors: zustand.setFloors,
-        renameFloor: zustand.renameFloor,
-        aktuell: () => get().project,
-        bibliothek: () => get().customLibrary,
-        letzteKabelwahl: () => useUiStore.getState().lastCableByConnector,
-        naechsterPlatz: () => nextPlacementPosition(get().project.equipment.length, get().project.equipment),
-      }
+      const aktionen = storeAktionen(get)
       const antwort = fuehreSchreibwerkzeugAus(zustand.project, aktionen, werkzeug, args)
       if (!antwort.ok) return antwort
 
@@ -89,4 +98,7 @@ export const createMcpSlice: StateCreator<ProjectState, [], [], McpSlice> = (set
       return antwort
     }
   }),
+  // #1384 — erst nach Zustimmung des Menschen. Gesperrter Plan: nichts.
+  kiBearbeitungAnwenden: (bearbeitungen, raster, auswahl) =>
+    ohneRateGuard(() => (isProjectLocked(get()) ? null : wendeBearbeitungAn(bearbeitungen, raster, auswahl, storeAktionen(get)))),
 })
