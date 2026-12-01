@@ -103,6 +103,7 @@ const buildRackInternalSnapshot = (preset: import('../../types/equipment').Group
       color: c.color,
     })),
     totalUnits,
+    ...(preset.rack?.enclosure ? { enclosure: preset.rack.enclosure } : {}),
     ...(preset.rack?.bays && preset.rack.bays.length >= 2
       ? { bays: preset.rack.bays.map((b) => ({ ...b })) }
       : {}),

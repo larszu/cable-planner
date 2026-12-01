@@ -1,7 +1,7 @@
 import type * as THREE from 'three'
 import type { EquipmentTemplate } from '../../types/equipment'
 import { useTranslation } from '../../lib/i18n'
-import { Rack3DView } from './Rack3DView'
+import { Rack3DView, type Rack3DCaseShell } from './Rack3DView'
 import type { InternalCableDraft, RackBayDraft, RackPlacementDraft } from './rackBuilderTypes'
 
 /** v7.9.73 / #170 — 3D-Tab: nur lesende Orbit-Ansicht.
@@ -20,6 +20,7 @@ export interface RackBuilder3DTabProps {
   rackDepthMm?: number
   /** #1351 — racks of a rack set; missing for a single rack. */
   bays?: RackBayDraft[]
+  caseShell?: Rack3DCaseShell
   placements: RackPlacementDraft[]
   internalCables: InternalCableDraft[]
   templates: EquipmentTemplate[]
@@ -48,6 +49,7 @@ export const RackBuilder3DTab = ({
   totalUnits,
   rackDepthMm,
   bays,
+  caseShell,
   placements,
   internalCables,
   templates,
@@ -138,6 +140,7 @@ export const RackBuilder3DTab = ({
             totalUnits={totalUnits}
             rackDepthMm={rackDepthMm}
             bays={bays}
+            caseShell={caseShell}
             showSymbols={showSymbols}
             placements={(() => {
               // Berechne pro Placement wie viele Ports schon intern verkabelt

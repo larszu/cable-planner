@@ -88,6 +88,14 @@
   (double-click renames), the 3D view shows the whole set, and the set is
   saved, placed and exported as one unit — on the canvas each rack becomes
   its own rack instance named *set · rack*.
+- **Flypacks and workstation cases.** *Housing* puts every rack of the set
+  into a case: shock rack with front and rear lids, flypack workstation with
+  monitor lid and work surface, compact production workstation. Height and
+  rail-to-rail depth follow the case, the facts line shows outer size, lids,
+  usable monitor space and drawers, the 3D view draws the case around each
+  rack, and the conflict list flags devices deeper than the rails and racks
+  taller than the case. Dimensions are the ones published for one real
+  product per form, linked as the source.
 - **Every list for the build day.** Pull list, patch list, termination list,
   BOM, patch sheets, faceplates, acceptance record, QR labels — one report
   editor, preview equals export. The installation handover hands every

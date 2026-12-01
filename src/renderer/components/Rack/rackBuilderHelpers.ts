@@ -200,6 +200,7 @@ export const draftFromPreset = (preset: GroupPreset): RackDraft => {
     depthMm: preset.rack?.depthMm,
     // #335 — Kombi-ID des Racks über Reload erhalten.
     rentmanId: preset.rack?.rentmanId,
+    ...(preset.rack?.enclosure ? { enclosure: preset.rack.enclosure } : {}),
     ...(preset.rack?.bays && preset.rack.bays.length >= 2
       ? { bays: preset.rack.bays.map((b) => ({ ...b })) }
       : {}),

@@ -48,6 +48,8 @@ export interface RackPresetDraft {
   rentmanId?: string
   /** #1351 — racks of a set (two or more), see lib/rackSet.ts. */
   bays?: RackBayDraft[]
+  /** #1351 — case type id, see lib/rackCaseTypes.ts. */
+  enclosure?: string
   placements: RackPlacementDraft[]
   internalCables: InternalCableDraft[]
 }
@@ -163,6 +165,7 @@ export const presetFromDraft = (
       ...(draft.rentmanId ? { rentmanId: draft.rentmanId } : {}),
       // v7.9.73 / #170 — Rack-Tiefe nur persistieren wenn vom User gesetzt.
       ...(draft.depthMm ? { depthMm: draft.depthMm } : {}),
+      ...(draft.enclosure ? { enclosure: draft.enclosure } : {}),
       ...(set ? { bays: draft.bays!.map((b) => ({ name: b.name, totalUnits: b.totalUnits, ...(b.depthMm ? { depthMm: b.depthMm } : {}) })) } : {}),
       placements,
       ...(hasPositions ? { internalCanvasPositions } : {}),
@@ -413,6 +416,7 @@ export const presetFromBlackBoxRack = (
       // insertBlackBoxRack), der Rueckbau liess sie bisher liegen.
       ...(eq.rentmanId ? { rentmanId: eq.rentmanId } : {}),
       ...(snap.bays && snap.bays.length >= 2 ? { bays: snap.bays.map((b) => ({ ...b })) } : {}),
+      ...(snap.enclosure ? { enclosure: snap.enclosure } : {}),
       placements: snap.items.map((it, idx) => ({
         itemIndex: idx,
         startUnit: it.startUnit,

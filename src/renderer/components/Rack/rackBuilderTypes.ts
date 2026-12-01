@@ -90,6 +90,9 @@ export interface RackDraft {
    *  carries its own height and depth; `totalUnits`/`depthMm` above hold the
    *  largest values so older readers still see a rack that fits everything. */
   bays?: RackBayDraft[]
+  /** #1351 — case type (lib/rackCaseTypes.ts): every rack of the set is one
+   *  case of this type. Missing = open rack / cabinet. */
+  enclosure?: string
   placements: RackPlacementDraft[]
   /** v7.8.5 — internal wiring between rack devices. Authored in the
    *  RackInternalWireDialog and persisted into the GroupPreset on save.
