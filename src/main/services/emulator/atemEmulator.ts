@@ -11,6 +11,16 @@
 // Paketnummer; Begruessung mit neuer Sitzungsnummer) folgt der Struktur von
 // pyAtemSim und Swift-Atem.
 //
+// UEBERGANG (#1348). Auto und T-Bar laufen ueber die Zeit: je Frame des
+// Videomodus ein `TrPs` mit Hebelstellung 0…10000 und verbleibenden Frames,
+// wie ein echter Mischer ihn meldet. Waehrend des Uebergangs liegt auch die
+// Vorschau auf Sendung (Tally). Am Ende tauschen Programm und Vorschau.
+//
+// BEFEHLSLAENGEN. Protokoll 2.32 (`ProtocolVersion.V9_6`); jede Zustands-
+// meldung hat die Laenge, die ein echter Constellation 2 M/E HD mit
+// Software 9.6.2 schickt (Mitschnitt in den Tests von atem-connection,
+// `src/__tests__/connection/constellation-2me-hd-v9.6.2.data`, MIT).
+//
 // Was er NICHT ist: ein Mischer. Hinter keinem Bus liegt ein Bild. Der
 // Produktname beginnt deshalb immer mit „Emulator“, und ohne ausdrueckliche
 // Freigabe lauscht er nur auf 127.0.0.1.
@@ -18,8 +28,23 @@
 import dgram from 'node:dgram'
 import type { AtemEmuTopology, EmuValues } from './emulatorTypes.js'
 
-/** atem-connection `ProtocolVersion.V8_1_1`. */
-export const EMU_PROTOCOL_VERSION = 0x0002001e
+/** atem-connection `ProtocolVersion.V9_6` (2.32). */
+export const EMU_PROTOCOL_VERSION = 0x00020020
+
+/** Frames je Sekunde nach atem-connection `VideoMode` (Name des Werts: Zeilen, Abtastung, Rate). */
+const FPS: Record<number, number> = {
+  0: 30000 / 1001, 1: 25, 2: 30000 / 1001, 3: 25, 4: 50, 5: 60000 / 1001, 6: 25, 7: 30000 / 1001,
+  8: 24000 / 1001, 9: 24, 10: 25, 11: 30000 / 1001, 12: 50, 13: 60000 / 1001, 14: 24000 / 1001, 15: 24,
+  16: 25, 17: 30000 / 1001, 18: 50, 19: 60000 / 1001, 20: 24000 / 1001, 21: 24, 22: 25, 23: 30000 / 1001,
+  24: 50, 25: 60000 / 1001, 26: 30, 27: 60,
+}
+/** 1080i50, wenn die Topologie keinen Modus nennt. */
+export const EMU_DEFAULT_VIDEO_MODE = 6
+export const framesPerSecond = (mode: number | undefined): number => FPS[mode ?? EMU_DEFAULT_VIDEO_MODE] ?? 25
+/** Mix-Dauer, wenn der Plan keine nennt: 1 s. */
+const DEFAULT_RATE_S = 1
+/** Volle Hebelstellung im Protokoll. */
+export const HANDLE_MAX = 10000
 
 const FLAG_ACK_REQUEST = 0x01
 const FLAG_NEW_SESSION = 0x02
@@ -31,6 +56,26 @@ const RESEND_MS = 500
 const KEEPALIVE_MS = 500
 const DROP_MS = 5000
 
+// GRENZEN (#1348). ATEM Software Control 10.2 hing am alten Emulator in einer
+// Schleife und belegte dabei rund 85 GB Speicher: es lehnte den Zustand ab,
+// schickte ein Begruessungspaket mit anderem Inhalt als „verbinden“, und
+// der Emulator antwortete darauf jedes Mal mit einer neuen Sitzung und dem
+// ganzen Zustand. Deshalb:
+//  - Nur eine Begruessung mit Inhalt 0x01 eroeffnet eine Sitzung. So beginnen
+//    atem-connection (`COMMAND_CONNECT_HELLO`), Swift-Atem
+//    (`controllerConnectMessageBytes`) und ATEM Software Control (mitgeschnitten).
+//    Jede andere Begruessung beendet die Sitzung dieses Absenders, ohne Antwort.
+//  - Hoechstens MAX_CLIENTS Pulte gleichzeitig, hoechstens MAX_HELLOS neue
+//    Sitzungen je Adresse in HELLO_WINDOW_MS.
+//  - Ein Pult, das ein Paket DROP_MS lang nicht quittiert, fliegt raus, auch
+//    wenn es weiter sendet; nie mehr als MAX_IN_FLIGHT offene Pakete.
+// Die Zahlen sind eigene Grenzen des Emulators, keine Werte eines echten Geraets.
+export const MAX_CLIENTS = 8
+export const MAX_HELLOS = 5
+export const HELLO_WINDOW_MS = 10_000
+export const MAX_IN_FLIGHT = 256
+const HELLO_CONNECT = 0x01
+
 interface Client {
   key: string
   address: string
@@ -40,7 +85,7 @@ interface Client {
   established: boolean
   nextPacketId: number
   lastSeen: number
-  inFlight: { id: number; buf: Buffer; sentAt: number }[]
+  inFlight: { id: number; buf: Buffer; sentAt: number; firstSentAt: number }[]
 }
 
 // ─── Befehle bauen ─────────────────────────────────────────────────────
@@ -61,8 +106,19 @@ const strBuf = (s: string, len: number) => {
 const num = (v: EmuValues, k: string, d = 0) => (typeof v[k] === 'number' ? (v[k] as number) : d)
 const flag = (v: EmuValues, k: string) => v[k] === true
 
-/** Quellen, die auf PGM bzw. PVW liegen, durch SuperSource und M/E hindurch. */
-export const tallyOf = (topo: AtemEmuTopology, v: EmuValues): Map<number, number> => {
+/** Laufender Uebergang einer M/E (nur im Emulator, nicht im Plan). */
+export interface EmuRun {
+  /** Hebelstellung 0…HANDLE_MAX. */
+  pos: number
+  /** Laeuft „Auto“ (sonst haelt der T-Bar die Stellung). */
+  auto: boolean
+}
+
+/**
+ * Quellen, die auf PGM bzw. PVW liegen, durch SuperSource und M/E hindurch.
+ * Waehrend eines Uebergangs auf M/E 1 ist auch die Vorschau auf Sendung.
+ */
+export const tallyOf = (topo: AtemEmuTopology, v: EmuValues, runs: ReadonlyMap<number, EmuRun> = new Map()): Map<number, number> => {
   const out = new Map<number, number>()
   const mark = (id: number, bit: number, seen: Set<number>) => {
     if (seen.has(id)) return
@@ -81,6 +137,7 @@ export const tallyOf = (topo: AtemEmuTopology, v: EmuValues): Map<number, number
   }
   const onAirOf = (m: number, bit: number, seen: Set<number>) => {
     mark(num(v, `me.${m}.pgm`), bit, seen)
+    if (bit === 1 && runs.has(m)) mark(num(v, `me.${m}.pvw`), bit, seen)
     for (let k = 0; k < topo.keyersPerMe; k++) {
       if (flag(v, `me.${m}.key.${k}.on`)) {
         mark(num(v, `me.${m}.key.${k}.fill`), bit, seen)
@@ -101,8 +158,8 @@ export const tallyOf = (topo: AtemEmuTopology, v: EmuValues): Map<number, number
   return out
 }
 
-const tallyCmd = (topo: AtemEmuTopology, v: EmuValues): Buffer => {
-  const t = tallyOf(topo, v)
+const tallyCmd = (topo: AtemEmuTopology, v: EmuValues, runs?: ReadonlyMap<number, EmuRun>): Buffer => {
+  const t = tallyOf(topo, v, runs)
   const ids = topo.sources.map((s) => s.id)
   const b = Buffer.alloc(2 + ids.length * 3)
   b.writeUInt16BE(ids.length, 0)
@@ -131,14 +188,36 @@ const inPr = (topo: AtemEmuTopology, v: EmuValues, id: number): Buffer | null =>
   return cmd('InPr', b)
 }
 
+/** Mix-Dauer einer M/E in Frames. */
+export const rateFrames = (topo: AtemEmuTopology, v: EmuValues, m: number): number =>
+  Math.max(1, Math.min(250, num(v, `me.${m}.rate`, Math.round(framesPerSecond(topo.videoMode) * DEFAULT_RATE_S))))
+
+/** `TrPs`: im Uebergang, verbleibende Frames, Hebelstellung. */
+export const transitionPositionCmd = (topo: AtemEmuTopology, v: EmuValues, m: number, run: EmuRun | undefined): Buffer => {
+  const b = Buffer.alloc(8)
+  b.writeUInt8(m, 0)
+  const pos = run?.pos ?? 0
+  b.writeUInt8(run ? 1 : 0, 1)
+  b.writeUInt8(run ? Math.ceil((rateFrames(topo, v, m) * (HANDLE_MAX - pos)) / HANDLE_MAX) : 0, 2)
+  b.writeUInt16BE(pos, 4)
+  return cmd('TrPs', b)
+}
+
 /** Die Befehle, die einen Schluessel abbilden (fuer Rundmeldungen). */
 const commandsFor = (topo: AtemEmuTopology, v: EmuValues, key: string): Buffer[] => {
   const p = key.split('.')
   if (p[0] === 'me' && (p[2] === 'pgm' || p[2] === 'pvw')) {
-    const b = Buffer.alloc(4)
+    // PrvI ist im Mitschnitt 8 Bytes lang; die hinteren vier tragen nichts, was atem-connection liest.
+    const b = Buffer.alloc(p[2] === 'pgm' ? 4 : 8)
     b.writeUInt8(Number(p[1]), 0)
     b.writeUInt16BE(num(v, key), 2)
     return [cmd(p[2] === 'pgm' ? 'PrgI' : 'PrvI', b)]
+  }
+  if (p[0] === 'me' && p[2] === 'rate') return [cmd('TMxP', u8s(Number(p[1]), rateFrames(topo, v, Number(p[1])), 0, 0))]
+  if (p[0] === 'me' && p[2] === 'style') {
+    // Art und naechste Art gleich, Auswahl: nur Hintergrund (Bit 0).
+    const st = num(v, key)
+    return [cmd('TrSS', u8s(Number(p[1]), st, 1, st, 1, 0, 0, 0))]
   }
   if (p[0] === 'me' && p[2] === 'key' && p[4] === 'on') {
     return [cmd('KeOn', u8s(Number(p[1]), Number(p[3]), flag(v, key) ? 1 : 0, 0))]
@@ -159,7 +238,7 @@ const commandsFor = (topo: AtemEmuTopology, v: EmuValues, key: string): Buffer[]
   if (p[0] === 'dsk') {
     const d = Number(p[1])
     if (p[2] === 'on') return [cmd('DskS', u8s(d, flag(v, key) ? 1 : 0, 0, 0, flag(v, key) ? 1 : 0, 0, 0, 0))]
-    const b = Buffer.alloc(6)
+    const b = Buffer.alloc(8)
     b.writeUInt8(d, 0)
     b.writeUInt16BE(num(v, `dsk.${d}.fill`), 2)
     b.writeUInt16BE(num(v, `dsk.${d}.key`), 4)
@@ -174,7 +253,7 @@ const commandsFor = (topo: AtemEmuTopology, v: EmuValues, key: string): Buffer[]
   if (p[0] === 'ss' && p[2] === 'box') {
     const s = Number(p[1])
     const bx = Number(p[3])
-    const b = Buffer.alloc(22)
+    const b = Buffer.alloc(24)
     b.writeUInt8(s, 0)
     b.writeUInt8(bx, 1)
     b.writeUInt8(flag(v, `ss.${s}.box.${bx}.on`) ? 1 : 0, 2)
@@ -198,7 +277,7 @@ const initialCommands = (topo: AtemEmuTopology, v: EmuValues): Buffer[] => {
   const pin = Buffer.alloc(44)
   strBuf(topo.productName, 41).copy(pin, 0, 0, 40)
   out.push(cmd('_pin', pin))
-  const top = Buffer.alloc(24)
+  const top = Buffer.alloc(28)
   ;[topo.mixEffects, topo.sources.length, topo.downstreamKeyers, topo.aux, 0, topo.mediaPlayers, 0, 0, 0, 1, 0, topo.superSources].forEach(
     (n, i) => top.writeUInt8(Math.min(255, n), i),
   )
@@ -207,12 +286,15 @@ const initialCommands = (topo: AtemEmuTopology, v: EmuValues): Buffer[] => {
   out.push(cmd('_mpl', u8s(topo.stills, 0, 0, 0)))
   out.push(cmd('_MAC', u8s(topo.macros, 0, 0, 0)))
   for (let s = 0; s < topo.superSources; s++) out.push(cmd('_SSC', u8s(s, 0, topo.superSourceBoxes, 0)))
+  out.push(cmd('VidM', u8s(topo.videoMode ?? EMU_DEFAULT_VIDEO_MODE, 0, 0, 0)))
   for (const s of topo.sources) {
     const c = inPr(topo, v, s.id)
     if (c) out.push(c)
   }
   for (let m = 0; m < topo.mixEffects; m++) {
     out.push(...commandsFor(topo, v, `me.${m}.pgm`), ...commandsFor(topo, v, `me.${m}.pvw`))
+    out.push(...commandsFor(topo, v, `me.${m}.style`), cmd('TrPr', u8s(m, 0, 0, 0)), transitionPositionCmd(topo, v, m, undefined))
+    out.push(...commandsFor(topo, v, `me.${m}.rate`))
     for (let k = 0; k < topo.keyersPerMe; k++) {
       out.push(...commandsFor(topo, v, `me.${m}.key.${k}.fill`), ...commandsFor(topo, v, `me.${m}.key.${k}.on`))
     }
@@ -251,11 +333,17 @@ export const applyClientCommand = (topo: AtemEmuTopology, v: EmuValues, name: st
       if (meOk) set(`me.${me}.pvw`, d.readUInt16BE(2))
       break
     case 'DCut':
-    case 'DAut':
       if (meOk) {
         set(`me.${me}.pgm`, num(v, `me.${me}.pvw`))
         set(`me.${me}.pvw`, num(v, `me.${me}.pgm`))
       }
+      break
+    case 'CTMx':
+      if (meOk) set(`me.${me}.rate`, Math.max(1, Math.min(250, d.readUInt8(1))))
+      break
+    case 'CTTp':
+      // Maske, M/E, naechste Art; die Auswahl (Hintergrund/Keyer) fuehrt das Modell nicht.
+      if (d.readUInt8(1) < topo.mixEffects && d.readUInt8(0) & 1 && d.readUInt8(2) <= 4) set(`me.${d.readUInt8(1)}.style`, d.readUInt8(2))
       break
     case 'CAuS':
       if (d.readUInt8(1) < topo.aux) set(`aux.${d.readUInt8(1)}`, d.readUInt16BE(2))
@@ -320,6 +408,11 @@ export interface AtemEmulatorOptions {
   values: EmuValues
   /** Ein Pult hat geschaltet: die geaenderten Schluessel. */
   onChange?: (changed: EmuValues) => void
+  /** Jeder Befehl eines Pults, auch unbekannte (Pruefstand, `scripts/switching/atem-emulator.mjs`). */
+  onCommand?: (name: string, length: number) => void
+  /** Nur fuer Tests: Frist bis zum Rauswurf (Vorgabe DROP_MS) und Fenster fuer Begruessungen. */
+  dropMs?: number
+  helloWindowMs?: number
 }
 
 export class AtemEmulator {
@@ -329,6 +422,9 @@ export class AtemEmulator {
   private nextClientId = 1
   private values: EmuValues
   private topo: AtemEmuTopology
+  private runs = new Map<number, EmuRun>()
+  private hellos = new Map<string, number[]>()
+  private frameTimer: NodeJS.Timeout | null = null
 
   constructor(private readonly opts: AtemEmulatorOptions) {
     this.values = { ...opts.values }
@@ -361,7 +457,10 @@ export class AtemEmulator {
 
   stop(): void {
     if (this.timer) clearInterval(this.timer)
+    if (this.frameTimer) clearInterval(this.frameTimer)
     this.timer = null
+    this.frameTimer = null
+    this.runs.clear()
     this.clients.clear()
     try {
       this.sock?.close()
@@ -394,8 +493,92 @@ export class AtemEmulator {
       seen.add(norm)
       cmds.push(...commandsFor(this.topo, this.values, norm))
     }
-    cmds.push(tallyCmd(this.topo, this.values))
+    cmds.push(tallyCmd(this.topo, this.values, this.runs))
+    this.sendAll(cmds)
+  }
+
+  private sendAll(cmds: Buffer[]): void {
     for (const c of this.clients.values()) if (c.established) this.sendCommands(c, cmds)
+  }
+
+  /** Laufende Uebergaenge (fuer Tests und Anzeige). */
+  runOf(me: number): EmuRun | undefined {
+    const r = this.runs.get(me)
+    return r ? { ...r } : undefined
+  }
+
+  /**
+   * Den Hebel einer M/E stellen. Erreicht er das Ende, ist der Uebergang
+   * fertig: Programm und Vorschau tauschen, Stellung zurueck auf 0.
+   * Liefert die geaenderten Schluessel (nur beim Abschluss).
+   */
+  private moveHandle(me: number, pos: number, auto: boolean): EmuValues {
+    const changed: EmuValues = {}
+    if (pos >= HANDLE_MAX) {
+      this.runs.delete(me)
+      const pgm = this.values[`me.${me}.pgm`]
+      const pvw = this.values[`me.${me}.pvw`]
+      if (pvw !== undefined) changed[`me.${me}.pgm`] = pvw
+      if (pgm !== undefined) changed[`me.${me}.pvw`] = pgm
+      Object.assign(this.values, changed)
+      this.sendAll([
+        ...commandsFor(this.topo, this.values, `me.${me}.pgm`),
+        ...commandsFor(this.topo, this.values, `me.${me}.pvw`),
+        transitionPositionCmd(this.topo, this.values, me, undefined),
+        tallyCmd(this.topo, this.values, this.runs),
+      ])
+    } else if (pos <= 0 && !auto) {
+      this.runs.delete(me)
+      this.sendAll([transitionPositionCmd(this.topo, this.values, me, undefined), tallyCmd(this.topo, this.values, this.runs)])
+    } else {
+      const was = this.runs.has(me)
+      const run = { pos: Math.max(0, Math.round(pos)), auto }
+      this.runs.set(me, run)
+      this.sendAll([
+        transitionPositionCmd(this.topo, this.values, me, run),
+        ...(was ? [] : [tallyCmd(this.topo, this.values, this.runs)]),
+      ])
+    }
+    if (auto || this.runs.size) this.ensureFrameTimer()
+    return changed
+  }
+
+  private ensureFrameTimer(): void {
+    if (this.frameTimer || ![...this.runs.values()].some((r) => r.auto)) return
+    this.frameTimer = setInterval(() => this.frame(), 1000 / framesPerSecond(this.topo.videoMode))
+  }
+
+  /** Ein Frame: jede laufende Auto-Blende ruckt um einen Frame weiter. */
+  private frame(): void {
+    const changed: EmuValues = {}
+    for (const [me, run] of [...this.runs]) {
+      if (!run.auto) continue
+      Object.assign(changed, this.moveHandle(me, run.pos + HANDLE_MAX / rateFrames(this.topo, this.values, me), true))
+    }
+    if (![...this.runs.values()].some((r) => r.auto) && this.frameTimer) {
+      clearInterval(this.frameTimer)
+      this.frameTimer = null
+    }
+    if (Object.keys(changed).length) this.opts.onChange?.(changed)
+  }
+
+  /** Befehle, die Zeit brauchen: Auto und T-Bar. Liefert geaenderte Schluessel. */
+  private transitionCommand(name: string, d: Buffer): EmuValues | null {
+    const me = d.length > 0 ? d.readUInt8(0) : 0
+    if (me >= this.topo.mixEffects) return name === 'DAut' || name === 'CTPs' ? {} : null
+    if (name === 'DAut') {
+      const run = this.runs.get(me)
+      return this.moveHandle(me, Math.max(run?.pos ?? 0, 1), true)
+    }
+    if (name === 'CTPs') {
+      if (this.runs.get(me)?.auto) return {}
+      return this.moveHandle(me, d.readUInt16BE(2), false)
+    }
+    if (name === 'DCut' && this.runs.has(me)) {
+      // Ein Cut mitten im Uebergang beendet ihn sofort.
+      return this.moveHandle(me, HANDLE_MAX, false)
+    }
+    return null
   }
 
   private header(flags: number, len: number, session: number, ack: number, id: number): Buffer {
@@ -420,8 +603,9 @@ export class AtemEmulator {
       const id = c.nextPacketId
       c.nextPacketId = (c.nextPacketId + 1) & 0x7fff
       const buf = Buffer.concat([this.header(FLAG_ACK_REQUEST, HEADER + body.length, c.session, 0, id), body])
-      c.inFlight.push({ id, buf, sentAt: Date.now() })
+      c.inFlight.push({ id, buf, sentAt: Date.now(), firstSentAt: Date.now() })
       this.send(c, buf)
+      if (c.inFlight.length > MAX_IN_FLIGHT) this.clients.delete(c.key)
       batch = []
       size = HEADER
     }
@@ -445,6 +629,19 @@ export class AtemEmulator {
     let c = this.clients.get(key)
 
     if (flags & FLAG_NEW_SESSION) {
+      if (msg.length < HEADER + 1 || msg.readUInt8(HEADER) !== HELLO_CONNECT) {
+        this.clients.delete(key)
+        return
+      }
+      const now = Date.now()
+      const win = this.opts.helloWindowMs ?? HELLO_WINDOW_MS
+      const recent = (this.hellos.get(address) ?? []).filter((t) => now - t < win)
+      if (recent.length >= MAX_HELLOS) {
+        this.hellos.set(address, recent)
+        return
+      }
+      this.hellos.set(address, [...recent, now])
+      if (!this.clients.has(key) && this.clients.size >= MAX_CLIENTS) return
       const clientId = this.nextClientId++ & 0x7fff
       c = {
         key,
@@ -484,7 +681,11 @@ export class AtemEmulator {
         const clen = msg.readUInt16BE(off)
         if (clen < 8 || off + clen > msg.length) break
         const name = msg.toString('ascii', off + 4, off + 8)
-        Object.assign(changed, applyClientCommand(this.topo, { ...this.values, ...changed }, name, msg.subarray(off + 8, off + clen)))
+        this.opts.onCommand?.(name, clen - 8)
+        const data = msg.subarray(off + 8, off + clen)
+        const timed = this.transitionCommand(name, data)
+        if (timed) this.opts.onChange?.(timed)
+        else Object.assign(changed, applyClientCommand(this.topo, { ...this.values, ...changed }, name, data))
         off += clen
       }
       const keys = Object.keys(changed)
@@ -498,8 +699,12 @@ export class AtemEmulator {
 
   private tick(): void {
     const now = Date.now()
+    for (const [addr, times] of this.hellos) if (times.every((t) => now - t >= HELLO_WINDOW_MS)) this.hellos.delete(addr)
     for (const c of [...this.clients.values()]) {
-      if (now - c.lastSeen > DROP_MS) {
+      // Wer nicht quittiert, fliegt raus, auch wenn er weiter sendet.
+      const oldest = c.inFlight[0]
+      const drop = this.opts.dropMs ?? DROP_MS
+      if (now - c.lastSeen > drop || (oldest && now - oldest.firstSentAt > drop)) {
         this.clients.delete(c.key)
         continue
       }
@@ -515,7 +720,7 @@ export class AtemEmulator {
         const id = c.nextPacketId
         c.nextPacketId = (c.nextPacketId + 1) & 0x7fff
         const buf = this.header(FLAG_ACK_REQUEST, HEADER, c.session, 0, id)
-        c.inFlight.push({ id, buf, sentAt: now })
+        c.inFlight.push({ id, buf, sentAt: now, firstSentAt: now })
         this.send(c, buf)
       }
     }

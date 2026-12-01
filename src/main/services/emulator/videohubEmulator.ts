@@ -19,7 +19,10 @@
 // Sperren: „L“ = von jemand anderem gesperrt, „O“ = von mir, „U“ = frei;
 // ein Pult schickt O (sperren), U (freigeben) oder F (Freigabe erzwingen).
 // Was der Plan sperrt, ist fuer jedes Pult „L“ und laesst sich nicht
-// freigeben — der Plan ist hier der Besitzer.
+// freigeben — der Plan ist hier der Besitzer. Ein „L“ VOM Pult nennt die
+// Doku (Videohub Ethernet Protocol 2.3, Stand 12/2023) nicht; wie ein echtes
+// Geraet darauf antwortet, ist ungeprueft (#1348). Der Emulator nimmt es wie
+// „O“. Den Besitz bindet die Doku an die IP-Adresse des Pults.
 // ───────────────────────────────────────────────────────────────────────────
 import net from 'node:net'
 import type { EmuValues, VideohubEmuTopology } from './emulatorTypes.js'
@@ -37,17 +40,26 @@ export interface VideohubEmulatorOptions {
 interface Conn {
   sock: net.Socket
   buf: string
-  id: number
+  /**
+   * Besitzer seiner Sperren. Die Blackmagic-Doku (Videohub Ethernet Protocol
+   * 2.3, „O“ = „owned by the current client (i.e., locked from the same IP
+   * address)“) bindet den Besitz an die Adresse, nicht an die Verbindung.
+   */
+  owner: string
 }
+
+/** Eigene Grenzen des Emulators (#1348), keine Werte eines echten Geraets. */
+export const VIDEOHUB_MAX_CLIENTS = 16
+/** Ein Block, der laenger ist, kommt von keinem Pult: Verbindung zu. */
+export const VIDEOHUB_MAX_BUFFER = 64 * 1024
 
 export class VideohubEmulator {
   private server: net.Server | null = null
   private conns = new Set<Conn>()
   private values: EmuValues
   /** Ausgang -> Pult, das ihn gesperrt hat (Haupt- und Monitor-Ausgaenge getrennt). */
-  private clientLocks = new Map<number, number>()
-  private monitorLocks = new Map<number, number>()
-  private nextId = 1
+  private clientLocks = new Map<number, string>()
+  private monitorLocks = new Map<number, string>()
 
   constructor(private readonly opts: VideohubEmulatorOptions) {
     this.values = { ...opts.values }
@@ -116,7 +128,7 @@ export class VideohubEmulator {
     if (this.values[`${monitor ? 'monlock' : 'lock'}.${o}`] === true) return 'L'
     const owner = (monitor ? this.monitorLocks : this.clientLocks).get(o)
     if (owner === undefined) return 'U'
-    return owner === conn.id ? 'O' : 'L'
+    return owner === conn.owner ? 'O' : 'L'
   }
 
   private locks(conn: Conn, idx?: number[], monitor = false): string[] {
@@ -162,11 +174,19 @@ export class VideohubEmulator {
   }
 
   private accept(sock: net.Socket): void {
-    const conn: Conn = { sock, buf: '', id: this.nextId++ }
+    if (this.conns.size >= VIDEOHUB_MAX_CLIENTS) {
+      sock.destroy()
+      return
+    }
+    const conn: Conn = { sock, buf: '', owner: sock.remoteAddress ?? '' }
     this.conns.add(conn)
     sock.setEncoding('utf8')
     sock.on('data', (d: string) => {
       conn.buf += d.replace(/\r\n/g, '\n')
+      if (conn.buf.length > VIDEOHUB_MAX_BUFFER) {
+        sock.destroy()
+        return
+      }
       let i: number
       while ((i = conn.buf.indexOf('\n\n')) !== -1) {
         const raw = conn.buf.slice(0, i)
@@ -176,7 +196,9 @@ export class VideohubEmulator {
     })
     const drop = () => {
       this.conns.delete(conn)
-      for (const map of [this.clientLocks, this.monitorLocks]) for (const [o, owner] of [...map]) if (owner === conn.id) map.delete(o)
+      // Die Sperren gehoeren der Adresse: frei erst, wenn von ihr keine Verbindung mehr steht.
+      if ([...this.conns].some((c) => c.owner === conn.owner)) return
+      for (const map of [this.clientLocks, this.monitorLocks]) for (const [o, owner] of [...map]) if (owner === conn.owner) map.delete(o)
     }
     sock.on('close', drop)
     sock.on('error', drop)
@@ -225,8 +247,8 @@ export class VideohubEmulator {
       for (const x of items) {
         if (this.values[`${mon ? 'monlock' : 'lock'}.${x.i}`] === true) return nak()
         const owner = map.get(x.i)
-        if ((x.rest === 'O' || x.rest === 'L') && (owner === undefined || owner === conn.id)) map.set(x.i, conn.id)
-        else if (x.rest === 'U' && owner === conn.id) map.delete(x.i)
+        if ((x.rest === 'O' || x.rest === 'L') && (owner === undefined || owner === conn.owner)) map.set(x.i, conn.owner)
+        else if (x.rest === 'U' && owner === conn.owner) map.delete(x.i)
         else if (x.rest === 'F') map.delete(x.i)
         else return nak()
       }

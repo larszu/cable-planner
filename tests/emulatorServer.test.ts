@@ -147,6 +147,62 @@ describe('ATEM-Emulator gegen atem-connection', () => {
     expect(changes.length).toBe(before)
   })
 
+  it('meldet Videomodus, Uebergangsart, Mix-Dauer und Hebelstellung (#1348)', () => {
+    const s = atem.state!
+    expect(s.settings.videoMode).toBe(6)
+    expect(s.video.mixEffects[0]?.transitionPosition).toMatchObject({ inTransition: false, handlePosition: 0 })
+    expect(s.video.mixEffects[0]?.transitionSettings.mix?.rate).toBe(25)
+    expect(s.video.mixEffects[0]?.transitionProperties.style).toBe(0)
+  })
+
+  it('Auto laeuft ueber die Zeit: Hebelstellung steigt, Vorschau ist auf Sendung, am Ende tauschen die Busse (#1348)', async () => {
+    await atem.setMixTransitionSettings({ rate: 10 }, 0)
+    expect(await until(() => atem.state?.video.mixEffects[0]?.transitionSettings.mix?.rate === 10)).toBe(true)
+    const pgm = atem.state!.video.mixEffects[0]!.programInput
+    const pvw = atem.state!.video.mixEffects[0]!.previewInput
+    const seen: number[] = []
+    const onState = () => {
+      const tp = atem.state?.video.mixEffects[0]?.transitionPosition
+      if (tp?.inTransition) seen.push(tp.handlePosition)
+    }
+    atem.on('stateChanged', onState)
+    const t0 = Date.now()
+    await atem.autoTransition(0)
+    expect(await until(() => emu.runOf(0) !== undefined, 1000)).toBe(true)
+    expect(tallyOf(TOPO, emu.snapshot(), new Map([[0, { pos: 5000, auto: true }]])).get(pvw)! & 1).toBe(1)
+    expect(await until(() => atem.state?.video.mixEffects[0]?.programInput === pvw, 3000)).toBe(true)
+    atem.off('stateChanged', onState)
+    // 10 Frames bei 25 fps: rund 400 ms, nicht sofort.
+    expect(Date.now() - t0).toBeGreaterThan(250)
+    expect(seen.length).toBeGreaterThanOrEqual(5)
+    expect([...seen].sort((a, b) => a - b)).toEqual(seen)
+    expect(atem.state?.video.mixEffects[0]?.previewInput).toBe(pgm)
+    expect(await until(() => atem.state?.video.mixEffects[0]?.transitionPosition.inTransition === false)).toBe(true)
+    expect(Object.assign({}, ...changes)).toMatchObject({ 'me.0.rate': 10, 'me.0.pgm': pvw, 'me.0.pvw': pgm })
+  })
+
+  it('der T-Bar haelt die Stellung; am Ende ist der Uebergang fertig (#1348)', async () => {
+    const pgm = atem.state!.video.mixEffects[0]!.programInput
+    const pvw = atem.state!.video.mixEffects[0]!.previewInput
+    await atem.setTransitionPosition(4000, 0)
+    expect(
+      await until(() => {
+        const tp = atem.state?.video.mixEffects[0]?.transitionPosition
+        return tp?.inTransition === true && tp.handlePosition === 4000 && tp.remainingFrames === 6
+      }),
+    ).toBe(true)
+    expect(atem.state?.video.mixEffects[0]?.programInput).toBe(pgm)
+    await atem.setTransitionPosition(10000, 0)
+    expect(await until(() => atem.state?.video.mixEffects[0]?.programInput === pvw)).toBe(true)
+    expect(atem.state?.video.mixEffects[0]?.transitionPosition).toMatchObject({ inTransition: false, handlePosition: 0 })
+  })
+
+  it('die Uebergangsart kommt an und wird gemeldet (#1348)', async () => {
+    await atem.setTransitionStyle({ nextStyle: 2 }, 0)
+    expect(await until(() => atem.state?.video.mixEffects[0]?.transitionProperties.nextStyle === 2)).toBe(true)
+    expect(Object.assign({}, ...changes)).toMatchObject({ 'me.0.style': 2 })
+  })
+
   it('der Treiber des Planners schaltet mit ControlTarget = simulator', async () => {
     const r = await atemDriver.send({
       protocol: 'atem',

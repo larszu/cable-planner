@@ -61,6 +61,7 @@ const cleanAtem = (t: AtemEmuTopology): AtemEmuTopology => ({
   superSourceBoxes: n(t.superSourceBoxes, 16),
   stills: n(t.stills, 255),
   macros: n(t.macros, 255),
+  ...(typeof t.videoMode === 'number' ? { videoMode: n(t.videoMode, 27) } : {}),
   sources: (Array.isArray(t.sources) ? t.sources : []).slice(0, 255).map((s) => ({
     id: n(s?.id, 0xffff),
     longName: str(s?.longName, ''),
@@ -72,6 +73,8 @@ const cleanVideohub = (t: VideohubEmuTopology): VideohubEmuTopology => ({
   friendlyName: str(t.friendlyName, 'Videohub'),
   inputs: n(t.inputs, 288),
   outputs: n(t.outputs, 288),
+  // Fehlte bis #1348: die Monitor-Ausgaenge kamen nie beim Emulator an.
+  ...(t.monitorOutputs ? { monitorOutputs: n(t.monitorOutputs, 288) } : {}),
 })
 
 /** Name immer mit „Emulator“ vorn, damit niemand ihn fuer das Geraet haelt. */

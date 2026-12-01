@@ -48,6 +48,23 @@ describe('ATEM', () => {
     expect(v['ss.0.box.1.on']).toBe(false)
   })
 
+  it('Videomodus, Mix-Dauer und Uebergangsart aus dem Plan und zurueck (#1348)', () => {
+    expect(atemEmuTopology(d, '1080i50').videoMode).toBe(6)
+    expect(atemEmuTopology(d, '2160p60').videoMode).toBe(19)
+    const e: EquipmentItem = { ...d, switching: { ...d.switching, transitions: { 'me:1': { rateMs: 2000, style: 'dip' } } } }
+    const v = atemEmuValues(e, '1080i50')
+    expect(v['me.0.rate']).toBe(50)
+    expect(v['me.0.style']).toBe(1)
+    // Ohne Eintrag gilt die Vorgabe der Simulation: 1 s Mix.
+    expect(atemEmuValues(d, '1080p50')['me.1.rate']).toBe(50)
+    expect(atemEmuValues(d, '1080p50')['me.1.style']).toBe(0)
+    const back = { ...e, ...atemPatchFromEmu(e, { 'me.0.rate': 10, 'me.1.style': 2 }, '1080i50') }
+    expect(back.switching?.transitions?.['me:1']).toMatchObject({ rateMs: 400, style: 'dip' })
+    expect(back.switching?.transitions?.['me:2']).toMatchObject({ style: 'wipe' })
+    // DVE (3) fuehrt das Modell nicht.
+    expect(atemPatchFromEmu(e, { 'me.0.style': 3 })).toEqual({})
+  })
+
   it('Pultaenderungen werden zum Patch; Aux auf einen Eingang landet am Geraet', () => {
     const p = atemPatchFromEmu(d, { 'me.0.pgm': 3, 'me.0.key.0.on': true, 'dsk.1.on': true, 'aux.0': 4, 'me.1.pvw': 7001 })
     const e = { ...d, ...p }
