@@ -8,15 +8,21 @@
 // XVS-Reihe gilt der Katalog 2022.2; der Katalog 2019.11 nennt andere Werte
 // (z. B. DME HD 8 statt 4) und ist ueberholt.
 //
-// Bewusst LEER, weil die Kataloge es nicht nennen: Downstream-Keyer, Aux,
-// Farbgeneratoren, Makros und Snapshots (alle Modelle; sie stuenden in den
-// User's Guides, die nur im Browser abrufbar sind), Clip-Plaetze, beim
-// MCX-500 ausserdem Standbilder und DME, bei den MVS Frame-Memory.
+// XVS-G1: Aux, Farbgeneratoren und Makros aus dem User's Guide (sony.com,
+// gelesen am 01.12.2026, Seitenzahlen am Profil).
+//
+// Bewusst LEER, weil die Quellen es nicht nennen: Downstream-Keyer (Sony
+// keyt auf der P/P-Bank, ein eigener DSK-Block fehlt), bei XVS-9000/7000/6000
+// und MVS ausserdem Aux, Farbgeneratoren und Makros (deren User's Guides
+// sind noch nicht gelesen), Clip-Plaetze, beim MCX-500 ausserdem Standbilder
+// und DME, bei den MVS Frame-Memory.
 // Die Split-Betriebsart der XVS (bis 10 M/E in HD) fehlt: sie halbiert die
 // Keyer je M/E und ist kein eigenes Format.
 // ───────────────────────────────────────────────────────────────────────────
 import type { SwitchingProfile } from './types'
 
+const XVS_G1_UG =
+  'https://www.sony.com/electronics/support/res/manuals/5031/a79518bcdf2341427a14fd3b8ab29faa/50310861M.pdf'
 const X22 = 'https://www.sony.jp/products/catalog/PRODUCTION_SWITCHER_SYSTEM_2202.pdf'
 const P19 =
   'https://www.sony.jp/professional/support/catalog_pdf/c_c-video_production/ProductionSwitcherSystem_1911.pdf'
@@ -40,10 +46,14 @@ export const PROFILE_SONY_MCX500: SwitchingProfile = {
 export const PROFILE_SONY_XVS_G1: SwitchingProfile = {
   role: 'mixer',
   manufacturerUrl: 'https://www.sony.jp/products/catalog/XVS-G1_2503.pdf',
-  blocks: { inputs: 44, mixEffects: 4, upstreamKeyers: 16, mediaPlayers: 16, dves: 4, multiviewers: 2 },
+  // User's Guide: S. 241 „Aux1/2 to Aux47/48“ (48 Aux-Busse), S. 245 Color
+  // Background 1+2 in HD, nur 1 in 2160P, S. 305 „250 macro registers on
+  // each control panel“.
+  sources: { aux: XVS_G1_UG, colorGenerators: XVS_G1_UG, macros: XVS_G1_UG },
+  blocks: { inputs: 44, mixEffects: 4, upstreamKeyers: 16, mediaPlayers: 16, dves: 4, multiviewers: 2, aux: 48, colorGenerators: 2, macros: 250 },
   modes: [
-    { id: 'hd', label: 'HD', limits: { inputs: 44, mixEffects: 4, upstreamKeyers: 16, mediaPlayers: 16, dves: 4, multiviewers: 2 } },
-    { id: '4k', label: '4K', limits: { inputs: 24, mixEffects: 2, upstreamKeyers: 4, mediaPlayers: 6, dves: 2, multiviewers: 1 } },
+    { id: 'hd', label: 'HD', limits: { inputs: 44, mixEffects: 4, upstreamKeyers: 16, mediaPlayers: 16, dves: 4, multiviewers: 2, colorGenerators: 2 } },
+    { id: '4k', label: '4K', limits: { inputs: 24, mixEffects: 2, upstreamKeyers: 4, mediaPlayers: 6, dves: 2, multiviewers: 1, colorGenerators: 1 } },
   ],
 }
 

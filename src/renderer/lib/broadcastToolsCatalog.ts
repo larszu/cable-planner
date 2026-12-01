@@ -229,6 +229,27 @@ export const BROADCAST_TOOLS_CATALOG: BroadcastToolsEntry[] = [
       width: 260, height: 348,
     },
   },
+
+  // Evertz EQT-3232-3G — 32x32 SD/HD/3G-Router 2 HE, BNC; RS-232/422 (D9) und Q-Link ohne passenden Steckertyp nicht gefuehrt
+  // Quelle: https://evertz.com/products/catalogue/EQT-3232.pdf
+  {
+    match: ['evertz', 'eqt-3232'],
+    deviceTypeId: '80adcf66-1eb6-4fb8-b1a6-bf569c930103',
+    template: {
+      manufacturerUrl: 'https://evertz.com/products/catalogue/EQT-3232.pdf',
+      name: 'Evertz EQT-3232-3G',
+      category: 'Video Router',
+      inputs: [
+        ...num('SDI In', 32, 'BNC'),
+        { id: '', name: 'Ref In', type: 'BNC', connectorType: 'BNC' },
+        { id: '', name: 'LAN', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+      ],
+      outputs: [
+        ...num('SDI Out', 32, 'BNC'),
+      ],
+      width: 260, height: 604,
+    },
+  },
 ]
 
 /** Flat list of all built-in templates (seeded into the library). */
