@@ -94,6 +94,7 @@ const NICHT_IN_DER_LEISTE: Record<string, string> = {
   switching: 'Innenansicht / Mischerpult',
   kann: 'Katalog-Faehigkeiten, abgeleitet',
   karte: 'Vorlagen-Eigenschaft; gesteckt wird im Kartenrahmen des Traegers',
+  groupInstance: 'Geraetegruppen (Bibliothek › Gruppen, Werkzeugleiste): Herkunft der Kopie',
 }
 
 const abschnittsFelder = new Set(Object.values(ABSCHNITTE).flatMap((r) => r.felder as string[]))

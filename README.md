@@ -52,7 +52,9 @@
   lighting, switching for devices with inputs and outputs, house connection
   once a building file is loaded. Empty sections collapse to one line
   ("Power consumption · not set +") below the filled ones; a section that
-  already holds a value always stays visible.
+  already holds a value always stays visible. The sections sit in three fixed
+  groups (device · technical · location & stock); replace, save to library,
+  print and the device tools live in the ⋯ menu next to the device name.
   A new cable starts with the type and length of the last cable drawn
   between the same connectors; its name stays empty and the label shows the
   type. A cable runs from an output to an input, whichever end you start at;

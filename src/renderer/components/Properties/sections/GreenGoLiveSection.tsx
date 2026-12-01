@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react'
 import { Headphones } from 'lucide-react'
 import { Icon } from '../../shared/Icon'
 import { PanelHint } from '../../shared/PanelHint'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { useTranslation, format } from '../../../lib/i18n'
 import { detectDeviceKind } from '../../../lib/deviceKind'
 import { GREENGO_CHANNELS } from '../../../lib/greengoLive'
@@ -57,7 +57,7 @@ export const GreenGoLiveSection = ({ equipment }: { equipment: EquipmentItem }) 
       : t('props.greengoLive.summaryOff', 'not connected')
 
   return (
-    <SortableSection id="greengo-live" title={t('props.greengoLive.title', 'Green-GO live')} subtitle={summary}>
+    <PropertySection id="greengo-live" title={t('props.greengoLive.title', 'Green-GO live')} subtitle={summary}>
       <div className="flex flex-col gap-2 text-cp-xs">
         <div className="flex flex-wrap items-end gap-2">
           <span className="text-cp-text-muted">
@@ -136,6 +136,6 @@ export const GreenGoLiveSection = ({ equipment }: { equipment: EquipmentItem }) 
           )}
         />
       </div>
-    </SortableSection>
+    </PropertySection>
   )
 }

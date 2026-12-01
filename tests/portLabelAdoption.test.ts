@@ -24,7 +24,7 @@ import type { EquipmentItem, EquipmentTemplate, Port } from '../src/renderer/typ
 // ADR-001s Liste der Umgeher war dabei in zwei von vier Punkten veraltet:
 // cableLabel.ts und exportVideohub.ts benutzen den Resolver inzwischen. Dafuer
 // nennt sie zwei Stellen NICHT, die dieselbe Kette fuehren — die Match-Keys in
-// equipmentSlice und ReplaceDeviceSection. Wieder das bekannte Muster: der
+// equipmentSlice und ReplaceDevicePicker. Wieder das bekannte Muster: der
 // Hinweis sagt zuverlaessig, WO man nachsieht, und unzuverlaessig, WAS dort ist.
 
 describe('resolvePortLabel — die Engstelle mit Provenienz', () => {

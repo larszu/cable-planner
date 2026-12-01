@@ -19,7 +19,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Camera, Radio } from 'lucide-react'
 import { Icon } from '../../shared/Icon'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { PanelHint } from '../../shared/PanelHint'
 import { useTranslation, format } from '../../../lib/i18n'
 import { useProjectStore } from '../../../store/projectStore'
@@ -144,7 +144,7 @@ export const PtzControlSection = ({ equipment }: { equipment: EquipmentItem }) =
       : t('props.cameraControl.summaryNone', 'not on the bridge yet')
 
   return (
-    <SortableSection id="camera-control" title={t('props.cameraControl.title', 'Camera control (bridge)')} subtitle={summary}>
+    <PropertySection id="camera-control" title={t('props.cameraControl.title', 'Camera control (bridge)')} subtitle={summary}>
       <div className="flex flex-col gap-2 text-cp-xs">
         {/* Bruecke des Raums */}
         <div className="flex flex-wrap items-end gap-2">
@@ -437,6 +437,6 @@ export const PtzControlSection = ({ equipment }: { equipment: EquipmentItem }) =
           </>
         )}
       </div>
-    </SortableSection>
+    </PropertySection>
   )
 }

@@ -1,4 +1,4 @@
-import { X, Check} from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useState, useMemo } from 'react'
 import { useCanvasProjectStore as useProjectStore } from '../../../store/projectStoreContext'
 import { useUiStore } from '../../../store/uiStore'
@@ -9,7 +9,6 @@ import {
   categoryDisplay,
 } from '../../../lib/categoryTranslations'
 import { blackmagicTemplates } from '../../../lib/blackmagicCatalog'
-import { SortableSection } from '../SortableSection'
 import type { EquipmentItem, EquipmentTemplate, Port } from '../../../types/equipment'
 import { resolvePortLabel } from '../../../lib/portLabel'
 import { Icon } from '../../shared/Icon'
@@ -68,7 +67,15 @@ const previewMapping = (
   return { mapped, lost: oldPorts.length - mapped }
 }
 
-export const ReplaceDeviceSection = ({ equipment }: { equipment: EquipmentItem }) => {
+/** #1420 — der Inhalt des frueheren Abschnitts „Geraet ersetzen", jetzt im
+ *  Dialog hinter dem ⋯-Menue der Eigenschaften. */
+export const ReplaceDevicePicker = ({
+  equipment,
+  onClose,
+}: {
+  equipment: EquipmentItem
+  onClose: () => void
+}) => {
   const t = useTranslation()
   const customLibrary = useProjectStore((s) => s.customLibrary)
   const cables = useProjectStore((s) => s.project.cables)
@@ -77,7 +84,6 @@ export const ReplaceDeviceSection = ({ equipment }: { equipment: EquipmentItem }
   )
   const categoryTranslations = useProjectStore((s) => s.categoryTranslations)
   const lang = useUiStore((s) => s.language)
-  const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState('')
   const [categoryFilter, setCategoryFilter] = useState<string>('')
 
@@ -180,28 +186,10 @@ export const ReplaceDeviceSection = ({ equipment }: { equipment: EquipmentItem }
     )
     if (!ok) return
     replaceEquipmentWithTemplate(equipment.id, template)
-    setOpen(false)
+    onClose()
   }
 
   return (
-    <SortableSection
-      id="replace-device"
-      title={t('replaceDevice.title', 'Replace device')}
-      subtitle={t('replaceDevice.subtitle', 'Preserve cabling')}
-    >
-      {!open ? (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="w-full bg-cp-accent px-2 py-1 text-cp-xs text-cp-accent-text hover:bg-cp-accent-hover"
-          title={t(
-            'replaceDevice.btnTitle',
-            'Swap the current device for another library template — ports are mapped by connector type + label, cables are preserved where possible.',
-          )}
-        >
-          ↔ {t('replaceDevice.btn', 'Choose another device…')}
-        </button>
-      ) : (
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <input
@@ -211,14 +199,8 @@ export const ReplaceDeviceSection = ({ equipment }: { equipment: EquipmentItem }
               placeholder={t('replaceDevice.searchPlaceholder', 'Search (name, category, manufacturer)…')}
               aria-label={t('replaceDevice.searchPlaceholder', 'Search (name, category, manufacturer)…')}
               className="flex-1 border border-cp-border bg-cp-surface-3 p-1.5 text-cp-xs"
+              autoFocus
             />
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5"
-            >
-              <Icon icon={X} size="xs" />
-            </button>
           </div>
           <select
             value={categoryFilter}
@@ -294,7 +276,5 @@ export const ReplaceDeviceSection = ({ equipment }: { equipment: EquipmentItem }
             )}
           </div>
         </div>
-      )}
-    </SortableSection>
   )
 }

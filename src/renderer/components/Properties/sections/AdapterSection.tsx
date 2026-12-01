@@ -15,7 +15,7 @@ import {
   type AdapterSpec,
   type AdapterSpeisung,
 } from '../../../types/adapter'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { PanelHint } from '../../shared/PanelHint'
 
 /**
@@ -48,7 +48,7 @@ export const AdapterSection = ({ equipment }: { equipment: EquipmentItem }) => {
     : t('adapter.none', 'not an adapter')
 
   return (
-    <SortableSection id="adapter" title={t('adapter.title', 'Adapter')} subtitle={summary}>
+    <PropertySection id="adapter" title={t('adapter.title', 'Adapter')} subtitle={summary}>
       <label className="flex items-center gap-2 text-cp-xs">
         <input
           type="checkbox"
@@ -251,6 +251,6 @@ export const AdapterSection = ({ equipment }: { equipment: EquipmentItem }) => {
           'Empty means "not declared", not "cannot". The plan says exactly that, instead of putting a green tick on a path that stays black.',
         )}
       />
-    </SortableSection>
+    </PropertySection>
   )
 }

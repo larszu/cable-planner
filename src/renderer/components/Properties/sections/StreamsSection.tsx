@@ -9,7 +9,7 @@ import { useScopeStore } from '../../../store/scopeStore'
 import { ScopeMonitorSlot } from '../../Scopes/ScopesLazy'
 import { useStreamPreviewStore } from '../../../store/streamPreviewStore'
 import { Icon } from '../../shared/Icon'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { PanelHint } from '../../shared/PanelHint'
 import {
   protokollAusUrl,
@@ -120,7 +120,7 @@ export const StreamsSection = ({ equipment }: { equipment: EquipmentItem }) => {
   const feld = 'w-full border border-cp-border bg-cp-surface-1 p-1.5'
 
   return (
-    <SortableSection
+    <PropertySection
       id="streams"
       title={t('streams.title', 'Streams')}
       subtitle={t('streams.subtitle', 'RTSP · SRT · NDI · preview')}
@@ -358,6 +358,6 @@ export const StreamsSection = ({ equipment }: { equipment: EquipmentItem }) => {
           ))}
         </ul>
       )}
-    </SortableSection>
+    </PropertySection>
   )
 }

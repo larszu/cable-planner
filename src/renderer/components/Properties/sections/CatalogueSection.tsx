@@ -3,7 +3,7 @@ import { useCanvasProjectStore as useProjectStore } from '../../../store/project
 import { useTranslation, format } from '../../../lib/i18n'
 import { listDeviceTypes, resolveDeviceType } from '../../../lib/deviceTypeRegistry'
 import { katalogTypVorschlaege } from '../../../lib/deviceTypeMatch'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { PanelHint } from '../../shared/PanelHint'
 import type { EquipmentItem } from '../../../types/equipment'
 
@@ -46,7 +46,7 @@ export const CatalogueSection = ({ equipment }: { equipment: EquipmentItem }) =>
   }, [all, filter])
 
   return (
-    <SortableSection
+    <PropertySection
       id="catalogue"
       title={t('eq.catalogue.title', 'Catalogue & source')}
       subtitle={current ? current.template.name : t('eq.catalogue.none', 'not linked')}
@@ -127,6 +127,6 @@ export const CatalogueSection = ({ equipment }: { equipment: EquipmentItem }) =>
           </div>
         </details>
       </div>
-    </SortableSection>
+    </PropertySection>
   )
 }

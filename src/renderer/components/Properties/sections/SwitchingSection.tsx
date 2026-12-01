@@ -33,7 +33,7 @@ import {
   type ZeilenEnde,
 } from '../../../lib/textProtocol'
 import { portDisplayLabel } from '../../../lib/portLabel'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { PanelHint } from '../../shared/PanelHint'
 import { LabelFollowPanel } from './LabelFollowPanel'
 
@@ -202,7 +202,7 @@ export const SwitchingSection = ({ equipment }: { equipment: EquipmentItem }) =>
     : t('switching.summaryNone', 'cannot switch')
 
   return (
-    <SortableSection
+    <PropertySection
       id="switching"
       title={t('switching.title', 'Switching (signal path)')}
       subtitle={summary}
@@ -761,6 +761,6 @@ export const SwitchingSection = ({ equipment }: { equipment: EquipmentItem }) =>
           {protokoll === 'videohub' && <LabelFollowPanel equipment={equipment} />}
         </>
       )}
-    </SortableSection>
+    </PropertySection>
   )
 }

@@ -1,5 +1,5 @@
 import { detectNetworkDevice } from '../../../lib/deviceKind'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { NetworkConfig } from './NetworkConfig'
 import { useTranslation } from '../../../lib/i18n'
 import type { EquipmentItem } from '../../../types/equipment'
@@ -15,7 +15,7 @@ export const NetworkConfigSection = ({ equipment }: { equipment: EquipmentItem }
   if (!networkKind) return null
 
   return (
-    <SortableSection
+    <PropertySection
       id="network-config"
       title={networkKind === 'router' ? t('net.routerConfig', 'Router config') : t('net.switchConfig', 'Switch config')}
       subtitle={t('netCfg.subtitle', 'VLAN · Port map · Gateway')}
@@ -26,6 +26,6 @@ export const NetworkConfigSection = ({ equipment }: { equipment: EquipmentItem }
         allPorts={[...equipment.inputs, ...equipment.outputs]}
         kind={networkKind}
       />
-    </SortableSection>
+    </PropertySection>
   )
 }

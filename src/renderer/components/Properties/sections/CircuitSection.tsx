@@ -2,7 +2,7 @@ import { useProjectStore } from '../../../store/projectStore'
 import { useTranslation } from '../../../lib/i18n'
 import type { EquipmentItem } from '../../../types/equipment'
 import { CIRCUIT_KINDS, CIRCUIT_KIND_INFO, type CircuitKind } from '../../../types/circuit'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { PanelHint } from '../../shared/PanelHint'
 
 /**
@@ -48,7 +48,7 @@ export const CircuitSection = ({ equipment }: { equipment: EquipmentItem }) => {
   }
 
   return (
-    <SortableSection id="circuit" title={t('circuit.title', 'Circuit (mains)')} subtitle={summary}>
+    <PropertySection id="circuit" title={t('circuit.title', 'Circuit (mains)')} subtitle={summary}>
       <label className="block text-cp-xs">
         <span className="mb-1 block text-cp-text-muted">{t('circuit.kind', 'Role in the circuit')}</span>
         <select
@@ -124,6 +124,6 @@ export const CircuitSection = ({ equipment }: { equipment: EquipmentItem }) => {
           />
         </>
       )}
-    </SortableSection>
+    </PropertySection>
   )
 }

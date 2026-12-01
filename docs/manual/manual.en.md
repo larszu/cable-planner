@@ -1921,9 +1921,11 @@ Fixed at the top, in this order: name, short name, subtitle, *Inputs & outputs* 
 
 ![All sections collapsed](bilder/en/eigenschaften-37-alle-zugeklappt.jpg)
 
-#### Reordering sections
+#### Layout of the panel
 
-Sections with the ⠿ handle can be dragged to another position. The order applies to all devices and is remembered. Name, short name, subtitle, *Inputs & outputs* and *Note* are fixed and have no handle.
+The properties sit in three fixed groups: first the device itself (name, short name, subtitle, *Inputs & outputs*, *Note*, category, catalogue, modes), then *Technical* (network, streams, control, power, switching, dimensions) and *Location & stock* (rack, house connection, photos, lifecycle, optional fields).
+
+Only what fits the device appears: *DMX* and *Circuit (mains)* on lighting and power devices, *Switching* on devices with inputs and outputs, *House connection* once a building file is loaded. A section that already holds a value always stays visible. Empty sections are one line at the end of their group ("Power consumption · not set +"); a click expands them.
 
 #### Name, short name, subtitle
 
@@ -2208,31 +2210,27 @@ An operating mode is a port layout of its own.
 
 ![Modes](bilder/en/eigenschaften-112-modi-liste.jpg)
 
-#### Library
-
-*Save as new default template* overwrites, after confirmation, this device's template in the library. *Save as new device in library* asks for a name and creates a new template.
-
-![Library](bilder/en/eigenschaften-115-bib-speichern-offen.jpg)
-
 #### Catalogue & source
 
 Links the device to a model in the built-in catalogue; datasheet link, stock matching and BOM use it. *Choose manually* opens a list of all catalogue models.
 
 ![Catalogue choice](bilder/en/eigenschaften-119-katalog-manuell.jpg)
 
-#### Replace device
+#### Device actions (⋯)
 
-*Choose another device…* opens a list of the library with category filter and search. After the choice the app shows how many cabled connections exist and how many inputs and outputs it maps. *Replace* swaps the device and keeps the cabling.
+The ⋯ button next to the device name in the header collects what you *do* with the device:
 
-![Confirm replace](bilder/en/eigenschaften-124-ersetzen-bestaetigung.jpg)
-
-#### Print / documentation
-
-| Button | Effect |
+| Entry | Effect |
 |---|---|
+| Replace device… | opens the library with category filter and search. After the choice the app shows how many cabled connections exist and how many inputs and outputs it maps. *Replace* swaps the device and keeps the cabling. Not available while the plan is locked. |
+| Save as new default template | overwrites, after confirmation, this device's template in the library |
+| Save as new device in library | asks for a name and creates a new template |
 | Device datasheet (A4)… | opens this device's datasheet |
 | Print patch sheet (A4 PDF) | prints the A4 patch sheet |
 | Print patch sheet (A3 PDF) | prints the A3 patch sheet |
+| Device tools | for ATEM, Videohub and GreenGo: multiviewer layout, audio routing, input labels, routing |
+
+![Confirm replace](bilder/en/eigenschaften-124-ersetzen-bestaetigung.jpg)
 
 The device datasheet is one A4 page. It is divided into photos, general, technical data, category data, operation and tables; each field has a check box. *Filled ones*, *All* and *None* set the check boxes; *Print* and *Save PDF* output the sheet.
 

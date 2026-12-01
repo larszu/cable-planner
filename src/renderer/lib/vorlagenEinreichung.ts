@@ -33,7 +33,7 @@
 // Der vierte Punkt des Issues („Geraet tauschen bleibt kompatibel") ist keine
 // eigene Pruefung, sondern eine FOLGE der dritten. Das Tauschen ordnet Ports
 // ueber `(connectorType, aufgeloestes Label)` zu (siehe `previewMapping` in
-// `ReplaceDeviceSection` und die Slice dahinter). Eine Vorlage, deren Port
+// `ReplaceDevicePicker` und die Slice dahinter). Eine Vorlage, deren Port
 // keinen Steckertyp oder kein Label traegt, faellt dort auf den positionalen
 // Rueckfall — und der verkabelt im Zweifel den falschen Anschluss. Genau
 // diese beiden Felder verlangt die Pruefung deshalb je Port.

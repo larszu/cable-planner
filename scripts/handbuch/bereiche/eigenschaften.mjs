@@ -148,7 +148,7 @@ const kopfIndex = async (titel, praefix = false) =>
       (els, [t, p]) => {
         const soll = t.toLowerCase()
         return els.findIndex((e) => {
-          const span = e.querySelector('span.flex-1')
+          const span = e.querySelector('[data-abschnitt-titel]') ?? e.querySelector('span.flex-1')
           const c = [span?.textContent, e.textContent].map((x) => (x ?? '').replace(/^[\s⠿≡]+/, '').trim().toLowerCase())
           return c.some((x) => x === soll) || (p && c[1].startsWith(soll))
         })
@@ -185,6 +185,17 @@ const zielAbschnitt = (titel, praefix = false) => {
 }
 /** Ein Schritt mit Bild des Abschnitts. */
 const SA = (name, titel, tun, { praefix = false } = {}) => S(name, tun, zielAbschnitt(titel, praefix))
+/** #1420 — die Aktionen am Geraet stehen im ⋯-Menue der Kopfzeile. */
+const aktionenMenue = () => win.locator('[data-geraet-aktionen]')
+const menueOeffnen = async () => {
+  await win.getByRole('button', { name: T('props.actions.aria') }).first().click()
+  await pause(400)
+}
+const menuePunkt = async (key) => {
+  if (!(await aktionenMenue().count())) await menueOeffnen()
+  await aktionenMenue().getByRole('menuitem', { name: a.muster(key) }).first().click()
+  await pause(700)
+}
 
 const knoten = (n) => win.locator('.react-flow__node').filter({ hasText: n }).first()
 const waehleKnoten = async (n) => {
@@ -443,14 +454,6 @@ await S('alle-aufgeklappt', async () => {
 })
 await alleZu()
 await pause(500)
-await S('abschnitt-reihenfolge-vorher', async () => {}, () => insp())
-await S('abschnitt-reihenfolge-gezogen', async () => {
-  const griff = insp().locator(`[role=button][aria-label="${T('props.section.dragAria')}"]`)
-  const n = await griff.count()
-  if (n < 3) throw new Error('zu wenige Griffe: ' + n)
-  await ziehen(griff.nth(n - 1), griff.nth(1), -20)
-})
-
 // ════════════════════════════════════════════════════════════════════════════
 // 3. ABSCHNITTE (Kamera)
 // ════════════════════════════════════════════════════════════════════════════
@@ -881,19 +884,12 @@ await S('modi-loeschen-frage', async () => {}, () => a.dialog())
 await abbrechen()
 await zuklappen(T('props.modes.title'))
 
-// Bibliothek speichern
-await SA('bib-speichern-offen', T('libSave.title'), () => offen(T('libSave.title')))
-await S('bib-speichern-vorlage-frage', async () => {
-  await insp().getByRole('button', { name: a.muster('libSave.btnSave') }).first().click()
-  await pause(700)
-}, () => a.dialog())
+// Bibliothek speichern — im ⋯-Menue
+await S('aktionen-menue', menueOeffnen, () => aktionenMenue())
+await S('bib-speichern-vorlage-frage', () => menuePunkt('libSave.btnSave'), () => a.dialog())
 await abbrechen()
-await S('bib-speichern-neu-frage', async () => {
-  await insp().getByRole('button', { name: T('libSave.newBtn') }).first().click()
-  await pause(700)
-}, () => a.dialog())
+await S('bib-speichern-neu-frage', () => menuePunkt('libSave.newBtn'), () => a.dialog())
 await abbrechen()
-await zuklappen(T('libSave.title'))
 
 // Katalog
 await SA('katalog-offen', T('eq.catalogue.title'), () => offen(T('eq.catalogue.title')))
@@ -909,30 +905,23 @@ await SA('katalog-suche', T('eq.catalogue.title'), async () => {
 })
 await zuklappen(T('eq.catalogue.title'))
 
-// Gerät ersetzen
-await SA('ersetzen-offen', T('replaceDevice.title'), () => offen(T('replaceDevice.title')))
-await SA('ersetzen-liste', T('replaceDevice.title'), async () => {
-  await insp().getByRole('button', { name: a.muster('replaceDevice.btn') }).click()
+// Gerät ersetzen — im ⋯-Menue, Auswahl im Dialog
+await S('ersetzen-liste', () => menuePunkt('props.actions.replace'), () => a.dialog())
+await S('ersetzen-suche', async () => {
+  await a.dialog().getByPlaceholder(a.muster('replaceDevice.searchPlaceholder')).fill('camera')
   await pause(700)
-})
-await SA('ersetzen-suche', T('replaceDevice.title'), async () => {
-  await insp().getByPlaceholder(a.muster('replaceDevice.searchPlaceholder')).fill('camera')
-  await pause(700)
-})
+}, () => a.dialog())
 await S('ersetzen-bestaetigung', async () => {
-  const d = await sekDetails(T('replaceDevice.title'))
-  await d.locator('ul li button').first().click()
+  await a.dialog().locator('ul li button').first().click()
   await pause(800)
-}, () => a.dialog())
+}, () => a.dialog().last())
 await abbrechen()
-await zuklappen(T('replaceDevice.title'))
+await still(async () => {
+  await a.zu()
+})
 
-// Druck / Dokumentation
-await SA('druck-offen', T('printSection.title'), () => offen(T('printSection.title')))
-await S('datenblatt-dialog', async () => {
-  await insp().getByRole('button', { name: a.muster('printSection.datasheetBtn') }).click()
-  await pause(1200)
-}, () => a.dialog())
+// Druck / Dokumentation — im ⋯-Menue
+await S('datenblatt-dialog', () => menuePunkt('printSection.datasheetBtn'), () => a.dialog())
 await S('datenblatt-alle', async () => {
   await a.dialog().getByRole('button', { name: T('datasheet.selectAll'), exact: true }).click()
   await pause(500)
@@ -948,7 +937,6 @@ await S('datenblatt-gefuellte', async () => {
 await still(async () => {
   await a.zu()
 })
-await zuklappen(T('printSection.title'))
 
 // ════════════════════════════════════════════════════════════════════════════
 // 4. MISCHER: Schaltung, Reihenfolge der Anschlüsse, Rack

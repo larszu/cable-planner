@@ -4,7 +4,7 @@ import { Icon } from '../../shared/Icon'
 import { format, useTranslation } from '../../../lib/i18n'
 import { pickImageAsDataUri } from '../../../lib/readImageAsDataUri'
 import { promptDialog } from '../../../lib/promptDialog'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { resolveDeviceType } from '../../../lib/deviceTypeRegistry'
 import { evidenceForType } from '../../../lib/catalogueEvidence'
 import type { EquipmentItem } from '../../../types/equipment'
@@ -12,7 +12,7 @@ import type { EquipmentItem } from '../../../types/equipment'
 const ICON_GLYPHS = ['📷', '🖥', '💻', '📺', '🎙', '💡', '🌐', '⚡', '🔌', '🔧', '⇄'] as const
 
 /**
- * #306 — "Optionale Felder"-SortableSection aus EquipmentProperties
+ * #306 — "Optionale Felder"-PropertySection aus EquipmentProperties
  * ausgelagert: Hersteller-URL, Referenzbild (mit Datei-Pick), Icon-
  * Picker (Custom-Text oder ein Glyph aus der Quick-Liste).
  */
@@ -48,7 +48,7 @@ export const OptionalFieldsSection = ({ equipment }: { equipment: EquipmentItem 
   }
 
   return (
-    <SortableSection id="optional" title={t('opt.title', 'Optional fields')} subtitle={t('opt.subtitle', 'Manufacturer link, reference image, icon, rental price')}>
+    <PropertySection id="optional" title={t('opt.title', 'Optional fields')} subtitle={t('opt.subtitle', 'Manufacturer link, reference image, icon, rental price')}>
       <div className="space-y-3">
         {/* #580 — Geräte-Verifizierung: bestätigen, dass die eingetragenen
             Ports/Daten korrekt sind. Zeigt die Zahl der Bestätigungen. */}
@@ -324,6 +324,6 @@ export const OptionalFieldsSection = ({ equipment }: { equipment: EquipmentItem 
           </div>
         </label>
       </div>
-    </SortableSection>
+    </PropertySection>
   )
 }

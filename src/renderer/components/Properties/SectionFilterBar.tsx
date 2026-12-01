@@ -13,7 +13,7 @@ import { useTranslation } from '../../lib/i18n'
  *
  *   Suchfeld     tippt man „dmx", bleibt der DMX-Abschnitt stehen und klappt
  *                auf. Gesucht wird in Titel, Untertitel UND Abschnitts-Id
- *                (siehe `SortableSection`) — der Untertitel traegt die
+ *                (siehe `PropertySection`) — der Untertitel traegt die
  *                Zusammenfassung, und oft steht genau dort, wonach man sucht.
  *   Alle zu      der Weg zurueck zum Ueberblick, ohne achtundzwanzig Klicks.
  *   Alle auf     der Weg zum Durchlesen, ohne achtundzwanzig Klicks.

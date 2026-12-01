@@ -21,7 +21,7 @@ import { useUiStore } from '../../../store/uiStore'
 import { useCanvasProjectStore as useProjectStore } from '../../../store/projectStoreContext'
 import { Icon } from '../../shared/Icon'
 import { useTranslation } from '../../../lib/i18n'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { nimmFoto } from '../../../lib/fotoAufnahme'
 import { fotoDatum, fotosOhneZiel, fotosZu } from '../../../lib/fotoMasse'
 import { confirmDialog } from '../../../lib/confirmDialog'
@@ -262,7 +262,7 @@ export const FotoSection = ({ ziel, id, typId }: { ziel: FotoZiel; id: string; t
   const anzahl =
     fotosZu(alle, ziel).filter(nurEigene).length + (typId ? fotosZu(alle, { deviceTypeId: typId }).length : 0)
   return (
-    <SortableSection
+    <PropertySection
       id={id}
       title={t('foto.section', 'Photos')}
       subtitle={anzahl > 0 ? String(anzahl) : undefined}
@@ -287,6 +287,6 @@ export const FotoSection = ({ ziel, id, typId }: { ziel: FotoZiel; id: string; t
       ) : (
         <FotoListe ziel={ziel} />
       )}
-    </SortableSection>
+    </PropertySection>
   )
 }

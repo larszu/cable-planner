@@ -4,7 +4,7 @@ import { format, useTranslation } from '../../../lib/i18n'
 import type { EquipmentItem } from '../../../types/equipment'
 import { hausPunkt, hausRaumLabel } from '../../../types/hausAuskunft'
 import { gebaeudeEinlesen } from '../../../haus/gebaeudeStore'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { PanelHint } from '../../shared/PanelHint'
 import { acceptFuerGeraet } from '../../../lib/pickFile'
 
@@ -55,7 +55,7 @@ export const HausSection = ({ equipment }: { equipment: EquipmentItem }) => {
       : t('haus.nichtZugeordnet', 'not assigned')
 
   return (
-    <SortableSection id="haus" title={t('haus.title', 'House connection')} subtitle={summary}>
+    <PropertySection id="haus" title={t('haus.title', 'House connection')} subtitle={summary}>
       {!auskunft ? (
         <>
           <PanelHint
@@ -153,6 +153,6 @@ export const HausSection = ({ equipment }: { equipment: EquipmentItem }) => {
           )}
         </div>
       )}
-    </SortableSection>
+    </PropertySection>
   )
 }

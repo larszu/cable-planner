@@ -1947,9 +1947,11 @@ Oben stehen fest, in dieser Reihenfolge: Name, Kurzname, Untertitel, *Inputs & O
 
 ![Alle Abschnitte zugeklappt](bilder/de/eigenschaften-37-alle-zugeklappt.jpg)
 
-#### Abschnitte umsortieren
+#### Aufbau der Leiste
 
-Abschnitte mit dem Griff ⠿ lassen sich mit der Maus an eine andere Stelle ziehen. Die Reihenfolge gilt für alle Geräte und bleibt gespeichert. Name, Kurzname, Untertitel, *Inputs & Outputs* und *Notiz* stehen fest und haben keinen Griff.
+Die Eigenschaften stehen in drei festen Gruppen: oben das Gerät selbst (Name, Kurzname, Untertitel, *Inputs & Outputs*, *Notiz*, Kategorie, Katalog, Modi), darunter *Technik* (Netzwerk, Streams, Steuerung, Strom, Schaltung, Maße) und *Ort & Bestand* (Rack, Hausanschluss, Fotos, Lebenszyklus, optionale Felder).
+
+Es erscheint nur, was zum Gerät passt: *DMX* und *Schaltbild (Strom)* bei Licht- und Stromgeräten, *Schaltung* bei Geräten mit Ein- und Ausgängen, *Hausanschluss* erst mit geladener Gebäudedatei. Ein Abschnitt, in dem schon etwas eingetragen ist, bleibt immer sichtbar. Leere Abschnitte stehen als eine Zeile am Ende ihrer Gruppe („Stromverbrauch · nicht gesetzt +“); ein Klick klappt sie auf.
 
 #### Name, Kurzname, Untertitel
 
@@ -2234,31 +2236,27 @@ Ein Betriebsmodus ist ein eigenes Port-Layout des Geräts.
 
 ![Modi](bilder/de/eigenschaften-112-modi-liste.jpg)
 
-#### Bibliothek
-
-*Als neue Standard-Vorlage speichern* überschreibt nach Rückfrage die Vorlage dieses Geräts in der Bibliothek. *Als neues Gerät in Library speichern* fragt nach einem Namen und legt eine neue Vorlage an.
-
-![Bibliothek](bilder/de/eigenschaften-115-bib-speichern-offen.jpg)
-
 #### Katalog & Herkunft
 
 Verknüpft das Gerät mit einem Modell aus dem eingebauten Katalog; Datenblatt-Link, Lager-Abgleich und Stückliste nutzen das. *Von Hand wählen* öffnet eine Liste aller Katalogmodelle.
 
 ![Katalogwahl](bilder/de/eigenschaften-119-katalog-manuell.jpg)
 
-#### Gerät ersetzen
+#### Geräte-Aktionen (⋯)
 
-*↔ Anderes Gerät wählen…* öffnet eine Liste der Bibliothek mit Kategoriefilter und Suche. Nach der Wahl zeigt die App, wie viele verkabelte Verbindungen bestehen und wie viele Eingänge und Ausgänge sie überträgt. *Ersetzen* tauscht das Gerät und erhält die Verkabelung.
+Der Knopf ⋯ neben dem Gerätenamen in der Kopfzeile sammelt, was man mit dem Gerät *tut*:
 
-![Ersetzen bestätigen](bilder/de/eigenschaften-124-ersetzen-bestaetigung.jpg)
-
-#### Druck / Dokumentation
-
-| Knopf | Wirkung |
+| Eintrag | Wirkung |
 |---|---|
+| Gerät ersetzen … | öffnet die Bibliothek mit Kategoriefilter und Suche. Nach der Wahl zeigt die App, wie viele verkabelte Verbindungen bestehen und wie viele Eingänge und Ausgänge sie überträgt. *Ersetzen* tauscht das Gerät und erhält die Verkabelung. Im gesperrten Plan nicht verfügbar. |
+| Als neue Standard-Vorlage speichern | überschreibt nach Rückfrage die Vorlage dieses Geräts in der Bibliothek |
+| Als neues Gerät in Library speichern | fragt nach einem Namen und legt eine neue Vorlage an |
 | Geräte-Datenblatt (A4) … | öffnet das Datenblatt dieses Geräts |
 | Patch-Sheet (A4 PDF) drucken | druckt das Patch-Sheet A4 |
 | Patch-Sheet (A3 PDF) drucken | druckt das Patch-Sheet A3 |
+| Werkzeuge des Geräts | bei ATEM, Videohub und GreenGo: Multiviewer-Layout, Audio-Routing, Eingangsnamen, Routing |
+
+![Ersetzen bestätigen](bilder/de/eigenschaften-124-ersetzen-bestaetigung.jpg)
 
 Das Geräte-Datenblatt ist eine A4-Seite. Es gliedert sich in Fotos, Allgemein, Technische Daten, Fachdaten, Betrieb und Tabellen; jedes Feld hat ein Häkchen. *Ausgefüllte*, *Alle* und *Keine* setzen die Häkchen; *Drucken* und *PDF speichern* geben das Blatt aus.
 
