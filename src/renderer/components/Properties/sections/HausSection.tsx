@@ -3,7 +3,7 @@ import { useProjectStore } from '../../../store/projectStore'
 import { format, useTranslation } from '../../../lib/i18n'
 import type { EquipmentItem } from '../../../types/equipment'
 import { hausPunkt, hausRaumLabel } from '../../../types/hausAuskunft'
-import { leseHausDatei } from '../../../lib/hausDatei'
+import { gebaeudeEinlesen } from '../../../haus/gebaeudeStore'
 import { SortableSection } from '../SortableSection'
 import { PanelHint } from '../../shared/PanelHint'
 import { acceptFuerGeraet } from '../../../lib/pickFile'
@@ -28,7 +28,6 @@ import { acceptFuerGeraet } from '../../../lib/pickFile'
 export const HausSection = ({ equipment }: { equipment: EquipmentItem }) => {
   const t = useTranslation()
   const auskunft = useProjectStore((s) => s.project.hausAuskunft)
-  const setHausAuskunft = useProjectStore((s) => s.setHausAuskunft)
   const updateEquipment = useProjectStore((s) => s.updateEquipment)
   const [fehler, setFehler] = useState<string | null>(null)
   const feld = useRef<HTMLInputElement>(null)
@@ -38,20 +37,15 @@ export const HausSection = ({ equipment }: { equipment: EquipmentItem }) => {
 
   const laden = async (datei: File) => {
     setFehler(null)
-    const gelesen = leseHausDatei(await datei.text(), {
-      quelle: datei.name,
-      gelesenAm: new Date().toISOString(),
-    })
-    if (!gelesen) {
+    // Das GANZE Gebaeude kommt ins Projekt (#1374), nicht mehr nur der Auszug.
+    if (!gebaeudeEinlesen(await datei.text(), datei.name)) {
       setFehler(
         t(
           'haus.dateiUnlesbar',
           'That is not a building file from the facility planner, or it comes from a newer version. Nothing was taken over.',
         ),
       )
-      return
     }
-    setHausAuskunft(gelesen)
   }
 
   const summary = !auskunft

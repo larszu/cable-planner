@@ -5,6 +5,7 @@ import { scheduleProjectAutosave } from '../projectAutosave'
 import { applyNamingScheme } from '../../lib/namingScheme'
 import { planFromGreengo, withVendorNumbers } from '../../lib/intercomPlan'
 import type { ProjectState } from '../projectStore'
+import { auskunftAusGebaeude } from '../../haus/uebernahme'
 
 /**
  * #308 — MetaSlice. Kleine Setter ohne komplexes Cross-Domain-State:
@@ -38,6 +39,7 @@ export type MetaSlice = Pick<
   | 'setFallbackPlan'
   | 'setEventMetadata'
   | 'setHausAuskunft'
+  | 'setGebaeude'
   | 'setCameraBridge'
   | 'setTransmissionRecord'
   | 'setCostPlan'
@@ -337,6 +339,25 @@ export const createMetaSlice: StateCreator<ProjectState, [], [], MetaSlice> = (s
   setHausAuskunft: (auskunft) =>
     set((state) => {
       const updated = { ...state.project, hausAuskunft: auskunft }
+      scheduleProjectAutosave(updated)
+      return { project: updated }
+    }),
+  // Das Gebaeude (#1374). Die Auskunft entsteht im selben Schritt aus ihm —
+  // eine Auskunft, die einen Schritt hinter dem Gebaeude herlaeuft, pruefte
+  // gegen Dosen, die es so nicht mehr gibt.
+  setGebaeude: (gebaeude, quelle) =>
+    set((state) => {
+      const updated = { ...state.project }
+      if (gebaeude) {
+        updated.gebaeude = gebaeude
+        updated.hausAuskunft = auskunftAusGebaeude(gebaeude, {
+          quelle: quelle ?? state.project.hausAuskunft?.quelle ?? gebaeude.name,
+          gelesenAm: new Date().toISOString(),
+        })
+      } else {
+        delete updated.gebaeude
+        delete updated.hausAuskunft
+      }
       scheduleProjectAutosave(updated)
       return { project: updated }
     }),

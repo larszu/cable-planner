@@ -67,6 +67,8 @@ import { upsertCachedRentmanTemplate } from '../lib/rentmanTemplateCache'
 import type { GreenGoConfig } from '../types/greengo'
 import type { IntercomPlan } from '../types/intercomPlan'
 import { planFromGreengo } from '../lib/intercomPlan'
+import { heileGebaeude } from '../haus/modell'
+import { auskunftAusGebaeude } from '../haus/uebernahme'
 
 type CableDraft = Pick<Cable, 'name' | 'type' | 'length' | 'color' | 'notes'> &
   Partial<Pick<Cable, 'cableSpecId' | 'standard' | 'needsConverter' | 'terminationFrom' | 'terminationTo'>>
@@ -419,6 +421,13 @@ export interface ProjectState {
    * vollstaendig (siehe `runDrawingChecks`), statt jedes Geraet zu melden.
    */
   setHausAuskunft: (auskunft: import('../types/hausAuskunft').HausAuskunft | undefined) => void
+  /**
+   * Das Gebaeude des Projekts setzen (#1374). Die Auskunft, gegen die der
+   * Plan prueft, wird im selben Schritt daraus abgeleitet. `undefined`
+   * nimmt das Gebaeude samt Auskunft heraus; die Verweise an Geraeten und
+   * Kabeln bleiben stehen, wie bei `setHausAuskunft`.
+   */
+  setGebaeude: (gebaeude: import('../haus/modell').Gebaeude | undefined, quelle?: string) => void
   /** Die LZ Camera Bridge des Raums (Adresse), oder keine. */
   setCameraBridge: (bridge: { host: string; port: number } | undefined) => void
   /**
@@ -971,6 +980,19 @@ const newProjectId = (): string =>
     ? crypto.randomUUID()
     : `show-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
+const gebaeudeGeheilt = (
+  project: CablePlannerProject,
+): Pick<CablePlannerProject, 'gebaeude' | 'hausAuskunft'> => {
+  const gebaeude = heileGebaeude(project.gebaeude!)
+  return {
+    gebaeude,
+    hausAuskunft: auskunftAusGebaeude(gebaeude, {
+      quelle: project.hausAuskunft?.quelle ?? gebaeude.name,
+      gelesenAm: project.hausAuskunft?.gelesenAm ?? new Date().toISOString(),
+    }),
+  }
+}
+
 const healProjectPositions = (
   geladen: CablePlannerProject,
   onDrop?: (drop: LoadDrop) => void,
@@ -1288,6 +1310,10 @@ const healProjectPositions = (
   return {
     ...ohneAltesFeld,
     ...(intercom ? { intercom } : {}),
+    // #1374 — traegt das Projekt ein Gebaeude, ist die Auskunft dessen
+    // Ableitung. Beim Laden neu gerechnet, damit eine von Hand bearbeitete
+    // oder aeltere Datei nicht zwei Staende traegt.
+    ...(project.gebaeude ? gebaeudeGeheilt(project) : {}),
     equipment: project.equipment.map((item) => {
       item = clearDanglingIdentity(item, identityIds)
       // #1228 — die Port-Art steht nur noch an einer Stelle (lib/portArt).

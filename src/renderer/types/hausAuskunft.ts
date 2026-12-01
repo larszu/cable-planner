@@ -29,9 +29,15 @@
 // den Namen der Quelle, und der Plan-Check sagt es, wenn ein Verweis ins
 // Leere zeigt.
 //
-// Und sie ist READ-ONLY. Es gibt in diesem Repo keinen Weg, sie zu aendern:
-// der einzige Rueckweg zum Gebaeude ist `mangelMelden` im Vertrag des
-// anderen Werkzeugs, und der laeuft nicht ueber diese Datei.
+// Und sie ist READ-ONLY: niemand aendert sie direkt.
+//
+// ─── SEIT #1374 ────────────────────────────────────────────────────────────
+//
+// Der facility-planner ist im cable-planner aufgegangen (suite#280). Ein
+// Projekt kann das Gebaeude jetzt selbst fuehren (`project.gebaeude`,
+// `src/renderer/haus/`); dann ist diese Auskunft dessen ABLEITUNG und folgt
+// jeder Aenderung am Gebaeude. Traegt das Projekt nur die Auskunft (aeltere
+// Projekte), gilt alles oben weiter.
 // ───────────────────────────────────────────────────────────────────────────
 
 /** Wie ein Punkt angeschlossen ist — die Werte des Hauses, unveraendert. */
