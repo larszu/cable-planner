@@ -232,7 +232,7 @@ export const StatusBar = ({
   // bei echter Projekt-Aenderung.
   const { errorCount, warningCount, findings } = useMemo(
     () => runDrawingChecks({ equipment, cables, drumKit, sourceIdentities, anschlussListe, farbnormen, polaritaetsnormen, polaritaetsnormId, ledWalls, ledPanelTypes, defaultVideoFormat, hausAuskunft, pathwayDuctMm }),
-    [equipment, cables, drumKit, sourceIdentities, anschlussListe, farbnormen, polaritaetsnormen, polaritaetsnormId, ledWalls, ledPanelTypes, defaultVideoFormat, pathwayDuctMm],
+    [equipment, cables, drumKit, sourceIdentities, anschlussListe, farbnormen, polaritaetsnormen, polaritaetsnormId, ledWalls, ledPanelTypes, defaultVideoFormat, hausAuskunft, pathwayDuctMm],
   )
   // #1182 — der Ablauf: dieselben Befunde, auf die verknuepften Geraete und
   // Wege je Abschnitt bezogen. Kein zweiter Plan-Check.

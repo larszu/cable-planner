@@ -4,6 +4,7 @@ import type { IntercomPlan } from './intercomPlan'
 import type { Floor, LocationFrame } from './location'
 import type { VenueAnswer } from './venueAnswer'
 import type { HausAuskunft } from './hausAuskunft'
+import type { Gebaeude } from '../haus/modell'
 import type { VideoFormatId } from './videoFormat'
 import type { PowerStandardId } from './powerStandard'
 import type { ChangeLogEntry, PendingChange } from './lifecycle'
@@ -237,10 +238,21 @@ export interface CablePlannerProject {
    * `quelle` machen den Stand nachvollziehbar, statt ihn als heutigen
    * Zustand auszugeben.
    *
-   * READ-ONLY. Der Planer aendert sie nicht — der einzige Rueckweg zum
-   * Gebaeude ist `mangelMelden` im `facility-planner`.
+   * Niemand aendert sie direkt. Fuehrt das Projekt das Gebaeude selbst
+   * (`gebaeude`, #1374), ist sie dessen Ableitung.
    */
   hausAuskunft?: HausAuskunft
+  /**
+   * Das GEBAEUDE selbst, wenn dieses Projekt es fuehrt (#1374 — der
+   * lz-facility-planner ist hier aufgegangen): Etagen, Raeume,
+   * Anschlusspunkte, Verteilungen, Stromkreise, Klinken, Hausstrecken,
+   * Trassen, Schaltstellen, Maengel.
+   *
+   * Traegt das Projekt ein Gebaeude, ist `hausAuskunft` daraus ABGELEITET
+   * (`haus/uebernahme.ts`) und wird nicht daneben gepflegt. Ohne Gebaeude
+   * bleibt `hausAuskunft` die eingelesene Abschrift wie bisher.
+   */
+  gebaeude?: Gebaeude
   /**
    * Die LZ Camera Bridge dieses Raums — der Prozess, der die PTZ-Koepfe
    * faehrt, die Mischer schaltet und die Livebilder liefert. Eine Adresse je

@@ -7216,6 +7216,25 @@ export const de: Dict = {
   'check.category.house-control': 'Haussteuerung',
 
   // ── Hausanschluss am Geraet (facility Issue #2) ───────────────────────────
+  // ── Gebäude (#1374, aus dem lz-facility-planner) ──
+  'geb.care.core.duplicate': 'Diese Strecke hat schon eine Ader „{nr}".',
+  'geb.care.core.empty': 'Eine Ader braucht eine Bezeichnung — über sie nennt ein Plan-Kabel die Ader.',
+  'geb.care.core.missing': 'Die Strecke „{id}" hat keine Ader an Stelle {stelle}.',
+  'geb.care.floor.inUse': 'Die Etage „{name}" ist noch diesen Räumen zugeordnet: {raeume}. Hänge sie zuerst an eine andere Etage — sonst verlören sie ihre Etage, ohne dass es jemand merkt.',
+  'geb.care.run.missing': 'Es gibt keine Strecke mit der Id „{id}".',
+  'geb.contract.defect.duplicate': 'Ein Mangel mit der Id „{id}" ist schon gemeldet.',
+  'geb.contract.defect.noFinding': 'Ein Mangel ohne Befund ist keine Meldung.',
+  'geb.contract.defect.noRecipient': 'Das Gebäude kennt kein Objekt „{id}" — die Meldung hätte keinen Empfänger.',
+  'geb.contract.load.notStated': 'Dauerleistung nicht angegeben. {a} A (Charakteristik {c}) ist die Auslöseschwelle, nicht die zulässige Dauerlast — sie ergibt sich erst mit Querschnitt, Länge, Häufung und Gleichzeitigkeit.',
+  'geb.contract.place.isRoute': '„{name}" ist eine Strecke und verbindet zwei Räume — sie hat keinen Ort. Frage ihre Enden.',
+  'geb.contract.place.noObject': 'Kein Gebäude-Objekt mit der Id „{id}".',
+  'geb.contract.place.noSuchRoom': 'Objekt „{id}" verweist auf den Raum „{raum}", den es nicht gibt.',
+  'geb.contract.siblings.noCircuit': 'Für „{name}" ist kein Stromkreis angegeben.',
+  'geb.contract.siblings.noPoint': 'Kein Anschlusspunkt mit der Id „{id}".',
+  'geb.contract.siblings.noSuchCircuit': '„{name}" verweist auf den Stromkreis „{kreis}", den es nicht gibt.',
+  'geb.ets.empty': 'Die Datei hat keine Zeilen.',
+  'geb.ets.nothing': 'Keine Gruppenadresse in dieser Datei. Ist es der ETS-Gruppenadress-Export (CSV)?',
+  // ── /Gebäude ──
   'haus.title': 'Hausanschluss',
   'haus.keineAuskunft': 'keine Gebäude-Datei',
   'haus.nichtZugeordnet': 'nicht zugeordnet',
