@@ -116,6 +116,7 @@ import { PlanFrageDialog } from './components/Help/PlanFrageDialog'
 import { CsvImportDialog } from './components/Import/CsvImportDialog'
 import { GdtfMvrImportDialog } from './components/Import/GdtfMvrImportDialog'
 import { IfcImportDialog } from './components/Import/IfcImportDialog'
+import { Toast } from './components/shared/Toast'
 import { NotizenDialog } from './components/Notizen/NotizenDialog'
 import { TemplatesDialog } from './components/Project/TemplatesDialog'
 import { ProjectMetaDialog } from './components/Project/ProjectMetaDialog'
@@ -1691,6 +1692,7 @@ export default function App() {
       <CsvImportDialog />
       <GdtfMvrImportDialog />
       <IfcImportDialog />
+      <Toast />
       <NotizenDialog />
       <TemplatesDialog />
       <CableContextMenu />

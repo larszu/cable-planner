@@ -698,6 +698,17 @@ export interface ProjectState {
   /** `etage`: Etagenname fuer einen Etagenplan (#984), `{ rahmen }` fuer den
    *  Plan eines Rahmens (#1381), sonst der allgemeine. */
   setGrundriss: (g: import('../types/grundriss').Grundriss | null, etage?: import('../lib/grundriss/etagenPlaene').PlanOrt) => void
+  /**
+   * #1381 — ein auf einen Rahmen abgelegter Plan wird doch zum Etagenplan:
+   * `vorher` ist der rohe (rahmenrelative) Plan des Rahmens davor, `undefined`
+   * fuer keinen. Ein Undo-Schritt.
+   */
+  raumplanAlsEtagenplan: (
+    rahmenId: string,
+    vorher: import('../types/grundriss').Grundriss | undefined,
+    etage: string | null,
+    g: import('../types/grundriss').Grundriss,
+  ) => void
   updateGrundriss: (patch: Partial<import('../types/grundriss').Grundriss>, etage?: import('../lib/grundriss/etagenPlaene').PlanOrt) => void
   kalibriereGrundriss: (k: import('../types/grundriss').PlanKalibrierung, etage?: import('../lib/grundriss/etagenPlaene').PlanOrt) => void
   addSymbol: (s: import('../types/symbol').PlatziertesSymbol) => void
