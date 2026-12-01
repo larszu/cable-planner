@@ -142,6 +142,18 @@ export const maxDiagonal169Inch = (lid: { widthMm: number; heightMm: number }): 
   return Math.floor(Math.min(byWidth, byHeight) * 10) / 10
 }
 
+export interface AccessoryCounts { drawers: number; keyboardDrawers: number; workSurfaces: number; shelves: number }
+
+/** #1351 — Accessories counted from the populated rack (not from fixed case data). */
+export const accessoryCounts = (
+  placements: readonly { rackAccessory?: 'drawer' | 'keyboardDrawer' | 'workSurface'; isRackShelf?: boolean }[],
+): AccessoryCounts => ({
+  drawers: placements.filter((p) => p.rackAccessory === 'drawer').length,
+  keyboardDrawers: placements.filter((p) => p.rackAccessory === 'keyboardDrawer').length,
+  workSurfaces: placements.filter((p) => p.rackAccessory === 'workSurface').length,
+  shelves: placements.filter((p) => p.isRackShelf).length,
+})
+
 /** Cases needed for `bayCount` rack bays. */
 export const caseCount = (c: RackCaseType, bayCount: number): number =>
   Math.max(1, Math.ceil(Math.max(1, bayCount) / (c.baysPerCase ?? 1)))

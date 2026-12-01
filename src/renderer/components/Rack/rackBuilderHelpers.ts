@@ -69,6 +69,7 @@ export const toPlacement = (template: EquipmentTemplate, startUnit: number): Rac
   stlDataUri: template.stlDataUri,
   isPatchPanel: template.isPatchPanel,
   isRackShelf: template.isRackShelf,
+  rackAccessory: template.rackAccessory,
   // v7.9.82 / #170 — Shelf-Offsets initial 0 (= linke vordere Ecke der HE).
   shelfOffsetX: 0,
   shelfOffsetZ: 0,

@@ -813,6 +813,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
         <RackCaseSection
           enclosure={draft.enclosure}
           bayCount={bays.length}
+          placements={draft.placements}
           onChange={(id) => setDraft((current) => applyCaseType(current, id))}
         />
 

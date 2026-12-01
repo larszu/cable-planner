@@ -118,6 +118,7 @@ export const MODEL_FIELDS = [
   // Mechanik
   'isRackDevice',
   'isRackShelf',
+  'rackAccessory',
   'rackUnits',
   'rackHalfWidth',
   'width',

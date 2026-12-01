@@ -40,6 +40,8 @@ export interface RackPlacementDraft {
   isPatchPanel?: boolean
   /** v7.9.75 / #170 — Rack-Shelf-Marker. */
   isRackShelf?: boolean
+  /** #1351 — drawer / keyboard drawer / work surface, inherited from the template. */
+  rackAccessory?: EquipmentTemplate['rackAccessory']
   /** v7.9.82 / #170 — Shelf-Device horizontal-Offset (mm von links). */
   shelfOffsetX?: number
   /** v7.9.82 / #170 — Shelf-Device depth-Offset (mm von vorne). */
