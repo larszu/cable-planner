@@ -1,4 +1,5 @@
-import { ipcMain } from 'electron'
+import { app, ipcMain } from 'electron'
+import path from 'node:path'
 import { appendLogCapped } from '../util/appendLogCapped.js'
 
 export const registerLogIpc = () => {
@@ -10,4 +11,7 @@ export const registerLogIpc = () => {
     // `fs.appendFileSync` in dieselbe Datei, die `index.ts` gekappt fuellt.
     appendLogCapped('renderer-error.log', line)
   })
+  // #1422 — die Fehlerseite nannte fest `%APPDATA%\cable-planner\…`, auch
+  // auf dem Mac. Den echten Ort kennt nur dieser Prozess.
+  ipcMain.handle('logs:path', () => path.join(app.getPath('userData'), 'renderer-error.log'))
 }

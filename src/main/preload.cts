@@ -456,6 +456,7 @@ contextBridge.exposeInMainWorld('cablePlanner', {
   logs: {
     rendererError: (payload: { message: string; stack?: string; source?: string }) =>
       ipcRenderer.send('logs:renderer-error', payload),
+    path: () => ipcRenderer.invoke('logs:path') as Promise<string>,
   },
   updater: {
     check: () =>

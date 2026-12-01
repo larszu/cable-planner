@@ -6,7 +6,8 @@ import { beantworteWerkzeug } from './lib/mcpWerkzeuge'
 import { MCP_SCHREIBWERKZEUGE } from './lib/mcpSchreiben'
 import { KI_BEARBEITUNGS_WERKZEUGE, beantworteKiBearbeitung } from './lib/kiVorschlag'
 import { uiBefehl } from './lib/mcpBedienung'
-import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
+import { useEffect, useMemo, useRef, useState, Suspense } from 'react'
+import { lazyMitWiederholung } from './lib/lazyMitWiederholung'
 import { useIsNarrow } from './hooks/useBreakpoint'
 import { CanvasArea } from './components/Canvas/CanvasArea'
 import { Innenansicht } from './components/Canvas/Innenansicht/Innenansicht'
@@ -64,15 +65,18 @@ import { SymbolPanel } from './components/Grundriss/SymbolPanel'
  * Der Fallback ist `null`: der Dialog erscheint einen Wimpernschlag spaeter,
  * und zwar erst, wenn ihn jemand oeffnet.
  */
-const RackEditorDialog = lazy(() =>
-  import('./components/Rack/RackEditorDialog').then((m) => ({ default: m.RackEditorDialog })),
+const RackEditorDialog = lazyMitWiederholung(
+  () => import('./components/Rack/RackEditorDialog').then((m) => ({ default: m.RackEditorDialog })),
+  { schliessen: () => useUiStore.getState().closeRackEditor() },
 )
 /** #916 — dritter Eintritt nach `Rack/`, genauso lazy und nur offen gemountet. */
-const HausDialog = lazy(() =>
-  import('./components/Haus/HausDialog').then((m) => ({ default: m.HausDialog })),
+const HausDialog = lazyMitWiederholung(
+  () => import('./components/Haus/HausDialog').then((m) => ({ default: m.HausDialog })),
+  { schliessen: () => useUiStore.getState().closeHausDialog() },
 )
-const Gebaeude3DDialog = lazy(() =>
-  import('./components/Rack/Gebaeude3DDialog').then((m) => ({ default: m.Gebaeude3DDialog })),
+const Gebaeude3DDialog = lazyMitWiederholung(
+  () => import('./components/Rack/Gebaeude3DDialog').then((m) => ({ default: m.Gebaeude3DDialog })),
+  { schliessen: () => useUiStore.getState().closeGebaeude3d() },
 )
 
 const AnnotationsPanelHost = () => {

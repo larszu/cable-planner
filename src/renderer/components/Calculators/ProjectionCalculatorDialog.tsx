@@ -1,4 +1,5 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
+import { lazyMitWiederholung } from '../../lib/lazyMitWiederholung'
 import { useUiStore } from '../../store/uiStore'
 import { useTranslation } from '../../lib/i18n'
 import { ModalShell } from '../shared/ModalShell'
@@ -7,7 +8,7 @@ import { berechneProjektion, maxBreiteFuerTiefe } from '../../lib/projektionGeom
 import { ProjektionPlan2D, type PlanLabels } from './ProjektionPlan2D'
 
 // Three bleibt hinter der Lazy-Grenze (CLAUDE.md, tests/threeBundleGrenze.test.ts).
-const ProjektionVorschau3D = lazy(() => import('../Rack/ProjektionVorschau3D'))
+const ProjektionVorschau3D = lazyMitWiederholung(() => import('../Rack/ProjektionVorschau3D'), { art: 'inline' })
 
 /**
  * #480 + #481 + #997 — Projektion & Display-Rechner. Zwei Werkzeuge:

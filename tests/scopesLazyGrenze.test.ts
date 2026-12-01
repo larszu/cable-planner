@@ -43,7 +43,7 @@ describe('lz-scopes hinter der Lazy-Grenze', () => {
   it('ScopesLazy laedt die drei Eintritte per import()', () => {
     const src = stripComments(readFileSync(join(WURZEL, 'components/Scopes/ScopesLazy.tsx'), 'utf8'))
     for (const n of ['ScopeMonitor', 'ScopeDialog', 'TestPatternPanel']) {
-      expect(src).toMatch(new RegExp(`lazy\\(\\(\\) => import\\('\\./${n}'\\)\\)`))
+      expect(src).toMatch(new RegExp(`lazyMitWiederholung\\(\\(\\) => import\\('\\./${n}'\\)`))
       expect(src).not.toMatch(new RegExp(`^import [^;]*from '\\./${n}'`, 'm'))
     }
   })

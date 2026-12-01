@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, lazy, Suspense } from 'react'
+import { useEffect, useMemo, useState, Suspense } from 'react'
+import { lazyMitWiederholung } from '../../lib/lazyMitWiederholung'
 import { v4 as uuidv4 } from 'uuid'
 import { CreateDeviceDialog, type CreateDeviceSeed } from './CreateDeviceDialog'
 import { useProjectStore } from '../../store/projectStore'
@@ -15,7 +16,7 @@ import {
   searchNetBoxDeviceTypes,
   type NetBoxDeviceTypeSearchResult,
 } from '../../lib/netboxImport'
-const RackBuilderDialog = lazy(() => import('../Rack/RackBuilderDialog').then((m) => ({ default: m.RackBuilderDialog })))
+const RackBuilderDialog = lazyMitWiederholung(() => import('../Rack/RackBuilderDialog').then((m) => ({ default: m.RackBuilderDialog })))
 import { TemplateMergeDialog } from './TemplateMergeDialog'
 import { FloatingPanelShell } from '../Layout/FloatingPanelShell'
 import { triggerCanvasFitView } from '../../lib/canvasViewport'

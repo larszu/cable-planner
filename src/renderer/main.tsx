@@ -39,7 +39,7 @@ try {
 }
 
 // Report uncaught renderer errors to the main process so they land in
-// `%APPDATA%\cable-planner\renderer-error.log` even when DevTools is closed.
+// `renderer-error.log` in the userData folder even when DevTools is closed.
 // v7.8.3 — also include the full stack + window context in every report
 // so we can chase intermittent crashes from a single user log file.
 const buildContext = (): string => {

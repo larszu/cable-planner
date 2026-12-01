@@ -27,24 +27,24 @@ const code = (s: string) => stripComments(s)
 describe('Three.js bleibt hinter der Lazy-Grenze', () => {
   it('App laedt den Rack-Editor lazy', () => {
     const c = code(appSrc)
-    expect(c).toMatch(/lazy\(\(\) =>\s*import\('\.\/components\/Rack\/RackEditorDialog'\)/)
+    expect(c).toMatch(/lazyMitWiederholung\(\s*\(\) =>\s*import\('\.\/components\/Rack\/RackEditorDialog'\)/)
     expect(c).not.toMatch(/^import \{[^}]*RackEditorDialog[^}]*\} from/m)
   })
 
   it('App laedt die Gebaeude-3D-Ansicht lazy (#916)', () => {
     const c = code(appSrc)
-    expect(c).toMatch(/lazy\(\(\) =>\s*import\('\.\/components\/Rack\/Gebaeude3DDialog'\)/)
+    expect(c).toMatch(/lazyMitWiederholung\(\s*\(\) =>\s*import\('\.\/components\/Rack\/Gebaeude3DDialog'\)/)
     expect(c).toContain('gebaeude3dOpen && (')
   })
 
   it('Projektionsrechner laedt die 3D-Vorschau lazy (#997)', () => {
     const c = code(projSrc)
-    expect(c).toMatch(/lazy\(\(\) => import\('\.\.\/Rack\/ProjektionVorschau3D'\)/)
+    expect(c).toMatch(/lazyMitWiederholung\(\(\) => import\('\.\.\/Rack\/ProjektionVorschau3D'\)/)
   })
 
   it('LibraryPanel laedt den Rack-Builder lazy', () => {
     const c = code(libSrc)
-    expect(c).toMatch(/lazy\(\(\) => import\('\.\.\/Rack\/RackBuilderDialog'\)/)
+    expect(c).toMatch(/lazyMitWiederholung\(\(\) => import\('\.\.\/Rack\/RackBuilderDialog'\)/)
     expect(c).not.toMatch(/^import \{[^}]*RackBuilderDialog[^}]*\} from/m)
   })
 

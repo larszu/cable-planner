@@ -560,6 +560,8 @@ export type CablePlannerApi = {
   }
   logs: {
     rendererError: (payload: { message: string; stack?: string; source?: string }) => void
+    /** Absoluter Pfad von `renderer-error.log`; im Browser `null` (keine Datei). */
+    path: () => Promise<string | null>
   }
   updater: {
     check: () => Promise<{
@@ -1474,6 +1476,7 @@ const webFallbackApi: CablePlannerApi = {
   },
   logs: {
     rendererError: () => {},
+    path: async () => null,
   },
   updater: {
     check: async () => ({ ok: false, current: '', message: tr('bridge.updates.desktopOnly', 'Updates need the desktop app.') }),

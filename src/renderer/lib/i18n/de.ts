@@ -7033,9 +7033,15 @@ export const de: Dict = {
   'errorBoundary.reloadOnly': 'Nur neu laden (nichts löschen)',
   'errorBoundary.reloading': 'Die App lädt in 2 s neu — du landest direkt wieder in deinem Projekt.',
   'errorBoundary.resetLocal': 'Lokale Daten zurücksetzen (mit Backup)',
-  'errorBoundary.saved': 'gespeichert.',
   'errorBoundary.title': 'LZ Cable Planner – Fehler beim Start',
-  'errorBoundary.unexpected': 'Ein unerwarteter Fehler ist aufgetreten. Details wurden in',
+  'errorBoundary.titleRuntime': 'LZ Cable Planner – unerwarteter Fehler',
+  'errorBoundary.loggedTo': 'Ein unerwarteter Fehler ist aufgetreten. Details stehen in {path}.',
+  'errorBoundary.loggedConsole': 'Ein unerwarteter Fehler ist aufgetreten. Details stehen in der Entwicklerkonsole.',
+  'errorBoundary.unexpectedShort': 'Ein unerwarteter Fehler ist aufgetreten.',
+  'errorBoundary.copy': 'Diagnose kopieren',
+  'lazy.loadFailedTitle': 'Konnte nicht geladen werden',
+  'lazy.loadFailedBody': 'Dieser Teil der App konnte nicht geladen werden. Dein Projekt bleibt offen, nichts geht verloren.',
+  'lazy.reload': 'Neu laden',
 
   // ── Ohne deutsche Fassung geblieben, jetzt uebersetzt (E-28) ────────────
   //
