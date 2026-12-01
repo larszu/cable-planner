@@ -17,6 +17,7 @@ import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { useTranslation } from '../../lib/i18n'
 import { Icon } from './Icon'
+import { BodyPortal } from './BodyPortal'
 
 type MaxWidth = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' | '5xl' | '6xl' | 'full'
 
@@ -55,6 +56,9 @@ interface ModalShellProps {
   zIndex?: number
   /** Klick-Außen schließt den Dialog. Default true. */
   closeOnBackdrop?: boolean
+  /** Haelt der Dialog ungesicherte Eingaben? Dann fragt der Hintergrund-Klick
+   *  nach (B-44, siehe `useBackdropClose`). */
+  schutz?: () => boolean
   children: ReactNode
 }
 
@@ -69,6 +73,7 @@ export const ModalShell = ({
   scrollBody = true,
   zIndex = 50,
   closeOnBackdrop = true,
+  schutz,
   children,
 }: ModalShellProps) => {
   const t = useTranslation()
@@ -87,11 +92,12 @@ export const ModalShell = ({
     ref: draggableKey ? drag.containerRef : undefined,
   })
 
-  const backdrop = useBackdropClose(onClose, { aus: !closeOnBackdrop })
+  const backdrop = useBackdropClose(onClose, { aus: !closeOnBackdrop, schutz })
 
   if (!open) return null
 
   return (
+    <BodyPortal>
     <div
       className="cp-modal-backdrop fixed inset-0 flex items-center justify-center cp-scrim p-4"
       style={{ zIndex }}
@@ -138,5 +144,6 @@ export const ModalShell = ({
         )}
       </div>
     </div>
+    </BodyPortal>
   )
 }

@@ -7,6 +7,7 @@ import { PanelHint } from '../shared/PanelHint'
 import { rackWireFindings } from '../../lib/rackWireChecks'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 /** v7.8.5+ — Wire-Dialog-Overlay fuer die Rack-interne Verkabelung.
  *
@@ -86,6 +87,7 @@ export const RackInternalWireOverlay = ({
   })()
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-[80] flex items-center justify-center cp-scrim p-2 sm:p-6"
@@ -176,5 +178,6 @@ export const RackInternalWireOverlay = ({
         </div>
       </div>
     </div>
+    </BodyPortal>
   )
 }

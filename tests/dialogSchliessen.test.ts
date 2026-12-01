@@ -185,7 +185,7 @@ describe('Wo ein Entwurf liegt, steht auch ein Schutz', () => {
   it('jeder von ihnen fragt, statt den Entwurf wegzuwerfen', () => {
     const ohneSchutz = MIT_ENTWURF.filter((rel) => {
       const quelle = readFileSync(join(COMPONENTS, ...rel.split('/')), 'utf8')
-      return !/schutz:\s*\(\)\s*=>/.test(quelle)
+      return !/schutz\s*[:=]\s*\(\)\s*=>/.test(quelle)
     })
     expect(
       ohneSchutz,

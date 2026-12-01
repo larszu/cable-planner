@@ -16,6 +16,7 @@ import { format, useTranslation } from '../../lib/i18n'
 import { CategorySelect } from '../shared/CategorySelect'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 const connectorOptions: ConnectorType[] = [
   'XLR',
@@ -218,6 +219,7 @@ export const NewRentmanDeviceWizard = ({
   const isLast = index + 1 >= items.length
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-[60] flex items-center justify-center cp-scrim p-6"
@@ -473,5 +475,6 @@ export const NewRentmanDeviceWizard = ({
         </div>
       </div>
     </div>
+    </BodyPortal>
   )
 }

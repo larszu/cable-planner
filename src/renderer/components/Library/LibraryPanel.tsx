@@ -57,6 +57,7 @@ import type { PortGroupDraft } from './libraryPanelHelpers'
 import { PanelHint } from '../shared/PanelHint'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 
 
@@ -1151,6 +1152,7 @@ const portsZuGruppen = (ports: Port[], direction: 'in' | 'out'): PortGroupDraft[
       )}
 
       {showNetBoxDialog && (
+        <BodyPortal>
         <div
           {...netBoxBackdrop}
           className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
@@ -1279,9 +1281,11 @@ const portsZuGruppen = (ports: Port[], direction: 'in' | 'out'): PortGroupDraft[
             </div>
           </div>
         </div>
+        </BodyPortal>
       )}
 
       {showCreateDialog && (
+        <BodyPortal>
         <div
           {...anlegenBackdrop}
           className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
@@ -1702,6 +1706,7 @@ const portsZuGruppen = (ports: Port[], direction: 'in' | 'out'): PortGroupDraft[
             </div>
           </div>
         </div>
+        </BodyPortal>
       )}
 
       {/* Der Rack-Builder zieht Three.js (~1,25 MB) nach. Er wird deshalb erst
@@ -1753,6 +1758,7 @@ const portsZuGruppen = (ports: Port[], direction: 'in' | 'out'): PortGroupDraft[
       )}
 
       {netBoxConflict && (
+        <BodyPortal>
         <div
           {...seedBackdrop}
           className="fixed inset-0 z-[75] flex items-center justify-center cp-scrim p-6"
@@ -1761,7 +1767,7 @@ const portsZuGruppen = (ports: Port[], direction: 'in' | 'out'): PortGroupDraft[
             ref={dubletteRef}
             aria-labelledby={dubletteTitleId}
             {...dubletteProps}
-            className="w-full max-w-xl border border-amber-600 bg-cp-surface-1 p-4 text-cp-text"
+            className="max-h-full w-full max-w-xl overflow-y-auto border border-amber-600 bg-cp-surface-1 p-4 text-cp-text"
           >
             <h3 id={dubletteTitleId} className="mb-2 text-cp-xl font-semibold text-amber-300">{t('library.duplicate.title', 'Device already exists')}</h3>
             <p className="mb-3 text-cp-base text-cp-text-secondary">
@@ -1823,6 +1829,7 @@ const portsZuGruppen = (ports: Port[], direction: 'in' | 'out'): PortGroupDraft[
             </div>
           </div>
         </div>
+        </BodyPortal>
       )}
 
       <TemplateMergeDialog

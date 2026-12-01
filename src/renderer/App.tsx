@@ -166,6 +166,7 @@ import { Icon } from './components/shared/Icon'
 import { cableTouches } from './lib/portOccupancy'
 import { endenAusKabeltyp } from './lib/kabelEnden'
 import { useLabelFollowSync } from './components/Properties/sections/useLabelFollowSync'
+import { BodyPortal } from './components/shared/BodyPortal'
 
 // ───────────────────────────────────────────────────────────────────────────
 // ADR-005, Regel 3 — die Beschriftung des Ladeberichts.
@@ -1726,8 +1727,9 @@ export default function App() {
             )
           : undefined
         return (
+          <BodyPortal>
           <div className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4">
-            <div className="w-full max-w-md border border-amber-700 bg-cp-surface-1 text-cp-text">
+            <div className="max-h-full w-full max-w-md overflow-y-auto border border-amber-700 bg-cp-surface-1 text-cp-text">
               <header className="border-b border-cp-border px-4 py-2">
                 <h2 className="text-cp-base font-semibold text-amber-300">
                   {t('app.portConflict.title', 'Port already in use')}
@@ -1791,6 +1793,7 @@ export default function App() {
               </footer>
             </div>
           </div>
+          </BodyPortal>
         )
       })()}
       {/* ADR-005, Regel 3 — was die Heilung beim Laden verworfen hat, wird
@@ -1886,6 +1889,7 @@ export default function App() {
         </div>
       )}
       {pdfProgress.active && (
+        <BodyPortal>
         <div className="fixed inset-0 z-[200] flex items-center justify-center cp-scrim backdrop-blur-sm">
           <div className="w-[420px] max-w-[90vw] rounded-cp-card border border-cp-border bg-cp-surface-1 p-5 text-cp-text">
             <div className="mb-3 flex items-center gap-3">
@@ -1904,6 +1908,7 @@ export default function App() {
             </div>
           </div>
         </div>
+        </BodyPortal>
       )}
     </div>
   )
@@ -1931,8 +1936,9 @@ const PdfExportDialog = ({
   const t = useTranslation()
   if (!open) return null
   return (
+    <BodyPortal>
     <div className="fixed inset-0 z-50 grid place-items-center cp-scrim p-4">
-      <div className="w-full max-w-md rounded-cp-card border border-cp-border bg-cp-surface-1 p-4">
+      <div className="max-h-full w-full max-w-md overflow-y-auto rounded-cp-card border border-cp-border bg-cp-surface-1 p-4">
         <h2 className="mb-3 text-cp-base font-semibold text-cp-text">{t('pdfExport.title', 'Export plan as PDF')}</h2>
         <div className="space-y-3">
           {/* Layer-Sichtbarkeit — uebernimmt die Chip-Komponente aus
@@ -2039,6 +2045,7 @@ const PdfExportDialog = ({
         </div>
       </div>
     </div>
+    </BodyPortal>
   )
 }
 
@@ -2218,11 +2225,12 @@ const CableEditDialog = ({ cable, onClose, onSave }: CableEditDialogProps) => {
   )
 
   return (
+    <BodyPortal>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-lg border border-cp-border bg-cp-surface-1 p-4 text-cp-text">
+      <div className="max-h-full w-full max-w-lg overflow-y-auto border border-cp-border bg-cp-surface-1 p-4 text-cp-text">
         <h3 className="mb-2 text-cp-xl font-semibold">{t('cable.edit.title', 'Edit cable')}</h3>
 
         <div className="space-y-2 text-cp-base">
@@ -2515,5 +2523,6 @@ const CableEditDialog = ({ cable, onClose, onSave }: CableEditDialogProps) => {
         </div>
       </div>
     </div>
+    </BodyPortal>
   )
 }

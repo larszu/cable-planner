@@ -48,6 +48,7 @@ import { toCsv } from '../../lib/csv'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { NumberInput } from '../shared/NumberInput'
 import { satzText } from '../../lib/satz'
+import { BodyPortal } from '../shared/BodyPortal'
 
 // #237 — Stop-Words die im Smart-Routing nicht zum Score beitragen.
 // "out"/"in" matched sonst auf praktisch jeden Port-Namen weil beide
@@ -957,6 +958,7 @@ export const VideohubExportDialog = ({ onClose, preselectedDeviceId, initialShow
   const backdrop = useBackdropClose(onClose)
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
@@ -1746,6 +1748,7 @@ export const VideohubExportDialog = ({ onClose, preselectedDeviceId, initialShow
         </div>
       </div>
     </div>
+    </BodyPortal>
   )
 }
 

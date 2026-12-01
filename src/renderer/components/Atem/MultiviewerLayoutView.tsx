@@ -8,6 +8,7 @@ import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { useProjectStore } from '../../store/projectStore'
 import { getEquipmentById } from '../../lib/equipmentSelectors'
 import { withCanvasPortNames } from '../../lib/atemPortSources'
+import { BodyPortal } from '../shared/BodyPortal'
 
 interface MultiviewerLayoutViewProps {
   onClose: () => void
@@ -302,6 +303,7 @@ export const MultiviewerLayoutView = ({ onClose, deviceId }: MultiviewerLayoutVi
   const backdrop = useBackdropClose(onClose)
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
@@ -389,6 +391,7 @@ export const MultiviewerLayoutView = ({ onClose, deviceId }: MultiviewerLayoutVi
         </footer>
       </div>
     </div>
+    </BodyPortal>
   )
 }
 

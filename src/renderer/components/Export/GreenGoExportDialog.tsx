@@ -32,6 +32,7 @@ import { useTranslation, format } from '../../lib/i18n'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { acceptFuerGeraet } from '../../lib/pickFile'
+import { BodyPortal } from '../shared/BodyPortal'
 
 interface Props {
   onClose: () => void
@@ -399,6 +400,7 @@ export const GreenGoExportDialog = ({ onClose }: Props) => {
   const backdrop = useBackdropClose(onClose)
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       ref={panelRef}
@@ -1167,5 +1169,6 @@ export const GreenGoExportDialog = ({ onClose }: Props) => {
         </div>
       )}
     </div>
+    </BodyPortal>
   )
 }

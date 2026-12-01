@@ -34,6 +34,7 @@ import {
 import { atemPortSources } from '../../lib/atemPortSources'
 import { PanelHint } from '../shared/PanelHint'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
+import { BodyPortal } from '../shared/BodyPortal'
 
 /** v7.9.4 — Quadranten-basiertes Render-Helper. Wir rendern NICHT
  *  mehr basierend auf ATEM-Layout-IDs, sondern auf einem direkten
@@ -666,6 +667,7 @@ const AtemMvDevicePicker = () => {
   // nacheinander stehen, nicht ineinander.
   const { panelRef, titleId, dialogProps } = useDialogA11y(true, close)
   return (
+    <BodyPortal>
     <div className="fixed inset-0 z-50 flex items-center justify-center cp-scrim" onClick={close}>
       <div
         ref={panelRef}
@@ -718,6 +720,7 @@ const AtemMvDevicePicker = () => {
         </div>
       </div>
     </div>
+    </BodyPortal>
   )
 }
 
@@ -1167,6 +1170,7 @@ export const AtemMvConfigDialog = () => {
   }
 
   return (
+    <BodyPortal>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center cp-scrim"
       onClick={close}
@@ -1434,5 +1438,6 @@ export const AtemMvConfigDialog = () => {
         />
       )}
     </div>
+    </BodyPortal>
   )
 }
