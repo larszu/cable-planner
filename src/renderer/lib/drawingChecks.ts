@@ -44,6 +44,9 @@ import { trassenBuendel } from './buendel'
 import { buildMediaTopology, linkLoads } from './mediaNetwork'
 import { MULTICAST_FINDING_SEVERITY, buildMulticastPlan } from './multicastPlan'
 import { befundText } from './satz'
+import { deviceFlows } from './flowCount'
+import { buildPtpPlan, type PtpFindingKind } from './ptpPlan'
+import { PTP_PATH_FINDING_SEVERITY, buildPtpPath } from './ptpPath'
 import type { CablePlannerProject } from '../types/project'
 export type { CheckSeverity, CheckFinding } from '../types/checkFinding'
 import type { CheckSeverity, CheckFinding } from '../types/checkFinding'
@@ -1719,6 +1722,51 @@ export const runDrawingChecks = (
       message: befundText(f, tr),
       ...(geraet && eqById.has(geraet) ? { equipmentId: geraet } : {}),
     })
+  }
+
+  // — Fluesse je Geraet gegen seine Grenze (#1363) --------------------------
+  for (const f of deviceFlows(equipment, cables, defaultVideoFormat)) {
+    const ueber = (n: number, max: number | undefined, key: string, text: string) => {
+      if (max === undefined || n <= max) return
+      findings.push({
+        id: `flow-limit:${key}:${f.equipmentId}`,
+        severity: 'warning',
+        category: 'Flow limit',
+        message: format(text, { name: f.name, n, max }),
+        equipmentId: f.equipmentId,
+      })
+    }
+    ueber(f.senders, f.maxSenders, 'senders', tr('check.flowLimit.senders', '{name}: {n} senders planned, the device carries {max}'))
+    ueber(f.receivers, f.maxReceivers, 'receivers', tr('check.flowLimit.receivers', '{name}: {n} receivers planned, the device carries {max}'))
+  }
+
+  // — PTP (#1363): Domaenen-Befunde und der Pfad von der Uhr ------------------
+  const ptpSchwere: Record<PtpFindingKind, CheckSeverity> = {
+    'domain-clash': 'warning',
+    'profile-clash': 'warning',
+    'off-default': 'info',
+    'no-grandmaster': 'info',
+    'two-grandmaster': 'info',
+  }
+  for (const [i, f] of buildPtpPlan(equipment, cables, topo).findings.entries()) {
+    findings.push({
+      id: `ptp:${f.kind}:${f.domain}:${i}`,
+      severity: ptpSchwere[f.kind],
+      category: 'Sync / PTP',
+      message: befundText(f, tr),
+      equipmentId: f.deviceIds[0],
+    })
+  }
+  if (topo.nets.length) {
+    for (const f of buildPtpPath(equipment, cables, topo).findings) {
+      findings.push({
+        id: `ptp-path:${f.kind}:${f.netId}:${f.deviceIds[0]}`,
+        severity: PTP_PATH_FINDING_SEVERITY[f.kind],
+        category: 'Sync / PTP',
+        message: befundText(f, tr),
+        equipmentId: f.deviceIds[0],
+      })
+    }
   }
 
   // Sortierung: error → warning → info, innerhalb stabil nach category.

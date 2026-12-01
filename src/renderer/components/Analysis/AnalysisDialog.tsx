@@ -102,6 +102,7 @@ import {
 import type { VenueAnswerStatus } from '../../types/venueAnswer'
 import { RF_BANDS, bandsForFrequency, bandLabel } from '../../lib/rfBands'
 import { PTP_FINDING_LABEL, buildPtpPlan, ptpTable } from '../../lib/ptpPlan'
+import { PTP_PATH_FINDING_LABEL, buildPtpPath, ptpPathTable } from '../../lib/ptpPath'
 import { SegmentsPanel } from '../Network/SegmentsPanel'
 import { AddressTemplatePanel } from '../Network/AddressTemplatePanel'
 import { CREW_SECTION_LABEL, buildCrewSheet, crewSheetTable } from '../../lib/crewNetworkSheet'
@@ -115,6 +116,7 @@ import {
   type MulticastFlow,
 } from '../../lib/multicastPlan'
 import { buildMediaTopology, flowPath } from '../../lib/mediaNetwork'
+import { deviceFlows, deviceFlowsTable, flowsOverLimit } from '../../lib/flowCount'
 import { MULTICAST_LEG_LABEL } from '../../types/multicast'
 import {
   ASSET_FINDING_LABEL,
@@ -509,6 +511,20 @@ const NetworkTab = ({ projectName }: { projectName: string }) => {
   // BEDARF 73 — der Zeit-Plan. Aus denselben zwei Quellen: die PTP-Felder an
   // den Schnittstellen und die Standards an den Kabeln. Kein drittes Modell.
   const ptp = useMemo(() => buildPtpPlan(equipment, cables), [equipment, cables])
+  // #1363 — Fluesse je Geraet (Gateway-Zaehlung).
+  const fluesse = useMemo(() => deviceFlows(equipment, cables, vorgabeFormat), [equipment, cables, vorgabeFormat])
+  const exportFluesse = () => {
+    downloadBlob(
+      buildExportFilenameWithSuffix(projectName, 'fluesse-je-geraet', 'csv'),
+      csvFromTable(deviceFlowsTable(fluesse)),
+      'text/csv',
+    )
+  }
+  // #1363 — der Weg von der Uhr durch die Switche.
+  const ptpPfad = useMemo(
+    () => buildPtpPath(equipment, cables, buildMediaTopology(equipment, cables)),
+    [equipment, cables],
+  )
 
   // BEDARF 77 — das Merkblatt fuer die Crew. Nimmt das ganze Projekt, weil es
   // aus vier Quellen schoepft (Geraete, Kabel, Kontakte, Antworten des Hauses).
@@ -703,6 +719,13 @@ const NetworkTab = ({ projectName }: { projectName: string }) => {
     downloadBlob(
       buildExportFilenameWithSuffix(projectName, 'zeit-plan-ptp', 'csv'),
       csvFromTable(ptpTable(ptp)),
+      'text/csv',
+    )
+  }
+  const exportPtpPfad = () => {
+    downloadBlob(
+      buildExportFilenameWithSuffix(projectName, 'ptp-pfad', 'csv'),
+      csvFromTable(ptpPathTable(ptpPfad, equipment)),
       'text/csv',
     )
   }
@@ -1153,6 +1176,42 @@ const NetworkTab = ({ projectName }: { projectName: string }) => {
               ))}
             </ul>
           )}
+          {ptpPfad.hops.length > 0 && (
+            <div className="mt-2">
+              <div className="mb-1 text-cp-xs font-semibold text-[var(--cp-text-secondary)]">
+                {t('analysis.ptpPath.title', 'Path from the clock')}
+              </div>
+              <ul className="flex flex-col gap-0.5 text-cp-xs text-[var(--cp-text)]">
+                {ptpPfad.hops.map((h, i) => (
+                  <li key={`${h.netId}-${h.clockId}-${h.followerId}-${i}`}>
+                    {format(
+                      t(
+                        'analysis.ptpPath.row',
+                        '{netz} · hop {hop}: {leader} {leaderPort} (leader) → {follower} {followerPort} (follower)',
+                      ),
+                      {
+                        netz: h.netName,
+                        hop: String(h.hop),
+                        leader: equipment.find((e) => e.id === h.leaderId)?.name ?? h.leaderId,
+                        leaderPort: h.leaderPort,
+                        follower: equipment.find((e) => e.id === h.followerId)?.name ?? h.followerId,
+                        followerPort: h.followerPort,
+                      },
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {ptpPfad.findings.length > 0 && (
+            <ul className="mt-2 flex flex-col gap-1">
+              {ptpPfad.findings.map((f, i) => (
+                <li key={`${f.kind}-${i}`} className="text-cp-xs text-amber-300/90">
+                  <strong>{t(`ptpPath.finding.${f.kind}`, PTP_PATH_FINDING_LABEL[f.kind])}</strong> — {befundText(f, t)}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 
@@ -1212,6 +1271,52 @@ const NetworkTab = ({ projectName }: { projectName: string }) => {
       {/* BEDARF 72 — der Multicast-Adressplan. Nur sichtbar, wenn der Plan
           ueberhaupt Multicast-Essenz traegt: ein reiner SDI-Aufbau hat keine
           Gruppen, und ein leerer Abschnitt waere Rauschen. */}
+      {fluesse.length > 0 && (
+        <div className="border border-[var(--cp-border)] bg-[var(--cp-surface-1)] p-cp-3">
+          <div className="mb-2 flex items-baseline justify-between gap-2">
+            <span className="text-cp-sm font-semibold text-[var(--cp-text)]">
+              {t('analysis.flows.title', 'Flows per device')}
+            </span>
+            <button
+              type="button"
+              onClick={exportFluesse}
+              className="inline-flex items-center gap-1 border border-[var(--cp-border)] px-2 py-1 text-cp-xs font-medium text-[var(--cp-text)] hover:bg-[var(--cp-surface-2)]"
+            >
+              <Icon icon={Download} size="xs" /> {t('analysis.flows.export', 'Flows per device')}
+            </button>
+          </div>
+          <ul className="flex flex-col gap-0.5 text-cp-xs">
+            {fluesse.map((f) => (
+              <li key={f.equipmentId} className="flex flex-wrap items-baseline gap-2">
+                <span className={`flex-1 ${flowsOverLimit(f) ? 'text-amber-300/90' : 'text-[var(--cp-text)]'}`}>
+                  {format(
+                    t(
+                      'analysis.flows.row',
+                      '{name}: {senders} senders ({sendMbps} Mbps), {receivers} receivers ({receiveMbps} Mbps)',
+                    ),
+                    {
+                      name: f.name,
+                      senders: String(f.senders),
+                      sendMbps: String(Math.round(f.sendMbps)),
+                      receivers: String(f.receivers),
+                      receiveMbps: String(Math.round(f.receiveMbps)),
+                    },
+                  )}
+                </span>
+                {(f.maxSenders !== undefined || f.maxReceivers !== undefined) && (
+                  <span className="shrink-0 text-[var(--cp-text-faint)]">
+                    {format(t('analysis.flows.limit', 'limit {senders} / {receivers}'), {
+                      senders: String(f.maxSenders ?? '–'),
+                      receivers: String(f.maxReceivers ?? '–'),
+                    })}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {multicast.needsMulticast && (
         <div className="border border-[var(--cp-border)] bg-[var(--cp-surface-1)] p-cp-3">
           <div className="mb-2 text-cp-sm font-semibold text-[var(--cp-text)]">
@@ -1428,6 +1533,14 @@ const NetworkTab = ({ projectName }: { projectName: string }) => {
           className="inline-flex items-center gap-1 border border-[var(--cp-border)] px-2 py-1 text-cp-xs font-medium text-[var(--cp-text)] hover:bg-[var(--cp-surface-2)] disabled:opacity-40"
         >
           <Icon icon={Download} size="xs" /> {t('analysis.ptp.export', 'Timing plan (PTP)')}
+        </button>
+        <button
+          type="button"
+          onClick={exportPtpPfad}
+          disabled={ptpPfad.hops.length === 0}
+          className="inline-flex items-center gap-1 border border-[var(--cp-border)] px-2 py-1 text-cp-xs font-medium text-[var(--cp-text)] hover:bg-[var(--cp-surface-2)] disabled:opacity-40"
+        >
+          <Icon icon={Download} size="xs" /> {t('analysis.ptpPath.export', 'PTP path')}
         </button>
         <button
           type="button"

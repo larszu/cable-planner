@@ -16,6 +16,7 @@ import { MULTICAST_FINDING_LABEL } from '../src/renderer/lib/multicastPlan'
 import { MULTICAST_LEG_LABEL } from '../src/renderer/types/multicast'
 import { NAMING_FINDING_LABEL } from '../src/renderer/lib/namingScheme'
 import { PROFILE_LABEL, PTP_FINDING_LABEL } from '../src/renderer/lib/ptpPlan'
+import { PTP_PATH_FINDING_LABEL } from '../src/renderer/lib/ptpPath'
 import { READ_SOURCE_LABEL, RECEIPT_FINDING_LABEL } from '../src/renderer/lib/receiptRead'
 import { RECORD_NAME_FINDING_LABEL } from '../src/renderer/lib/recordNaming'
 import { SCAN_FINDING_LABEL } from '../src/renderer/lib/spectrumScan'
@@ -51,6 +52,7 @@ const MAPS: Array<[string, Readonly<Record<string, string>>]> = [
   ['multicast.leg', MULTICAST_LEG_LABEL],
   ['naming.finding', NAMING_FINDING_LABEL],
   ['ptp.finding', PTP_FINDING_LABEL],
+  ['ptpPath.finding', PTP_PATH_FINDING_LABEL],
   ['ptp.profile', PROFILE_LABEL],
   ['receipt.readSource', READ_SOURCE_LABEL],
   ['receipt.finding', RECEIPT_FINDING_LABEL],

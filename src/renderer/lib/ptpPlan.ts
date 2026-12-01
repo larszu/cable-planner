@@ -55,6 +55,7 @@ import type { CsvCell, CsvTable } from './csv'
 import { kanonisch, spalten } from './kanonisch'
 import { allDeviceInterfaces, interfaceLabel } from './networkInterfaces'
 import { AUDIO_MULTICAST, VIDEO_MULTICAST } from './venueNetworkRequest'
+import { buildMediaTopology, type MediaTopology } from './mediaNetwork'
 
 /**
  * Die Essenz-Familie, deren Takt von PTP abhaengt.
@@ -68,14 +69,17 @@ export type EssenceFamily = 'audio' | 'video'
 
 const familyOf = (std: SignalStandard | undefined): EssenceFamily | null => {
   if (!std) return null
+  // ST 2110-30/-31 ist Audio, laeuft aber unter ST 2059-2 auf derselben
+  // Domaene wie das Video — kein Zusammenstoss, sondern der Normalfall.
+  if (std === 'ST2110-30' || std === 'ST2110-31') return 'video'
   if (AUDIO_MULTICAST.has(std)) return 'audio'
   if (VIDEO_MULTICAST.has(std)) return 'video'
   return null
 }
 
 export const FAMILY_LABEL: Record<EssenceFamily, string> = {
-  audio: 'Audio (Dante / AES67 / ST 2110-30 / -31)',
-  video: 'Video (ST 2110-20 / -22 / -40)',
+  audio: 'Audio (Dante / AES67)',
+  video: 'ST 2110 (-20 / -22 / -30 / -31 / -40)',
 }
 
 export const PROFILE_LABEL: Record<PtpProfile, string> = {
@@ -147,6 +151,7 @@ export interface PtpPlan {
 export function familiesByDevice(
   equipment: readonly EquipmentItem[],
   cables: readonly Cable[],
+  topo: MediaTopology = buildMediaTopology(equipment, cables),
 ): Map<string, EssenceFamily[]> {
   const out = new Map<string, Set<EssenceFamily>>()
   const add = (id: string, fam: EssenceFamily) => {
@@ -161,6 +166,11 @@ export function familiesByDevice(
     if (known.has(c.fromEquipmentId)) add(c.fromEquipmentId, fam)
     if (known.has(c.toEquipmentId)) add(c.toEquipmentId, fam)
   }
+  // Am Netz haengende Anschluesse zaehlen auch ohne eigenes Kabel (#1363).
+  for (const p of topo.ports) {
+    const fam = familyOf(p.standard)
+    if (fam) add(p.equipmentId, fam)
+  }
   const m = new Map<string, EssenceFamily[]>()
   for (const [id, s] of out) m.set(id, [...s].sort())
   return m
@@ -170,8 +180,9 @@ export function familiesByDevice(
 export function buildPtpPlan(
   equipment: readonly EquipmentItem[],
   cables: readonly Cable[],
+  topo?: MediaTopology,
 ): PtpPlan {
-  const families = familiesByDevice(equipment, cables)
+  const families = familiesByDevice(equipment, cables, topo)
   const needsPtp = families.size > 0
 
   const byDomain = new Map<number, PtpMember[]>()

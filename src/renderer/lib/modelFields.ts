@@ -51,6 +51,7 @@ export const MODEL_FIELDS = [
   // Dante-Sekundaerweg"), nicht ueber dieses Exemplar; die Adresse selbst
   // steht unten bei den Instanz-Feldern.
   'primaryInterfaceRole',
+  'flowLimit',
   'netboxPath',
   'manufacturerUrl',
   // #1063 — Steuerprotokolle sind ein Datenblatt-Fakt ueber den TYP.

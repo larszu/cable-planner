@@ -84,6 +84,43 @@ export interface MediaTopology {
   ports: EssencePort[]
 }
 
+/**
+ * Die Essenz-Anschluesse der genannten Geraete: Ausgaenge senden, Eingaenge
+ * empfangen. Der Standard steht am Port, sonst am ersten Kabel daran.
+ */
+export function essencePorts(
+  equipment: readonly EquipmentItem[],
+  cables: readonly Cable[],
+  defaultVideoFormat?: VideoFormatId,
+): EssencePort[] {
+  const amPort = new Map<string, Cable>()
+  for (const c of cables) {
+    if (!isEssenceStandard(c.standard)) continue
+    for (const k of [`${c.fromEquipmentId}:${c.fromPortId}`, `${c.toEquipmentId}:${c.toPortId}`]) if (!amPort.has(k)) amPort.set(k, c)
+  }
+  const ports: EssencePort[] = []
+  for (const e of equipment) {
+    const lies = (liste: readonly Port[], richtung: EssencePort['richtung']) => {
+      for (const p of liste) {
+        const c = amPort.get(`${e.id}:${p.id}`)
+        const standard = isEssenceStandard(p.standard) ? p.standard : c?.standard
+        if (!isEssenceStandard(standard)) continue
+        ports.push({
+          equipmentId: e.id,
+          portId: p.id,
+          label: `${e.name} · ${portDisplayLabel(p)}`,
+          standard,
+          mbps: kabelLastMbps({ standard, videoFormat: c?.videoFormat }, defaultVideoFormat) ?? 0,
+          richtung,
+        })
+      }
+    }
+    lies(e.outputs, 'send')
+    lies(e.inputs, 'receive')
+  }
+  return ports
+}
+
 const LEER: MediaTopology = { nets: [], netOfSwitch: new Map(), links: [], netsOfDevice: new Map(), ports: [] }
 
 const STROM = /230V|power|schuko|^IEC|NEMA|Cam-Lok|Eurostecker/i
@@ -230,33 +267,11 @@ export function buildMediaTopology(
   const rang = new Map(nets.map((n, i) => [n.id, i]))
   for (const liste of netsOfDevice.values()) liste.sort((x, y) => rang.get(x)! - rang.get(y)!)
 
-  // ── Essenz-Anschluesse der angeschlossenen Geraete ────────────────────────
-  const amPort = new Map<string, Cable>()
-  for (const c of cables) {
-    if (!isEssenceStandard(c.standard)) continue
-    for (const k of [`${c.fromEquipmentId}:${c.fromPortId}`, `${c.toEquipmentId}:${c.toPortId}`]) if (!amPort.has(k)) amPort.set(k, c)
-  }
-  const ports: EssencePort[] = []
-  for (const id of netsOfDevice.keys()) {
-    const e = byId.get(id)!
-    const lies = (liste: readonly Port[], richtung: EssencePort['richtung']) => {
-      for (const p of liste) {
-        const c = amPort.get(`${e.id}:${p.id}`)
-        const standard = isEssenceStandard(p.standard) ? p.standard : c?.standard
-        if (!isEssenceStandard(standard)) continue
-        ports.push({
-          equipmentId: e.id,
-          portId: p.id,
-          label: `${e.name} · ${portDisplayLabel(p)}`,
-          standard,
-          mbps: kabelLastMbps({ standard, videoFormat: c?.videoFormat }, defaultVideoFormat) ?? 0,
-          richtung,
-        })
-      }
-    }
-    lies(e.outputs, 'send')
-    lies(e.inputs, 'receive')
-  }
+  const ports = essencePorts(
+    equipment.filter((e) => netsOfDevice.has(e.id)),
+    cables,
+    defaultVideoFormat,
+  )
   return { nets, netOfSwitch, links, netsOfDevice, ports }
 }
 
