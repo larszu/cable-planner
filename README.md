@@ -167,10 +167,13 @@
   Browser: HLS where the browser plays it natively, MJPEG and WebRTC (WHEP);
   an https page cannot load an http stream, and the view says so.
 - **Wireless channels.** Per channel: transmitter, capsule, manufacturer band
-  (Sennheiser ew G4 and EW-D, ranges from the spec sheets), frequency and
+  (Sennheiser ew G4, EW-D, EW-DX, Digital 6000; Shure ULX-D, QLX-D, SLX-D,
+  Axient Digital; Sony UWP-D, DWX; Wisycom MTP61 — ranges from the
+  manufacturers' spec sheets), frequency and
   occupied bandwidth; the carrier-spacing check takes the bandwidth into
-  account. Pick a country to open its frequency table (Germany: BNetzA
-  Vfg. 37/2026 and SRD) and see which channels fall outside it. Export the
+  account. Pick a country to open its frequency table (DE, AT, CH, NL, FR,
+  UK, US — each row with its official source, e.g. BNetzA Vfg. 37/2026,
+  Ofcom IR 2030) and see which channels fall outside it. Export the
   list as CSV or print it / save as PDF.
 - **LED walls.** Panel types, grid, weight, power and sending-card ports per
   wall, a numbered pixel map, and the source crop: enter a source resolution
