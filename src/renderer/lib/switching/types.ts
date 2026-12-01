@@ -172,6 +172,16 @@ export interface MediaSlotState {
   fotoId?: string
 }
 
+/**
+ * Was auf einem Eingang liegt: ein Bild wie im Media-Pool oder ein Live-Feed
+ * der Eingangs-Engine (LZ Scopes, #1376). Im Projekt steht nur der Name des
+ * Feeds; welcher Rechner ihn liefert, ist eine Einstellung der Installation,
+ * damit keine Anlagen-Adresse mit der Datei herumwandert.
+ */
+export interface InputSourceState extends MediaSlotState {
+  feed?: string
+}
+
 /** Ein Makro: Schrittfolge aus Befehlen des Modells. */
 export interface MacroStep {
   delayMs?: number
@@ -318,7 +328,7 @@ export interface SwitchingState {
    * Was die Simulation auf einen Eingang legt (`in:n -> Bild`), statt des
    * Pruefbilds mit Namen. Nur fuer das Ergebnisbild; am Geraet aendert es nichts.
    */
-  inputSources?: Record<string, MediaSlotState>
+  inputSources?: Record<string, InputSourceState>
   /** Kreuzschiene: Ebenen ausser Video, `level -> ziel -> quelle` (Port-IDs). */
   levels?: Record<string, Record<string, string>>
   /** Vorgemerkte Kreuzpunkte im Take-Modus, `level -> ziel -> quelle`. */

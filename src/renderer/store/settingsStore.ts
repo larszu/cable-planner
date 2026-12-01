@@ -155,6 +155,12 @@ interface PersistedSettings {
    */
   tallyPiUrl: string
   /**
+   * #1376 — Rechner, auf dem LZ Scopes die Live-Feeds fuer die Eingaenge der
+   * Mischer-Simulation liefert. Leer = dieser Rechner. Pro Installation, aus
+   * demselben Grund wie `tallyPiUrl`: die Adresse gehoert nicht in die Datei.
+   */
+  videoFeedHost: string
+  /**
    * B-6 / E-7 — der Direktweg ist AUSDRUECKLICH EINZUSCHALTEN.
    *
    * Die Entscheidung sagt beides mit Rangfolge: „Die Datei bleibt der
@@ -199,6 +205,7 @@ const defaults: PersistedSettings = {
   berichtsvorlagen: [],
   canvasMotion: true,
   tallyPiUrl: '',
+  videoFeedHost: '',
   tallyPiDirekt: false,
   ausfuellQuelle: AUSFUELL_VORGABE,
 }
@@ -257,6 +264,7 @@ const load = (): PersistedSettings => {
       canvasMotion:
         typeof parsed.canvasMotion === 'boolean' ? parsed.canvasMotion : defaults.canvasMotion,
       tallyPiUrl: typeof parsed.tallyPiUrl === 'string' ? parsed.tallyPiUrl : defaults.tallyPiUrl,
+      videoFeedHost: typeof parsed.videoFeedHost === 'string' ? parsed.videoFeedHost : defaults.videoFeedHost,
       // Bestehende Installationen bekommen den Direktweg AUS — auch die, die
       // eine Adresse eingetragen haetten. Ein gespeichertes Feld, das beim
       // ersten Start nach dem Update auf AN steht, waere eine Entscheidung,
@@ -310,6 +318,7 @@ const snapshot = (s: PersistedSettings): PersistedSettings => ({
   berichtsvorlagen: s.berichtsvorlagen,
   canvasMotion: s.canvasMotion,
   tallyPiUrl: s.tallyPiUrl,
+  videoFeedHost: s.videoFeedHost,
   tallyPiDirekt: s.tallyPiDirekt,
   ausfuellQuelle: s.ausfuellQuelle,
 })
@@ -334,6 +343,7 @@ interface SettingsState {
   berichtsvorlagen: import('../types/bericht').Berichtsvorlage[]
   canvasMotion: boolean
   tallyPiUrl: string
+  videoFeedHost: string
   tallyPiDirekt: boolean
   ausfuellQuelle: AusfuellQuelle
   setHasToken: (value: boolean) => void
@@ -361,6 +371,7 @@ interface SettingsState {
   /** Bewegte Darstellung im Canvas ein-/ausschalten. */
   setCanvasMotion: (value: boolean) => void
   setTallyPiUrl: (value: string) => void
+  setVideoFeedHost: (value: string) => void
   setTallyPiDirekt: (value: boolean) => void
   setAusfuellQuelle: (value: AusfuellQuelle) => void
 }
@@ -390,6 +401,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   deviceLibraryUploadConsent: initial.deviceLibraryUploadConsent,
   berichtsvorlagen: initial.berichtsvorlagen,
   tallyPiUrl: initial.tallyPiUrl,
+  videoFeedHost: initial.videoFeedHost,
   tallyPiDirekt: initial.tallyPiDirekt,
   setHasToken: (value) => set({ hasToken: value }),
   setTokenStatus: (value) => set({ tokenStatus: value }),
@@ -418,6 +430,11 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     set((state) => {
       persist(snapshot({ ...state, canvasMotion: value }))
       return { canvasMotion: value }
+    }),
+  setVideoFeedHost: (value) =>
+    set((state) => {
+      persist(snapshot({ ...state, videoFeedHost: value }))
+      return { videoFeedHost: value }
     }),
   setTallyPiUrl: (value) =>
     set((state) => {

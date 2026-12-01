@@ -28,7 +28,9 @@ import {
   setKeyer,
   stillRef,
   stillSlotNumber,
+  feedUrl,
   type InnerBlock,
+  type InputSourceState,
   type MediaSlotState,
   type SwitchingProfile,
 } from '../../../lib/switching'
@@ -37,6 +39,7 @@ import { MischerSeitenleiste } from './MischerSeitenleiste'
 import { blockLabel, destLabel } from './labels'
 import { BildAblage, BildLadenKnopf, StillVorschau } from './Standbild'
 import { useStandbildLaden } from './useStandbild'
+import { useVideoFeeds } from './useVideoFeeds'
 
 interface BlockData {
   block: InnerBlock
@@ -52,7 +55,18 @@ interface BlockData {
   /** Nur Mediaplayer: Bild laden, Vorschau, entfernen. */
   media?: { ref?: MediaSlotState; onFile: (f: File) => void; onClear?: () => void; clearLabel: string }
   /** Nur Eingaenge: Bild, das die Simulation statt des Pruefbilds zeigt (#1376). */
-  eingang?: { ref?: MediaSlotState; onFile: (f: File) => void; onClear?: () => void; loadLabel: string; clearLabel: string }
+  eingang?: {
+    ref?: InputSourceState
+    onFile: (f: File) => void
+    onClear?: () => void
+    loadLabel: string
+    clearLabel: string
+    /** Stufe 2: Live-Feeds aus LZ Scopes; die Auswahl erscheint nur, wenn es welche gibt. */
+    feeds: string[]
+    feedUrl?: string
+    onFeed: (name: string | undefined) => void
+    liveLabel: string
+  }
 }
 
 const ROW = 20
@@ -113,13 +127,42 @@ const BlockNode = memo(({ data, selected }: NodeProps<BlockData>) => {
           className="nodrag mx-2 mb-1 flex items-center gap-1 rounded-cp-s"
           testId={`in-ablage-${block.index}`}
         >
-          {data.eingang.ref && <StillVorschau refState={data.eingang.ref} />}
-          <BildLadenKnopf
-            onFile={data.eingang.onFile}
-            ersetzen={!!data.eingang.ref}
-            label={data.eingang.ref ? undefined : data.eingang.loadLabel}
-            testId={`in-laden-${block.index}`}
-          />
+          {data.eingang.feedUrl ? (
+            <img
+              src={data.eingang.feedUrl}
+              alt=""
+              data-testid="live-vorschau"
+              className="h-8 w-14 rounded-cp-s border border-cp-border bg-black object-contain"
+            />
+          ) : (
+            data.eingang.ref && <StillVorschau refState={data.eingang.ref} />
+          )}
+          {!data.eingang.ref?.feed && (
+            <BildLadenKnopf
+              onFile={data.eingang.onFile}
+              ersetzen={!!data.eingang.ref}
+              label={data.eingang.ref ? undefined : data.eingang.loadLabel}
+              testId={`in-laden-${block.index}`}
+            />
+          )}
+          {(data.eingang.feeds.length > 0 || data.eingang.ref?.feed) && (
+            <select
+              value={data.eingang.ref?.feed ?? ''}
+              onChange={(e) => data.eingang?.onFeed(e.target.value || undefined)}
+              onClick={(e) => e.stopPropagation()}
+              aria-label={data.eingang.liveLabel}
+              title={data.eingang.liveLabel}
+              data-testid={`in-feed-${block.index}`}
+              className="nodrag w-16 min-w-0 flex-1 truncate border border-cp-border bg-cp-surface-2 px-0.5 py-0.5"
+            >
+              <option value="">{data.eingang.liveLabel}</option>
+              {[...new Set([...data.eingang.feeds, ...(data.eingang.ref?.feed ? [data.eingang.ref.feed] : [])])].map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+          )}
           {data.eingang.onClear && (
             <button
               type="button"
@@ -218,10 +261,11 @@ const heightOf = (b: InnerBlock, hasSub: boolean) =>
 
 const Flaeche = ({ device, profile }: { device: EquipmentItem; profile: SwitchingProfile | null }) => {
   const t = useTranslation()
+  const videoFeeds = useVideoFeeds()
   const updateEquipment = useProjectStore((s) => s.updateEquipment)
   const anhaenge = useProjectStore((s) => s.project.anhaenge)
   const fotos = useProjectStore((s) => s.project.fotos)
-  const { inPlayer, leeren, aufEingang, eingangLeeren, fehler } = useStandbildLaden(device.id)
+  const { inPlayer, leeren, aufEingang, aufFeed, eingangLeeren, fehler } = useStandbildLaden(device.id)
   const [auswahl, setAuswahl] = useState<string | null>(null)
   const [kante, setKante] = useState<string | null>(null)
   const state = device.switching
@@ -328,6 +372,10 @@ const Flaeche = ({ device, profile }: { device: EquipmentItem; profile: Switchin
                     onClear: ref ? () => eingangLeeren(b.id) : undefined,
                     loadLabel: t('switching.input.loadImage', 'Image…'),
                     clearLabel: t('switching.input.clearImage', 'Back to test pattern'),
+                    feeds: videoFeeds.feeds,
+                    feedUrl: ref?.feed && videoFeeds.origin ? (feedUrl(videoFeeds.origin, ref.feed) ?? undefined) : undefined,
+                    onFeed: (name: string | undefined) => (name ? aufFeed(b.id, name) : eingangLeeren(b.id)),
+                    liveLabel: t('switching.input.live', 'Live…'),
                   },
                 }
               })()
@@ -347,7 +395,7 @@ const Flaeche = ({ device, profile }: { device: EquipmentItem; profile: Switchin
       })
     }
     return out
-  }, [matrix, routes, state, t, highlighted, auswahl, anhaenge, fotos, device.id, updateEquipment, inPlayer, leeren, aufEingang, eingangLeeren])
+  }, [matrix, routes, state, t, highlighted, auswahl, anhaenge, fotos, device.id, updateEquipment, inPlayer, leeren, aufEingang, eingangLeeren, aufFeed, videoFeeds])
 
   const edges = useMemo<Edge[]>(() => {
     const out: Edge[] = []
@@ -477,7 +525,7 @@ const Flaeche = ({ device, profile }: { device: EquipmentItem; profile: Switchin
           </div>
         )}
       </div>
-      <MischerSeitenleiste device={device} profile={profile} matrix={matrix} auswahl={auswahl} />
+      <MischerSeitenleiste device={device} profile={profile} matrix={matrix} auswahl={auswahl} videoFeeds={videoFeeds} />
     </div>
   )
 }

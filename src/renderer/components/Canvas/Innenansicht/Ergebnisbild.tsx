@@ -2,11 +2,14 @@
 // ein Multiviewer, als Canvas2D aus den Zeichenschritten von `compose.ts`.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useProjectStore } from '../../../store/projectStore'
+import { useSettingsStore } from '../../../store/settingsStore'
 import { format, useTranslation } from '../../../lib/i18n'
 import { testPatternDataUri } from '../../../lib/testPattern'
 import {
   composeMultiviewer,
   composeTarget,
+  feedOrigin,
+  feedUrl,
   inputSourceRef,
   stillRef,
   stillSlotNumber,
@@ -18,6 +21,8 @@ import { blockLabel } from './labels'
 import { zeichne, zeichneFenster, type KeyCache, type LeafLook } from './ergebnisbildZeichnen'
 
 const FARBEN = ['#b91c1c', '#1d4ed8', '#15803d', '#a16207']
+/** Bildtakt bei Live-Feeds: reicht fuer einen Key-Test und laesst dem Rechner Luft. */
+const LIVE_FPS = 15
 
 export const Ergebnisbild = ({
   device,
@@ -31,6 +36,7 @@ export const Ergebnisbild = ({
 }) => {
   const t = useTranslation()
   const fotos = useProjectStore((s) => s.project.fotos)
+  const origin = feedOrigin(useSettingsStore((s) => s.videoFeedHost))
   const canvas = useRef<HTMLCanvasElement>(null)
   const cache = useRef(new Map<string, HTMLImageElement>())
   const keyCache = useRef<KeyCache>(new Map())
@@ -46,12 +52,17 @@ export const Ergebnisbild = ({
     return { ops: composeTarget(input, target), windows: [] as MvWindow[] }
   }, [input, target, device.atemMvConfig])
 
-  // Wie jede Quelle aussieht: Pruefbild mit Namen oder das geladene Bild.
-  const quelle = useMemo(() => {
+  // Wie jede Quelle aussieht: Pruefbild mit Namen, das geladene Bild oder ein
+  // Live-Feed. Ein Feed, der (noch) kein Bild liefert, zeigt das Pruefbild.
+  const { quelle, live } = useMemo(() => {
     const out = new Map<string, string>()
+    const live = new Map<string, string>()
     const fotoVon = (id: string | undefined) => (id ? fotos?.find((f) => f.id === id)?.dataUri : undefined)
     for (const b of matrix.blocks) {
-      const amEingang = b.kind === 'input' ? fotoVon(inputSourceRef(sim.switching, b.id)?.fotoId) : undefined
+      const ref = b.kind === 'input' ? inputSourceRef(sim.switching, b.id) : undefined
+      const url = ref?.feed && origin ? feedUrl(origin, ref.feed) : null
+      if (url) live.set(b.id, url)
+      const amEingang = fotoVon(ref?.fotoId)
       if (amEingang) out.set(b.id, amEingang)
       else if (b.kind === 'input' || b.kind === 'bars' || b.tap === 'keyMask' || b.tap === 'dskMask') {
         out.set(b.id, testPatternDataUri({ name: blockLabel(b, t), zeile2: b.sourceId !== undefined ? `#${b.sourceId}` : undefined, breite: 640 }))
@@ -66,21 +77,42 @@ export const Ergebnisbild = ({
         )
       }
     }
-    return out
-  }, [matrix, sim.switching, fotos, t])
+    return { quelle: out, live }
+  }, [matrix, sim.switching, fotos, t, origin])
 
-  const look = (leaf: string): LeafLook => {
-    if (leaf === 'black') return { fill: '#000' }
-    if (leaf.startsWith('color:')) return { fill: FARBEN[(Number(leaf.slice(6)) - 1) % FARBEN.length] }
-    const src = quelle.get(leaf)
-    if (!src) return {}
+  // Live-Feeds aendern sich ohne React: im festen Takt neu zeichnen.
+  const [, setTakt] = useState(0)
+  useEffect(() => {
+    if (!live.size) return
+    const id = setInterval(() => setTakt((n) => n + 1), 1000 / LIVE_FPS)
+    return () => clearInterval(id)
+  }, [live])
+
+  const bildVon = (src: string, cors: boolean) => {
     let img = cache.current.get(src)
     if (!img) {
       img = new Image()
+      // Ohne CORS-Anfrage waere die Flaeche „tainted“ und kein Key moeglich;
+      // LZ Scopes antwortet mit Access-Control-Allow-Origin: *.
+      if (cors) img.crossOrigin = 'anonymous'
       img.onload = () => setGeladen((n) => n + 1)
       img.src = src
       cache.current.set(src, img)
     }
+    return img
+  }
+
+  const look = (leaf: string): LeafLook => {
+    if (leaf === 'black') return { fill: '#000' }
+    if (leaf.startsWith('color:')) return { fill: FARBEN[(Number(leaf.slice(6)) - 1) % FARBEN.length] }
+    const liveSrc = live.get(leaf)
+    if (liveSrc) {
+      const l = bildVon(liveSrc, true)
+      if (l.naturalWidth > 0) return { img: l, live: true }
+    }
+    const src = quelle.get(leaf)
+    if (!src) return {}
+    const img = bildVon(src, false)
     return img.complete && img.naturalWidth > 0 ? { img } : {}
   }
 

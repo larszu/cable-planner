@@ -24,6 +24,9 @@ import { blockLabel } from './labels'
 import { BildAblage, BildLadenKnopf, StillName, StillVorschau } from './Standbild'
 import { useStandbildLaden } from './useStandbild'
 import { AtemSetupDatei } from './AtemSetupDatei'
+import { useSettingsStore } from '../../../store/settingsStore'
+import { FEED_PORT } from '../../../lib/switching'
+import type { VideoFeeds } from './useVideoFeeds'
 
 const ERGAENZBAR: SwitchingBlockCountKey[] = [
   'inputs',
@@ -67,13 +70,17 @@ export const MischerSeitenleiste = ({
   profile,
   matrix,
   auswahl,
+  videoFeeds,
 }: {
   device: EquipmentItem
   profile: SwitchingProfile | null
   matrix: InnerMatrix
   auswahl: string | null
+  videoFeeds: VideoFeeds
 }) => {
   const t = useTranslation()
+  const feedHost = useSettingsStore((s) => s.videoFeedHost)
+  const setFeedHost = useSettingsStore((s) => s.setVideoFeedHost)
   const updateEquipment = useProjectStore((s) => s.updateEquipment)
   const anhaenge = useProjectStore((s) => s.project.anhaenge) ?? []
   const { inPlatz, leeren, fehler } = useStandbildLaden(device.id)
@@ -215,6 +222,32 @@ export const MischerSeitenleiste = ({
           ))}
         </section>
       )}
+
+      <section data-testid="live-feeds">
+        <h3 className="mb-1 font-medium text-cp-text">{t('switching.feeds.title', 'Live inputs')}</h3>
+        <label className="mb-1 flex items-center gap-2">
+          <span className="shrink-0">{t('switching.feeds.host', 'LZ Scopes on')}</span>
+          <input
+            value={feedHost}
+            onChange={(e) => setFeedHost(e.target.value)}
+            placeholder={t('switching.feeds.thisComputer', 'this computer')}
+            spellCheck={false}
+            data-testid="live-feeds-host"
+            className="min-w-0 flex-1 border border-cp-border bg-cp-surface-2 px-1 py-0.5"
+          />
+        </label>
+        <p className="text-cp-text-muted" role="status" data-testid="live-feeds-status">
+          {videoFeeds.status === 'badHost'
+            ? t('switching.feeds.badHost', 'Enter a computer name or IP address, without port.')
+            : videoFeeds.status === 'offline'
+              ? format(t('switching.feeds.offline', 'LZ Scopes does not answer on port {port}. Inputs keep their test pattern or image.'), { port: FEED_PORT })
+              : videoFeeds.status === 'ok'
+                ? videoFeeds.feeds.length
+                  ? format(t('switching.feeds.count', '{n} feeds. Pick one under “Live…” at an input.'), { n: videoFeeds.feeds.length })
+                  : t('switching.feeds.none', 'LZ Scopes answers but has no output open. Open an output window there to send a feed.')
+                : t('switching.feeds.looking', 'Looking for LZ Scopes…')}
+        </p>
+      </section>
 
       {(counts.stills ?? 0) > 0 && (
         <section>

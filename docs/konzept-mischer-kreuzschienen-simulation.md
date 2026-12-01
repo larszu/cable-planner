@@ -99,7 +99,7 @@ Einfach bleiben:
 
 ### Das Ergebnisbild
 
-Jeder Eingang zeigt sein Namensschild. Das Prüfbild mit Quellennamen gibt es schon (`testPattern.ts`). Ein Bild am Eingang ersetzt es, etwa ein Kamerastandbild vom letzten Job (#1376, `switching.inputSources`). Luma- und Chroma-Keys stanzen über die Bildpunkte (`lib/switching/keying.ts`), damit ein Key mit echten Bildern geprüft werden kann. Live-Feeds über die Eingangs-Engine von lz-scopes sind der nächste Schritt.
+Jeder Eingang zeigt sein Namensschild. Das Prüfbild mit Quellennamen gibt es schon (`testPattern.ts`). Ein Bild am Eingang ersetzt es, etwa ein Kamerastandbild vom letzten Job (#1376, `switching.inputSources`). Luma- und Chroma-Keys stanzen über die Bildpunkte (`lib/switching/keying.ts`), damit ein Key mit echten Bildern geprüft werden kann. Live-Feeds kommen aus der Eingangs-Engine von LZ Scopes (`lib/switching/feeds.ts`): `GET /api/outputs` und `/out/<name>.mjpeg` auf Port 4192, mit CORS, damit der Key die Pixel lesen kann. Die Engine wird hier bewusst nicht vendoriert (native Helfer für DeckLink/AJA/NDI, ffmpeg, Scopes-UI als Fenster); der Planer ist nur Abnehmer, wie die Bridge (lz-camera-bridge #365). LZ Vision Mixer als Render-Kern: siehe Bewertung in #1376.
 
 Die Simulation setzt daraus PGM, Aux und die Multiviewer-Fenster zusammen: Boxen, Keys, DSK und Übergänge als 2D-Komposition im Browser (Canvas/WebGL). Bildqualität ist dafür nicht nötig, nur die richtige Anordnung. Deshalb ist kein GStreamer nötig. lz-vision-mixer bleibt der echte Mischer für echte Signale.
 

@@ -127,6 +127,17 @@ export const useStandbildLaden = (deviceId: string) => {
     [aufnehmen, deviceId, geraet],
   )
 
+  const aufFeed = useCallback(
+    (inputId: string, feed: string) => {
+      const d = geraet()
+      if (!d) return
+      const vorher = fotosInUse(d.switching)
+      useProjectStore.getState().updateEquipment(deviceId, { switching: setInputSource(d.switching, inputId, { feed }) })
+      aufraeumen(deviceId, vorher)
+    },
+    [deviceId, geraet],
+  )
+
   const eingangLeeren = useCallback(
     (inputId: string) => {
       const d = geraet()
@@ -138,6 +149,6 @@ export const useStandbildLaden = (deviceId: string) => {
     [deviceId, geraet],
   )
 
-  return { inPlatz, inPlayer, leeren, aufEingang, eingangLeeren, fehler }
+  return { inPlatz, inPlayer, leeren, aufEingang, aufFeed, eingangLeeren, fehler }
 }
 
