@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 import { LibraryItem } from '../src/renderer/components/Library/LibraryItem'
 import { ProjectMetaDialog } from '../src/renderer/components/Project/ProjectMetaDialog'
@@ -34,17 +33,27 @@ describe('#1039 — eigenes Geraet startet nicht in „Cameras"', () => {
 })
 
 describe('#1040 — neues Projekt in einem Dialog', () => {
-  const dialog = (discardWarning?: boolean) =>
-    renderToStaticMarkup(
-      createElement(ProjectMetaDialog, {
-        open: true,
-        mode: 'new',
-        discardWarning,
-        initial: {} as never,
-        onCancel: noop,
-        onConfirm: noop,
-      }),
+  // Client-Render statt renderToStaticMarkup: ModalShell haengt seit #1305 per
+  // Portal am <body>, und Portale kennt der Server-Renderer nicht.
+  const dialog = (discardWarning?: boolean) => {
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    const root = createRoot(document.createElement('div'))
+    act(() =>
+      root.render(
+        createElement(ProjectMetaDialog, {
+          open: true,
+          mode: 'new',
+          discardWarning,
+          initial: {} as never,
+          onCancel: noop,
+          onConfirm: noop,
+        }),
+      ),
     )
+    const html = document.body.innerHTML
+    act(() => root.unmount())
+    return html
+  }
 
   it('traegt die Verwerfen-Warnung im Formular', () => {
     expect(dialog(true)).toContain('discards the current one')

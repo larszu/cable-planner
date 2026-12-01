@@ -509,6 +509,76 @@ CONTROL_CATALOG.push(
   },
 );
 
+// Sony BRC-X400 family: control interfaces from the product spec page, the
+// RJ-45 pinout from the operating manual (de, "Stiftbelegung des Anschlusses
+// VISCA RS-422"). The manual gives no baud rate for this family.
+const SONY_X400_MANUAL =
+  "https://www.sony.com/electronics/support/res/manuals/5011/f7b0415dcf6b51b45898e665df15c8df/50112504M.pdf";
+const SONY_X400_PINOUT =
+  "IN: 1 TX-, 2 TX+, 3 RX-, 4 GND, 5 GND, 6 RX+, 7/8 n.c.; OUT: 1 RX-, 2 RX+, 3 TX-, 4 GND, 5 GND, 6 TX+, 7/8 n.c.";
+const sonyX400 = (deviceTypeId: string, name: string, model: string): ControlEntry => {
+  const spec = `https://pro.sony/ue_US/products/ptz-network-cameras/${model}`;
+  return {
+    deviceTypeId,
+    name,
+    interfaces: [
+      {
+        protocol: "VISCA",
+        transport: "serial",
+        connector: "RJ-45 (VISCA RS-422 In/Out)",
+        serial: { standard: "RS-422", pinout: SONY_X400_PINOUT },
+        bridge: {
+          capable: true,
+          tcpMode: "raw TCP server on an RS-422 device server",
+          port: "site-chosen on the device server",
+          packetization: VISCA_PACKETS,
+          unverified: ["baud rate", "character format"],
+        },
+        source: SONY_X400_MANUAL,
+      },
+      { ...viscaOverIp(spec), ip: { layer: "UDP" } },
+    ],
+  };
+};
+
+// Canon CR-N500/CR-N300: spec page lists the protocols and an RS-422 RJ-45
+// terminal; pinout, baud and the IP ports are not published there.
+const canonCrN = (deviceTypeId: string, name: string, model: string): ControlEntry => {
+  const spec = `https://www.canon-europe.com/ptz-cameras/${model}/specifications/`;
+  return {
+    deviceTypeId,
+    name,
+    interfaces: [
+      {
+        protocol: "Standard Communication (Serial)",
+        transport: "serial",
+        connector: "RJ-45 (RS-422)",
+        serial: { standard: "RS-422" },
+        bridge: {
+          capable: true,
+          tcpMode: "raw TCP server on an RS-422 device server",
+          port: "site-chosen on the device server",
+          unverified: ["baud rate", "character format", "RJ-45 pinout", "packet framing"],
+        },
+        source: spec,
+      },
+      {
+        protocol: "XC Protocol (Canon), Standard Communication (IP), FreeD",
+        transport: "ip",
+        connector: "RJ-45 (LAN, 1000BASE-T)",
+        source: spec,
+      },
+    ],
+  };
+};
+
+CONTROL_CATALOG.push(
+  sonyX400("1bcc3205-3699-57e5-b358-3350f113bc96", "Sony BRC-X400", "brc-x400"),
+  sonyX400("cd7f6e98-05be-5d94-a001-224df3cfcca7", "Sony SRG-X120", "srg-x120"),
+  canonCrN("084adad7-8f39-5fc8-9fc4-311023d6ed46", "Canon CR-N500", "cr-n500"),
+  canonCrN("45a9a55f-1783-5cd1-acad-855d6acf025f", "Canon CR-N300", "cr-n300"),
+);
+
 const BY_ID = new Map(CONTROL_CATALOG.map((e) => [e.deviceTypeId, e]));
 
 /** Control interfaces for a device type, or undefined. */

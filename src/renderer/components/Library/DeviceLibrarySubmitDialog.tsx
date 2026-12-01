@@ -26,6 +26,7 @@ import type { DeviceLibraryErrorCode } from '../../types/deviceLibrary'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useDeviceLibraryStore } from '../../store/deviceLibraryStore'
 import { useUiStore } from '../../store/uiStore'
+import { BodyPortal } from '../shared/BodyPortal'
 
 type Ergebnis = { ok: true; slug: string } | { ok: false; text: string; code: DeviceLibraryErrorCode }
 
@@ -88,6 +89,7 @@ export const DeviceLibrarySubmitDialog = ({ paket, total, onClose }: { paket: Ei
     downloadBlob('cable-planner-devices.submission.json', JSON.stringify(paket, null, 2), 'application/json')
 
   return (
+    <BodyPortal>
     <div
       className="fixed inset-0 z-[10000] flex items-center justify-center cp-scrim p-4"
       onMouseDown={backdropMouseDown(onClose)}
@@ -239,5 +241,6 @@ export const DeviceLibrarySubmitDialog = ({ paket, total, onClose }: { paket: Ei
         </footer>
       </div>
     </div>
+    </BodyPortal>
   )
 }

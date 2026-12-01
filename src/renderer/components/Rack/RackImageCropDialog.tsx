@@ -3,6 +3,7 @@ import { useDraggablePosition } from '../../hooks/useDraggablePosition'
 import { format, useTranslation } from '../../lib/i18n'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 interface CropRect {
   x: number
@@ -317,6 +318,7 @@ export const RackImageCropDialog = ({
   }
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-[90] flex items-center justify-center cp-scrim p-4 outline-none"
@@ -581,5 +583,6 @@ export const RackImageCropDialog = ({
         </div>
       </div>
     </div>
+    </BodyPortal>
   )
 }

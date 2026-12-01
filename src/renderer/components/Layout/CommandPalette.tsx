@@ -26,6 +26,7 @@ import { useSettingsStore } from '../../store/settingsStore'
 import type { ModuleId } from '../../lib/modules'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 interface Command {
   id: string
@@ -225,6 +226,7 @@ export const CommandPalette = () => {
   }
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-[60] flex items-start justify-center cp-scrim p-4 pt-[12vh]"
@@ -285,5 +287,6 @@ export const CommandPalette = () => {
         </ul>
       </div>
     </div>
+    </BodyPortal>
   )
 }

@@ -30,6 +30,7 @@ import { satzText } from '../../lib/satz'
 import { PanelHint } from '../shared/PanelHint'
 import { planVorschlaege, type PlanVorschlag } from '../../lib/circuitSuggestPlan'
 import type { TafelZeile } from '../../lib/circuitSuggest'
+import { BodyPortal } from '../shared/BodyPortal'
 
 interface Props {
   open: boolean
@@ -122,6 +123,7 @@ export function CircuitSuggestDialog({ open, onClose }: Props) {
   const { befunde, vorschlaege, annahmen, vollstaendig, grund } = ergebnis
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
@@ -223,5 +225,6 @@ export function CircuitSuggestDialog({ open, onClose }: Props) {
         </div>
       </div>
     </div>
+    </BodyPortal>
   )
 }

@@ -56,6 +56,7 @@ import {
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { NumberInput } from '../shared/NumberInput'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onSave }: RackBuilderDialogProps) => {
   const t = useTranslation()
@@ -693,6 +694,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
   if (!open) return null
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-[70] flex items-center justify-center cp-scrim p-2 sm:p-6"
@@ -1849,6 +1851,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
         />
       )}
     </div>
+    </BodyPortal>
   )
 }
 

@@ -76,6 +76,7 @@ import {
   useTypBestaetigen,
 } from '../../lager'
 import { satzText } from '../../lib/satz'
+import { BodyPortal } from '../shared/BodyPortal'
 
 export type ExportFormat = 'pdf' | 'png' | 'jpeg' | 'svg' | 'dxf'
 type Section = 'plan' | 'patch' | 'bom' | 'devicebom' | 'rack' | 'tally' | 'packet'
@@ -161,6 +162,7 @@ export const ExportDialog = ({
   if (!open) return null
 
   return (
+    <BodyPortal>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
       onClick={(e) => {
@@ -236,6 +238,7 @@ export const ExportDialog = ({
         </main>
       </div>
     </div>
+    </BodyPortal>
   )
 }
 

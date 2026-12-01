@@ -40,6 +40,7 @@ import { cableCatalog } from '../../types/cableSpec'
 import { RaumSichtbarkeit } from '../Canvas/RaumSichtbarkeit'
 import type { Floor, LocationFrame } from '../../types/location'
 import type { Cable } from '../../types/cable'
+import { BodyPortal } from '../shared/BodyPortal'
 
 const EMPTY_LOCATIONS: LocationFrame[] = []
 const EMPTY_FLOORS: Floor[] = []
@@ -507,6 +508,7 @@ export const Gebaeude3DDialog = () => {
   const abstand = szene.groesse * 1.4
 
   return (
+    <BodyPortal>
     <div {...backdrop} className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4">
       <div
         ref={panelRef}
@@ -640,5 +642,6 @@ export const Gebaeude3DDialog = () => {
         </footer>
       </div>
     </div>
+    </BodyPortal>
   )
 }

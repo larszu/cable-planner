@@ -28,7 +28,7 @@
 // in die Maske.
 // ───────────────────────────────────────────────────────────────────────────
 import { useMemo, useState } from 'react'
-import { AlertTriangle, X } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import { Icon } from '../shared/Icon'
 import { ALL_SIGNAL_STANDARDS } from '../../types/cableSpec'
 import type { CableSpec, SignalStandard } from '../../types/cableSpec'
@@ -37,8 +37,7 @@ import type { ConnectorType } from '../../types/equipment'
 import { useUiStore } from '../../store/uiStore'
 import { promptDialog } from '../../lib/promptDialog'
 import { useTranslation } from '../../lib/i18n'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { ModalShell } from '../shared/ModalShell'
 
 
 /** v7.8.6 — Editor dialog for creating / editing custom cable specs.
@@ -111,17 +110,9 @@ const CableTypeEditorForm = ({
     [customSignalStandards],
   )
 
-  // Phase 3 der UI-Pruefung. Das Panel selbst ist kein Modal — dieser
-  // Kabeltyp-Editor darin schon, und er hatte weder Escape noch Fokus-Falle.
-  // Der Haken steht VOR dem bedingten Ausstieg: Haken duerfen nicht bedingt
-  // laufen, `open` schaltet stattdessen ihre Wirkung.
-  const { panelRef, titleId, dialogProps } = useDialogA11y(open, onCancel)
-
   // B-44 — der Kabeltyp-Editor haelt einen Entwurf, bis „Speichern"
   // gedrueckt ist. Ein Fehlklick daneben darf ihn nicht wegwerfen.
-  const backdrop = useBackdropClose(onCancel, {
-    schutz: () => name.trim().length > 0 || notes.trim().length > 0,
-  })
+  const schutz = () => name.trim().length > 0 || notes.trim().length > 0
 
   if (!open) return null
 
@@ -149,30 +140,36 @@ const CableTypeEditorForm = ({
     onSave(spec)
   }
 
+  // #1305 — ModalShell statt eigenem Overlay: der Koerper scrollt, die
+  // Fusszeile mit „Speichern" bleibt immer sichtbar, und das Portal nimmt den
+  // Editor aus dem verschiebbaren (transformierten) Einstellungs-Panel heraus.
   return (
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-[80] flex items-center justify-center cp-scrim p-4"
-    >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="w-full max-w-md border border-cp-border bg-cp-surface-1 p-4 text-cp-text"
-      >
-        <div className="mb-3 flex items-center justify-between">
-          <h3 id={titleId} className="text-cp-base font-semibold">
-            {isEditing ? t('cableLib.editor.editTitle', 'Edit cable type') : t('cableLib.editor.newTitle', 'New cable type')}
-          </h3>
+    <ModalShell
+      open
+      onClose={onCancel}
+      title={isEditing ? t('cableLib.editor.editTitle', 'Edit cable type') : t('cableLib.editor.newTitle', 'New cable type')}
+      zIndex={80}
+      schutz={schutz}
+      footer={
+        <div className="flex justify-end gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="text-cp-text-faint hover:text-cp-text-bright"
-            aria-label={t('common.close', 'Close')}
+            className="bg-cp-surface-4 px-3 py-1 text-cp-xs hover:bg-cp-surface-5"
           >
-            <Icon icon={X} size="sm" />
+            {t('common.cancel', 'Cancel')}
+          </button>
+          <button
+            type="button"
+            onClick={submit}
+            disabled={!canSave}
+            className="bg-cp-ok px-3 py-1 text-cp-xs font-medium text-white hover:brightness-110 disabled:opacity-50"
+          >
+            {isEditing ? t('common.save', 'Save') : t('cableLib.create', 'Create')}
           </button>
         </div>
+      }
+    >
         <div className="space-y-2 text-cp-xs">
           <label className="block">
             <span className="text-cp-text-muted">{t('common.name', 'Name')}</span>
@@ -362,24 +359,6 @@ const CableTypeEditorForm = ({
             />
           </label>
         </div>
-        <div className="mt-4 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="bg-cp-surface-4 px-3 py-1 text-cp-xs hover:bg-cp-surface-5"
-          >
-            {t('common.cancel', 'Cancel')}
-          </button>
-          <button
-            type="button"
-            onClick={submit}
-            disabled={!canSave}
-            className="bg-cp-ok px-3 py-1 text-cp-xs font-medium text-white hover:brightness-110 disabled:opacity-50"
-          >
-            {isEditing ? t('common.save', 'Save') : t('cableLib.create', 'Create')}
-          </button>
-        </div>
-      </div>
-    </div>
+    </ModalShell>
   )
 }

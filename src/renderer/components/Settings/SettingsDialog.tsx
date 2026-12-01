@@ -6,6 +6,7 @@ import { useTranslation } from '../../lib/i18n'
 import { openPanelPopout } from '../../lib/panelPopout'
 import { SettingsBody } from './SettingsBody'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
+import { BodyPortal } from '../shared/BodyPortal'
 
 interface SettingsDialogProps {
   open: boolean
@@ -28,6 +29,7 @@ export const SettingsDialog = ({ open, onClose, initialSection }: SettingsDialog
   if (!open) return null
 
   return (
+    <BodyPortal>
     <div
       {...backdrop}
       className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-2 sm:p-6"
@@ -64,5 +66,6 @@ export const SettingsDialog = ({ open, onClose, initialSection }: SettingsDialog
         />
       </div>
     </div>
+    </BodyPortal>
   )
 }
