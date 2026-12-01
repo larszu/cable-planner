@@ -457,6 +457,8 @@ export interface ProjectState {
   /** #1308 — Kabel zur Buendel-Auswahl hinzufuegen oder wieder herausnehmen.
    *  Ein schon ausgewaehltes Kabel wird dabei zum Leitkabel. */
   toggleKabelAuswahl: (cableId: string) => void
+  /** #1202 — alle Adern eines Strangs auf einmal auswaehlen. */
+  setKabelAuswahl: (cableIds: string[]) => void
   setSelectedTemplateName: (name?: string) => void
   addLocation: (partial?: Partial<LocationFrame>) => void
   addLocationAroundEquipment: (equipmentIds: string[], partial?: Partial<LocationFrame>) => void

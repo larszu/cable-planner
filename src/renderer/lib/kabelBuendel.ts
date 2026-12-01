@@ -168,3 +168,88 @@ export const buendelWegeAusProjekt = (
   const leitWeg = [leit.quelle, ...(leitKabel.waypoints ?? []), leit.ziel]
   return { wege: buendelWege(leitId, leitWeg, kabel, abstand), uebersprungen }
 }
+
+/** #1202 — Abstand der Adern im gezeichneten Strang. Enger als beim
+ *  Buendeln (#1308), weil der Strang nur Darstellung ist: angeklickt wird er
+ *  als Ganzes, die einzelne Ader an ihrem Faecher. */
+export const STRANG_ABSTAND = 3
+
+/** Wie weit vor der Buchse eine Ader in den Strang einbiegt — hinter dem
+ *  Anfahrts-Stummel (18 px), damit der Knick nicht auf ihm sitzt. */
+export const STRANG_FAECHER = 32
+
+export interface StrangWege {
+  /** Stuetzpunkte je Kabel, fertig fuer `legeAnfahrt({ zwischen })`. */
+  wege: Map<string, Punkt[]>
+  /** Laufrichtung des Strangs an der Quelle und am Ziel (Einheitsvektoren). */
+  richtungQuelle: Punkt
+  richtungZiel: Punkt
+  /** Je Kabel: wie weit sein Faecher von der Buchse in den Plan reicht. */
+  faecherQuelle: Map<string, number>
+  faecherZiel: Map<string, number>
+}
+
+/**
+ * #1202 — „Snakes" wie bei Knox AV: viele Kabel zwischen denselben zwei
+ * Geraeten laufen als EIN enger Strang und faechern erst kurz vor den Buchsen
+ * wieder auf.
+ *
+ * `trasse` ist der gezeichnete Weg des Leitkabels (Buchse bis Buchse). Jede
+ * Ader bekommt dessen Ecken, um `rang * abstand` quer versetzt. An beiden
+ * Enden biegt sie auf ihrer eigenen Buchsenhoehe in ihre Spur ein; wer weiter
+ * vom Leitkabel entfernt liegt, biegt spaeter ein. Nur so kreuzt keine
+ * Einbiege-Senkrechte die Zufahrt einer anderen Ader — bei gleichem Knickpunkt
+ * laegen die Senkrechten uebereinander.
+ *
+ * Anders als `buendelWege` bleibt die Ader nicht bis zur ersten Ecke auf
+ * Buchsenhoehe: dann liefen die langen geraden Strecken weiter im
+ * Buchsenabstand nebeneinander, und gerade dort soll der Strang sein.
+ */
+export const strangWege = (
+  leitId: string,
+  trasse: Punkt[],
+  kabel: BuendelKabel[],
+  abstand = STRANG_ABSTAND,
+): StrangWege | null => {
+  const p = ohneDoppel(trasse)
+  if (p.length < 2) return null
+  const t = [p[0], ...trassenEcken(p), p[p.length - 1]]
+  const a = t[0]
+  const b = t[t.length - 1]
+  const einheit = (von: Punkt, nach: Punkt): Punkt => {
+    const l = laenge({ x: nach.x - von.x, y: nach.y - von.y }) || 1
+    return { x: (nach.x - von.x) / l, y: (nach.y - von.y) / l }
+  }
+  const r1 = einheit(t[0], t[1])
+  const rE = einheit(t[t.length - 2], t[t.length - 1])
+  const n1 = normale(t[0], t[1])
+  const nE = normale(t[t.length - 2], t[t.length - 1])
+  const len1 = laenge({ x: t[1].x - a.x, y: t[1].y - a.y })
+  const lenE = laenge({ x: b.x - t[t.length - 2].x, y: b.y - t[t.length - 2].y })
+  // Bei einer geraden Trasse teilen sich Ein- und Auslauf dieselbe Strecke.
+  const platzQ = t.length === 2 ? len1 / 2 : len1
+  const platzZ = t.length === 2 ? lenE / 2 : lenE
+  const lage = (q: Punkt) => (q.x - a.x) * n1.x + (q.y - a.y) * n1.y
+  const reihe = [...kabel].sort((x, y) => lage(x.quelle) - lage(y.quelle))
+  const leitRang = Math.max(0, reihe.findIndex((k) => k.id === leitId))
+  const rund = (q: Punkt): Punkt => ({ x: Math.round(q.x), y: Math.round(q.y) })
+  const wege = new Map<string, Punkt[]>()
+  const faecherQuelle = new Map<string, number>()
+  const faecherZiel = new Map<string, number>()
+  reihe.forEach((k, rang) => {
+    const versatz = (rang - leitRang) * abstand
+    const weite = STRANG_FAECHER + Math.abs(rang - leitRang) * abstand
+    const dQ = Math.max(0, Math.min(weite, platzQ - 1))
+    const dZ = Math.max(0, Math.min(weite, platzZ - 1))
+    const eQ = rund({ x: a.x + r1.x * dQ + n1.x * versatz, y: a.y + r1.y * dQ + n1.y * versatz })
+    const eZ = rund({ x: b.x - rE.x * dZ + nE.x * versatz, y: b.y - rE.y * dZ + nE.y * versatz })
+    const mitte = t.length > 2 ? versetzteEcken(t, versatz) : []
+    wege.set(
+      k.id,
+      ohneDoppel([aufLinie(eQ, n1, k.quelle), eQ, ...mitte, eZ, aufLinie(eZ, nE, k.ziel)]),
+    )
+    faecherQuelle.set(k.id, dQ)
+    faecherZiel.set(k.id, dZ)
+  })
+  return { wege, richtungQuelle: r1, richtungZiel: rE, faecherQuelle, faecherZiel }
+}
