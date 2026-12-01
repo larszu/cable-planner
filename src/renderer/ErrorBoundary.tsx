@@ -4,6 +4,7 @@ import { cablePlannerApi } from './lib/bridge'
 import { confirmDialog } from './lib/confirmDialog'
 import { translate, format } from './lib/i18n'
 import { Icon } from './components/shared/Icon'
+import { Button } from './components/shared/Button'
 import { useUiStore } from './store/uiStore'
 
 interface State {
@@ -13,6 +14,9 @@ interface State {
   /** Did the auto-recovery actually save the project? Shown to the user
    *  so they know their work is safe. */
   projectBackedUp: boolean
+  /** Ort von renderer-error.log vom Main-Prozess; `undefined` solange er
+   *  noch nicht da ist, `null` im Browser (keine Datei). */
+  logPath?: string | null
 }
 
 interface Props {
@@ -156,7 +160,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   static getDerivedStateFromError(error: Error): State {
-    return { error, errorInfo: null, autoRecovered: false, projectBackedUp: false }
+    return { error, errorInfo: null, autoRecovered: false, projectBackedUp: false, logPath: undefined }
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
@@ -256,6 +260,34 @@ export class ErrorBoundary extends Component<Props, State> {
     return parts.join('\n')
   }
 
+  /** Hat der Baum unter der Grenze schon einmal vollstaendig gerendert?
+   *  Davon haengt der Titel ab: „beim Start“ stimmt nur, wenn die App nie
+   *  stand (#1422 — ein Rack-Dialog, der waehrend der Arbeit nicht nachladen
+   *  konnte, stand als Startfehler da). Gesetzt von `<Gestartet>` hinter den
+   *  Kindern: scheitert der erste Render, wird er nie gemountet. */
+  private gestartet = false
+
+  private holeLogPfad() {
+    try {
+      void cablePlannerApi.logs
+        .path()
+        .then((logPath) => this.setState({ logPath }))
+        .catch(() => this.setState({ logPath: null }))
+    } catch {
+      this.setState({ logPath: null })
+    }
+  }
+
+  // Scheitert schon der erste Render, montiert die Grenze direkt mit dem
+  // Fehler — dann laeuft `componentDidMount`, nicht `componentDidUpdate`.
+  componentDidMount() {
+    if (this.state.error) this.holeLogPfad()
+  }
+
+  componentDidUpdate(_p: Props, prev: State) {
+    if (this.state.error && !prev.error) this.holeLogPfad()
+  }
+
   render() {
     if (this.state.error) {
       // KEIN Hook: eine Klassen-Komponente hat keinen. Die Sprache kommt
@@ -273,150 +305,128 @@ export class ErrorBoundary extends Component<Props, State> {
       } catch {
         /* Quellsprache ist besser als ein zweiter Absturz. */
       }
+      const tr = (key: string, fallback: string) => translate(lang, key, fallback)
       const err = this.state.error
       const diagnostic = this.state.errorInfo
         ? this.buildDiagnostic(err, this.state.errorInfo)
         : `${err.name}: ${err.message}\n\n${err.stack ?? ''}`
+      const { logPath } = this.state
       return (
-        <div style={{
-          padding: 24,
-          color: 'var(--cp-text, #e2e8f0)',
-          background: 'var(--cp-bg, #0f172a)',
-          minHeight: '100vh',
-          fontFamily: 'system-ui, sans-serif',
-          overflow: 'auto',
-        }}>
-          <h1 style={{ color: '#fca5a5', marginBottom: 12 }}>{translate(lang, 'errorBoundary.title', 'LZ Cable Planner – error on startup')}</h1>
-          {this.state.autoRecovered && (
-            <div style={{
-              marginBottom: 12,
-              padding: 12,
-              background: '#0f3a30',
-              border: '1px solid #047857',
-              color: '#a7f3d0',
-            }}>
-              <div style={{ fontWeight: 600, marginBottom: 6 }}>
-                {translate(lang, 'errorBoundary.bootLoop', 'Boot loop detected — UI settings were reset automatically.')}
-              </div>
-              <div style={{ fontSize: 13, lineHeight: 1.5 }}>
-                <Icon icon={CircleCheck} size="sm" className="mr-1 inline" />
-                <strong>{translate(lang, 'errorBoundary.dataSafeHead', 'Your project data is safe')}</strong>
-                {translate(lang, 'errorBoundary.dataSafeBody', ': the autosave, the local library, saved groups and rack drafts were NOT deleted.')}
-                {this.state.projectBackedUp && (
-                  // EIN Schluessel fuer den ganzen Satz. Der Speicher-Schluessel
-                  // steht als Platzhalter darin und nicht als eigenes <code>:
-                  // ein Satz, der aus zwei Bausteinen zusammengesetzt wird,
-                  // laesst sich nicht uebersetzen, ohne die Wortstellung der
-                  // Quellsprache mitzuschleppen.
-                  <>
-                    {' '}
-                    {format(
-                      translate(
-                        lang,
-                        'errorBoundary.projectBackedUp',
-                        'A safety copy of the autosave was also created ({key} in localStorage).',
-                      ),
-                      { key: 'cable-planner:projectBackup:<time>' },
+        <div className="min-h-screen overflow-auto bg-cp-bg p-4 text-cp-text sm:p-8">
+          <div
+            role="alert"
+            className="mx-auto flex max-w-3xl flex-col rounded-cp-modal border border-cp-border bg-cp-surface-1 shadow-cp-3"
+          >
+            <header className="cp-panel-head">
+              <h1 className="text-cp-xl font-semibold text-cp-text-bright">
+                {this.gestartet
+                  ? tr('errorBoundary.titleRuntime', 'LZ Cable Planner – unexpected error')
+                  : tr('errorBoundary.title', 'LZ Cable Planner – error on startup')}
+              </h1>
+            </header>
+            <div className="flex flex-col gap-3 px-5 py-cp-3 text-cp-sm">
+              {this.state.autoRecovered && (
+                <div className="rounded-cp-control border border-cp-ok bg-cp-surface-2 p-3">
+                  <div className="mb-1 font-semibold">
+                    {tr('errorBoundary.bootLoop', 'Boot loop detected — UI settings were reset automatically.')}
+                  </div>
+                  <div className="leading-normal">
+                    <Icon icon={CircleCheck} size="sm" className="mr-1 inline text-cp-ok" />
+                    <strong>{tr('errorBoundary.dataSafeHead', 'Your project data is safe')}</strong>
+                    {tr('errorBoundary.dataSafeBody', ': the autosave, the local library, saved groups and rack drafts were NOT deleted.')}
+                    {this.state.projectBackedUp && (
+                      // EIN Schluessel fuer den ganzen Satz. Der Speicher-Schluessel
+                      // steht als Platzhalter darin und nicht als eigenes <code>:
+                      // ein Satz, der aus zwei Bausteinen zusammengesetzt wird,
+                      // laesst sich nicht uebersetzen, ohne die Wortstellung der
+                      // Quellsprache mitzuschleppen.
+                      <>
+                        {' '}
+                        {format(
+                          tr('errorBoundary.projectBackedUp', 'A safety copy of the autosave was also created ({key} in localStorage).'),
+                          { key: 'cable-planner:projectBackup:<time>' },
+                        )}
+                      </>
                     )}
-                  </>
-                )}
-                <br />
-                {translate(lang, 'errorBoundary.reloading', 'The app reloads in 2 s — you land straight back in your project.')}
-              </div>
+                    <br />
+                    {tr('errorBoundary.reloading', 'The app reloads in 2 s — you land straight back in your project.')}
+                  </div>
+                </div>
+              )}
+              <p>
+                {logPath
+                  ? format(tr('errorBoundary.loggedTo', 'An unexpected error occurred. Details were written to {path}.'), {
+                      path: logPath,
+                    })
+                  : logPath === null
+                    ? tr('errorBoundary.loggedConsole', 'An unexpected error occurred. Details are in the developer console.')
+                    : tr('errorBoundary.unexpectedShort', 'An unexpected error occurred.')}
+              </p>
+              <p className="text-cp-xs text-cp-text-muted">
+                {tr('errorBoundary.pleaseCopy', 'Please copy the full text below and pass it to the developer — that helps track the bug down for good.')}
+              </p>
+              <pre className="max-h-[50vh] overflow-auto whitespace-pre-wrap break-words rounded-cp-control bg-cp-surface-2 p-3 text-cp-xs">
+                {diagnostic}
+              </pre>
             </div>
-          )}
-          <p style={{ marginBottom: 8 }}>
-            {translate(lang, 'errorBoundary.unexpected', 'An unexpected error occurred. Details were written to')}
-            <code style={{ margin: '0 4px' }}>%APPDATA%\cable-planner\renderer-error.log</code>
-            {translate(lang, 'errorBoundary.saved', '.')}
-          </p>
-          <p style={{ marginBottom: 8, fontSize: 13, color: '#94a3b8' }}>
-            {translate(lang, 'errorBoundary.pleaseCopy', 'Please copy the full text below and pass it to the developer — that helps track the bug down for good.')}
-          </p>
-          <pre style={{
-            background: '#1e293b',
-            padding: 12,
-            whiteSpace: 'pre-wrap',
-            wordBreak: 'break-word',
-            fontSize: 11,
-            maxHeight: '50vh',
-            overflow: 'auto',
-          }}>
-            {diagnostic}
-          </pre>
-          <div style={{ marginTop: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => {
-                try {
-                  void navigator.clipboard.writeText(diagnostic)
-                } catch { /* ignore */ }
-              }}
-              style={{
-                padding: '8px 16px',
-                background: '#0284c7',
-                color: 'white',
-                border: 'none',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <Icon icon={ClipboardCopy} size="sm" /> Diagnose kopieren
-            </button>
-            <button
-              type="button"
-              onClick={() => location.reload()}
-              style={{
-                padding: '8px 16px',
-                background: '#475569',
-                color: 'white',
-                border: 'none',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <Icon icon={RotateCcw} size="sm" /> {translate(lang, 'errorBoundary.reloadOnly', 'Reload only (delete nothing)')}
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                if (
-                  !(await confirmDialog(translate(lang, 'errorBoundary.resetTitle', 'Reset local data?'), {
-                    body: translate(
-                      lang,
-                      'errorBoundary.resetBody',
-                      'A safety backup of your project will be created first (cable-planner:projectBackup:<time> in localStorage).\n\nReally reset and reload?',
-                    ),
-                    okLabel: translate(lang, 'common.reset', 'Reset'),
-                    destructive: true,
-                  }))
-                ) {
-                  return
-                }
-                wipeEverything()
-                location.reload()
-              }}
-              style={{
-                padding: '8px 16px',
-                background: '#dc2626',
-                color: 'white',
-                border: 'none',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <Icon icon={Trash2} size="sm" /> {translate(lang, 'errorBoundary.resetLocal', 'Reset local data (with backup)')}
-            </button>
+            <footer className="flex flex-wrap justify-end gap-2 px-5 pb-4 pt-cp-3">
+              <Button
+                variant="ghost"
+                leftIcon={Trash2}
+                onClick={async () => {
+                  if (
+                    !(await confirmDialog(tr('errorBoundary.resetTitle', 'Reset local data?'), {
+                      body: tr(
+                        'errorBoundary.resetBody',
+                        'A safety backup of your project will be created first (cable-planner:projectBackup:<time> in localStorage).\n\nReally reset and reload?',
+                      ),
+                      okLabel: tr('common.reset', 'Reset'),
+                      destructive: true,
+                    }))
+                  ) {
+                    return
+                  }
+                  wipeEverything()
+                  location.reload()
+                }}
+              >
+                {tr('errorBoundary.resetLocal', 'Reset local data (with backup)')}
+              </Button>
+              <Button
+                variant="secondary"
+                leftIcon={ClipboardCopy}
+                onClick={() => {
+                  try {
+                    void navigator.clipboard.writeText(diagnostic)
+                  } catch { /* ignore */ }
+                }}
+              >
+                {tr('errorBoundary.copy', 'Copy diagnostics')}
+              </Button>
+              <Button variant="primary" leftIcon={RotateCcw} onClick={() => location.reload()}>
+                {tr('errorBoundary.reloadOnly', 'Reload only (delete nothing)')}
+              </Button>
+            </footer>
           </div>
         </div>
       )
     }
-    return this.props.children
+    return (
+      <>
+        {this.props.children}
+        <Gestartet onMount={() => { this.gestartet = true }} />
+      </>
+    )
+  }
+}
+
+/** Steht hinter den Kindern der Grenze: sein `componentDidMount` laeuft nur,
+ *  wenn der erste Render des ganzen Baums durchgekommen ist. */
+class Gestartet extends Component<{ onMount: () => void }> {
+  componentDidMount() {
+    this.props.onMount()
+  }
+  render() {
+    return null
   }
 }

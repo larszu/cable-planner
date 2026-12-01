@@ -75,7 +75,7 @@ Alle IPC-Channels sind nach Domäne präfixiert. Definitionen in
 | `print:*` | `printIpc.ts` | `pdf-bytes` |
 | `webSearch:*` | `webSearchIpc.ts` | `search` — DuckDuckGo-Ergebnisseite + Text der ersten Treffer für „Ports aus dem Namen raten“ (CORS sperrt das im Renderer) |
 | `nmos:*` | `nmosIpc.ts` | `open-file`, `fetch-registry` — IS-04-Registry als JSON-Datei oder über die Query API (URL-Prüfung in main, nur gleicher Ursprung beim Blättern); Vorschau und Übernahme im Renderer (#1240) |
-| `logs:*` | `logIpc.ts` | `renderer-error` (Renderer → Main, one-way) |
+| `logs:*` | `logIpc.ts` | `renderer-error` (Renderer → Main, one-way), `path` (Ort von `renderer-error.log` für die Fehlerseite) |
 | `signaling:*` | `signalingIpc.ts` | LAN-Signaling-Relay für die Yjs/WebRTC-Kollaboration (#413) |
 | `collabDiscovery:*` | `collabDiscoveryIpc.ts` | Bonjour/mDNS-Discovery von Kollaborations-Peers im LAN |
 | `receipt:*` | `receiptIpc.ts` | `pick`, `attach`, `read`, `reveal` — die Belegdatei einer Auslagenzeile (Bedarf 97). Die Datei liegt in `Belege/` **neben** dem Projekt und nicht im Projekt-File: ein Foto von zwei Megabyte in jeder `.avplan` verteuerte jede Speicherung und jeden Versand. Gespeichert wird unter dem SHA-256 des Inhalts, damit derselbe Beleg nur einmal liegt. Der Dateidialog läuft in main, der gewählte absolute Pfad erreicht den Renderer gar nicht; `reveal` zeigt den Ordner (`showItemInFolder`) statt die Datei zu öffnen — sie kommt von außen. |

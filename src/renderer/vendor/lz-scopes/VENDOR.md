@@ -18,7 +18,7 @@ Not vendored: the standalone app (`main.ts`, `dock.ts`, `output*.ts`, `face.ts`,
 
 - Do not edit these files. Scope labels are replaced at runtime (`components/Scopes/ScopeMonitor.tsx`: `SCOPE_LABELS`); pattern names and groups come translated from upstream (en + de); the panel chrome is overridden in `index.css`.
 - `eslint.config.js` ignores this folder; `lang:check` does not flag it.
-- Only `components/Scopes/` imports from here, behind `lazy()` (`tests/scopesLazyGrenze.test.ts`).
+- Only `components/Scopes/` imports from here, behind `lazyMitWiederholung()` (`tests/scopesLazyGrenze.test.ts`).
 
 ## Sync
 
