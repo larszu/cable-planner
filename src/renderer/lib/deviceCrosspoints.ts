@@ -45,6 +45,7 @@
  * REIN: keine Uhr, kein Store, kein IO.
  */
 import type { EquipmentItem } from '../types/equipment'
+import { resolveFollows } from './switching/follow'
 
 /**
  * `Ausgangs-Anschluss-Id -> Eingangs-Anschluss-Id`.
@@ -84,6 +85,14 @@ export const deviceCrosspoints = (device: EquipmentItem): CrosspointMap => {
 
   for (const [outId, inId] of Object.entries(device.plannedCrosspoints ?? {})) {
     if (outSet.has(outId) && inSet.has(inId)) map.set(outId, inId)
+  }
+
+  // Ziel folgt Ziel (#1347): hier aufgeloest, damit Signalweg, Exporte und
+  // Emulator dieselbe Antwort bekommen wie die Matrix.
+  const follows = device.switching?.follows
+  if (follows && Object.keys(follows).length) {
+    const video = resolveFollows({ video: Object.fromEntries(map) }, undefined, follows, device.switching?.locks).levels.video
+    for (const [outId, inId] of Object.entries(video)) if (outSet.has(outId) && inSet.has(inId)) map.set(outId, inId)
   }
 
   return map

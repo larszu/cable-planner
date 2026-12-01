@@ -8,8 +8,11 @@
 //
 // Dazu: Ebenenadresse (Matrix/Ebene) und Groesse je Ebene, Lock und
 // Protect mit Besitzer und wahlweise nur auf der gewaehlten Ebene,
-// Monitor-Ausgaenge, Kandidatenlisten je Ausgang, Buendel ueber die Ebenen
-// und Tie-Lines zu anderen Kreuzschienen.
+// Monitor-Ausgaenge, Kandidatenlisten je Ausgang und je Bedienpult, Ziel
+// folgt Ziel, Buendel ueber die Ebenen und Tie-Lines zu anderen Kreuzschienen.
+//
+// „Bedienen als“: wer schaltet. Der Plan selbst oder ein Bedienpult; als
+// Pult gelten dessen Kandidatenlisten zusaetzlich, und Sperren gehoeren ihm.
 import { useMemo, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import { useProjectStore } from '../../../store/projectStore'
@@ -32,9 +35,11 @@ import {
   routerMatrixOf,
   routerPatch,
   setCrosspoint,
+  setFollow,
   setLock,
   take,
   tieLinesOf,
+  type ControlPanel,
   type CrosspointRefusal,
   type LockKind,
   type SwitchingProfile,
@@ -63,6 +68,7 @@ export const KreuzschieneAufbau = ({
   const [nurEbene, setNurEbene] = useState(false)
   const [auswahl, setAuswahl] = useState<string | null>(null)
   const [meldung, setMeldung] = useState<string | null>(null)
+  const [bedienerWahl, setBediener] = useState<string>(PLAN_OWNER)
   const levels = profile?.levels?.length ? profile.levels : [{ id: VIDEO_LEVEL, label: 'Video' }]
   const size = levelSize(profile, ebene)
   const inputs = device.inputs.slice(0, size.inputs ?? device.inputs.length)
@@ -80,13 +86,24 @@ export const KreuzschieneAufbau = ({
   const sperren = profile?.features?.locks !== false
   const adresse = levelAddress(profile, device.switching, ebene)
   const sw = device.switching ?? {}
+  const pulte = sw.panels ?? []
+  // Ein geloeschtes Pult faellt auf den Plan zurueck.
+  const bediener = pulte.some((p) => p.id === bedienerWahl) ? bedienerWahl : PLAN_OWNER
+  const pult = pulte.find((p) => p.id === bediener)
+  const monitorName = (id: string) =>
+    format(t('switching.router.monitorOut', 'Monitor {n}'), { n: Number(id.slice(MONITOR_PREFIX.length)) })
+  const zielName = (id: string) =>
+    id.startsWith(MONITOR_PREFIX) ? monitorName(id) : (device.outputs.find((p) => p.id === id)?.name ?? id)
 
   const ablehnung = (r: CrosspointRefusal): string =>
     ({
       locked: t('switching.router.locked', 'This output is locked.'),
       protected: t('switching.router.protected', 'This output is protected by someone else.'),
       'no-disconnect': t('switching.router.noDisconnect', 'This router cannot disconnect an output; route another source instead.'),
-      'not-candidate': t('switching.router.notCandidate', 'This source is not in the candidate list of the output.'),
+      'not-candidate': pult
+        ? format(t('switching.router.notCandidatePanel', 'This source is not allowed on this output for {panel}.'), { panel: pult.name })
+        : t('switching.router.notCandidate', 'This source is not in the candidate list of the output.'),
+      follows: t('switching.router.followsRefused', 'This output follows another one; switch that one or make it independent.'),
     })[r]
 
   const schalte = (dest: string, source: string | undefined) => {
@@ -95,6 +112,7 @@ export const KreuzschieneAufbau = ({
       source,
       level: levels.length > 1 ? ebene : 'all',
       preset: vormerken,
+      by: bediener,
     })
     if (r.refused) {
       setMeldung(ablehnung(r.refused))
@@ -105,7 +123,9 @@ export const KreuzschieneAufbau = ({
   }
 
   const sperre = (dest: string, kind: LockKind | '') => {
-    const r = setLock(m, dest, kind ? { kind, ...(nurEbene && levels.length > 1 ? { levels: [ebene] } : {}) } : null)
+    const r = setLock(m, dest, kind ? { kind, ...(nurEbene && levels.length > 1 ? { levels: [ebene] } : {}) } : null, {
+      by: bediener,
+    })
     if (r.refused) {
       setMeldung(t('switching.router.lockOther', 'Someone else holds this lock.'))
       return
@@ -145,18 +165,49 @@ export const KreuzschieneAufbau = ({
         source: inp.id,
         level: VIDEO_LEVEL,
         preset: vormerken,
+        by: bediener,
       }).state
     }
     updateEquipment(device.id, routerPatch(device, s))
   }
 
-  // ── Kandidaten ──
-  const kandidaten = auswahl ? sw.candidates?.[auswahl] : undefined
+  // ── Kandidaten: als Plan die des Ausgangs, als Pult die des Pults ──
+  const kandidaten = auswahl ? (pult ? pult.candidates : sw.candidates)?.[auswahl] : undefined
   const setKandidaten = (dest: string, list: string[] | undefined) => {
-    const c = { ...(sw.candidates ?? {}) }
+    const c = { ...((pult ? pult.candidates : sw.candidates) ?? {}) }
     if (list) c[dest] = list
     else delete c[dest]
-    updateEquipment(device.id, { switching: { ...sw, candidates: Object.keys(c).length ? c : undefined } })
+    const neu = Object.keys(c).length ? c : undefined
+    if (!pult) return updateEquipment(device.id, { switching: { ...sw, candidates: neu } })
+    const panels = pulte.map((p): ControlPanel => {
+      if (p.id !== pult.id) return p
+      const { candidates: _alt, ...rest } = p
+      return neu ? { ...rest, candidates: neu } : rest
+    })
+    updateEquipment(device.id, { switching: { ...sw, panels } })
+  }
+
+  // ── Bedienpulte ──
+  const pultNeu = async () => {
+    const name = await promptDialog(t('switching.router.panelName', 'Panel or operator name:'), '')
+    if (!name?.trim()) return
+    const p: ControlPanel = { id: uuidv4(), name: name.trim() }
+    updateEquipment(device.id, { switching: { ...sw, panels: [...pulte, p] } })
+    setBediener(p.id)
+  }
+  const pultLoeschen = () => {
+    if (!pult) return
+    const panels = pulte.filter((p) => p.id !== pult.id)
+    updateEquipment(device.id, { switching: { ...sw, panels: panels.length ? panels : undefined } })
+    setBediener(PLAN_OWNER)
+  }
+
+  // ── Ziel folgt Ziel ──
+  const folgt = (dest: string, leader: string) => {
+    const r = setFollow(m, dest, leader || null)
+    if (r.refused) return setMeldung(t('switching.router.followCycle', 'That would make the outputs follow each other in a circle.'))
+    setMeldung(null)
+    updateEquipment(device.id, routerPatch(device, r.state))
   }
 
   // ── Buendel ──
@@ -182,7 +233,7 @@ export const KreuzschieneAufbau = ({
   const [bZiel, setBZiel] = useState('')
   const buendelSchalten = () => {
     if (!bQuelle || !bZiel) return
-    const r = routeBundle(m, profile, { source: bQuelle, dest: bZiel, preset: vormerken })
+    const r = routeBundle(m, profile, { source: bQuelle, dest: bZiel, preset: vormerken, by: bediener })
     if (r.refused) return setMeldung(ablehnung(r.refused))
     setMeldung(r.levels.length ? null : t('switching.router.bundleNoLevel', 'Source and destination share no level.'))
     if (r.levels.length) updateEquipment(device.id, routerPatch(device, r.state))
@@ -217,7 +268,8 @@ export const KreuzschieneAufbau = ({
   const zeile = (o: { id: string; name: string }, monitor: boolean) => {
     const src = monitor ? m.monitor?.[o.id] : table[o.id]
     const lock = m.locks[o.id]
-    const fremd = !!lock && lock.owner !== PLAN_OWNER
+    const fremd = !!lock && lock.owner !== bediener
+    const fuehrend = m.follows?.[o.id]
     return (
       <tr key={o.id} className={auswahl === o.id ? 'bg-cp-accent-soft' : undefined}>
         <th className="sticky left-0 whitespace-nowrap bg-cp-surface-1 px-2 text-left font-normal" title={o.name}>
@@ -228,6 +280,11 @@ export const KreuzschieneAufbau = ({
             <span className="ml-1 text-cp-warn">{t('switching.router.breakaway', 'breakaway')}</span>
           )}
           {sw.tieLines?.[o.id] && <span className="ml-1 text-cp-text-muted">{t('switching.router.tieReserved', 'tie reserved')}</span>}
+          {fuehrend && (
+            <span className="ml-1 text-cp-text-muted">
+              {format(t('switching.router.followsTag', 'follows {name}'), { name: zielName(fuehrend) })}
+            </span>
+          )}
         </th>
         {sperren && (
           <td className="px-1 text-center">
@@ -248,7 +305,7 @@ export const KreuzschieneAufbau = ({
         {inputs.map((p) => {
           const an = src === p.id
           const vor = pending[o.id] === p.id
-          const erlaubt = isCandidate(m, o.id, p.id)
+          const erlaubt = !fuehrend && isCandidate(m, o.id, p.id, undefined, bediener)
           return (
             <td key={p.id} className="p-0">
               <button
@@ -414,6 +471,29 @@ export const KreuzschieneAufbau = ({
             className={`${FELD} w-16`}
           />
         </label>
+        <section data-testid="bedienen-als">
+          <label className="flex items-center gap-2">
+            <span>{t('switching.router.operateAs', 'Operate as')}</span>
+            <select value={bediener} onChange={(e) => setBediener(e.target.value)} className={`${FELD} min-w-0 flex-1`}>
+              <option value={PLAN_OWNER}>{t('switching.router.operatorPlan', 'Plan (everything)')}</option>
+              {pulte.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="mt-1 flex gap-1">
+            <button type="button" onClick={() => void pultNeu()} className={KNOPF}>
+              {t('switching.router.newPanel', 'New panel…')}
+            </button>
+            {pult && (
+              <button type="button" onClick={pultLoeschen} className={KNOPF}>
+                {t('switching.router.deletePanel', 'Remove panel')}
+              </button>
+            )}
+          </div>
+        </section>
         <section>
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={vormerken} onChange={(e) => setVormerken(e.target.checked)} />
@@ -422,7 +502,7 @@ export const KreuzschieneAufbau = ({
           {vormerken && (
             <button
               type="button"
-              onClick={() => updateEquipment(device.id, routerPatch(device, take(m).state))}
+              onClick={() => updateEquipment(device.id, routerPatch(device, take(m, bediener).state))}
               className="mt-1 rounded-cp-control bg-cp-accent px-3 py-1 text-white"
             >
               {t('switching.router.take', 'Take')}
@@ -440,8 +520,33 @@ export const KreuzschieneAufbau = ({
           {meldung && <p className="mt-1 text-cp-warn">{meldung}</p>}
         </section>
         {auswahl && (
+          <section data-testid="ziel-folgt">
+            <label className="flex items-center gap-2">
+              <span>{t('switching.router.follows', 'Follows')}</span>
+              <select
+                value={m.follows?.[auswahl] ?? ''}
+                onChange={(e) => folgt(auswahl, e.target.value)}
+                className={`${FELD} min-w-0 flex-1`}
+              >
+                <option value="">{t('switching.router.followsNone', '– (independent)')}</option>
+                {[...device.outputs.map((p) => p.id), ...monitore.map((x) => x.id)]
+                  .filter((id) => id !== auswahl)
+                  .map((id) => (
+                    <option key={id} value={id}>
+                      {zielName(id)}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          </section>
+        )}
+        {auswahl && (
           <section data-testid="kandidaten">
-            <h3 className="mb-1 font-medium text-cp-text">{t('switching.router.candidates', 'Candidate sources')}</h3>
+            <h3 className="mb-1 font-medium text-cp-text">
+              {pult
+                ? format(t('switching.router.candidatesPanel', 'Candidate sources for {panel}'), { panel: pult.name })
+                : t('switching.router.candidates', 'Candidate sources')}
+            </h3>
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"

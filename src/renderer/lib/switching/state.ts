@@ -7,8 +7,10 @@ import { resolveDeviceType } from '../deviceTypeRegistry'
 import { buildInnerMatrix, type InnerMatrix } from './internalMatrix'
 import { EASE_DIRECTIONS, EASE_FAMILIES, type EaseDirection, type EaseFamily } from './easing'
 import { PLAN_OWNER } from './types'
+import { followMakesCycle } from './follow'
 import type {
   AtemProfileState,
+  ControlPanel,
   DestLock,
   TieLineReservation,
   VirtualPort,
@@ -251,6 +253,22 @@ export const normaliseSwitching = (
     }
     if (Object.keys(c).length) s.candidates = c
   }
+  const panels = list<ControlPanel>(raw.panels, (x) => named(x)).map((x) => {
+    const c: Record<string, string[]> = {}
+    if (isObj(x.candidates)) {
+      for (const [dest, v] of Object.entries(x.candidates as Record<string, unknown>)) {
+        if (Array.isArray(v)) c[dest] = [...new Set(v.filter((y): y is string => typeof y === 'string' && y !== ''))]
+      }
+    }
+    return { id: x.id, name: x.name, ...(Object.keys(c).length ? { candidates: c } : {}) }
+  })
+  if (panels.length) s.panels = panels
+  // Folgeziele: Kreise fallen weg, Eintrag fuer Eintrag.
+  const follows: Record<string, string> = {}
+  for (const [dest, leader] of Object.entries(strMap(raw.follows))) {
+    if (!followMakesCycle(follows, dest, leader)) follows[dest] = leader
+  }
+  if (Object.keys(follows).length) s.follows = follows
   const virtuals = (v: unknown): VirtualPort[] =>
     list<VirtualPort>(v, (x) => named(x) && isObj(x.members))
       .map((x) => ({ id: x.id, name: x.name, members: strMap(x.members) }))

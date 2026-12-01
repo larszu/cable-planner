@@ -204,7 +204,7 @@ export const MenuBar = ({
         body: format(
           t(
             'app.menu.file.exportNmosOpenBody',
-            'No sender could be traced for these receivers (no crosspoint planned, or a network switch in between): {names}',
+            'No sender could be traced for these receivers (no crosspoint planned, a network switch in between, or a source outside the output’s candidate list): {names}',
           ),
           { names: out.is05.open.map((o) => o.label).join(', ') },
         ),

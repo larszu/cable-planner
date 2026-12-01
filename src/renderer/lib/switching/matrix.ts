@@ -20,10 +20,12 @@
 // ───────────────────────────────────────────────────────────────────────────
 import type { EquipmentItem } from '../../types/equipment'
 import { deviceCrosspoints } from '../deviceCrosspoints'
+import { followMakesCycle, resolveFollows } from './follow'
 import {
   PLAN_OWNER,
   type DestLock,
   type LockKind,
+  type ControlPanel,
   type MatrixLevelDef,
   type MatrixLevelFormat,
   type SwitchingProfile,
@@ -46,6 +48,10 @@ export interface MatrixState {
   monitor?: Record<string, string>
   /** Zulaessige Quellen je Ziel; fehlt ein Ziel: alle. */
   candidates?: Record<string, string[]>
+  /** Bedienpulte; wer als Pult schaltet (`by`), unterliegt auch dessen Listen. */
+  panels?: ControlPanel[]
+  /** Ziel folgt Ziel, `folgendes -> fuehrendes`. */
+  follows?: Record<string, string>
   virtualSources?: VirtualPort[]
   virtualDests?: VirtualPort[]
 }
@@ -62,7 +68,7 @@ export interface CrosspointRequest {
   by?: string
 }
 
-export type CrosspointRefusal = 'locked' | 'protected' | 'no-disconnect' | 'not-candidate'
+export type CrosspointRefusal = 'locked' | 'protected' | 'no-disconnect' | 'not-candidate' | 'follows'
 
 export interface CrosspointResult {
   state: MatrixState
@@ -118,11 +124,24 @@ export const lockBlocks = (lock: DestLock | undefined, level: string, by: string
 
 const refusalOf = (k: LockKind): CrosspointRefusal => (k === 'lock' ? 'locked' : 'protected')
 
-/** Darf `source` auf `dest`? Kandidatenlisten nennen Port- oder virtuelle IDs. */
-export const isCandidate = (state: Pick<MatrixState, 'candidates'>, dest: string, source: string, alias?: string): boolean => {
-  const list = state.candidates?.[dest]
-  if (!list) return true
-  return list.includes(source) || (alias !== undefined && list.includes(alias))
+const inList = (list: string[] | undefined, source: string, alias?: string): boolean =>
+  !list || list.includes(source) || (alias !== undefined && list.includes(alias))
+
+/**
+ * Darf `source` auf `dest`? Kandidatenlisten nennen Port- oder virtuelle IDs.
+ * Schaltet ein Bedienpult (`by` = Pult-ID), muss die Quelle auch in seiner
+ * Liste fuer dieses Ziel stehen: beide Listen schraenken ein, keine erweitert.
+ */
+export const isCandidate = (
+  state: Pick<MatrixState, 'candidates' | 'panels'>,
+  dest: string,
+  source: string,
+  alias?: string,
+  by?: string,
+): boolean => {
+  if (!inList(state.candidates?.[dest], source, alias)) return false
+  const panel = by === undefined ? undefined : state.panels?.find((p) => p.id === by)
+  return inList(panel?.candidates?.[dest], source, alias)
 }
 
 const withEntry = (table: Record<string, string> | undefined, dest: string, source: string | undefined) => {
@@ -141,7 +160,8 @@ export const setCrosspoint = (
 ): CrosspointResult => {
   const by = req.by ?? PLAN_OWNER
   if (!req.source && !canDisconnect(profile)) return { state, refused: 'no-disconnect' }
-  if (req.source && !isCandidate(state, req.dest, req.source, alias)) return { state, refused: 'not-candidate' }
+  if (state.follows?.[req.dest] !== undefined) return { state, refused: 'follows' }
+  if (req.source && !isCandidate(state, req.dest, req.source, alias, by)) return { state, refused: 'not-candidate' }
   if (isMonitorDest(req.dest)) {
     const k = lockBlocks(state.locks[req.dest], VIDEO_LEVEL, by)
     if (k) return { state, refused: refusalOf(k) }
@@ -283,6 +303,30 @@ export const bundleSourceOf = (state: MatrixState, destId: string): string | und
   })?.id
 }
 
+// ─── Ziel folgt Ziel ─────────────────────────────────────────────────
+
+export type FollowRefusal = 'cycle'
+
+/** `dest` folgt ab jetzt `leader` (`null`: wieder eigenstaendig). Kreise werden abgelehnt. */
+export const setFollow = (
+  state: MatrixState,
+  dest: string,
+  leader: string | null,
+): { state: MatrixState; refused?: FollowRefusal } => {
+  if (leader !== null && followMakesCycle(state.follows, dest, leader)) return { state, refused: 'cycle' }
+  const follows = { ...(state.follows ?? {}) }
+  if (leader === null) delete follows[dest]
+  else follows[dest] = leader
+  return { state: withFollows({ ...state, follows: Object.keys(follows).length ? follows : undefined }) }
+}
+
+/** Folgeziele in `levels` und `monitor` eintragen. */
+export const withFollows = (state: MatrixState): MatrixState => {
+  if (!state.follows) return state
+  const r = resolveFollows(state.levels, state.monitor, state.follows, state.locks)
+  return { ...state, levels: r.levels, ...(r.monitor ? { monitor: r.monitor } : {}) }
+}
+
 // ─── Abbildung auf das Geraet ───────────────────────────────────────────
 
 /** Matrix-Zustand einer Kreuzschiene, Port-IDs als Ziel und Quelle. */
@@ -290,15 +334,17 @@ export const routerMatrixOf = (device: EquipmentItem): MatrixState => {
   const s = device.switching ?? {}
   const video: Record<string, string> = {}
   for (const [out, inp] of deviceCrosspoints(device)) video[out] = inp
-  return {
+  return withFollows({
     levels: { ...(s.levels ?? {}), [VIDEO_LEVEL]: video },
     pending: s.pending ?? {},
     locks: s.locks ?? {},
     ...(s.monitor ? { monitor: s.monitor } : {}),
     ...(s.candidates ? { candidates: s.candidates } : {}),
+    ...(s.panels ? { panels: s.panels } : {}),
+    ...(s.follows ? { follows: s.follows } : {}),
     ...(s.virtualSources ? { virtualSources: s.virtualSources } : {}),
     ...(s.virtualDests ? { virtualDests: s.virtualDests } : {}),
-  }
+  })
 }
 
 /**
@@ -311,8 +357,10 @@ export const routerMatrixOf = (device: EquipmentItem): MatrixState => {
  */
 export const routerPatch = (
   device: EquipmentItem,
-  state: MatrixState,
+  raw: MatrixState,
 ): Pick<EquipmentItem, 'switching' | 'plannedCrosspoints' | 'videohubRouting'> => {
+  // Folgeziele mitschreiben, damit auch der Videohub-Export (Index-Tabelle) sie traegt.
+  const state = withFollows(raw)
   const { [VIDEO_LEVEL]: video = {}, ...rest } = state.levels
   const outIdx = new Map(device.outputs.map((p, i) => [p.id, i]))
   const inIdx = new Map(device.inputs.map((p, i) => [p.id, i]))
@@ -331,6 +379,11 @@ export const routerPatch = (
   else delete switching.locks
   if (state.monitor && Object.keys(state.monitor).length) switching.monitor = state.monitor
   else delete switching.monitor
+  // Nur wer Folgeziele mitbringt (aus `routerMatrixOf` oder `setFollow`), aendert sie.
+  if ('follows' in state) {
+    if (state.follows && Object.keys(state.follows).length) switching.follows = state.follows
+    else delete switching.follows
+  }
   return {
     switching,
     plannedCrosspoints: undefined,
