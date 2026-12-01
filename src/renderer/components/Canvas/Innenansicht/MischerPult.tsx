@@ -12,6 +12,7 @@ import { format, useTranslation } from '../../../lib/i18n'
 import {
   EASE_DIRECTIONS,
   EASE_FAMILIES,
+  KEY_DEFAULTS,
   TRANSITION_STYLES,
   WIPE_PATTERNS,
   allRoutes,
@@ -19,11 +20,14 @@ import {
   fullBox,
   routePatch,
   runOf,
+  setKeyer,
   simStep,
   transitionOf,
   type EaseDirection,
   type EaseFamily,
   type InnerBlock,
+  type KeyerState,
+  type KeyerType,
   type MeRun,
   type SimCommand,
   type SwitchingProfile,
@@ -45,6 +49,41 @@ const WIPE_EN: Record<WipePattern, string> = {
   diamond: 'Diamond',
   box: 'Box',
 }
+
+const KEY_EN: Record<KeyerType, string> = { luma: 'Luma', chroma: 'Chroma', pattern: 'Pattern', dve: 'DVE' }
+const KEY_TYPES: readonly KeyerType[] = ['luma', 'chroma', 'pattern', 'dve']
+
+const Regler = ({
+  label,
+  value,
+  min,
+  max,
+  step,
+  onChange,
+  testId,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  step: number
+  onChange: (v: number) => void
+  testId?: string
+}) => (
+  <label className="flex items-center gap-1">
+    <span className="text-cp-text-muted">{label}</span>
+    <input
+      type="range"
+      min={min}
+      max={max}
+      step={step}
+      value={value}
+      onChange={(e) => onChange(Number(e.target.value))}
+      data-testid={testId}
+      className="w-20 accent-cp-accent"
+    />
+  </label>
+)
 
 const Taste = ({
   an,
@@ -139,6 +178,111 @@ export const MischerPult = ({ device, profile }: { device: EquipmentItem; profil
   const makros = switching.macros ?? []
   const keyerAn = (id: string) => switching.keyers?.[id]?.onAir === true
 
+  /** Typ und Regler eines Keyers; schreibt frisch aus dem Store. */
+  const setzeKeyer = (id: string, patch: KeyerState) => {
+    const d = useProjectStore.getState().project.equipment.find((e) => e.id === device.id)
+    if (d) updateEquipment(device.id, { switching: setKeyer(d.switching, id, patch) })
+  }
+
+  // #1376: wie der Keyer stanzt, mit echten Bildern am Ergebnisbild pruefbar.
+  const keyerEinstellung = (k: InnerBlock, mitTyp: boolean) => {
+    const ks = switching.keyers?.[k.id] ?? {}
+    const typ = mitTyp ? (ks.type ?? 'luma') : 'luma'
+    const name = blockLabel(k, t)
+    return (
+      <div key={k.id} className="flex flex-wrap items-center gap-x-2 gap-y-1" data-testid={`pult-${k.id}-key`}>
+        <span className="w-16 shrink-0 truncate text-cp-text-secondary" title={name}>
+          {name}
+        </span>
+        {mitTyp && (
+          <select
+            className={sel}
+            value={typ}
+            onChange={(e) => setzeKeyer(k.id, { type: e.target.value as KeyerType })}
+            aria-label={format(t('switching.pult.keyType', 'Key type of {name}'), { name })}
+            data-testid={`pult-${k.id}-typ`}
+          >
+            {KEY_TYPES.map((x) => (
+              <option key={x} value={x}>
+                {t(`switching.keyType.${x}`, KEY_EN[x])}
+              </option>
+            ))}
+          </select>
+        )}
+        <select
+          className={sel}
+          value={routes.get(`${k.id}/fill`) ?? ''}
+          onChange={(e) => apply({ type: 'route', dest: `${k.id}/fill`, source: e.target.value || undefined })}
+          aria-label={format(t('switching.pult.fillOf', 'Fill of {name}'), { name })}
+          data-testid={`pult-${k.id}-fill`}
+        >
+          {quellOptionen('')}
+        </select>
+        {typ === 'luma' && (
+          <>
+            <select
+              className={sel}
+              value={routes.get(`${k.id}/key`) ?? ''}
+              onChange={(e) => apply({ type: 'route', dest: `${k.id}/key`, source: e.target.value || undefined })}
+              aria-label={format(t('switching.pult.keyOf', 'Key source of {name}'), { name })}
+              data-testid={`pult-${k.id}-quelle`}
+            >
+              <option value="">{t('switching.pult.selfKey', 'Key = fill')}</option>
+              {quellen('').map((b) => (
+                <option key={b.id} value={b.id}>
+                  {blockLabel(b, t)}
+                </option>
+              ))}
+            </select>
+            <Regler
+              label={t('switching.pult.clip', 'Clip')}
+              value={ks.clip ?? KEY_DEFAULTS.clip}
+              min={0}
+              max={1}
+              step={0.01}
+              onChange={(v) => setzeKeyer(k.id, { clip: v })}
+              testId={`pult-${k.id}-clip`}
+            />
+            <Regler
+              label={t('switching.pult.gain', 'Gain')}
+              value={ks.gain ?? KEY_DEFAULTS.gain}
+              min={0}
+              max={1}
+              step={0.01}
+              onChange={(v) => setzeKeyer(k.id, { gain: v })}
+            />
+          </>
+        )}
+        {typ === 'chroma' && (
+          <>
+            <Regler
+              label={t('switching.pult.hue', 'Hue')}
+              value={ks.hue ?? KEY_DEFAULTS.hue}
+              min={0}
+              max={359}
+              step={1}
+              onChange={(v) => setzeKeyer(k.id, { hue: v })}
+              testId={`pult-${k.id}-hue`}
+            />
+            <span
+              aria-hidden
+              className="h-3 w-3 rounded-cp-full border border-cp-border"
+              style={{ background: `hsl(${ks.hue ?? KEY_DEFAULTS.hue} 80% 45%)` }}
+            />
+            <Regler
+              label={t('switching.pult.range', 'Range')}
+              value={ks.range ?? KEY_DEFAULTS.range}
+              min={10}
+              max={180}
+              step={1}
+              onChange={(v) => setzeKeyer(k.id, { range: v })}
+            />
+          </>
+        )}
+      </div>
+    )
+  }
+
   const quellOptionen = (fuer: string, leer = true) => (
     <>
       {leer && <option value="">{t('switching.media.none', '— none —')}</option>}
@@ -201,6 +345,7 @@ export const MischerPult = ({ device, profile }: { device: EquipmentItem; profil
                 </div>
               </div>
             )}
+            {keyer.length > 0 && <div className="space-y-1 pl-[4.5rem]">{keyer.map((k) => keyerEinstellung(k, true))}</div>}
           </div>
           <div className="order-first flex flex-wrap items-start gap-3 border-b border-cp-border pb-2">
             <div className="flex w-28 flex-col gap-1">
@@ -350,21 +495,12 @@ export const MischerPult = ({ device, profile }: { device: EquipmentItem; profil
             <h3 className="mb-1.5 font-medium text-cp-text">{t('switching.pult.dsk', 'Downstream keyers')}</h3>
             <div className="flex flex-wrap items-center gap-2">
               {dsks.map((k) => (
-                <span key={k.id} className="flex items-center gap-1">
-                  <Taste an={keyerAn(k.id)} farbe="key" testId={`pult-${k.id}`} onClick={() => apply({ type: 'keyer', id: k.id, onAir: !keyerAn(k.id) })}>
-                    {blockLabel(k, t)}
-                  </Taste>
-                  <select
-                    className={sel}
-                    value={routes.get(`${k.id}/fill`) ?? ''}
-                    onChange={(e) => apply({ type: 'route', dest: `${k.id}/fill`, source: e.target.value || undefined })}
-                    aria-label={format(t('switching.pult.fillOf', 'Fill of {name}'), { name: blockLabel(k, t) })}
-                  >
-                    {quellOptionen('')}
-                  </select>
-                </span>
+                <Taste key={k.id} an={keyerAn(k.id)} farbe="key" testId={`pult-${k.id}`} onClick={() => apply({ type: 'keyer', id: k.id, onAir: !keyerAn(k.id) })}>
+                  {blockLabel(k, t)}
+                </Taste>
               ))}
             </div>
+            <div className="mt-1.5 space-y-1">{dsks.map((k) => keyerEinstellung(k, false))}</div>
           </Feld>
         )}
 
@@ -506,7 +642,7 @@ export const MischerPult = ({ device, profile }: { device: EquipmentItem; profil
         <p className="text-cp-text-muted">
           {t(
             'switching.pult.hint',
-            'Simulated: test patterns with source names and loaded stills, arranged as the switcher would. Not a picture of real signals.',
+            'Simulated from test patterns or the images on inputs and stills, arranged and keyed as in the switcher. Not a picture of real signals.',
           )}
         </p>
       </div>

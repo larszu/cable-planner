@@ -156,7 +156,11 @@
   media pool, in the browser as well. The *Desk* view runs the switcher
   against a simulation (Cut, Auto, T-bar, mix/dip/wipe, keyers, DSK, aux,
   macros, SuperSource boxes) and draws the resulting PGM, aux or multiviewer
-  picture from test patterns and the loaded stills. On a router you get a matrix with locks, take and salvos; an output can follow another one (a monitor next to programme), and candidate lists limit the sources per output and, under *Operate as*, per panel or operator. On an ATEM, the setup file from ATEM Software Control loads into the plan
+  picture from test patterns and the loaded stills. Each input takes its own
+  image (*Image…* or drop a PNG/JPG, or a video whose frame is used) instead of
+  its test pattern, and keyers key over the pixels: luma with clip, gain and
+  key source, chroma with hue and range — so a key can be tried with real
+  pictures. On a router you get a matrix with locks, take and salvos; an output can follow another one (a monitor next to programme), and candidate lists limit the sources per output and, under *Operate as*, per panel or operator. On an ATEM, the setup file from ATEM Software Control loads into the plan
   and saves back with only the known values changed; the rest of the file
   stays byte for byte. In the desktop app the inner view can be offered on the network
   as an ATEM (UDP 9910) or Videohub (TCP 9990) emulator, so Companion can drive the plan (localhost by default); Auto and the T-bar run as a timed transition with the plan’s rate. ATEM Software Control does not connect yet (see `docs/atem-pruefstand.md`). Block

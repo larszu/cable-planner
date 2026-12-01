@@ -144,9 +144,18 @@ export interface SwitchingProfile {
 export type KeyerType = 'luma' | 'chroma' | 'pattern' | 'dve'
 
 export interface KeyerState {
+  /** Fehlt er, gilt Luma — wie ein frischer ATEM-Keyer. */
   type?: KeyerType
   /** Liegt der Keyer auf dem Bild? Nur dann geht er in den Signalweg ein. */
   onAir?: boolean
+  /** Luma: Schwelle 0…1, darunter wird ausgestanzt. */
+  clip?: number
+  /** Luma: Steilheit der Kante 0…1 (1 = hart). */
+  gain?: number
+  /** Chroma: Farbton der Stanzfarbe in Grad (Gruen 120, Blau 240). */
+  hue?: number
+  /** Chroma: Breite des Farbtonbereichs in Grad. */
+  range?: number
 }
 
 /**
@@ -305,6 +314,11 @@ export interface SwitchingState {
   keyers?: Record<string, KeyerState>
   /** Media-Pool: `still:n -> Anhang`. */
   media?: Record<string, MediaSlotState>
+  /**
+   * Was die Simulation auf einen Eingang legt (`in:n -> Bild`), statt des
+   * Pruefbilds mit Namen. Nur fuer das Ergebnisbild; am Geraet aendert es nichts.
+   */
+  inputSources?: Record<string, MediaSlotState>
   /** Kreuzschiene: Ebenen ausser Video, `level -> ziel -> quelle` (Port-IDs). */
   levels?: Record<string, Record<string, string>>
   /** Vorgemerkte Kreuzpunkte im Take-Modus, `level -> ziel -> quelle`. */

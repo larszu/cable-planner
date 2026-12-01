@@ -192,6 +192,12 @@ export const normaliseSwitching = (
       const ks: KeyerState = {}
       if (typeof k.onAir === 'boolean') ks.onAir = k.onAir
       if (k.type === 'luma' || k.type === 'chroma' || k.type === 'pattern' || k.type === 'dve') ks.type = k.type
+      for (const f of ['clip', 'gain'] as const) {
+        const v = k[f]
+        if (typeof v === 'number' && Number.isFinite(v)) ks[f] = Math.min(1, Math.max(0, v))
+      }
+      if (typeof k.hue === 'number' && Number.isFinite(k.hue)) ks.hue = ((k.hue % 360) + 360) % 360
+      if (typeof k.range === 'number' && Number.isFinite(k.range)) ks.range = Math.min(180, Math.max(1, k.range))
       keyers[id] = ks
     }
   }
@@ -207,6 +213,17 @@ export const normaliseSwitching = (
     }
   }
   if (Object.keys(media).length) s.media = media
+  const inputSources: SwitchingState['inputSources'] = {}
+  if (isObj(raw.inputSources)) {
+    for (const [id, m] of Object.entries(raw.inputSources)) {
+      if (!/^in:\d+$/.test(id) || !isObj(m)) continue
+      const ms: MediaSlotState = {}
+      if (typeof m.fotoId === 'string' && m.fotoId) ms.fotoId = m.fotoId
+      if (typeof m.anhangId === 'string' && m.anhangId) ms.anhangId = m.anhangId
+      if (ms.fotoId || ms.anhangId) inputSources[id] = ms
+    }
+  }
+  if (Object.keys(inputSources).length) s.inputSources = inputSources
 
   // Vor der Matrix: die Datei nennt abgeleitete Quellen (Clean Feed, Masken).
   if (isObj(raw.atemProfile) && typeof raw.atemProfile.rawXml === 'string') {

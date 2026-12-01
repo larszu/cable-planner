@@ -8,14 +8,17 @@ import { useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { useTranslation } from '../../../lib/i18n'
 import type { MediaSlotState } from '../../../lib/switching'
 import { useStillBild } from './useStandbild'
+import { istVideo } from '../../../lib/videoStandbild'
 
-/** Die erste Bilddatei aus einem Drop. */
+/** Die erste Bild- oder Videodatei aus einem Drop; aus Videos wird ein Standbild. */
 const bildAusDrop = (e: DragEvent): File | null => {
   const f = Array.from(e.dataTransfer?.files ?? []).find(
-    (x) => /^image\//.test(x.type) || /\.(png|jpe?g|webp|gif|bmp)$/i.test(x.name),
+    (x) => /^image\//.test(x.type) || /\.(png|jpe?g|webp|gif|bmp)$/i.test(x.name) || istVideo(x),
   )
   return f ?? null
 }
+
+const ANNEHMEN = 'image/png,image/jpeg,image/webp,image/gif,image/bmp,video/mp4,video/quicktime,video/webm'
 
 /** Ablageflaeche: nimmt eine Bilddatei per Drag & Drop an. */
 export const BildAblage = ({
@@ -61,10 +64,13 @@ export const BildLadenKnopf = ({
   onFile,
   ersetzen,
   testId,
+  label,
 }: {
   onFile: (f: File) => void
   ersetzen?: boolean
   testId?: string
+  /** Kurzer Text statt „Bild laden…“, etwa im engen Eingangsknoten. */
+  label?: string
 }) => {
   const t = useTranslation()
   const eingabe = useRef<HTMLInputElement>(null)
@@ -79,12 +85,12 @@ export const BildLadenKnopf = ({
         }}
         className="nodrag rounded-cp-s px-1.5 py-0.5 text-cp-accent hover:bg-cp-surface-3"
       >
-        {ersetzen ? t('switching.media.replace', 'Replace…') : t('switching.media.load', 'Load image…')}
+        {label ?? (ersetzen ? t('switching.media.replace', 'Replace…') : t('switching.media.load', 'Load image…'))}
       </button>
       <input
         ref={eingabe}
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"
+        accept={ANNEHMEN}
         className="hidden"
         data-testid={testId ? `${testId}-datei` : undefined}
         onChange={(e) => {

@@ -44,6 +44,32 @@ export const loadIntoPlayer = (
   return { ...s, routes: { ...(s.routes ?? {}), [`mp:${mp}/still`]: `still:${slot}` } }
 }
 
-/** Fotos, die irgendein Platz noch braucht. */
+/** Fotos, die irgendein Platz oder Eingang noch braucht. */
 export const fotosInUse = (state: SwitchingState | undefined): Set<string> =>
-  new Set(Object.values(state?.media ?? {}).flatMap((m) => (m.fotoId ? [m.fotoId] : [])))
+  new Set(
+    [...Object.values(state?.media ?? {}), ...Object.values(state?.inputSources ?? {})].flatMap((m) =>
+      m.fotoId ? [m.fotoId] : [],
+    ),
+  )
+
+/** Das Bild, das die Simulation auf den Eingang (`in:n`) legt. */
+export const inputSourceRef = (state: SwitchingState | undefined, inputId: string): MediaSlotState | undefined => {
+  const m = state?.inputSources?.[inputId]
+  return m && (m.fotoId || m.anhangId) ? m : undefined
+}
+
+/** Bild auf einen Eingang legen; `undefined` nimmt es wieder weg. */
+export const setInputSource = (
+  state: SwitchingState | undefined,
+  inputId: string,
+  ref: MediaSlotState | undefined,
+): SwitchingState => {
+  const s = state ?? {}
+  const next = { ...(s.inputSources ?? {}) }
+  if (ref?.fotoId) next[inputId] = { fotoId: ref.fotoId }
+  else if (ref?.anhangId) next[inputId] = { anhangId: ref.anhangId }
+  else delete next[inputId]
+  const out: SwitchingState = { ...s, inputSources: next }
+  if (!Object.keys(next).length) delete out.inputSources
+  return out
+}

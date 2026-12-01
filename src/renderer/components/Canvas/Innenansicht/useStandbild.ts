@@ -6,11 +6,13 @@ import { useTranslation } from '../../../lib/i18n'
 import { cablePlannerApi, hasDesktopBridge } from '../../../lib/bridge'
 import { alsDataUrl } from '../../../lib/anhaenge'
 import { nimmStandbild } from '../../../lib/fotoAufnahme'
+import { istVideo, standbildAusVideo } from '../../../lib/videoStandbild'
 import {
   effectiveCounts,
   fotosInUse,
   loadIntoPlayer,
   playerSlot,
+  setInputSource,
   setMediaSlot,
   stillRef,
   switchingProfileFor,
@@ -60,9 +62,14 @@ export const useStandbildLaden = (deviceId: string) => {
   const aufnehmen = useCallback(
     async (datei: File) => {
       setFehler(null)
-      const r = await nimmStandbild(datei, new Date().toISOString(), { equipmentId: deviceId })
+      const bild = istVideo(datei) ? await standbildAusVideo(datei) : datei
+      const r = bild ? await nimmStandbild(bild, new Date().toISOString(), { equipmentId: deviceId }) : null
       if (!r) {
-        setFehler(t('switching.media.notImage', 'Please choose a PNG or another image file.'))
+        setFehler(
+          istVideo(datei)
+            ? t('switching.media.videoUnreadable', 'This video cannot be decoded here. Export a frame as PNG or JPG.')
+            : t('switching.media.notImage', 'Please choose a PNG or another image file.'),
+        )
         return null
       }
       useProjectStore.getState().addFoto(r.foto)
@@ -108,6 +115,29 @@ export const useStandbildLaden = (deviceId: string) => {
     [deviceId, geraet],
   )
 
-  return { inPlatz, inPlayer, leeren, fehler }
+  const aufEingang = useCallback(
+    async (inputId: string, datei: File) => {
+      const fotoId = await aufnehmen(datei)
+      const d = geraet()
+      if (!fotoId || !d) return
+      const vorher = fotosInUse(d.switching)
+      useProjectStore.getState().updateEquipment(deviceId, { switching: setInputSource(d.switching, inputId, { fotoId }) })
+      aufraeumen(deviceId, vorher)
+    },
+    [aufnehmen, deviceId, geraet],
+  )
+
+  const eingangLeeren = useCallback(
+    (inputId: string) => {
+      const d = geraet()
+      if (!d?.switching?.inputSources?.[inputId]) return
+      const vorher = fotosInUse(d.switching)
+      useProjectStore.getState().updateEquipment(deviceId, { switching: setInputSource(d.switching, inputId, undefined) })
+      aufraeumen(deviceId, vorher)
+    },
+    [deviceId, geraet],
+  )
+
+  return { inPlatz, inPlayer, leeren, aufEingang, eingangLeeren, fehler }
 }
 
