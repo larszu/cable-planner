@@ -1,3 +1,5 @@
+import { useContext } from 'react'
+import { ImSteuerpult } from '../steuerpultKontext'
 /**
  * BEDARF 103 — welche Steuerfunktionen dieses Kamera-MODELL wirklich kann.
  *
@@ -34,6 +36,7 @@ const TON: Readonly<Record<ControlSupport, string>> = {
 
 export const CameraControlsSection = ({ equipment }: { equipment: EquipmentItem }) => {
   const t = useTranslation()
+  const imPult = useContext(ImSteuerpult)
   if (!/kamera|camera/i.test(equipment.category ?? '')) return null
 
   const model = modelOf(equipment)
@@ -41,7 +44,10 @@ export const CameraControlsSection = ({ equipment }: { equipment: EquipmentItem 
   const zeilen = controlRows(model)
 
   return (
-    <details className="border border-cp-border-muted">
+    <details
+      open={imPult || undefined}
+      className={imPult ? 'rounded-cp-card border border-cp-border bg-cp-surface-1 p-3 shadow-cp-1' : 'border border-cp-border-muted'}
+    >
       <summary className="cursor-pointer px-2 py-1 text-cp-xs font-medium text-cp-text">
         <Icon icon={Camera} size="xs" className="mr-1 inline" />
         {t('props.cameraControls.title', 'Controllable functions')}

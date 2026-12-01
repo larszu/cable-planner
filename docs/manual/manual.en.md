@@ -2070,9 +2070,9 @@ Streams this device sends or receives. User name, password or passphrase in an a
    | Element | Effect |
    |---|---|
    | Show a still image under the device on the canvas | shows the preview image on the node |
-   | Live view | plays the stream while it is open |
-   | Scopes | shows waveform and vectorscope of the stream live; *Large scopes* shows waveform, vectorscope, parade and histogram in one large panel |
    | Show live waveform under the device on the canvas | shows the waveform on the node |
+
+   *Live view* and *Scopes* (waveform and vectorscope; *Large scopes* adds parade and histogram) are in the control at the device: *Control* in the properties.
 
 The desktop app plays RTSP, RTMP, SRT, HLS and MJPEG (needs ffmpeg), the browser HLS, MJPEG and WebRTC (WHEP). The address must be on the local network; at most four streams run at the same time. When it cannot play, the view names the reason.
 
@@ -2097,9 +2097,22 @@ Appears when the Fixed installation or Rental module is enabled.
 
 For cameras from a MultiCam plan this section shows, read-only: lens, focal range, set focal length, extender, horizontal field of view, lens and body mount, height, pan, tilt and a table of presets. The values are set by the MultiCam planner; the next camera import updates them.
 
+#### Control at the device
+
+Live operation is not part of the properties. Devices that can be operated live show the line *Control at the device* with the button *Control* in the group *Technical*; the same opens with a double-click on the device or *Control* in its context menu. The plan then shows the device's control layer with breadcrumbs *Plan › device*:
+
+| Device | In the control |
+|---|---|
+| camera | camera control (bridge), controllable functions |
+| Green-GO | Green-GO live |
+| monitor, projector, display | test pattern |
+| device with a stream it sends | live view and scopes per stream |
+
+Mixers and routers with an inner view get the control as an extra tab next to *Layout* and *Desk*.
+
 #### Controllable functions
 
-For cameras the section lists, per control function (pan and tilt, zoom, focus, iris, gain, shutter, ND filter, white balance, colour temperature, red and blue gain, detail, recall and store preset), whether the model supports it. *not on record* means nobody has checked it.
+For cameras the control lists, per control function (pan and tilt, zoom, focus, iris, gain, shutter, ND filter, white balance, colour temperature, red and blue gain, detail, recall and store preset), whether the model supports it. *not on record* means nobody has checked it.
 
 ![Controllable functions](bilder/en/eigenschaften-81-kamerasteuerung.jpg)
 
@@ -2109,7 +2122,7 @@ For devices whose control interfaces the app knows (for example cameras with VIS
 
 #### Camera control (bridge)
 
-For cameras this section sits below the interfaces. A camera head is driven by the LZ Camera Bridge, a process in the control room. The section tells it how to reach the head, sends it the room and shows what it reports. The line beside the title gives the state: *not on the bridge yet*, *bridge slot n* or *bridge slot n · online*.
+For cameras this sits in the control at the device. A camera head is driven by the LZ Camera Bridge, a process in the control room. The section tells it how to reach the head, sends it the room and shows what it reports. The line beside the title gives the state: *not on the bridge yet*, *bridge slot n* or *bridge slot n · online*.
 
 ![The section Camera control](bilder/en/kamerasteuerung-02-abschnitt.jpg)
 

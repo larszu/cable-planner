@@ -738,7 +738,7 @@ export const GLEICHLAUTEND = new Set([
   'canvas.hubSwitch.byPlaceholder', 'netbox.import.rack', 'inventory.checkout.show',
   'canvas.cableMenu.global', 'bericht.scopeGlobal', 'delivery.enc.videoBitrate',
   'delivery.enc.audioBitrate', 'addrTpl.keyPh', 'patchList.labelCsv.brother',
-  'props.greengoLive.summaryLive', 'props.greengoLive.title', 'eq.field.shortNameAutoBtn',
+  'props.greengoLive.summaryLive', 'props.greengoLive.title', 'steuerung.teil.greengo', 'eq.field.shortNameAutoBtn',
   'opt.iconPlaceholder', 'power.auto', 'export.pdf.rendering', 'fallback.field.offline',
   'scopes.type.wfRgb',
 ])

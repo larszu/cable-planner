@@ -12,7 +12,7 @@ export type Language = 'de' | 'en'
  *  es keine gespeicherte Liste mehr, aus der sich die Ids ablesen liessen. */
 export const EIGENSCHAFTEN_ABSCHNITTE = [
   'ports', 'catalogue', 'modes', 'source-identity', 'flags',
-  'network', 'network-config', 'streams', 'camera-control', 'greengo-live',
+  'network', 'network-config', 'streams',
   'power', 'circuit', 'switching', 'adapter', 'sink-profile', 'dmx', 'dimensions',
   'rack', 'card-frame', 'haus', 'fotos', 'optional',
 ] as const
@@ -1041,7 +1041,10 @@ interface UiState extends PersistedUiState {
     | { open: false }
   /** #1240 — Geraet, dessen Innenansicht (zweite Ebene im Canvas) offen ist. Kein Projekt-Datum. */
   innenansichtId: string | null
-  openInnenansicht: (equipmentId: string) => void
+  /** #1420 — `steuerung` oeffnet direkt die Steuerung am Geraet (Knopf
+   *  „Steuern" in den Eigenschaften); ohne Angabe die erste Ansicht. */
+  innenansichtStart: 'steuerung' | null
+  openInnenansicht: (equipmentId: string, start?: 'steuerung') => void
   closeInnenansicht: () => void
   openCableContextMenu: (args: {
     cableId: string
@@ -1691,8 +1694,9 @@ export const useUiStore = create<UiState>((set) => ({
   clearEmptyDeviceDrop: () => set({ pendingEmptyDeviceDrop: null }),
   cableContextMenu: { open: false },
   innenansichtId: null,
-  openInnenansicht: (equipmentId) => set({ innenansichtId: equipmentId }),
-  closeInnenansicht: () => set({ innenansichtId: null }),
+  innenansichtStart: null,
+  openInnenansicht: (equipmentId, start) => set({ innenansichtId: equipmentId, innenansichtStart: start ?? null }),
+  closeInnenansicht: () => set({ innenansichtId: null, innenansichtStart: null }),
   openCableContextMenu: ({ cableId, screenX, screenY, flowX, flowY }) =>
     set({ cableContextMenu: { open: true, cableId, screenX, screenY, flowX, flowY } }),
   closeCableContextMenu: () => set({ cableContextMenu: { open: false } }),
