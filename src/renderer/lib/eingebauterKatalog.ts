@@ -34,6 +34,7 @@ import { netgearAvTemplates } from './netgearAvCatalog.ts'
 import { crestronTemplates } from './crestronCatalog.ts'
 import { ciscoTemplates } from './ciscoCatalog.ts'
 import { lightwareTemplates } from './lightwareCatalog.ts'
+import { tallyPiTemplates } from './tallyPiCatalog.ts'
 // Uebernahme aus den Schwester-Planern (2026-09-24, `npm run katalog:uebernahme`).
 // Diese vier sind ERZEUGT; sie tragen `portsUnknown`, weil ihre Quellen keine
 // Anschluesse kennen — ausser den Lichtgeraeten, deren DMX- und Power-Buchsen
@@ -50,5 +51,5 @@ import { mitSteuerung } from './steuerprotokolle.ts'
 
 export const EINGEBAUTER_KATALOG: readonly EquipmentTemplate[] = [...blackmagicTemplates, ...ubiquitiTemplates, ...monitorTemplates, ...cameraTemplates, ...miscTemplates, ...greengoTemplates, ...ajaTemplates, ...rossTemplates, ...lynxTemplates, ...switcherTemplates, ...avNetworkTemplates, ...broadcastToolsTemplates, ...audioTemplates, ...wirelessAudioTemplates, ...micTemplates, ...mediaStationTemplates, ...passiveTemplates, ...decimatorTemplates, ...bromptonTemplates, ...clearcomTemplates, ...luminexTemplates, ...netgearAvTemplates,
   ...ciscoTemplates,
-  ...crestronTemplates, ...lightwareTemplates, ...cameraBodyTemplates, ...lensTemplates, ...rigTemplates, ...fixtureTemplates,
+  ...crestronTemplates, ...lightwareTemplates, ...tallyPiTemplates, ...cameraBodyTemplates, ...lensTemplates, ...rigTemplates, ...fixtureTemplates,
   ...gemeinschaftsTemplates].map(mitSteuerung)

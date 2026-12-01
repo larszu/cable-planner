@@ -113,7 +113,7 @@ describe('Initiative 11 — trägt diese Katalog-Zeile ein Datenblatt?', () => {
     // 2071 -> 2074 am 2026-11-26: For-A HVS-100, HVS-2000, HVS-6000 (#1240)
     // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
     // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
-    expect(kommentare).toBe(2089)
+    expect(kommentare).toBe(2091)
   })
 
   it('2. die Abdeckung wird gerechnet', () => {
@@ -132,11 +132,12 @@ describe('Initiative 11 — trägt diese Katalog-Zeile ein Datenblatt?', () => {
     // 2071 -> 2074 am 2026-11-26: For-A HVS-100, HVS-2000, HVS-6000 (#1240)
     // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
     // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
-    expect(bericht.sourced).toBe(2089)
+    // 2089 -> 2091 am 2026-12-01: tally-pi, tally-pi I/O-Interface (#1063).
+    expect(bericht.sourced).toBe(2091)
     // 1831 -> 1827: der multicam-planner hat vier erfundene Kamera-Eintraege
     // entfernt (Datenblatt-Verifikation dort). Ein erzeugter Katalog, der
     // kleiner wird, weil die Quelle aufgeraeumt hat, ist ein Gewinn.
-    expect(bericht.entries).toBe(2171) // +1 Evertz EQT-3232-3G (#1349), +4 Displays Samsung QM55C/QM65C, LG 65UH5N-E, NEC P495 (#1067), +2 Ultrix 12RU/30RU, +1 CleanSwitch (#1349), +26 aus #1199 (2026-11-14), +5 aus #1240 (Constellation), +6 Sony (#1240), +2 Panasonic AV-HS410, AV-HS6000, +3 For-A HVS-100, HVS-2000, HVS-6000, +4 Grass Valley K-Frame SXP, CXP, VXP, V-series, +3 Evertz EQX16, EQX26, EQT-1616-3G-C
+    expect(bericht.entries).toBe(2173) // +2 tally-pi (#1063), +1 Evertz EQT-3232-3G (#1349), +4 Displays Samsung QM55C/QM65C, LG 65UH5N-E, NEC P495 (#1067), +2 Ultrix 12RU/30RU, +1 CleanSwitch (#1349), +26 aus #1199 (2026-11-14), +5 aus #1240 (Constellation), +6 Sony (#1240), +2 Panasonic AV-HS410, AV-HS6000, +3 For-A HVS-100, HVS-2000, HVS-6000, +4 Grass Valley K-Frame SXP, CXP, VXP, V-series, +3 Evertz EQX16, EQX26, EQT-1616-3G-C
 
     // Kein Katalog steht mehr ganz ohne Beleg (B-11 abgeschlossen) — und die
     // Liste wird GERECHNET, nicht aufgezählt: trägt einer von ihnen morgen

@@ -579,6 +579,19 @@ CONTROL_CATALOG.push(
   canonCrN("45a9a55f-1783-5cd1-acad-855d6acf025f", "Canon CR-N300", "cr-n300"),
 );
 
+CONTROL_CATALOG.push({
+  deviceTypeId: "e3a41d58-6b0c-4c7e-8f23-91d5a7b0c462",
+  name: "tally-pi",
+  interfaces: [
+    {
+      protocol: "Setup UI and tally pages (HTTP)",
+      transport: "ip",
+      ip: { layer: "HTTP", port: 8080 },
+      source: "https://github.com/larszu/tally-pi",
+    },
+  ],
+});
+
 const BY_ID = new Map(CONTROL_CATALOG.map((e) => [e.deviceTypeId, e]));
 
 /** Control interfaces for a device type, or undefined. */

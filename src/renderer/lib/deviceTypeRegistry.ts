@@ -36,6 +36,7 @@ import { LED_NACHTRAG_CATALOG } from './ledNachtragCatalog'
 import { ROUTING_NACHTRAG_CATALOG } from './routingNachtragCatalog'
 import { BROADCAST_NACHTRAG_B_CATALOG } from './broadcastNachtragBCatalog'
 import { GERAETE_NACHTRAG_1199_CATALOG } from './geraeteNachtrag1199Catalog'
+import { TALLY_PI_CATALOG } from './tallyPiCatalog'
 import { LANG_PROJ_DISPLAY_CATALOG } from './langProjDisplayCatalog'
 import { LANG_BROADCAST_CATALOG } from './langBroadcastCatalog'
 import { CLEARCOM_CATALOG } from './clearcomCatalog'
@@ -140,6 +141,7 @@ const buildRegistry = (): Map<string, DeviceTypeInfo> => {
     ROUTING_NACHTRAG_CATALOG,
     BROADCAST_NACHTRAG_B_CATALOG,
     GERAETE_NACHTRAG_1199_CATALOG,
+    TALLY_PI_CATALOG,
     LANG_PROJ_DISPLAY_CATALOG,
     LANG_BROADCAST_CATALOG,
   ]) {
@@ -280,6 +282,7 @@ const buildRegistry = (): Map<string, DeviceTypeInfo> => {
     ROUTING_NACHTRAG_CATALOG,
     BROADCAST_NACHTRAG_B_CATALOG,
     GERAETE_NACHTRAG_1199_CATALOG,
+    TALLY_PI_CATALOG,
     LANG_PROJ_DISPLAY_CATALOG,
     LANG_BROADCAST_CATALOG,
   ]) {
