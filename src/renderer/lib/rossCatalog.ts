@@ -186,6 +186,48 @@ export const ROSS_CATALOG: RossEntry[] = [
     },
   },
 
+  // Ross Video Ultrix 12RU — 12-HE-Frame, modular; Video-Matrix bis 288x288 (Herstellerseite „Video Matrix Size (max)“) — dargestellt: SDI-Vollbestueckung
+  // Quelle: https://www.rossvideo.com/products/routing-systems/ultrix/ultrix-specifications/
+  {
+    match: ['ultrix', '12ru'],
+    deviceTypeId: 'edfe640f-e837-4352-86eb-ec6e917614c4',
+    template: {
+      manufacturerUrl: 'https://www.rossvideo.com/products/routing-systems/ultrix/ultrix-specifications/',
+      name: 'Ross Video Ultrix 12RU',
+      category: 'Video Router',
+      inputs: [
+        ...num('SDI In', 288, 'BNC'),
+        { id: '', name: 'Ref In', type: 'BNC', connectorType: 'BNC' },
+        { id: '', name: 'LAN', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+      ],
+      outputs: [
+        ...num('SDI Out', 288, 'BNC'),
+      ],
+      width: 260, height: 1000,
+    },
+  },
+
+  // Ross Video Ultrix 30RU — 30-HE-Frame, modular; Video-Matrix bis 576x576 (Herstellerseite „Video Matrix Size (max)“) — dargestellt: SDI-Vollbestueckung
+  // Quelle: https://www.rossvideo.com/products/routing-systems/ultrix/ultrix-specifications/
+  {
+    match: ['ultrix', '30ru'],
+    deviceTypeId: '8aa8a195-9864-443f-88bd-a98ab1cf46c4',
+    template: {
+      manufacturerUrl: 'https://www.rossvideo.com/products/routing-systems/ultrix/ultrix-specifications/',
+      name: 'Ross Video Ultrix 30RU',
+      category: 'Video Router',
+      inputs: [
+        ...num('SDI In', 576, 'BNC'),
+        { id: '', name: 'Ref In', type: 'BNC', connectorType: 'BNC' },
+        { id: '', name: 'LAN', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45' },
+      ],
+      outputs: [
+        ...num('SDI Out', 576, 'BNC'),
+      ],
+      width: 260, height: 1000,
+    },
+  },
+
   // Ross Video NK-3G72 (2016) — Skalierbarer 72x72 3G/HD/SD-Utility-Router, 3 HE, Input-EQ + Reclocking, T-Bus-Steuerung
   // Quelle: https://www.rossvideo.com/infrastructure/routing-systems/nk-3g72/
   {
