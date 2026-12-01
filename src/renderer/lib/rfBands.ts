@@ -38,6 +38,9 @@ const SRC_SLXD = 'https://pubs.shure.com/view/guide/SLXD/en-US.pdf'
 const SRC_AD = 'https://www.shure.com/en-US/docs/guide/AD4D'
 const SRC_D6000 =
   'https://www.sennheiser.com/globalassets/digizuite/41650-en-sp_1194_v11.0_skm_6000_product_specification_en.pdf'
+const SRC_UWPD = 'https://pro.sony/en_GB/products/uwp-d-series-receivers/urx-p41d'
+const SRC_DWX = 'https://pro.sony/en_BE/products/dwx-digital-series-transmitters/dwt-b30'
+const SRC_MTP61 = 'https://wisycom.com/app/uploads/MTP61-en-b12.pdf'
 const SRC_EWD =
   'https://sennheiser.com/globalassets/digizuite/50338-en-2025-sennheiser-ew-d--ew-dx-design-guide.pdf'
 
@@ -148,9 +151,31 @@ export const RF_BANDS: RfBand[] = [
   { mfr: 'Shure', line: 'Axient Digital', band: 'X55', fromMHz: 941, toMHz: 960, source: SRC_AD },
   { mfr: 'Shure', line: 'GLXD/BLX (900)', band: 'Z2/ISM', fromMHz: 902, toMHz: 928, note: 'US ISM 900 MHz' },
 
-  // ── Sony (UWP-D, häufige EU-Ranges) ──────────────────────────────────────
-  { mfr: 'Sony', line: 'UWP-D', band: 'CE42', fromMHz: 638, toMHz: 698 },
-  { mfr: 'Sony', line: 'UWP-D', band: 'K33', fromMHz: 566, toMHz: 630 },
+  // ── Sony UWP-D (Carrier Frequencies der URX-P41D-Spezifikation) ──────────
+  { mfr: 'Sony', line: 'UWP-D', band: '14UC', fromMHz: 470.125, toMHz: 541.875, source: SRC_UWPD },
+  { mfr: 'Sony', line: 'UWP-D', band: '25UC', fromMHz: 536.125, toMHz: 607.875, source: SRC_UWPD },
+  { mfr: 'Sony', line: 'UWP-D', band: '42LA', fromMHz: 638.125, toMHz: 697.875, source: SRC_UWPD },
+  { mfr: 'Sony', line: 'UWP-D', band: '90U', fromMHz: 941.625, toMHz: 959.625, note: 'nur 941,625–951,875 / 953,000–956,125 / 956,625–959,625', source: SRC_UWPD },
+  { mfr: 'Sony', line: 'UWP-D', band: '21CE', fromMHz: 470.025, toMHz: 542, source: SRC_UWPD },
+  { mfr: 'Sony', line: 'UWP-D', band: '33CE', fromMHz: 566.025, toMHz: 630, source: SRC_UWPD },
+  { mfr: 'Sony', line: 'UWP-D', band: '42CE', fromMHz: 638.025, toMHz: 694, source: SRC_UWPD },
+  { mfr: 'Sony', line: 'UWP-D', band: '29CN', fromMHz: 638.025, toMHz: 694, source: SRC_UWPD },
+  { mfr: 'Sony', line: 'UWP-D', band: 'BJ', fromMHz: 806.125, toMHz: 809.75, source: SRC_UWPD },
+  { mfr: 'Sony', line: 'UWP-D', band: 'KR', fromMHz: 925.125, toMHz: 937.375, source: SRC_UWPD },
+  // Sony DWX Gen3 (DWT-B30-Spezifikation; Kanalraster 375 kHz)
+  { mfr: 'Sony', line: 'DWX', band: 'UC7', fromMHz: 470.125, toMHz: 615.875, note: 'nur 470,125–607,875 / 614,125–615,875', source: SRC_DWX },
+  { mfr: 'Sony', line: 'DWX', band: 'L/CE7', fromMHz: 470.025, toMHz: 614, source: SRC_DWX },
+  { mfr: 'Sony', line: 'DWX', band: 'H/CE7', fromMHz: 566.025, toMHz: 714, source: SRC_DWX },
+  { mfr: 'Sony', line: 'DWX', band: 'L/J', fromMHz: 470.15, toMHz: 614, source: SRC_DWX },
+  { mfr: 'Sony', line: 'DWX', band: 'MH/J', fromMHz: 566.025, toMHz: 713.85, source: SRC_DWX },
+  { mfr: 'Sony', line: 'DWX', band: 'G/J', fromMHz: 1240.15, toMHz: 1259.85, note: 'nur 1240,150–1251,825 / 1253,175–1259,850', source: SRC_DWX },
+
+  // ── Wisycom MTP61 (Country Range laut Datenblatt; Hub WB ±40 / NB ±25 kHz)
+  { mfr: 'Wisycom', line: 'MTP61', band: 'EU', fromMHz: 470, toMHz: 832, note: 'max. 50 mW', source: SRC_MTP61 },
+  { mfr: 'Wisycom', line: 'MTP61', band: 'EUX', fromMHz: 470, toMHz: 832, note: 'max. 100 mW', source: SRC_MTP61 },
+  { mfr: 'Wisycom', line: 'MTP61', band: 'UK1', fromMHz: 470, toMHz: 1076, note: 'nur 470–663 / 961–1016 / 1044–1076', source: SRC_MTP61 },
+  { mfr: 'Wisycom', line: 'MTP61', band: 'UK2', fromMHz: 510, toMHz: 1076, note: 'nur 510–698 / 961–1016 / 1044–1076', source: SRC_MTP61 },
+  { mfr: 'Wisycom', line: 'MTP61', band: 'US', fromMHz: 470, toMHz: 960, note: 'nur 470–608 / 614–663 / 940–960', source: SRC_MTP61 },
 
   // ── Regulatorische Referenz (EU PMSE) ────────────────────────────────────
   { mfr: 'Regulatorisch (EU)', line: 'PMSE', band: 'UHF-TV', fromMHz: 470, toMHz: 694, note: 'koordiniert, ggf. anmeldepflichtig' },

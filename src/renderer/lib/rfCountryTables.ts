@@ -17,7 +17,9 @@
 // Frankreich: Arcep-Uebersicht zu PMSE-Audio (Leistung steht in den
 //  Entscheidungen, die nicht abrufbar waren — daher ohne maxPower).
 // USA: 47 CFR § 15.236 (lizenzfrei; lizenzierter Part-74-Betrieb fehlt).
-// UK fehlt: Ofcom IR 2030 war nicht abrufbar (HTTP 403).
+// UK: Ofcom IR 2030 v1.17 (Oktober 2026), Tabelle 3.14 „Audio PMSE devices
+//  and video applications" (lizenzfrei). Die lizenzierten PMSE-Kanaele
+//  (Ofcom PMSE-Lizenz, u. a. 470–702 MHz) stehen nicht in IR 2030.
 // ───────────────────────────────────────────────────────────────────────────
 
 export interface RfCountryRange {
@@ -50,6 +52,8 @@ const CH_RIR = (n: string) => `https://www.ofcomnet.ch/api/rir/1009/${n}`
 const NL_RDI = 'https://www.rdi.nl/onderwerpen/public-events/wireless-microphones-and-frequencies'
 const FR_ARCEP =
   'https://www.arcep.fr/la-regulation/grands-dossiers-reseaux-mobiles/les-frequences-pour-les-professionnels-de-laudiovisuel-et-du-spectacle/les-equipements-auxiliaires-sonores-de-conception-de-programmes-et-de-radiodiffusion.html'
+const UK_IR2030 =
+  'https://www.ofcom.org.uk/siteassets/resources/documents/spectrum/interface-requirements/ir-2030.pdf'
 const US_15236 = 'https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-15/subpart-C/section-15.236'
 
 export const RF_COUNTRY_TABLES: RfCountryTable[] = [
@@ -126,6 +130,18 @@ export const RF_COUNTRY_TABLES: RfCountryTable[] = [
       { fromMHz: 470, toMHz: 694, use: 'general', note: 'Arcep-Entscheidungen 2015-0830/2016-0272', source: FR_ARCEP },
       { fromMHz: 823, toMHz: 832, use: 'general', note: 'Duplexlücke 800 MHz', source: FR_ARCEP },
       { fromMHz: 1785, toMHz: 1805, use: 'general', note: 'Duplexlücke 1800 MHz', source: FR_ARCEP },
+    ],
+  },
+  {
+    code: 'UK',
+    name: 'United Kingdom',
+    regulator: 'Ofcom',
+    ranges: [
+      { fromMHz: 173.7, toMHz: 175.1, maxPower: '10 mW ERP (50 mW am Körper)', use: 'general', note: 'IR2030/24/1–2; Raster 50 bzw. 200 kHz; nicht in der Luft', source: UK_IR2030 },
+      { fromMHz: 821.5, toMHz: 826, maxPower: '20 mW EIRP (100 mW am Körper)', use: 'general', note: 'IR2030/35/1', source: UK_IR2030 },
+      { fromMHz: 826, toMHz: 832, maxPower: '100 mW EIRP', use: 'general', note: 'IR2030/35/2', source: UK_IR2030 },
+      { fromMHz: 863, toMHz: 865, maxPower: '10 mW ERP', use: 'general', note: 'IR2030/24/3, 33/1; auch in der Luft', source: UK_IR2030 },
+      { fromMHz: 1785, toMHz: 1805, maxPower: '20 mW EIRP (50 mW am Körper/SSP)', use: 'general', note: 'IR2030/35/3', source: UK_IR2030 },
     ],
   },
   {

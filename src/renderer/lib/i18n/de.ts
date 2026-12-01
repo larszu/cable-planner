@@ -6987,6 +6987,7 @@ export const de: Dict = {
   'wireless.country.CH': 'Schweiz',
   'wireless.country.NL': 'Niederlande',
   'wireless.country.FR': 'Frankreich',
+  'wireless.country.UK': 'Vereinigtes Königreich',
   'wireless.country.US': 'USA',
   'check.connectorMismatch': '{from} ({fromType}) → {to} ({toType})',
   'check.signalMismatch': '{from} ({fromSignal}) → {to} ({toSignal}): gleicher Stecker ({connector}), andere Signalart',
