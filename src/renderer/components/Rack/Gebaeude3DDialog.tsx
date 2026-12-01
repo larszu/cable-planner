@@ -14,7 +14,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { Canvas, type ThreeEvent } from '@react-three/fiber'
-import { BoxGeometry, CurvePath, DoubleSide, LineCurve3, Plane, Quaternion, TubeGeometry, Vector3 } from 'three'
+import { BoxGeometry, CurvePath, DoubleSide, LineCurve3, Plane, Quaternion, SRGBColorSpace, TextureLoader, TubeGeometry, Vector3, type Texture } from 'three'
 import { Edges, Html, Line, OrbitControls } from '@react-three/drei'
 import { useUiStore } from '../../store/uiStore'
 import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
@@ -33,7 +33,9 @@ import {
   type Punkt3D,
   type SzeneGeraet,
   type SzeneKabel,
+  type SzenePlan,
 } from '../../lib/gebaeudeSzene'
+import { alleGrundrisse } from '../../lib/grundriss/etagenPlaene'
 import { fuehrungAusPunkt, STANDARD_DURCHMESSER_MM, stuetzpunktEinfuegen } from '../../lib/kabelFuehrung'
 import { kabelAussendurchmesserMm } from '../../lib/buendel'
 import { cableCatalog } from '../../types/cableSpec'
@@ -132,6 +134,38 @@ const RaumHuelle = ({
 }
 
 /**
+ * #1352 — der Hallenplan einer Etage als Boden. Er nimmt keine Klicks:
+ * Stuetzpunkte und Geraete liegen auf den Raeumen darueber.
+ */
+const PlanFlaeche = ({ plan }: { plan: SzenePlan }) => {
+  const [textur, setTextur] = useState<Texture | null>(null)
+  useEffect(() => {
+    let aktiv = true
+    let geladen: Texture | null = null
+    new TextureLoader().load(plan.src, (tx) => {
+      tx.colorSpace = SRGBColorSpace
+      geladen = tx
+      if (aktiv) setTextur(tx)
+      else tx.dispose()
+    })
+    return () => {
+      aktiv = false
+      geladen?.dispose()
+    }
+  }, [plan.src])
+  if (!textur) return null
+  // Der allgemeine Plan liegt knapp unter einem Etagenplan auf derselben
+  // Hoehe, sonst flimmern beide ineinander.
+  const y = plan.y + (plan.etage == null ? 0.001 : 0.004)
+  return (
+    <mesh position={[plan.x + plan.breite / 2, y, plan.z + plan.tiefe / 2]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+      <planeGeometry args={[plan.breite, plan.tiefe]} />
+      <meshBasicMaterial map={textur} transparent opacity={plan.deckkraft} depthWrite={false} side={DoubleSide} toneMapped={false} />
+    </mesh>
+  )
+}
+
+/**
  * #1190 — Ein Kabel als Schlauch (TubeGeometry) entlang seines Wegs, in der
  * Farbe seiner Signalart, mit einem Endstueck je Stecker. Gewaehlt zeigt es
  * seine Stuetzpunkte; ein Klick auf einen nimmt ihn heraus.
@@ -221,6 +255,7 @@ const KabelSchlauch = ({
 const Szene = ({
   szene,
   modus,
+  plaeneZeigen,
   beschriftung,
   durchsicht,
   isLight,
@@ -234,6 +269,7 @@ const Szene = ({
 }: {
   szene: GebaeudeSzene
   modus: Modus
+  plaeneZeigen: boolean
   beschriftung: boolean
   durchsicht: boolean
   durchmesserMm: (kabelId: string) => number
@@ -301,6 +337,7 @@ const Szene = ({
     <>
       <ambientLight intensity={0.7} />
       <directionalLight position={[20, 40, 20]} intensity={0.6} />
+      {plaeneZeigen && szene.plaene.map((p) => <PlanFlaeche key={p.etage ?? ''} plan={p} />)}
       {szene.raeume.map((r) => (
         <group key={r.id} position={[r.x + r.breite / 2, r.y + r.hoehe / 2, r.z + r.tiefe / 2]}>
           <RaumHuelle
@@ -430,6 +467,8 @@ export const Gebaeude3DDialog = () => {
   const cables = useProjectStore((s) => s.project.cables)
   const locations = useProjectStore((s) => s.project.locations ?? EMPTY_LOCATIONS)
   const floors = useProjectStore((s) => s.project.floors ?? EMPTY_FLOORS)
+  const grundriss = useProjectStore((s) => s.project.grundriss)
+  const etagenGrundrisse = useProjectStore((s) => s.project.etagenGrundrisse)
   const updateEquipment = useProjectStore((s) => s.updateEquipment)
   const updateCable = useProjectStore((s) => s.updateCable)
   const customSpecs = useUiStore((s) => s.customCableSpecs)
@@ -447,6 +486,7 @@ export const Gebaeude3DDialog = () => {
   }
   const [modus, setModus] = useState<Modus>('raeume')
   const [beschriftung, setBeschriftung] = useState(true)
+  const [plaeneZeigen, setPlaeneZeigen] = useState(true)
   const [durchsicht, setDurchsicht] = useState(true)
   // #1190 — das Kabel, dessen Fuehrung gerade gesetzt wird.
   const [gewaehlt, setGewaehlt] = useState<string | null>(null)
@@ -458,16 +498,17 @@ export const Gebaeude3DDialog = () => {
   const szene = useMemo(() => {
     const sicht = ansicht(equipment, cables, locations, { ausgeblendeteRaeume, ausgeblendeteEtagen, signalweg: null })
     return gebaeudeSzene(
-      { equipment, cables, locations, floors },
+      { equipment, cables, locations, floors, plaene: alleGrundrisse({ grundriss, etagenGrundrisse }) },
       {
         metersPer100px,
         geschosshoeheM,
+        verborgeneEtagen: new Set(ausgeblendeteEtagen),
         verborgeneRahmen: sicht.verborgeneRahmen,
         verborgeneGeraete: sicht.verborgeneGeraete,
         kabelSichtbar: (c) => isCableVisibleByLayer(c, layerVisibility),
       },
     )
-  }, [equipment, cables, locations, floors, metersPer100px, geschosshoeheM, ausgeblendeteRaeume, ausgeblendeteEtagen, layerVisibility])
+  }, [equipment, cables, locations, floors, grundriss, etagenGrundrisse, metersPer100px, geschosshoeheM, ausgeblendeteRaeume, ausgeblendeteEtagen, layerVisibility])
 
   // #1190 — Durchmesser aus dem Katalog (#1178): eigener Wert des Kabels vor
   // dem des Kabeltyps; fehlt beides, ein Standard — gezeichnet wird trotzdem.
@@ -539,6 +580,12 @@ export const Gebaeude3DDialog = () => {
               {t('gebaeude3d.modeCables', 'Single cables')}
             </button>
           </div>
+          {szene.plaene.length > 0 && (
+            <label className="flex items-center gap-1 text-cp-xs text-cp-text-secondary" title={t('gebaeude3d.plansTitle', 'Floor plans (PDF or image) under the rooms of their floor')}>
+              <input type="checkbox" checked={plaeneZeigen} onChange={(e) => setPlaeneZeigen(e.target.checked)} />
+              {t('gebaeude3d.plans', 'Plans')}
+            </label>
+          )}
           <label className="flex items-center gap-1 text-cp-xs text-cp-text-secondary">
             <input type="checkbox" checked={beschriftung} onChange={(e) => setBeschriftung(e.target.checked)} />
             {t('gebaeude3d.labels', 'Labels')}
@@ -606,7 +653,7 @@ export const Gebaeude3DDialog = () => {
           </div>
         )}
         <div className="relative min-h-0 flex-1" style={{ background: isLight ? '#f1f5f9' : '#0b1220' }}>
-          {szene.raeume.length === 0 ? (
+          {szene.raeume.length === 0 && szene.plaene.length === 0 ? (
             <p className="p-4 text-cp-xs text-cp-text-muted">
               {t('gebaeude3d.empty', 'No rooms yet. Draw frames on the canvas and give them a floor — each frame becomes a room here.')}
             </p>
@@ -615,7 +662,7 @@ export const Gebaeude3DDialog = () => {
               camera={{ position: [szene.mitte.x + abstand, szene.mitte.y + abstand * 0.8, szene.mitte.z + abstand], fov: 45, near: 0.1, far: abstand * 20 }}
               onPointerMissed={() => setGewaehlt(null)}
             >
-              <Szene szene={szene} modus={modus} beschriftung={beschriftung}
+              <Szene szene={szene} modus={modus} plaeneZeigen={plaeneZeigen} beschriftung={beschriftung}
                 durchsicht={durchsicht}
                 isLight={isLight}
                 gesperrt={gesperrt}

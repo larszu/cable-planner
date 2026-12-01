@@ -20,8 +20,9 @@
 import type { Cable } from '../types/cable'
 import type { EquipmentItem } from '../types/equipment'
 import type { Floor, LocationFrame } from '../types/location'
+import type { Grundriss } from '../types/grundriss'
 import { locationForEquipment } from './equipmentLocation'
-import { etagenIndex, etageVon } from './etagen'
+import { etagenIndex, etagenSchluessel, etageVon } from './etagen'
 import { styleForLayer } from './cableLayers'
 import { istBodentank } from '../types/frontplatte'
 import { effectiveShortName } from './shortName'
@@ -126,8 +127,29 @@ export interface SzeneVerbindung {
   punkte: Punkt3D[]
 }
 
+/**
+ * #1352 — ein Hallenplan (PDF oder Bild, #984) als Boden seiner Etage. Er
+ * liegt genau dort, wo er auf dem Canvas liegt: dieselbe Rechnung wie fuer
+ * die Raeume. Ist der Plan kalibriert, stimmt der Massstab sogar, denn die
+ * Kalibrierung setzt `metersPer100px`.
+ */
+export interface SzenePlan {
+  /** Etagenschluessel; `null` fuer den allgemeinen Plan. */
+  etage: string | null
+  src: string
+  /** Linke obere Ecke (Canvas) = x/z hier, in m. */
+  x: number
+  z: number
+  /** Hoehe in m: Fussboden der Etage. */
+  y: number
+  breite: number
+  tiefe: number
+  deckkraft: number
+}
+
 export interface GebaeudeSzene {
   etagen: SzeneEtage[]
+  plaene: SzenePlan[]
   raeume: SzeneRaum[]
   geraete: SzeneGeraet[]
   kabel: SzeneKabel[]
@@ -146,6 +168,8 @@ export interface SzenenOptionen {
   /** Ids verborgener Rahmen/Geraete (lib/ansicht.ts) — sie fehlen in der Szene. */
   verborgeneRahmen?: ReadonlySet<string>
   verborgeneGeraete?: ReadonlySet<string>
+  /** Schluessel ausgeblendeter Etagen — ihr Plan fehlt wie auf dem Canvas. */
+  verborgeneEtagen?: ReadonlySet<string>
   /** Kabel, deren Ebene ausgeblendet ist, fehlen ebenfalls. */
   kabelSichtbar?: (c: Cable) => boolean
 }
@@ -184,6 +208,8 @@ export function gebaeudeSzene(
     cables: readonly Cable[]
     locations: readonly LocationFrame[]
     floors: readonly Floor[]
+    /** #1352 — Hallenplaene je Etage (`alleGrundrisse`). */
+    plaene?: ReadonlyArray<{ etage: string | null; g: Grundriss }>
   },
   opt: SzenenOptionen,
 ): GebaeudeSzene {
@@ -227,6 +253,25 @@ export function gebaeudeSzene(
       tiefe: l.height * m,
       hoehe: raumHoehe(opt.geschosshoeheM),
     }))
+
+  // Ein Plan auf einer Etage, die es nicht (mehr) in der Liste gibt, und der
+  // allgemeine Plan liegen auf 0 m — wie ein Raum ohne Etage. Verschwinden
+  // duerfen sie nicht: der Plan ist im Projekt, also ist er zu sehen.
+  const plaene: SzenePlan[] = (daten.plaene ?? [])
+    .filter(({ etage }) => etage == null || !opt.verborgeneEtagen?.has(etagenSchluessel(etage)))
+    .map(({ etage, g }) => {
+      const i = etage == null ? -1 : etagenIndex(etage, daten.floors)
+      return {
+        etage,
+        src: g.src,
+        x: g.x * m,
+        z: g.y * m,
+        y: i >= 0 ? etagen[i].y : 0,
+        breite: g.width * m,
+        tiefe: g.height * m,
+        deckkraft: g.deckkraft,
+      }
+    })
 
   const geraetById = new Map<string, SzeneGeraet>()
   for (const e of daten.equipment) {
@@ -313,6 +358,10 @@ export function gebaeudeSzene(
       { x: r.x + r.breite, y: r.y + r.hoehe, z: r.z + r.tiefe },
     ]),
     ...[...geraetById.values()].map((g) => g.pos),
+    ...plaene.flatMap((p) => [
+      { x: p.x, y: p.y, z: p.z },
+      { x: p.x + p.breite, y: p.y, z: p.z + p.tiefe },
+    ]),
     ...schaechte.flatMap((sch) => [
       { x: sch.x, y: sch.yUnten, z: sch.z },
       { x: sch.x, y: sch.yOben, z: sch.z },
@@ -328,7 +377,7 @@ export function gebaeudeSzene(
   const mitte = leer ? { x: 0, y: 0, z: 0 } : { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 }
   const groesse = leer ? 10 : Math.max(5, max.x - min.x, max.y - min.y, max.z - min.z)
 
-  return { etagen, raeume, geraete: [...geraetById.values()], kabel, verbindungen: [...verbindungByKey.values()], schaechte, mitte, groesse }
+  return { etagen, plaene, raeume, geraete: [...geraetById.values()], kabel, verbindungen: [...verbindungByKey.values()], schaechte, mitte, groesse }
 }
 
 /**

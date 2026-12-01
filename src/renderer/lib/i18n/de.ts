@@ -3890,6 +3890,8 @@ export const de: Dict = {
   'gebaeude3d.footer':
     '{rooms} Räume · {devices} Geräte · {cables} Kabel · {links} Raumverbindungen — Gerät oder Bodentank ziehen zum Verschieben, daneben ziehen zum Drehen, scrollen zum Zoomen',
   'gebaeude3d.labels': 'Beschriftung',
+  'gebaeude3d.plans': 'Pläne',
+  'gebaeude3d.plansTitle': 'Hallenpläne (PDF oder Bild) unter den Räumen ihrer Etage',
   'gebaeude3d.mode': 'Anzeigen',
   'gebaeude3d.modeCables': 'Einzelne Kabel',
   'gebaeude3d.noRiser':
