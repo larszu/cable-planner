@@ -18,12 +18,14 @@
 
 const IN = 25.4
 
-export type RackCaseTypeId = 'shockRack' | 'flypackWorkstation' | 'compactWorkstation'
+export type RackCaseTypeId = 'shockRack' | 'flypackWorkstation' | 'compactWorkstation' | 'armorWorkstation'
 
 export interface RackCaseType {
   id: RackCaseTypeId
-  /** Rack units of the 19″ section. */
+  /** Rack units of the 19″ section (per rack bay). */
   rackUnits: number
+  /** Rack bays that share one case; default 1. The outer size is of the whole case. */
+  baysPerCase?: number
   /** Rail-to-rail (mounting) depth in mm; undefined when the source is silent. */
   railDepthMm?: number
   /** Maximum outer dimensions in mm, including corners and casters. */
@@ -81,8 +83,11 @@ export const RACK_CASE_TYPES: readonly RackCaseType[] = [
   },
   {
     id: 'compactWorkstation',
-    // "9RU Rack Section"; rail depth not stated on the page.
+    // "9RU Rack Section"
     rackUnits: 9,
+    // "17.25” Rail To Rail" (listed under the rack section, read as depth;
+    // the page was read in the browser on 01.12.2026).
+    railDepthMm: 17.25 * IN,
     // "Max OD Dims Including Corners & Casters: 22.625" wide x 21.5" deep x
     // 42.25" — the page drops the unit after 42.25; read as inches like the
     // other two figures.
@@ -97,6 +102,29 @@ export const RACK_CASE_TYPES: readonly RackCaseType[] = [
       product: 'Compact Fly Pack Production Work Station',
       sku: '18-0972',
       url: 'https://www.lmcasesonline.com/compact-fly-pack-production-work-station/',
+    },
+  },
+  {
+    id: 'armorWorkstation',
+    // Technical specification PDF: "4X 10RU RACK STRIPS LOCATED AT FRONT AND
+    // BACK ON THE TWO RACK BAYS" = two bays of 10 RU in one case.
+    rackUnits: 10,
+    baysPerCase: 2,
+    // "FRONT AND REAR RACK STRIPS DISTANCE 619.6"
+    railDepthMm: 619.6,
+    // Drawing: 1200 wide, 1060.2 high (with casters), 800 deep (side view);
+    // package dimensions 120 x 106 x 80 cm agree.
+    outer: { widthMm: 1200, depthMm: 800, heightMm: 1060.2 },
+    // "4inch castor wheels"
+    casterMm: 4 * IN,
+    // Also stated: dual VESA mounts for two 24" monitors in the top lid (no
+    // usable lid dimensions), slide-out keyboard tray, front lid as table
+    // (work table height 760 mm), punched patch panel for D-series connectors.
+    source: {
+      maker: 'Armor Cases',
+      product: 'Workstation Case FP2-S, VESA mount for 2 monitors, 2 standard rack bays',
+      sku: 'WS-FP2-S',
+      url: 'https://www.armorcases.com.au/product/workstation-ws-fp2-s/',
     },
   },
 ]
@@ -114,9 +142,13 @@ export const maxDiagonal169Inch = (lid: { widthMm: number; heightMm: number }): 
   return Math.floor(Math.min(byWidth, byHeight) * 10) / 10
 }
 
-/** Outer dimensions of a whole set of `bayCount` cases standing side by side. */
+/** Cases needed for `bayCount` rack bays. */
+export const caseCount = (c: RackCaseType, bayCount: number): number =>
+  Math.max(1, Math.ceil(Math.max(1, bayCount) / (c.baysPerCase ?? 1)))
+
+/** Outer dimensions of a whole set of `bayCount` rack bays standing side by side. */
 export const caseSetOuterMm = (c: RackCaseType, bayCount: number) => ({
-  widthMm: c.outer.widthMm * Math.max(1, bayCount),
+  widthMm: c.outer.widthMm * caseCount(c, bayCount),
   depthMm: c.outer.depthMm,
   heightMm: c.outer.heightMm,
 })

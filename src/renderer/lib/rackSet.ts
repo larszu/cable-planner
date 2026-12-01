@@ -172,6 +172,9 @@ export const applyCaseType = <T extends RackSetShape>(draft: T, caseTypeId: stri
     return rest
   }
   let next: T = { ...draft, enclosure: c.id }
+  // A case with several bays takes whole cases: fill up to a multiple.
+  const per = c.baysPerCase ?? 1
+  while (rackBays(next).length % per !== 0 || rackBays(next).length < per) next = addBay(next)
   rackBays(next).forEach((_, i) => {
     next = updateBay(next, i, { totalUnits: c.rackUnits, ...(c.railDepthMm ? { depthMm: Math.round(c.railDepthMm) } : {}) })
   })
