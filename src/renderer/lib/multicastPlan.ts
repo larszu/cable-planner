@@ -69,6 +69,7 @@ import type { CsvTable } from './csv'
 import { kanonisch, spalten } from './kanonisch'
 import { deviceInterfaces } from './networkInterfaces'
 import { portDisplayLabel } from './portLabel'
+import { buildMediaTopology, reachableReceivers, type MediaTopology } from './mediaNetwork'
 
 // ───────────────────────────────────────────────────────────────────────────
 // Essenz
@@ -276,6 +277,8 @@ export interface MulticastFlow {
    * nachgetragenes Sekundaernetz das Bein B sofort als offen zeigt.
    */
   legs: MulticastLeg[]
+  /** Mediennetze, an denen der Sender haengt (`MediaNet.id`), Rot vor Blau. */
+  nets: string[]
 }
 
 /**
@@ -288,40 +291,61 @@ export interface MulticastFlow {
 export function collectFlows(
   equipment: readonly EquipmentItem[],
   cables: readonly Cable[],
+  topo: MediaTopology = buildMediaTopology(equipment, cables),
 ): MulticastFlow[] {
   const byId = new Map(equipment.map((e) => [e.id, e]))
   const portOf = (e: EquipmentItem, portId: string): Port | undefined =>
     [...(e.outputs ?? []), ...(e.inputs ?? [])].find((p) => p.id === portId)
 
   const flows = new Map<string, MulticastFlow>()
-  for (const c of cables) {
-    const sender = byId.get(c.fromEquipmentId)
-    if (!sender) continue
-    const port = portOf(sender, c.fromPortId)
-    const std = c.standard ?? port?.standard
-    const essence = essenceOf(std)
-    if (!std || !essence) continue
-
-    const key = flowKey(sender.id, c.fromPortId)
-    const existing = flows.get(key)
-    const receiver = byId.get(c.toEquipmentId)?.name
-    if (existing) {
-      if (receiver && !existing.receivers.includes(receiver)) existing.receivers.push(receiver)
-      continue
-    }
+  const fluss = (sender: EquipmentItem, portId: string, std: SignalStandard, essence: MulticastEssence): MulticastFlow => {
+    const key = flowKey(sender.id, portId)
+    let f = flows.get(key)
+    if (f) return f
+    const port = portOf(sender, portId)
     const nics = deviceInterfaces(sender)
+    const nets = topo.netsOfDevice.get(sender.id) ?? []
+    // 2022-7: zwei Medien-Schnittstellen ODER zwei Netze, an denen der Sender haengt.
     const doppelt =
-      nics.some((n) => n.role === 'media-primary') && nics.some((n) => n.role === 'media-secondary')
-    flows.set(key, {
+      (nics.some((n) => n.role === 'media-primary') && nics.some((n) => n.role === 'media-secondary')) ||
+      nets.length >= 2
+    f = {
       key,
       equipmentId: sender.id,
-      portId: c.fromPortId,
-      label: `${sender.name} · ${port ? portDisplayLabel(port) : c.fromPortId}`,
+      portId,
+      label: `${sender.name} · ${port ? portDisplayLabel(port) : portId}`,
       standard: std,
       essence,
-      receivers: receiver ? [receiver] : [],
+      receivers: [],
       legs: doppelt ? ['a', 'b'] : ['a'],
-    })
+      nets: [...nets],
+    }
+    flows.set(key, f)
+    return f
+  }
+  const empfaenger = (f: MulticastFlow, name: string | undefined) => {
+    if (name && !f.receivers.includes(name)) f.receivers.push(name)
+  }
+
+  for (const c of cables) {
+    const sender = byId.get(c.fromEquipmentId)
+    // Ein Switch reicht weiter, er sendet nicht: sein Ausgang ist kein Fluss.
+    if (!sender || topo.netOfSwitch.has(sender.id)) continue
+    const std = c.standard ?? portOf(sender, c.fromPortId)?.standard
+    const essence = essenceOf(std)
+    if (!std || !essence) continue
+    const f = fluss(sender, c.fromPortId, std, essence)
+    // Der Switch ist auch kein Empfaenger — die stehen hinter ihm.
+    if (!topo.netOfSwitch.has(c.toEquipmentId)) empfaenger(f, byId.get(c.toEquipmentId)?.name)
+  }
+  // Sender am Netz: auch ohne eigenes Kabel, mit allen, die ihn dort erreichen.
+  for (const p of topo.ports) {
+    if (p.richtung !== 'send') continue
+    const sender = byId.get(p.equipmentId)
+    const essence = essenceOf(p.standard)
+    if (!sender || !essence) continue
+    const f = fluss(sender, p.portId, p.standard, essence)
+    for (const r of reachableReceivers(topo, sender.id, p.standard)) empfaenger(f, byId.get(r.equipmentId)?.name)
   }
   for (const f of flows.values()) f.receivers.sort((a, b) => a.localeCompare(b, 'de'))
   return [...flows.values()].sort((a, b) => a.label.localeCompare(b.label, 'de'))
@@ -337,6 +361,9 @@ export type MulticastFindingKind =
   | 'leg-shared'
   | 'reserved-range'
   | 'outside-pool'
+  | 'no-receiver'
+  | 'no-sender'
+  | 'no-querier'
 
 export const MULTICAST_FINDING_LABEL: Readonly<Record<MulticastFindingKind, string>> = {
   'pair-collision': 'Address and port assigned twice',
@@ -344,6 +371,21 @@ export const MULTICAST_FINDING_LABEL: Readonly<Record<MulticastFindingKind, stri
   'leg-shared': 'Both legs on the same group',
   'reserved-range': 'Address from a blocked range',
   'outside-pool': 'Assignment outside the pool',
+  'no-receiver': 'Sender without a receiver',
+  'no-sender': 'Receiver without a sender',
+  'no-querier': 'Network without an IGMP querier',
+}
+
+/** Wie schwer ein Befund im Plan-Check wiegt. Was am Netz fehlt, ist ein Hinweis. */
+export const MULTICAST_FINDING_SEVERITY: Readonly<Record<MulticastFindingKind, 'error' | 'warning' | 'info'>> = {
+  'pair-collision': 'error',
+  'mac-alias': 'warning',
+  'leg-shared': 'warning',
+  'reserved-range': 'warning',
+  'outside-pool': 'info',
+  'no-receiver': 'info',
+  'no-sender': 'info',
+  'no-querier': 'info',
 }
 
 export interface MulticastFinding {
@@ -610,12 +652,103 @@ export function allocateMulticast(
 // Plan und Blatt
 // ───────────────────────────────────────────────────────────────────────────
 
-export function buildMulticastPlan(project: {
-  equipment: readonly EquipmentItem[]
-  cables: readonly Cable[]
-  multicast?: MulticastConfig
-}): MulticastPlan {
-  const flows = collectFlows(project.equipment, project.cables)
+/**
+ * Was am Netz fehlt (#1372): Sender ohne Empfaenger, Empfaenger ohne Sender,
+ * Netz ohne Querier. Je Geraet und Standard EIN Befund, nicht je Anschluss.
+ */
+export function networkFindings(
+  flows: readonly MulticastFlow[],
+  topo: MediaTopology,
+  equipment: readonly EquipmentItem[],
+  cables: readonly Cable[],
+): MulticastFinding[] {
+  const byId = new Map(equipment.map((e) => [e.id, e]))
+  const netz = (ids: readonly string[]) =>
+    undListe(ids.map((id) => topo.nets.find((n) => n.id === id)?.name ?? id))
+  const out: MulticastFinding[] = []
+
+  const stumm = new Map<string, MulticastFlow[]>()
+  for (const f of flows) {
+    if (!f.nets.length || f.receivers.length) continue
+    const k = `${f.equipmentId}|${f.standard}`
+    stumm.set(k, [...(stumm.get(k) ?? []), f])
+  }
+  for (const liste of stumm.values()) {
+    const f = liste[0]
+    out.push({
+      kind: 'no-receiver',
+      ...befund(
+        satz('multicast.text.noReceiver', '{geraet} sends {n}× {standard} into {netz}, and nothing there takes it.', {
+          geraet: byId.get(f.equipmentId)?.name ?? f.equipmentId,
+          n: liste.length,
+          standard: f.standard,
+          netz: netz(f.nets),
+        }),
+      ),
+      flowKeys: liste.map((x) => x.key),
+    })
+  }
+
+  const gespeist = new Set(
+    cables.filter((c) => !topo.netOfSwitch.has(c.fromEquipmentId)).map((c) => flowKey(c.toEquipmentId, c.toPortId)),
+  )
+  const taub = new Map<string, { equipmentId: string; standard: SignalStandard; n: number }>()
+  for (const p of topo.ports) {
+    if (p.richtung !== 'receive' || gespeist.has(flowKey(p.equipmentId, p.portId))) continue
+    const netze = topo.netsOfDevice.get(p.equipmentId) ?? []
+    const sender = topo.ports.some(
+      (s) =>
+        s.richtung === 'send' &&
+        s.standard === p.standard &&
+        s.equipmentId !== p.equipmentId &&
+        (topo.netsOfDevice.get(s.equipmentId) ?? []).some((n) => netze.includes(n)),
+    )
+    if (sender) continue
+    const k = `${p.equipmentId}|${p.standard}`
+    taub.set(k, { equipmentId: p.equipmentId, standard: p.standard, n: (taub.get(k)?.n ?? 0) + 1 })
+  }
+  for (const t of taub.values()) {
+    out.push({
+      kind: 'no-sender',
+      ...befund(
+        satz('multicast.text.noSender', '{geraet} expects {n}× {standard} from {netz}, and nothing there sends it.', {
+          geraet: byId.get(t.equipmentId)?.name ?? t.equipmentId,
+          n: t.n,
+          standard: t.standard,
+          netz: netz(topo.netsOfDevice.get(t.equipmentId) ?? []),
+        }),
+      ),
+      flowKeys: [flowKey(t.equipmentId, '')],
+    })
+  }
+
+  for (const n of topo.nets) {
+    if (!n.media || !flows.some((f) => f.nets.includes(n.id))) continue
+    if (n.switchIds.some((id) => byId.get(id)?.igmpQuerier)) continue
+    out.push({
+      kind: 'no-querier',
+      ...befund(
+        satz(
+          'multicast.text.noQuerier',
+          '{netz} carries multicast, and no switch in it is named as IGMP querier. Without one the group memberships time out and the streams stop or flood.',
+          { netz: n.name },
+        ),
+      ),
+      flowKeys: [flowKey(n.id, '')],
+    })
+  }
+  return out
+}
+
+export function buildMulticastPlan(
+  project: {
+    equipment: readonly EquipmentItem[]
+    cables: readonly Cable[]
+    multicast?: MulticastConfig
+  },
+  topo: MediaTopology = buildMediaTopology(project.equipment, project.cables),
+): MulticastPlan {
+  const flows = collectFlows(project.equipment, project.cables, topo)
   const cfg = project.multicast
   const roh = cfg?.pool?.trim() ?? ''
   const pool = roh ? parsePool(roh) : null
@@ -629,7 +762,7 @@ export function buildMulticastPlan(project: {
   return {
     flows,
     assignments: [...assignments],
-    findings,
+    findings: [...findings, ...networkFindings(flows, topo, project.equipment, project.cables)],
     open,
     stale,
     pool,

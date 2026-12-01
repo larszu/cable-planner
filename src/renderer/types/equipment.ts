@@ -940,6 +940,8 @@ export interface EquipmentItem {
    * Rolle erschiene in jeder Liste als Aussage.
    */
   primaryInterfaceRole?: import('./network').NetworkInterfaceRole
+  /** #1372 — dieser Switch ist IGMP-Querier seines Netzes. */
+  igmpQuerier?: boolean
   username?: string
   password?: string
   notes?: string

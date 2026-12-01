@@ -321,6 +321,7 @@ export const EQUIPMENT_FIELD_CLASS: Record<string, FieldClass> = {
   // #946 — eine geaenderte Stream-Adresse steht auf jedem Zettel am Encoder.
   streams: 'substantive',
   primaryInterfaceRole: 'substantive',
+  igmpQuerier: 'substantive',
   mgmtUrl: 'substantive',
   firmware: 'substantive',
 

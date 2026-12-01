@@ -9,6 +9,7 @@ import { useMemo } from 'react'
 import { AlertTriangle, AlertCircle, Info, CheckCircle2, Stethoscope } from 'lucide-react'
 import { useUiStore } from '../../store/uiStore'
 import { useProjectStore } from '../../store/projectStore'
+import { usePlanCheckInput } from '../../store/usePlanCheckInput'
 import { ModalShell } from '../shared/ModalShell'
 import { Icon } from '../shared/Icon'
 import { useTranslation, format } from '../../lib/i18n'
@@ -31,27 +32,12 @@ export const PlanCheckPanel = () => {
   const close = useUiStore((s) => s.closePlanCheck)
   const equipment = useProjectStore((s) => s.project.equipment)
   const cables = useProjectStore((s) => s.project.cables)
-  const drumKit = useProjectStore((s) => s.project.drumKit)
-  const sourceIdentities = useProjectStore((s) => s.project.sourceIdentities)
-  const anschlussListe = useProjectStore((s) => s.project.anschlussListe)
-  const farbnormen = useProjectStore((s) => s.project.farbnormen)
-  // #885 — die Polaritaets-Methoden. Ohne gewaehlte urteilt die Pruefung
-  // nicht, sie sagt nur, dass die Polaritaet ungeprueft ist.
-  const polaritaetsnormen = useProjectStore((s) => s.project.polaritaetsnormen)
-  const polaritaetsnormId = useProjectStore((s) => s.project.polaritaetsnormId)
-  // #881 — die LED-Waende. Ihre Last haengt am Anschlusspunkt des Hauses.
-  const ledWalls = useProjectStore((s) => s.project.ledWalls)
-  const ledPanelTypes = useProjectStore((s) => s.project.ledPanelTypes)
-  const defaultVideoFormat = useProjectStore((s) => s.project.metadata.defaultVideoFormat)
-  // Die Auskunft des Gebaeudes speist die Haus-Checks (facility Issue #2).
-  // Fehlt sie, schweigen sie vollstaendig.
-  const hausAuskunft = useProjectStore((s) => s.project.hausAuskunft)
-  const pathwayDuctMm = useProjectStore((s) => s.project.pathwayDuctMm)
   const setSelection = useProjectStore((s) => s.setSelection)
 
+  const planCheckInput = usePlanCheckInput()
   const result = useMemo(
-    () => runDrawingChecks({ equipment, cables, drumKit, sourceIdentities, anschlussListe, farbnormen, polaritaetsnormen, polaritaetsnormId, ledWalls, ledPanelTypes, defaultVideoFormat, hausAuskunft, pathwayDuctMm }),
-    [equipment, cables, drumKit, sourceIdentities, anschlussListe, farbnormen, polaritaetsnormen, polaritaetsnormId, ledWalls, ledPanelTypes, defaultVideoFormat, hausAuskunft, pathwayDuctMm],
+    () => runDrawingChecks(planCheckInput),
+    [planCheckInput],
   )
 
   if (!open) return null
