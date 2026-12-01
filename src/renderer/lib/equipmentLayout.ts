@@ -60,6 +60,17 @@ const resolveSide = (
 export const hatAdressZeile = (eq: { ipAddress?: string; managementVlanId?: number }): boolean =>
   !!eq.ipAddress || eq.managementVlanId != null
 
+/**
+ * Mass einer Geraetekante aus Inhalt und gezogenem Kasten (#1423): nie
+ * kleiner als der Inhalt (`innen`, schon eingerastet), sonst der Kasten,
+ * aufs Raster gerundet — die Buchsen der rechten Seite sitzen an der
+ * Aussenkante und muessen auf einem Gitterpunkt bleiben.
+ */
+export const kastenMass = (innen: number, kasten: number | undefined, raster: number): number => {
+  if (kasten == null || !Number.isFinite(kasten) || kasten <= innen) return innen
+  return raster > 0 ? Math.ceil(kasten / raster) * raster : Math.ceil(kasten)
+}
+
 export const computeEquipmentLayout = (
   eq: EquipmentItem,
   intercom?: IntercomPlan,
@@ -186,12 +197,18 @@ export const computeEquipmentLayout = (
   // schmaler. Die Bedeutungen bleiben getrennt: `sizeScale` entscheidet,
   // `width`/`height` berichten.
 
-  const width = snapUp(Math.max(DEFAULT_WIDTH, labelWidth * 2, nameWidth))
+  //
+  // 2026-12-01 (#1423) — dazu der KASTEN, `eq.boxWidth`/`eq.boxHeight`: an
+  // den Griffen frei gezogen wie ein Rahmen. Er ist eine Absicht und keine
+  // Untergrenze fuer den Inhalt, sondern umgekehrt: der Inhalt ist seine
+  // Untergrenze (`kastenMass`). Ein spaeter verlaengerter Port-Name waechst
+  // also ueber den Kasten hinaus, ein gekuerzter faellt auf ihn zurueck.
+  const width = kastenMass(snapUp(Math.max(DEFAULT_WIDTH, labelWidth * 2, nameWidth)), eq.boxWidth, GRID_SIZE)
 
   const portRows = Math.max(sideCounts.left, sideCounts.right, 1)
   // Dieselbe Begruendung fuer die Hoehe: sie folgt der Zahl der Port-Reihen.
   // Ports zu loeschen liess das Geraet vorher genauso hoch stehen.
-  const height = snapUp(headerHeight + portRows * PORT_ROW + PADDING)
+  const height = kastenMass(snapUp(headerHeight + portRows * PORT_ROW + PADDING), eq.boxHeight, GRID_SIZE)
 
   const rowCenter = (slot: number): number => headerHeight + slot * PORT_ROW + PORT_ROW / 2
 

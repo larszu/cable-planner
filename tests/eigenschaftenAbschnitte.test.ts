@@ -67,6 +67,8 @@ const NICHT_IN_DER_LEISTE: Record<string, string> = {
   width: 'Knotengroesse (Griff am Knoten)',
   height: 'Knotengroesse (Griff am Knoten)',
   sizeScale: 'Groessengriff am Knoten',
+  boxWidth: 'Groessengriffe am Knoten (#1423)',
+  boxHeight: 'Groessengriffe am Knoten (#1423)',
   positionLocked: 'Kontextmenue der Arbeitsflaeche',
   erfasst: 'Bestandsaufnahme (SurveyDialog)',
   rackHalfWidth: 'Rack-Builder',

@@ -398,6 +398,11 @@
   frame, selection tools and the layer chips (with the cable count per
   layer, double click to solo); everything else sits under
   *More*. Devices are neutral cards with their colour as a thin edge.
+  Devices and frames resize the same way: select one and drag a corner or
+  edge (snaps to the grid, Shift keeps the proportions and on a device
+  scales text and ports with it, Esc cancels, double-click a grip for the
+  default size). A device never gets smaller than its ports need; one drag
+  is one undo step.
 - **One way in.** The first start asks once what you plan (show, fixed
   install, rental — optional, it only switches the matching modules on) and
   offers a new project, the example project or opening a file. A five-step

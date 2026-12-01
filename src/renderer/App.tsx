@@ -964,9 +964,9 @@ export default function App() {
   }, [fotosNachladen])
 
   // Issue #69: dispatch user-customizable hotkeys defined in
-  // Settings → Hotkeys. The undo/redo entries below intentionally
-  // overlap with useUndoRedoShortcuts() — only the first matching
-  // handler fires, so there's no double-trigger.
+  // Settings → Hotkeys. The undo/redo entries below overlap with
+  // useUndoRedoShortcuts() (mounted earlier, so its window listener runs
+  // first); that one stops the event, otherwise Ctrl+Z undid two steps.
   const hotkeys = useUiStore((s) => s.hotkeys)
   const hotkeyHandlers = useMemo(
     () => ({

@@ -1,4 +1,5 @@
 import { useGrundrissUi } from '../../store/grundrissUiStore'
+import { RAHMEN_VORGABE } from '../../store/slices/locationSlice'
 import { selectionContainsRack as selectionHasRack } from '../../lib/rackArrange'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOnSelectionChange, useReactFlow } from 'reactflow'
@@ -501,10 +502,8 @@ export const CanvasToolbar = ({ mode = 'main' }: { mode?: CanvasToolbarMode } = 
               const viewportCenterY = (-canvasState.y + 250) / zoom
               addLocation({
                 name: t('toolbar.location.defaultName', 'New location'),
-                x: viewportCenterX - 180,
-                y: viewportCenterY - 120,
-                width: 360,
-                height: 240,
+                x: viewportCenterX - RAHMEN_VORGABE.width / 2,
+                y: viewportCenterY - RAHMEN_VORGABE.height / 2,
               })
             }}
           >

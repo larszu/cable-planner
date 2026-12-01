@@ -315,6 +315,9 @@ export const INSTANCE_FIELDS = [
   // dicht beieinander enden, gehoert dem einen Exemplar. Am Modell getragen
   // zoege das zweite Geraet desselben Typs die Groesse des ersten still mit.
   'sizeScale',
+  // #1423 — der gezogene Kasten, aus demselben Grund Instanz.
+  'boxWidth',
+  'boxHeight',
   'hidden',
   'favorite',
   'positionLocked',

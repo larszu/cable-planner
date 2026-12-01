@@ -253,11 +253,18 @@ export const useUndoRedoShortcuts = () => {
       if (!(e.ctrlKey || e.metaKey)) return
       if (isEditable(e.target)) return
       const key = e.key.toLowerCase()
+      // `stopImmediatePropagation`: die anpassbaren Kuerzel (`useHotkeys`,
+      // App.tsx) tragen dieselbe Taste fuer `undo`/`redo` und lauschen am
+      // selben `window`. `preventDefault` haelt einen zweiten Lauscher NICHT
+      // auf — Strg+Z nahm deshalb zwei Schritte zurueck (gemessen 2026-12-01
+      // im Bedienlauf zu #1423: ein Tastendruck, zwei `undo()`-Aufrufe).
       if (key === 'z' && !e.shiftKey) {
         e.preventDefault()
+        e.stopImmediatePropagation()
         projectHistory.undo()
       } else if ((key === 'z' && e.shiftKey) || key === 'y') {
         e.preventDefault()
+        e.stopImmediatePropagation()
         projectHistory.redo()
       }
     }

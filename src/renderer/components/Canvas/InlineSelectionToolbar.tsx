@@ -127,9 +127,10 @@ export const InlineSelectionToolbar = () => {
       if (neu !== skalaGrenzen(eq.sizeScale)) updateEquipment(eqId, { sizeScale: neu })
     }
   }
-  const groesseAbweichend = ids.some(
-    (eqId) => skalaGrenzen(equipment.find((e) => e.id === eqId)?.sizeScale) !== SKALA_VORGABE,
-  )
+  const groesseAbweichend = ids.some((eqId) => {
+    const eq = equipment.find((e) => e.id === eqId)
+    return skalaGrenzen(eq?.sizeScale) !== SKALA_VORGABE || eq?.boxWidth != null || eq?.boxHeight != null
+  })
 
   const multiEq = eqNodes.length >= 2 && locNodes.length === 0
   // larszu/lz-scopes#15 — Scopes vergleichen: je ausgewaehltem Geraet der
@@ -236,7 +237,7 @@ export const InlineSelectionToolbar = () => {
               title={t('inlineToolbar.resetSize', 'Reset device size to 100 %')}
               aria-label={t('inlineToolbar.resetSize', 'Reset device size to 100 %')}
               onClick={() => {
-                for (const eqId of ids) updateEquipment(eqId, { sizeScale: SKALA_VORGABE })
+                for (const eqId of ids) updateEquipment(eqId, { sizeScale: SKALA_VORGABE, boxWidth: undefined, boxHeight: undefined })
               }}
             >
               <Icon icon={RotateCcw} size="xs" />

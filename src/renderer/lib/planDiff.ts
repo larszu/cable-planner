@@ -386,6 +386,8 @@ export const EQUIPMENT_FIELD_CLASS: Record<string, FieldClass> = {
   // wie `x`/`y`: groesser gezeichnet ist nicht umgebaut. Es wandert kein
   // Anschluss und es aendert sich nichts an dem, was gebaut oder gepackt wird.
   sizeScale: 'cosmetic',
+  boxWidth: 'cosmetic',
+  boxHeight: 'cosmetic',
   nodeColor: 'cosmetic',
   portsFlipped: 'cosmetic',
   collapsed: 'cosmetic',
