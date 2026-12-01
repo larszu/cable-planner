@@ -50,6 +50,12 @@ export interface AtemEmuTopology {
   superSourceBoxes: number
   stills: number
   macros: number
+  /** Fehlt: einer. Ein Mischer ohne Multiviewer meldet trotzdem einen, sonst wartet ATEM Software Control darauf. */
+  multiviewers?: number
+  /** Fehlt: zwei. */
+  colorGenerators?: number
+  /** Clips im Media Pool; fehlt: keine. */
+  clips?: number
   /** Videomodus nach atem-connection `VideoMode` (6 = 1080i50); fehlt: 1080i50. */
   videoMode?: number
   sources: AtemEmuSource[]

@@ -232,7 +232,7 @@
   pattern — arrives as a named MJPEG feed and is keyed live. On a router you get a matrix with locks, take and salvos; an output can follow another one (a monitor next to programme), and candidate lists limit the sources per output and, under *Operate as*, per panel or operator. On an ATEM, the setup file from ATEM Software Control loads into the plan
   and saves back with only the known values changed; the rest of the file
   stays byte for byte. In the desktop app the inner view can be offered on the network
-  as an ATEM (UDP 9910) or Videohub (TCP 9990) emulator, so Companion can drive the plan (localhost by default); Auto and the T-bar run as a timed transition with the plan’s rate. ATEM Software Control does not connect yet (see `docs/atem-pruefstand.md`). Block
+  as an ATEM (UDP 9910) or Videohub (TCP 9990) emulator, so Companion can drive the plan (localhost by default); Auto and the T-bar run as a timed transition with the plan’s rate. The ATEM emulator sends the complete initial state of a real ATEM 2 M/E Constellation HD (multiviewer, keyers, media pool, macros, Fairlight audio), scaled to the plan; whether ATEM Software Control accepts it is still to be checked in the app (see `docs/atem-pruefstand.md`). Block
   counts and limits come from the datasheet, with the source linked.
 - **NMOS.** *File → Export NMOS* writes the plan as IS-04 resources (nodes,
   devices, flows, senders, receivers with stable UUIDs), the planned
