@@ -5,7 +5,7 @@ Invarianten der App. Sie ist die Pflicht-Lektüre, bevor strukturelle Änderunge
 gemacht werden. Für die interaktive Modul-Übersicht siehe [`app-structure.html`](./app-structure.html),
 für einen Wettbewerber-Vergleich [`comparison.html`](./comparison.html).
 
-Stand: v9.17.0 · ~1350 TS/TSX-Module · ~354.5k LOC
+Stand: v9.17.0 · ~1363 TS/TSX-Module · ~357.5k LOC
 
 ---
 
@@ -291,7 +291,7 @@ jemand drei von zwölf Monitoren angesehen hat.
 
 ### 3.2 · Komponenten
 
-`src/renderer/components/` ist in 40 Subdomänen aufgeteilt:
+`src/renderer/components/` ist in 41 Subdomänen aufgeteilt:
 
 ```
 About/         Analysis/      Annotations/   Atem/          Cable/
@@ -1141,7 +1141,7 @@ optionales Cloud-Backend (`y-websocket`, Auth/Permissions) bleiben offen.
 `vitest` ist eingerichtet (`npm test` / `npm run test:watch`); dazu kommen
 gezielte Node-Checks (`npm run test:crdt`, `npm run test:signaling`), ein
 UI-Smoke-Skript (`npm run ui:smoke`) und ein headless Drag-/Interaktions-Test
-(`npm run test:drag`, treibt den Renderer via Playwright). Bei ~354.5k LOC
+(`npm run test:drag`, treibt den Renderer via Playwright). Bei ~357.5k LOC
 bleibt der Ausbau der Abdeckung wichtig — empfohlene Schwerpunkte:
 - Snapshot-Tests auf `healProjectPositions` mit echten
   Beispiel-Projekt-JSONs.
