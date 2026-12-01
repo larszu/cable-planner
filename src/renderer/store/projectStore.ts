@@ -264,6 +264,10 @@ export interface ProjectState {
   dismissMobileDrop: () => void
   selectedEquipmentId?: string
   selectedCableId?: string
+  /** #1308 — mehrere Kabel zum Buendeln (Umschalt-Klick). Das erste ist das
+   *  Leitkabel und steht zugleich in `selectedCableId`. Leer = keine
+   *  Mehrfachauswahl. */
+  kabelAuswahl?: string[]
   selectedLocationId?: string
   selectedTemplateName?: string
   pendingConnection?: Connection
@@ -448,6 +452,9 @@ export interface ProjectState {
    *  show as "orphaned" until the user re-routes them. */
   setActiveDeviceMode: (equipmentId: string, modeId: string | null) => void
   setSelection: (equipmentId?: string, cableId?: string, locationId?: string) => void
+  /** #1308 — Kabel zur Buendel-Auswahl hinzufuegen oder wieder herausnehmen.
+   *  Ein schon ausgewaehltes Kabel wird dabei zum Leitkabel. */
+  toggleKabelAuswahl: (cableId: string) => void
   setSelectedTemplateName: (name?: string) => void
   addLocation: (partial?: Partial<LocationFrame>) => void
   addLocationAroundEquipment: (equipmentIds: string[], partial?: Partial<LocationFrame>) => void
@@ -494,6 +501,9 @@ export interface ProjectState {
    *  `set`. Nach einem Import zeichnen sich hunderte Kabel im selben
    *  Commit; je Kabel ein `updateCable` loeste den Set-Rate-Guard aus. */
   setCableWaypointsBatch: (byId: Map<string, Cable['waypoints']>) => void
+  /** #1308 — neue Wege fuer ein Buendel in EINEM Schritt (ein Undo). Die
+   *  Kabel werden dabei rechtwinklig gefuehrt: nur so liegen sie parallel. */
+  buendleKabel: (byId: Map<string, Cable['waypoints']>) => void
   /** Vergibt allen Kabeln gemaess `metadata.cableNumbering` eine neue
    *  `cableNumber`. No-op wenn kein Schema gesetzt ist. */
   renumberCables: () => void
@@ -2210,6 +2220,7 @@ const buildProjectStore = (
         projectVersion: state.projectVersion + 1,
         selectedEquipmentId: undefined,
         selectedCableId: undefined,
+        kabelAuswahl: undefined,
         pendingConnection: undefined,
         showCableDialog: false,
         customLibrary: healedLibrary,

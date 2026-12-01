@@ -30,6 +30,7 @@ export type MetaSlice = Pick<
   | 'setDefaultVideoFormat'
   | 'setCanvasState'
   | 'setSelection'
+  | 'toggleKabelAuswahl'
   | 'setSelectedTemplateName'
   | 'updateGreenGoConfig'
   | 'updateIntercomPlan'
@@ -100,8 +101,25 @@ export const createMetaSlice: StateCreator<ProjectState, [], [], MetaSlice> = (s
     set({
       selectedEquipmentId: equipmentId,
       selectedCableId: cableId,
+      kabelAuswahl: undefined,
       selectedLocationId: locationId,
       selectedTemplateName: undefined,
+    }),
+  toggleKabelAuswahl: (cableId) =>
+    set((state) => {
+      const basis = state.kabelAuswahl?.length
+        ? state.kabelAuswahl
+        : state.selectedCableId
+          ? [state.selectedCableId]
+          : []
+      const naechste = basis.includes(cableId) ? basis.filter((id) => id !== cableId) : [...basis, cableId]
+      return {
+        kabelAuswahl: naechste.length > 1 ? naechste : undefined,
+        selectedCableId: naechste[0],
+        selectedEquipmentId: undefined,
+        selectedLocationId: undefined,
+        selectedTemplateName: undefined,
+      }
     }),
   setSelectedTemplateName: (name) =>
     set({

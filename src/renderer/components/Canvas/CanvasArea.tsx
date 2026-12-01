@@ -216,6 +216,7 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
   const deleteCable = useProjectStore((state) => state.deleteCable)
   const queueConnection = useProjectStore((state) => state.queueConnection)
   const setSelection = useProjectStore((state) => state.setSelection)
+  const toggleKabelAuswahl = useProjectStore((state) => state.toggleKabelAuswahl)
   const selectedCableId = useProjectStore((state) => state.selectedCableId)
   const setCanvasState = useProjectStore((state) => state.setCanvasState)
   const deleteSelected = useProjectStore((state) => state.deleteSelected)
@@ -2460,7 +2461,13 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
         }}
         onNodeDragStart={onNodeDragStart}
         onNodeDragStop={onNodeDragStop}
-        onEdgeClick={(_event, edge) => setSelection(undefined, edge.id, undefined)}
+        // #1308 — mit Umschalt (oder Strg/Cmd, wie bei den Geraeten) sammelt
+        // der Klick Kabel fuer das Buendeln; ohne waehlt er wie bisher eines.
+        onEdgeClick={(event, edge) =>
+          event.shiftKey || event.metaKey || event.ctrlKey
+            ? toggleKabelAuswahl(edge.id)
+            : setSelection(undefined, edge.id, undefined)
+        }
         onEdgeDoubleClick={(_event, edge) => openCableEdit(edge.id)}
         // v7.8.7 / Issues #106 + #117 — right-click on a cable opens the
         // context menu (rename, add/remove waypoint, change routing,

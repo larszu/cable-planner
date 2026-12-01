@@ -345,6 +345,8 @@ const CableEdgeInner = ({
   // #221 — Off-Page-Connector: Selektion, Netz-Highlight & RF-Navigation.
   const setSelection = useProjectStore((state) => state.setSelection)
   const selectedCableId = useProjectStore((state) => state.selectedCableId)
+  // #1308 — fuer das Buendeln mitgewaehlt: leuchtet wie ein ausgewaehltes Kabel.
+  const imBuendel = useProjectStore((state) => state.kabelAuswahl?.includes(id) ?? false)
   const highlightedNetKey = useUiStore((s) => s.highlightedNetKey)
   const rf = useReactFlow()
   const storeApi = useCanvasProjectStoreInstance()
@@ -732,7 +734,7 @@ const CableEdgeInner = ({
     // even when surrounded by dense routing (issue #68).
     strokeWidth: hovered ? strokeWidth + 1.5 : strokeWidth,
     strokeDasharray: dashArray,
-    filter: selected
+    filter: selected || imBuendel
       ? 'drop-shadow(0 0 3px rgba(56,189,248,0.9))'
       : hovered
         ? 'drop-shadow(0 0 4px rgba(56,189,248,0.65))'
