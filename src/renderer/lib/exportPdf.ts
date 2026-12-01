@@ -9,7 +9,7 @@ import { hexToRgb, drawVectorBackground } from './pdfBackground'
 import { buildExportFilename, buildExportFilenameWithSuffix } from './exportFilename'
 import { format, tr, translate } from './i18n'
 import { useUiStore } from '../store/uiStore'
-import { resolveTitleBlockScale } from './titleBlockScale'
+import { resolveTitleBlockScale, zoneGrid, zonesVisible, type SheetInfo } from './titleBlockScale'
 import { titleBlockQr, titleBlockRows } from './titleBlockContent'
 
 // Helper: aus composed-Background-Optionen den Grid-Hex extrahieren.
@@ -66,6 +66,36 @@ export interface PdfBlatt {
   legende: PdfBlattLegende[]
 }
 
+const PT_TO_MM = 25.4 / 72
+
+/** Randraster: Zahlen oben und unten, Buchstaben links und rechts, im Blattrand. */
+const drawZoneGrid = (pdf: jsPDF, pageWidth: number, pageHeight: number, margin: number): void => {
+  const { columns, rows } = zoneGrid(pageWidth * PT_TO_MM, pageHeight * PT_TO_MM)
+  const tick = margin * 0.35
+  pdf.setDrawColor(120)
+  pdf.setLineWidth(0.4)
+  pdf.setFontSize(Math.max(6, margin * 0.35))
+  pdf.setTextColor(90)
+  const w = pageWidth / columns.length
+  columns.forEach((name, i) => {
+    if (i > 0) {
+      pdf.line(i * w, 0, i * w, tick)
+      pdf.line(i * w, pageHeight - tick, i * w, pageHeight)
+    }
+    pdfText(pdf, name, (i + 0.5) * w, margin * 0.45, { align: 'center' })
+    pdfText(pdf, name, (i + 0.5) * w, pageHeight - margin * 0.2, { align: 'center' })
+  })
+  const h = pageHeight / rows.length
+  rows.forEach((name, i) => {
+    if (i > 0) {
+      pdf.line(0, i * h, tick, i * h)
+      pdf.line(pageWidth - tick, i * h, pageWidth, i * h)
+    }
+    pdfText(pdf, name, margin * 0.3, (i + 0.5) * h, { align: 'center' })
+    pdfText(pdf, name, pageWidth - margin * 0.3, (i + 0.5) * h, { align: 'center' })
+  })
+}
+
 /**
  * Draw a DIN-like plan title block in the bottom-right corner. Returns the
  * total height used by the block so we can keep the drawing above it.
@@ -79,11 +109,12 @@ const drawTitleBlock = (
   stamp?: DocumentStamp,
   standQr?: string,
   k = 1,
+  sheet?: SheetInfo,
 ): number => {
   const boxW = 300 * k
   const rowH = 14 * k
   const tb = meta.titleBlock
-  const visibleRows = titleBlockRows(meta, stamp)
+  const visibleRows = titleBlockRows(meta, stamp, sheet)
   const logoH = 36 * k
   const hasLogos = tb?.logos !== false && !!(meta.companyLogo || meta.clientLogo)
   // ADR-004 — der Stand-Code sitzt im Titelblock, weil er zum Blatt gehoert
@@ -487,7 +518,11 @@ const buildCanvasPdfAusschnitt = async (
     drawingH + margin * 2,
     300,
   )
-  const titleBlockHeight = showTb ? 160 * tbScale : 0
+  // Platz nach der Zeilenzahl: Plan, Gedruckt und Format kommen vom Blatt dazu.
+  const tbZeilen = metadata
+    ? titleBlockRows(metadata, options?.stamp, { title: blatt?.titel, widthMm: 0, heightMm: 0, printedAt: new Date() }).length
+    : 0
+  const titleBlockHeight = showTb ? Math.max(160, tbZeilen * 14 + 56) * tbScale : 0
   const titleBlockGap = showTb ? 12 * tbScale : 0
 
   const pageWidth = drawingW + margin * 2
@@ -582,7 +617,13 @@ const buildCanvasPdfAusschnitt = async (
   const standQr = metadata ? await titleBlockQr(metadata, options?.stamp) : undefined
 
   if (metadata && showTb) {
-    drawTitleBlock(pdf, metadata, pageWidth, pageHeight, margin, options?.stamp, standQr, tbScale)
+    drawTitleBlock(pdf, metadata, pageWidth, pageHeight, margin, options?.stamp, standQr, tbScale, {
+      title: blatt?.titel,
+      widthMm: pageWidth * PT_TO_MM,
+      heightMm: pageHeight * PT_TO_MM,
+      printedAt: new Date(),
+    })
+    if (zonesVisible(metadata.titleBlock)) drawZoneGrid(pdf, pageWidth, pageHeight, margin)
   }
 
   return pdf

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  paperFormatName,
+  zoneGrid,
+  zonesVisible,
   resolveTitleBlockScale,
   titleBlockRowVisible,
   titleBlockScale,
@@ -62,5 +65,36 @@ describe('titleBlockRows', () => {
     const { titleBlockRows } = await import('../src/renderer/lib/titleBlockContent')
     const rows = titleBlockRows({ ...meta, titleBlock: { hidden: ['revision'] } }, stamp)
     expect(rows.some(([k]) => k === 'Revision')).toBe(false)
+  })
+  it('nennt Plan, Projektdatum, Druckdatum und Format, wenn das Blatt sie liefert (#1353)', async () => {
+    const { titleBlockRows } = await import('../src/renderer/lib/titleBlockContent')
+    const sheet = { title: 'Ebene: Video', widthMm: 841, heightMm: 594, printedAt: new Date('2026-12-01T12:00:00Z') }
+    const rows = titleBlockRows({ ...meta, eventStart: '2026-11-18T09:00:00Z' }, stamp, sheet)
+    expect(rows.map(([k]) => k)).toEqual([
+      'Projekt', 'Plan', 'Projekt-Nr.', 'Kunde', 'Auftragnehmer', 'Planer', 'Projektdatum',
+      'Erstellt', 'Geändert', 'Gedruckt', 'Format', 'Revision', 'Stand',
+    ])
+    expect(rows.find(([k]) => k === 'Plan')?.[1]).toBe('Ebene: Video')
+    expect(rows.find(([k]) => k === 'Format')?.[1]).toBe('A1 quer')
+    // Ohne Blatt und ohne Projektdatum bleiben die vier Zeilen weg.
+    expect(titleBlockRows(meta).some(([k]) => ['Plan', 'Projektdatum', 'Gedruckt', 'Format'].includes(k))).toBe(false)
+  })
+})
+
+describe('Blattformat und Randraster (#1353)', () => {
+  it('erkennt ISO-Formate in beiden Lagen, sonst die Masse', () => {
+    expect(paperFormatName(841, 594)).toBe('A1 quer')
+    expect(paperFormatName(297, 420)).toBe('A3 hoch')
+    expect(paperFormatName(1000.4, 500)).toBe('1000 × 500 mm')
+  })
+  it('A1 quer hat 1–4 / A–C, ein kleines Blatt mindestens ein Feld', () => {
+    expect(zoneGrid(841, 594)).toEqual({ columns: ['1', '2', '3', '4'], rows: ['A', 'B', 'C'] })
+    expect(zoneGrid(420, 297)).toEqual({ columns: ['1', '2'], rows: ['A'] })
+    expect(zoneGrid(50, 50)).toEqual({ columns: ['1'], rows: ['A'] })
+  })
+  it('das Raster faellt mit dem Schriftfeld oder einzeln weg', () => {
+    expect(zonesVisible(undefined)).toBe(true)
+    expect(zonesVisible({ show: false })).toBe(false)
+    expect(zonesVisible({ zones: false })).toBe(false)
   })
 })

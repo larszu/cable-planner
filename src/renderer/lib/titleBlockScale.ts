@@ -22,12 +22,16 @@ export const titleBlockScale = (
 /** Zeilen des Schriftfelds, in der Reihenfolge auf dem Blatt. */
 export const TITLE_BLOCK_ROWS = [
   'name',
+  'sheet',
   'projectNumber',
   'client',
   'contractor',
   'author',
+  'eventStart',
   'createdAt',
   'updatedAt',
+  'printedAt',
+  'format',
   'revision',
   'stand',
 ] as const
@@ -43,7 +47,50 @@ export interface TitleBlockOptions {
   hidden?: TitleBlockRow[]
   /** 'auto' = mit dem Blatt wachsen, sonst fester Faktor (1 = A3-Groesse). */
   size?: 'auto' | number
+  /** false = kein Randraster (1–n / A–n) zum Verweisen. */
+  zones?: boolean
 }
+
+/** Was das Schriftfeld ueber das BLATT sagt — kommt vom Druckweg, nicht aus dem Projekt. */
+export interface SheetInfo {
+  /** Name des Plans auf diesem Blatt („Ebene: Video"). */
+  title?: string
+  widthMm: number
+  heightMm: number
+  printedAt: Date
+}
+
+const ISO_A: [string, number, number][] = [
+  ['A0', 1189, 841],
+  ['A1', 841, 594],
+  ['A2', 594, 420],
+  ['A3', 420, 297],
+  ['A4', 297, 210],
+]
+
+/** „A1 quer", sonst die Masse — ein freies Blatt hat keinen Namen. */
+export const paperFormatName = (widthMm: number, heightMm: number): string => {
+  const [lang, kurz] = widthMm >= heightMm ? [widthMm, heightMm] : [heightMm, widthMm]
+  const iso = ISO_A.find(([, l, k]) => Math.abs(l - lang) <= 2 && Math.abs(k - kurz) <= 2)
+  return iso
+    ? `${iso[0]} ${widthMm >= heightMm ? 'quer' : 'hoch'}`
+    : `${Math.round(widthMm)} × ${Math.round(heightMm)} mm`
+}
+
+/**
+ * Das Randraster: Felder von rund 200 mm, Spalten als Zahlen, Zeilen als
+ * Buchstaben. A1 quer ergibt 1–4 / A–C, A3 quer 1–2 / A.
+ */
+export const zoneGrid = (widthMm: number, heightMm: number): { columns: string[]; rows: string[] } => {
+  const n = (mm: number) => Math.max(1, Math.min(26, Math.round(mm / 200)))
+  return {
+    columns: Array.from({ length: n(widthMm) }, (_, i) => String(i + 1)),
+    rows: Array.from({ length: n(heightMm) }, (_, i) => String.fromCharCode(65 + i)),
+  }
+}
+
+export const zonesVisible = (opts: TitleBlockOptions | undefined): boolean =>
+  opts?.show !== false && opts?.zones !== false
 
 export const resolveTitleBlockScale = (
   opts: TitleBlockOptions | undefined,
