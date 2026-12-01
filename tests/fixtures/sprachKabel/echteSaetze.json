@@ -1,0 +1,368 @@
+{
+  "hinweis": "#1056 — Saetze, wie sie am Pult gesprochen werden. 'transkripte' schreibt scripts/sprache/transkribieren.mjs (say -v Anna bzw. Klon von Lars -> whisper-cli large-v3-turbo, ohne Vokabel-Prompt). Erwartung: Geraete-Id aus tests/sprachKabelEchteSaetze.test.ts, Port per Name.",
+  "saetze": [
+    {
+      "id": "s01",
+      "gesprochen": "SDI 1 vom ATEM soll in den Monitor, der an der Wand hängt, im Foyer. Irgendein NEC.",
+      "erwartet": {
+        "von": [
+          "atem",
+          "SDI Out 1"
+        ],
+        "nach": [
+          "necFoyer",
+          "HDMI In"
+        ],
+        "wandler": true
+      },
+      "transkripte": {
+        "anna": "SDI 1 vom Atem soll in den Monitor, der an der Wand hängt, im Foyer, irgendein Neck.",
+        "lars": "SDI 1 vom Atem soll in den Monitor, der an der Band hängt im Foyer. Irgendein NEC."
+      }
+    },
+    {
+      "id": "s02",
+      "gesprochen": "Kamera 2 auf den Mischer, Eingang 2.",
+      "erwartet": {
+        "von": [
+          "cam2",
+          "SDI Out"
+        ],
+        "nach": [
+          "atem",
+          "SDI In 2"
+        ]
+      },
+      "transkripte": {
+        "anna": "Kamera 2 auf den Mischer, Eingang 2.",
+        "lars": "Kamera 2 auf den Mischer Eingang 2."
+      }
+    },
+    {
+      "id": "s03",
+      "gesprochen": "Äh, Kamera drei bitte auf Eingang drei vom ATEM.",
+      "erwartet": {
+        "von": [
+          "cam3",
+          "12G-SDI Out"
+        ],
+        "nach": [
+          "atem",
+          "SDI In 3"
+        ]
+      },
+      "transkripte": {
+        "anna": "Leer, Kamera 3 bitte auf Eingang 3 vom Atem.",
+        "lars": "Kamera 3, bitte auf Eingang 3 vom Atem."
+      }
+    },
+    {
+      "id": "s04",
+      "gesprochen": "Den Multiview vom ATEM auf den Video Assist in der Regie.",
+      "erwartet": {
+        "von": [
+          "atem",
+          "Multiview Out 1 (3G-SDI)"
+        ],
+        "nach": [
+          "va",
+          "12G-SDI In"
+        ]
+      },
+      "transkripte": {
+        "anna": "Den Multiview vom Atem auf den Video-Assist in der Regie.",
+        "lars": "den Multi View vom Atem auf den Video Assist in der Regie."
+      }
+    },
+    {
+      "id": "s05",
+      "gesprochen": "Programm vom Mischer in den Hyperdeck.",
+      "erwartet": {
+        "von": [
+          "atem",
+          "SDI Out 1"
+        ],
+        "nach": [
+          "hyperdeck",
+          "SDI In 1"
+        ]
+      },
+      "transkripte": {
+        "anna": "Programm vom Mischer in den Hyperdeck.",
+        "lars": "Programm vom Mischer in den Hyperdeck."
+      }
+    },
+    {
+      "id": "s06",
+      "gesprochen": "Hyperdeck Ausgang 1 auf die Kreuzschiene, Eingang 5.",
+      "erwartet": {
+        "von": [
+          "hyperdeck",
+          "SDI Out 1"
+        ],
+        "nach": [
+          "videohub",
+          "SDI In 5"
+        ]
+      },
+      "transkripte": {
+        "anna": "Püperdeck Ausgang 1 auf die Kreuzschiene, Eingang 5.",
+        "lars": "Hyperdeck Ausgang 1 auf die Kreuzschiene Eingang 5."
+      }
+    },
+    {
+      "id": "s07",
+      "gesprochen": "Vom Videohub Ausgang 3 auf den Beamer im Saal.",
+      "erwartet": {
+        "von": [
+          "videohub",
+          "SDI Out 3"
+        ],
+        "nach": [
+          "beamer",
+          "HDMI In 1"
+        ],
+        "wandler": true
+      },
+      "transkripte": {
+        "anna": "Vom Video-Hook aus Gang 3 auf den Beamer im Saal.",
+        "lars": "Vom Video-Hub-Ausgang 3 auf den Beamer im Saal."
+      }
+    },
+    {
+      "id": "s08",
+      "gesprochen": "Kamera eins HDMI raus auf den Video Assist.",
+      "erwartet": {
+        "von": [
+          "cam1",
+          "HDMI Out"
+        ],
+        "nach": [
+          "va",
+          "HDMI In"
+        ]
+      },
+      "transkripte": {
+        "anna": "Kamera 1 HDMI raus auf den Video Assist.",
+        "lars": "Kamera 1-HDMI raus auf den Video Assist."
+      }
+    },
+    {
+      "id": "s09",
+      "gesprochen": "Mach mal vom ATEM SDI Ausgang 2 ein Kabel zum NEC auf der Bühne.",
+      "erwartet": {
+        "von": [
+          "atem",
+          "SDI Out 2"
+        ],
+        "nach": [
+          "necBuehne",
+          "HDMI In"
+        ],
+        "wandler": true
+      },
+      "transkripte": {
+        "anna": "Mach mal vom Atem-SDI-Ausgang 2 ein Kabel zum Neck auf der Bühne.",
+        "lars": "Machen wir vom Atem-SDI-Ausgang 2 ein Kabel zum NEC auf der Bühne."
+      }
+    },
+    {
+      "id": "s10",
+      "gesprochen": "Kamera 2, äh nee, Kamera 3 auf den Rekorder.",
+      "erwartet": {
+        "von": [
+          "cam3",
+          "12G-SDI Out"
+        ],
+        "nach": [
+          "hyperdeck",
+          "SDI In 1"
+        ]
+      },
+      "transkripte": {
+        "anna": "Kamera 2, Bene, Kamera 3 auf den Rekorder.",
+        "lars": "Kamera 2, nee, Kamera 3 auf den Rekorder."
+      }
+    },
+    {
+      "id": "s11",
+      "gesprochen": "Leg mal ein Netzwerkkabel vom Switch zum ATEM.",
+      "erwartet": {
+        "von": [
+          "switch",
+          "Port 1 (1G, PoE+)"
+        ],
+        "nach": [
+          "atem",
+          "Ethernet"
+        ]
+      },
+      "transkripte": {
+        "anna": "Leg mal ein Netzwerkkabel vom Switch zum Atem.",
+        "lars": "Leg mal ein Netzwerkkabel vom Switch zum Atem."
+      }
+    },
+    {
+      "id": "s12",
+      "gesprochen": "Videohub Out 1 auf ATEM In 4.",
+      "erwartet": {
+        "von": [
+          "videohub",
+          "SDI Out 1"
+        ],
+        "nach": [
+          "atem",
+          "SDI In 4"
+        ]
+      },
+      "transkripte": {
+        "anna": "Video Hook Out 1 auf Atem in 4",
+        "lars": "Video-Hoop-Out 1 auf Atem in 4."
+      }
+    },
+    {
+      "id": "s13",
+      "gesprochen": "Vom Rekorder den HDMI-Ausgang an den NEC im Foyer.",
+      "erwartet": {
+        "von": [
+          "hyperdeck",
+          "HDMI Out"
+        ],
+        "nach": [
+          "necFoyer",
+          "HDMI In"
+        ]
+      },
+      "transkripte": {
+        "anna": "Vom Rekorder den HDMI-Ausgang an den Neck im Foyer.",
+        "lars": "vom Rekorder den HDMI-Ausgang an den NEC im Foyer."
+      }
+    },
+    {
+      "id": "s14",
+      "gesprochen": "Kamera 3 auf den Monitor in der Regie.",
+      "erwartet": {
+        "von": [
+          "cam3",
+          "12G-SDI Out"
+        ],
+        "nach": [
+          "va",
+          "12G-SDI In"
+        ]
+      },
+      "transkripte": {
+        "anna": "Kamera 3 auf den Monitor in der Regie.",
+        "lars": "Kamera 3 auf den Monitor in der Regie."
+      }
+    },
+    {
+      "id": "s15",
+      "gesprochen": "Bitte die Kamera 2 per HDMI an den Beamer.",
+      "erwartet": {
+        "von": [
+          "cam2",
+          "HDMI Out"
+        ],
+        "nach": [
+          "beamer",
+          "HDMI In 1"
+        ]
+      },
+      "transkripte": {
+        "anna": "Bitte die Kamera 2K HDMI an den Beamer.",
+        "lars": "Bitte die Kamera 2 per HDMI an den Beamer."
+      }
+    },
+    {
+      "id": "s16",
+      "gesprochen": "SDI 6 vom Constellation auf den Kreuzschienen-Eingang 20.",
+      "erwartet": {
+        "von": [
+          "atem",
+          "SDI Out 6"
+        ],
+        "nach": [
+          "videohub",
+          "SDI In 20"
+        ]
+      },
+      "transkripte": {
+        "anna": "SDI 6 vom Konstellation auf den Kreuzschieneneingang 20",
+        "lars": "SDI 6 vom Konstellation auf den Kreuzschieneneingang 20."
+      }
+    },
+    {
+      "id": "s17",
+      "gesprochen": "Ausgang 4 vom Mischer geht auf den Videohub, Eingang 12.",
+      "erwartet": {
+        "von": [
+          "atem",
+          "SDI Out 4"
+        ],
+        "nach": [
+          "videohub",
+          "SDI In 12"
+        ]
+      },
+      "transkripte": {
+        "anna": "Ausgang 4 vom Mischer geht auf den Video Hub, Eingang 12.",
+        "lars": "Ausgang 4 vom Mischer geht auf den Videohub Eingang 12."
+      }
+    },
+    {
+      "id": "s18",
+      "gesprochen": "SDI 5 vom ATEM als Rückweg auf die Kamera 3.",
+      "erwartet": {
+        "von": [
+          "atem",
+          "SDI Out 5"
+        ],
+        "nach": [
+          "cam3",
+          "12G-SDI In (Return)"
+        ]
+      },
+      "transkripte": {
+        "anna": "SDI 5 vom Atem als Rückweg auf die Kamera 3.",
+        "lars": "SDI 5 vom Atem als Rückweg auf die Kamera 3."
+      }
+    },
+    {
+      "id": "s19",
+      "gesprochen": "Kamera 1 auf'n Mischer, Eingang 6.",
+      "erwartet": {
+        "von": [
+          "cam1",
+          "SDI Out"
+        ],
+        "nach": [
+          "atem",
+          "SDI In 6"
+        ]
+      },
+      "transkripte": {
+        "anna": "Kamera 1 Aufenmischer, Eingang 6.",
+        "lars": "Kamera 1 auf dem Mischer, Eingang 6."
+      }
+    },
+    {
+      "id": "s20",
+      "gesprochen": "Hyperdeck HDMI raus in den Beamer.",
+      "erwartet": {
+        "von": [
+          "hyperdeck",
+          "HDMI Out"
+        ],
+        "nach": [
+          "beamer",
+          "HDMI In 1"
+        ]
+      },
+      "transkripte": {
+        "anna": "Hyperdeck HDMI raus in den Beamer.",
+        "lars": "HyperDeck, HDMI raus in den Beamer."
+      }
+    }
+  ]
+}

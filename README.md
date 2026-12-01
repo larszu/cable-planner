@@ -268,7 +268,17 @@
   library and placed on *Connect*. Devices, converters and cables are one
   undo step. In the desktop app, speak through system dictation into the
   text field (macOS: press Fn twice, Windows: Win+H); the microphone button
-  appears only in browsers whose speech recognition works.
+  appears only in browsers whose speech recognition works. Spoken German is
+  taken as it comes out of dictation: hesitations and self-corrections
+  („Kamera 2, äh nee, Kamera 3"), „auf'n Mischer", „HDMI raus", split or
+  misheard names („Video Hub", „aus Gang 3"), the label on a device
+  („Kamera 2" in the subtitle) before its model number, a named output such
+  as *Multiview*, and an end without a signal word picks the port that fits
+  the other end without a converter (and never a sync or control port).
+  `tests/sprachKabelEchteSaetze.test.ts` runs 20 such sentences against
+  real catalogue devices, typed and as local Whisper transcripts
+  (`node scripts/sprache/transkribieren.mjs anna|lars`), down to the cables
+  in the plan.
 - **Complete a plan from documents.** *AI plan generation* (command palette
   or menu) takes block diagrams, IP lists, bills of material, floor plans and
   other `.cableplan` files by drag & drop — PDF, Excel, CSV, images. The
