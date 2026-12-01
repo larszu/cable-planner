@@ -129,6 +129,9 @@ export const atemEmuTopology = (device: EquipmentItem, videoFormat?: VideoFormat
     superSourceBoxes: c.superSourceBoxes ?? 0,
     stills: c.stills ?? 0,
     macros: c.macros ?? 0,
+    multiviewers: c.multiviewers,
+    colorGenerators: c.colorGenerators,
+    clips: c.clips,
     videoMode: atemMode(videoFormat).mode,
     sources,
   }

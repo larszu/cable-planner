@@ -34,7 +34,7 @@ ATEM bzw. Videohub schaltet **Als Gerät im Netz anbieten** ihn ein:
 
 | Gerät | Port | Was er kann |
 |---|---|---|
-| ATEM | UDP 9910 | Programm, Vorschau, Cut, Auto und T-Bar als zeitlicher Übergang (`TrPs` je Frame, Dauer `TMxP` aus dem Plan, Art `TrSS` Mix/Dip/Wipe), Videomodus (`VidM`, aus dem Videoformat des Projekts), Aux, Keyer an/aus, DSK an/aus und Quellen, SuperSource-Boxen, Eingangsnamen, Tally (`TlSr`, durch SuperSource und M/E hindurch; während eines Übergangs auch die Vorschau) |
+| ATEM | UDP 9910 | Programm, Vorschau, Cut, Auto und T-Bar als zeitlicher Übergang (`TrPs` je Frame, Dauer `TMxP` aus dem Plan, Art `TrSS` Mix/Dip/Wipe), Videomodus (`VidM`, aus dem Videoformat des Projekts), vollständiger Grundzustand (siehe unten), Aux, Keyer an/aus, DSK an/aus und Quellen, SuperSource-Boxen, Eingangsnamen, Tally (`TlSr`, durch SuperSource und M/E hindurch; während eines Übergangs auch die Vorschau) |
 | Videohub | TCP 9990 | Vorspiel (Protokoll 2.8), Routing, Ein- und Ausgangsnamen, Sperren (`O`/`L`/`U`/`F`, Besitz je IP-Adresse wie in der Blackmagic-Doku), `PING:`; ein vom Plan gesperrter Ausgang lässt sich nicht schalten; Kandidatenlisten und Ziel-folgt-Ziel des Plans gelten auch hier |
 
 - **Adresse.** Vorgabe ist `127.0.0.1`. Erst *Auch von anderen Rechnern
@@ -50,19 +50,33 @@ ATEM bzw. Videohub schaltet **Als Gerät im Netz anbieten** ihn ein:
   (`tests/emulatorServer.test.ts`), die Grenzen in
   `tests/atemEmulatorGrenzen.test.ts`. Ohne die Desktop-App startet ihn
   `node scripts/switching/atem-emulator.mjs` (nach `npm run build:main`).
-- **ATEM Software Control verbindet sich noch nicht.** Stand 01.12.2026,
-  ATEM Software Control **10.2** auf macOS:
+- **Grundzustand wie ein echter Mischer (#1348).** Nach der Begrüßung
+  schickt der Emulator jeden der 120 Befehle, die ein ATEM 2 M/E
+  Constellation HD mit Software 9.6.2 schickt (Mitschnitt aus den Tests von
+  `atem-connection`, MIT), in derselben Reihenfolge und Länge: Multiviewer
+  (`MvVM`, `MvIn`, `VuMC`, `SaMw` …), Keyer-Einstellungen, Media Pool,
+  Makros, HyperDecks, Fairlight-Audio samt Routing, Talkback, Tally je
+  Eingang. Anzahl und Nummern folgen der Ausstattung im Plan, alle übrigen
+  Werte sind die des Vorbilds; Name, Kennung und Adresse des fremden Geräts
+  übernimmt er nicht. `_pin` meldet das Modell nach dem Produktnamen.
+  - Vergleich ohne die App: `npm run build:main`, dann
+    `node scripts/switching/atem-grundzustand-vergleich.mjs [mitschnitt.data]`
+    listet die Differenz (Stand: keine). Den Regressionstest hält
+    `tests/atemGrundzustand.test.ts`.
+  - Vorlagen neu erzeugen: `node scripts/switching/atem-grundzustand-vorlage.mjs
+    <constellation-2me-hd-v9.6.2.data>` (die Datei liegt im Repo von
+    atem-connection unter `src/__tests__/connection/`).
+  - Fest wie am Vorbild, weil der Plan sie nicht kennt: 10 HyperDecks, zwei
+    Talkback-Kanäle, Mikrofon- und TRS-Eingang im Fairlight-Mischer,
+    16 Fenster je Multiviewer, mindestens ein Multiviewer.
+- **ATEM Software Control: noch nicht an der App geprüft.** Stand
+  01.12.2026, ATEM Software Control **10.2** auf macOS:
   - Mit Protokoll 2.30 (bis #1348) meldete die App, sie brauche eine neuere
     Version, und hing in einer Verbindungsschleife (rund 85 GB Speicher).
-  - Einen echten Mitschnitt mit Protokoll **2.32** (Constellation 2 M/E HD,
-    Software 9.6.2, aus den Tests von `atem-connection`, MIT) nahm die App
-    ohne Meldung an. Auch der Mitschnitt eines Mini Extreme ISO G2 mit
-    Software 10.1.1 meldet 2.32. Der Emulator meldet deshalb 2.32, und jede
-    Zustandsmeldung hat die Länge aus diesem Mitschnitt.
-  - Mit dem Befehlssatz des Emulators meldet die App „Failed to synchronize
-    with switcher“: sie wartet auf Abschnitte, die er nicht schickt. Beim
-    Mitschnitt fehlte ihr ohne `MvVM`, `VuMC` oder `SaMw` (Multiviewer)
-    dasselbe; die Liste ist nicht vollständig ermittelt.
+    Der Emulator meldet seither 2.32 wie der Mitschnitt, den die App annahm.
+  - Mit dem alten, kleinen Befehlssatz meldete sie „Failed to synchronize
+    with switcher“. Der Grundzustand oben schließt diese Lücke nach dem
+    Mitschnitt; ob die App ihn annimmt, ist nur an ihr selbst zu sehen.
   - Seit #1348 begrenzt: nur eine Begrüßung mit Inhalt `0x01` eröffnet eine
     Sitzung, höchstens 8 Pulte, höchstens 5 neue Sitzungen je Adresse in
     10 s, wer 5 s nicht quittiert, fliegt raus. Eine ablehnende App kann

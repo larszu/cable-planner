@@ -27,6 +27,8 @@
 // ───────────────────────────────────────────────────────────────────────────
 import dgram from 'node:dgram'
 import type { AtemEmuTopology, EmuValues } from './emulatorTypes.js'
+import { atemCmd, atemModelOf, grundCommands, strBuf } from './atemGrundzustand.js'
+import { ATEM_GRUND_REIHENFOLGE } from './atemGrundzustandVorlage.js'
 
 /** atem-connection `ProtocolVersion.V9_6` (2.32). */
 export const EMU_PROTOCOL_VERSION = 0x00020020
@@ -51,7 +53,8 @@ const FLAG_NEW_SESSION = 0x02
 const FLAG_RETRANSMIT = 0x04
 const FLAG_ACK_REPLY = 0x10
 const HEADER = 12
-const MAX_PACKET = 1300
+/** Groesstes Paket wie am Vorbild: 12 Bytes Kopf + 1408 Bytes Befehle (ein `MPfM` fuellt es allein). */
+const MAX_PACKET = 1420
 const RESEND_MS = 500
 const KEEPALIVE_MS = 500
 const DROP_MS = 5000
@@ -90,18 +93,8 @@ interface Client {
 
 // ─── Befehle bauen ─────────────────────────────────────────────────────
 
-const cmd = (name: string, payload: Buffer): Buffer => {
-  const head = Buffer.alloc(8)
-  head.writeUInt16BE(payload.length + 8, 0)
-  head.write(name, 4, 'ascii')
-  return Buffer.concat([head, payload])
-}
+const cmd = atemCmd
 const u8s = (...v: number[]) => Buffer.from(v)
-const strBuf = (s: string, len: number) => {
-  const b = Buffer.alloc(len)
-  b.write(s.slice(0, len - 1), 0, 'utf8')
-  return b
-}
 
 const num = (v: EmuValues, k: string, d = 0) => (typeof v[k] === 'number' ? (v[k] as number) : d)
 const flag = (v: EmuValues, k: string) => v[k] === true
@@ -161,7 +154,8 @@ export const tallyOf = (topo: AtemEmuTopology, v: EmuValues, runs: ReadonlyMap<n
 const tallyCmd = (topo: AtemEmuTopology, v: EmuValues, runs?: ReadonlyMap<number, EmuRun>): Buffer => {
   const t = tallyOf(topo, v, runs)
   const ids = topo.sources.map((s) => s.id)
-  const b = Buffer.alloc(2 + ids.length * 3)
+  // Auf 4 Bytes aufgefuellt wie jeder Befehl eines echten Mischers.
+  const b = Buffer.alloc(Math.ceil((2 + ids.length * 3) / 4) * 4)
   b.writeUInt16BE(ids.length, 0)
   ids.forEach((id, i) => {
     b.writeUInt16BE(id, 2 + i * 3)
@@ -268,47 +262,51 @@ const commandsFor = (topo: AtemEmuTopology, v: EmuValues, key: string): Buffer[]
   return []
 }
 
-/** Der Anfangszustand, den ein Pult nach der Begruessung bekommt. */
-const initialCommands = (topo: AtemEmuTopology, v: EmuValues): Buffer[] => {
-  const out: Buffer[] = []
+/**
+ * Der Anfangszustand, den ein Pult nach der Begruessung bekommt: dieselben
+ * Befehle in derselben Reihenfolge wie ein echter Mischer (#1348). Was der
+ * Plan fuehrt, kommt aus dem Plan; der Rest aus `atemGrundzustand.ts`.
+ */
+export const atemInitialCommands = (topo: AtemEmuTopology, v: EmuValues): Buffer[] => {
+  const byName = grundCommands(topo)
+  const add = (list: Buffer[]) => {
+    for (const c of list) {
+      const n = c.toString('ascii', 4, 8)
+      byName.set(n, [...(byName.get(n) ?? []), c])
+    }
+  }
   const ver = Buffer.alloc(4)
   ver.writeUInt32BE(EMU_PROTOCOL_VERSION, 0)
-  out.push(cmd('_ver', ver))
+  add([cmd('_ver', ver)])
   const pin = Buffer.alloc(44)
   strBuf(topo.productName, 41).copy(pin, 0, 0, 40)
-  out.push(cmd('_pin', pin))
-  const top = Buffer.alloc(28)
-  ;[topo.mixEffects, topo.sources.length, topo.downstreamKeyers, topo.aux, 0, topo.mediaPlayers, 0, 0, 0, 1, 0, topo.superSources].forEach(
-    (n, i) => top.writeUInt8(Math.min(255, n), i),
-  )
-  out.push(cmd('_top', top))
-  for (let m = 0; m < topo.mixEffects; m++) out.push(cmd('_MeC', u8s(m, topo.keyersPerMe, 0, 0)))
-  out.push(cmd('_mpl', u8s(topo.stills, 0, 0, 0)))
-  out.push(cmd('_MAC', u8s(topo.macros, 0, 0, 0)))
-  for (let s = 0; s < topo.superSources; s++) out.push(cmd('_SSC', u8s(s, 0, topo.superSourceBoxes, 0)))
-  out.push(cmd('VidM', u8s(topo.videoMode ?? EMU_DEFAULT_VIDEO_MODE, 0, 0, 0)))
+  pin.writeUInt8(atemModelOf(topo.productName), 40)
+  add([cmd('_pin', pin)])
+  add([cmd('VidM', u8s(topo.videoMode ?? EMU_DEFAULT_VIDEO_MODE, 0, 0, 0))])
   for (const s of topo.sources) {
     const c = inPr(topo, v, s.id)
-    if (c) out.push(c)
+    if (c) add([c])
   }
   for (let m = 0; m < topo.mixEffects; m++) {
-    out.push(...commandsFor(topo, v, `me.${m}.pgm`), ...commandsFor(topo, v, `me.${m}.pvw`))
-    out.push(...commandsFor(topo, v, `me.${m}.style`), cmd('TrPr', u8s(m, 0, 0, 0)), transitionPositionCmd(topo, v, m, undefined))
-    out.push(...commandsFor(topo, v, `me.${m}.rate`))
+    add([...commandsFor(topo, v, `me.${m}.pgm`), ...commandsFor(topo, v, `me.${m}.pvw`)])
+    add([...commandsFor(topo, v, `me.${m}.style`), cmd('TrPr', u8s(m, 0, 0, 0)), transitionPositionCmd(topo, v, m, undefined)])
+    add(commandsFor(topo, v, `me.${m}.rate`))
     for (let k = 0; k < topo.keyersPerMe; k++) {
-      out.push(...commandsFor(topo, v, `me.${m}.key.${k}.fill`), ...commandsFor(topo, v, `me.${m}.key.${k}.on`))
+      add([...commandsFor(topo, v, `me.${m}.key.${k}.fill`), ...commandsFor(topo, v, `me.${m}.key.${k}.on`)])
     }
-    out.push(...commandsFor(topo, v, `me.${m}.ftb`))
+    add(commandsFor(topo, v, `me.${m}.ftb`))
   }
   for (let d = 0; d < topo.downstreamKeyers; d++) {
-    out.push(...commandsFor(topo, v, `dsk.${d}.fill`), ...commandsFor(topo, v, `dsk.${d}.on`))
+    add([...commandsFor(topo, v, `dsk.${d}.fill`), ...commandsFor(topo, v, `dsk.${d}.on`)])
   }
-  for (let a = 0; a < topo.aux; a++) out.push(...commandsFor(topo, v, `aux.${a}`))
+  for (let a = 0; a < topo.aux; a++) add(commandsFor(topo, v, `aux.${a}`))
   for (let s = 0; s < topo.superSources; s++) {
-    for (let b = 0; b < topo.superSourceBoxes; b++) out.push(...commandsFor(topo, v, `ss.${s}.box.${b}.src`))
+    for (let b = 0; b < topo.superSourceBoxes; b++) add(commandsFor(topo, v, `ss.${s}.box.${b}.src`))
   }
-  out.push(tallyCmd(topo, v))
-  out.push(cmd('InCm', u8s(1, 0, 0, 0)))
+  add([tallyCmd(topo, v)])
+  add([cmd('InCm', u8s(1, 0, 0, 0))])
+  const out: Buffer[] = []
+  for (const n of ATEM_GRUND_REIHENFOLGE) out.push(...(byName.get(n) ?? []))
   return out
 }
 
@@ -667,7 +665,7 @@ export class AtemEmulator {
     if (flags & FLAG_ACK_REPLY) {
       if (!c.established) {
         c.established = true
-        this.sendCommands(c, initialCommands(this.topo, this.values))
+        this.sendCommands(c, atemInitialCommands(this.topo, this.values))
       } else {
         const covered = (id: number) => ((ackId - id) & 0x7fff) < 0x4000
         c.inFlight = c.inFlight.filter((p) => !covered(p.id))
