@@ -812,6 +812,8 @@ export interface EquipmentItem {
     totalUnits: number
     /** #1351 — racks of a rack set; missing for a single rack. */
     bays?: Array<{ name: string; totalUnits: number; depthMm?: number }>
+    /** #1351 — case type of the set (lib/rackCaseTypes.ts). */
+    enclosure?: string
   }
   /** Issue #61: Sub-canvas-per-rack. When a GroupPreset with `rack`
    *  metadata is placed via `placeGroupPreset`, every equipment item
@@ -1650,6 +1652,8 @@ export interface GroupPreset {
      *  When present, `totalUnits`/`depthMm` hold the largest bay so readers
      *  that predate sets still get a rack every device fits into. */
     bays?: Array<{ name: string; totalUnits: number; depthMm?: number }>
+    /** #1351 — case type id from lib/rackCaseTypes.ts; missing = open rack. */
+    enclosure?: string
     /** v7.9.14 — Canvas-Positionen für den RackInternalCanvas. Wird
      *  vom Rack-Builder beim Speichern befüllt, falls der User Geräte
      *  in der Internal-Verkabelungs-Ansicht frei verschoben hat.

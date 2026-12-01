@@ -32,7 +32,7 @@ import { useUiStore } from '../../store/uiStore'
 import { Icon } from '../shared/Icon'
 import { useTranslation } from '../../lib/i18n'
 import { buildPanelSymbolDataUri, panelSymbolKey } from '../../lib/panelSymbolImage'
-import { RACK_SET_GAP_MM, placementBay, rackSetWidthMm } from '../../lib/rackSet'
+import { RACK_SET_GAP_MM, placementBay } from '../../lib/rackSet'
 
 const HE_HEIGHT_MM = 44.45
 const RACK_OUTER_WIDTH_MM = 482.6
@@ -49,8 +49,63 @@ const BayWorldOffset = createContext(0)
 /** #1351 — World-X offset of bay `index`. World +X shows on screen LEFT with the
  *  front camera (#517), so bay 0 gets the largest offset and appears leftmost,
  *  matching the left-to-right order of the bay strip in the 2D builder. */
-const bayWorldOffset = (index: number, bayCount: number): number =>
-  (bayCount - 1 - index) * (RACK_OUTER_WIDTH_MM + RACK_SET_GAP_MM)
+const bayWorldOffset = (index: number, bayCount: number, pitchMm: number): number =>
+  (bayCount - 1 - index) * pitchMm
+
+/** #1351 — Housing around each rack of a case set (lib/rackCaseTypes.ts). */
+export interface Rack3DCaseShell {
+  outerWidthMm: number
+  outerDepthMm: number
+  outerHeightMm?: number
+  casterMm?: number
+  monitorLid?: { widthMm: number; heightMm: number; depthMm: number }
+  workSurface?: boolean
+}
+
+/** Translucent shell of one case, in the bay's LOCAL coordinates: the 19″
+ *  section stands on the case floor above the casters, centred in width and
+ *  depth. Only the form is drawn — the makers' drawings are not used. */
+const CaseShell = ({
+  shell,
+  rackHeightMm,
+  rackDepthMm,
+  isLight,
+}: {
+  shell: Rack3DCaseShell
+  rackHeightMm: number
+  rackDepthMm: number
+  isLight: boolean
+}) => {
+  const caster = shell.casterMm ?? 0
+  const height = Math.max(shell.outerHeightMm ?? rackHeightMm + caster + 40, rackHeightMm + caster)
+  const xCenter = RACK_OUTER_WIDTH_MM / 2
+  const zCenter = rackDepthMm / 2
+  const yBottom = -caster
+  const shellColor = isLight ? '#475569' : '#94a3b8'
+  const panelColor = isLight ? '#1e293b' : '#020617'
+  return (
+    <group>
+      <mesh position={[xCenter, yBottom + height / 2, zCenter]}>
+        <boxGeometry args={[shell.outerWidthMm, height, shell.outerDepthMm]} />
+        <meshStandardMaterial color={shellColor} opacity={0.08} transparent depthWrite={false} />
+        <Edges color={shellColor} />
+      </mesh>
+      {shell.workSurface && (
+        <mesh position={[xCenter, rackHeightMm + 10, zCenter]}>
+          <boxGeometry args={[shell.outerWidthMm - 20, 20, shell.outerDepthMm - 20]} />
+          <meshStandardMaterial color={shellColor} opacity={0.5} transparent />
+        </mesh>
+      )}
+      {shell.monitorLid && (
+        // Lid opened upright at the rear edge, screen facing the operator.
+        <mesh position={[xCenter, yBottom + height - shell.monitorLid.heightMm / 2 - 10, zCenter + shell.outerDepthMm / 2 - shell.monitorLid.depthMm / 2 - 10]}>
+          <boxGeometry args={[shell.monitorLid.widthMm, shell.monitorLid.heightMm, shell.monitorLid.depthMm]} />
+          <meshStandardMaterial color={panelColor} opacity={0.85} transparent />
+        </mesh>
+      )}
+    </group>
+  )
+}
 
 interface Rack3DPort {
   id: string
@@ -124,6 +179,8 @@ interface Rack3DViewProps {
   /** #1351 — racks of a rack set, left to right. Missing = one rack from
    *  `totalUnits`/`rackDepthMm`. */
   bays?: Array<{ name: string; totalUnits: number; depthMm?: number }>
+  /** #1351 — case housing drawn around every rack of the set. */
+  caseShell?: Rack3DCaseShell
   placements: Rack3DPlacement[]
   selectedPlacementId: string | null
   onSelectPlacement: (id: string | null) => void
@@ -1048,6 +1105,7 @@ export const Rack3DView = ({
   totalUnits,
   rackDepthMm,
   bays,
+  caseShell,
   placements,
   selectedPlacementId,
   onSelectPlacement,
@@ -1081,10 +1139,14 @@ export const Rack3DView = ({
     ? bays.map((b) => ({ name: b.name, totalUnits: b.totalUnits, depthMm: b.depthMm ?? DEFAULT_RACK_DEPTH_MM }))
     : [{ name: '', totalUnits, depthMm }]
   const bayCount = sceneBays.length
-  const sceneWidthMm = rackSetWidthMm(bayCount)
+  // Cases stand shoulder to shoulder; open racks keep the drawing gap.
+  const pitchMm = caseShell
+    ? Math.max(RACK_OUTER_WIDTH_MM + RACK_SET_GAP_MM, caseShell.outerWidthMm + 10)
+    : RACK_OUTER_WIDTH_MM + RACK_SET_GAP_MM
+  const sceneWidthMm = (bayCount - 1) * pitchMm + RACK_OUTER_WIDTH_MM
   const maxDepthMm = Math.max(...sceneBays.map((b) => b.depthMm))
   const clampBay = (p: Rack3DPlacement) => Math.min(placementBay(p), bayCount - 1)
-  const rackHeightMm = Math.max(...sceneBays.map((b) => b.totalUnits)) * HE_HEIGHT_MM
+  const rackHeightMm = Math.max(Math.max(...sceneBays.map((b) => b.totalUnits)) * HE_HEIGHT_MM, caseShell?.outerHeightMm ?? 0)
   // Set initial camera so the rack is fully visible.
   // #506 — Kamera VOR das Rack (−Z): die Frontblenden zeigen nach −Z. Vorher
   // stand sie auf +Z (hinter dem Rack) → man sah die Rückseite und die
@@ -1123,12 +1185,20 @@ export const Rack3DView = ({
             OrbitControls liegen bewusst AUSSERHALB dieser Gruppe, damit die
             Steuerung nicht mitspiegelt. */}
         {sceneBays.map((bay, bayIndex) => {
-          const offset = bayWorldOffset(bayIndex, bayCount)
+          const offset = bayWorldOffset(bayIndex, bayCount, pitchMm)
           const bayPlacements = placements.filter((p) => clampBay(p) === bayIndex)
           return (
             <BayWorldOffset.Provider key={bayIndex} value={offset}>
               <group scale={[-1, 1, 1]} position={[offset + RACK_OUTER_WIDTH_MM, 0, 0]}>
                 <Chassis totalUnits={bay.totalUnits} depthMm={bay.depthMm} isLight={isLight} />
+                {caseShell && (
+                  <CaseShell
+                    shell={caseShell}
+                    rackHeightMm={bay.totalUnits * HE_HEIGHT_MM}
+                    rackDepthMm={bay.depthMm}
+                    isLight={isLight}
+                  />
+                )}
                 {bayCount > 1 && (
                   <Html position={[RACK_OUTER_WIDTH_MM / 2, bay.totalUnits * HE_HEIGHT_MM + 40, 0]} center>
                     <div
@@ -1200,7 +1270,7 @@ export const Rack3DView = ({
           placements={placements}
           bayGeometry={(p) => {
             const i = clampBay(p)
-            return { totalUnits: sceneBays[i].totalUnits, rackDepthMm: sceneBays[i].depthMm, offset: bayWorldOffset(i, bayCount) }
+            return { totalUnits: sceneBays[i].totalUnits, rackDepthMm: sceneBays[i].depthMm, offset: bayWorldOffset(i, bayCount, pitchMm) }
           }}
           cables={internalCables ?? []}
         />

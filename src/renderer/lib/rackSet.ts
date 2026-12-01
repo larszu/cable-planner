@@ -12,6 +12,7 @@
 // the spawn path all ask the same questions ("which racks are there", "where
 // does bay 2 start in mm"), and the answers have to agree.
 // ───────────────────────────────────────────────────────────────────────────
+import { rackCaseType } from './rackCaseTypes'
 import type {
   InternalCableDraft,
   RackBayDraft,
@@ -32,6 +33,7 @@ export interface RackSetShape {
   totalUnits: number
   depthMm?: number
   bays?: RackBayDraft[]
+  enclosure?: string
   placements: RackPlacementDraft[]
   internalCables: InternalCableDraft[]
 }
@@ -156,4 +158,22 @@ export const rackSetSummary = (rack: { totalUnits: number; bays?: Array<{ totalU
   if (!bays) return `${rack.totalUnits} U`
   const heights = bays.map((b) => b.totalUnits)
   return heights.every((h) => h === heights[0]) ? `${bays.length} × ${heights[0]} U` : heights.map((h) => `${h} U`).join(' + ')
+}
+
+/** #1351 — Puts every rack of the set into a case of the given type: height
+ *  and rail-to-rail depth follow the case. A depth the source does not state
+ *  keeps the rack's own value. `undefined` takes the racks out of their cases
+ *  and leaves the sizes as they are. */
+export const applyCaseType = <T extends RackSetShape>(draft: T, caseTypeId: string | undefined): T => {
+  const c = rackCaseType(caseTypeId)
+  if (!c) {
+    const rest = { ...draft }
+    delete rest.enclosure
+    return rest
+  }
+  let next: T = { ...draft, enclosure: c.id }
+  rackBays(next).forEach((_, i) => {
+    next = updateBay(next, i, { totalUnits: c.rackUnits, ...(c.railDepthMm ? { depthMm: Math.round(c.railDepthMm) } : {}) })
+  })
+  return next
 }

@@ -25,7 +25,9 @@ import type {
   RackPlacementDraft,
 } from './rackBuilderTypes'
 import { presetFromDraft } from '../../lib/rackPreset'
-import { addBay, isRackSet, rackSetWidthMm, moveToBay, placementBay, rackBays, removeBay, updateBay, withBay } from '../../lib/rackSet'
+import { rackCaseType } from '../../lib/rackCaseTypes'
+import { RackCaseSection } from './RackCaseSection'
+import { addBay, applyCaseType, isRackSet, rackSetWidthMm, moveToBay, placementBay, rackBays, removeBay, updateBay, withBay } from '../../lib/rackSet'
 import { RackBayStrip } from './RackBayStrip'
 import { RACK_MOUNT_WIDTH_MM } from './rackBuilderTypes'
 import * as THREE from 'three'
@@ -376,6 +378,20 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
           format(t('rack.conflict.startHe', '{name}: start U must be >= 1.'), { name: placement.name }),
         )
       }
+      // #1351 — a device deeper than the rack (rail to rail in a case) does
+      // not close; the depth comes from the placement or its template.
+      const deviceDepth =
+        placement.depthMm ?? templates.find((tpl) => tpl.name === placement.templateName)?.depthMm
+      const rackDepth = bay.depthMm ?? 800
+      if (deviceDepth && deviceDepth > rackDepth) {
+        issues.push(
+          format(t('rack.conflict.tooDeep', '{name}: {device} mm deep, the rack has only {rack} mm.'), {
+            name: placement.name,
+            device: String(Math.round(deviceDepth)),
+            rack: String(Math.round(rackDepth)),
+          }),
+        )
+      }
       if (placement.startUnit + placement.rackUnits - 1 > bay.totalUnits) {
         issues.push(
           format(
@@ -410,12 +426,21 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
         }
       }
     }
+    const housing = rackCaseType(draft.enclosure)
+    if (housing && bay.totalUnits > housing.rackUnits) {
+      issues.push(
+        format(t('rack.conflict.caseUnits', '{units} RU planned, the case holds {max} RU.'), {
+          units: String(bay.totalUnits),
+          max: String(housing.rackUnits),
+        }),
+      )
+    }
     if (set) {
       for (let k = before; k < issues.length; k += 1) issues[k] = `${bay.name}: ${issues[k]}`
     }
     })
     return issues
-  }, [draft, t])
+  }, [draft, t, templates])
 
   useEffect(() => {
     if (!open) return
@@ -719,7 +744,9 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
               rackName={draft.rackName}
               totalUnits={draft.totalUnits}
               depthMm={draft.depthMm}
-              rackWidthMm={rackSetWidthMm(bays.length)}
+              rackWidthMm={rackCaseType(draft.enclosure)
+                ? rackCaseType(draft.enclosure)!.outer.widthMm * bays.length
+                : rackSetWidthMm(bays.length)}
               buildPreset={() => presetFromDraft(draft, editingId)}
               rackCanvasRef={rackCanvasRef}
               canvas3DRefs={canvas3DRefs}
@@ -782,6 +809,12 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
             />
           </label>
         </div>
+
+        <RackCaseSection
+          enclosure={draft.enclosure}
+          bayCount={bays.length}
+          onChange={(id) => setDraft((current) => applyCaseType(current, id))}
+        />
 
         <RackConflictBadges
           conflicts={conflicts}
@@ -1101,6 +1134,19 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
                 totalUnits={draft.totalUnits}
                 rackDepthMm={draft.depthMm}
                 bays={draft.bays}
+                caseShell={(() => {
+                  const c = rackCaseType(draft.enclosure)
+                  return c
+                    ? {
+                        outerWidthMm: c.outer.widthMm,
+                        outerDepthMm: c.outer.depthMm,
+                        outerHeightMm: c.outer.heightMm,
+                        casterMm: c.casterMm,
+                        monitorLid: c.monitorLid,
+                        workSurface: c.workSurface,
+                      }
+                    : undefined
+                })()}
                 placements={draft.placements}
                 internalCables={draft.internalCables}
                 templates={templates}
