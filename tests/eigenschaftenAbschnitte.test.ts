@@ -56,6 +56,7 @@ const IMMER_ERREICHBAR: Record<string, string> = {
   rackInstanceLabel: 'RackInstanceCard',
   rackInstanceStartUnit: 'RackInstanceCard',
   hidden: 'PropertiesPanel',
+  kartenrahmen: 'KartenrahmenSection (erscheint, sobald gesetzt)',
 }
 
 /** Felder, die nicht in der Eigenschaften-Leiste bearbeitet werden — mit Grund. */
@@ -92,6 +93,7 @@ const NICHT_IN_DER_LEISTE: Record<string, string> = {
   videohubRouting: 'Kreuzschienen-Aufbau',
   switching: 'Innenansicht / Mischerpult',
   kann: 'Katalog-Faehigkeiten, abgeleitet',
+  karte: 'Vorlagen-Eigenschaft; gesteckt wird im Kartenrahmen des Traegers',
 }
 
 const abschnittsFelder = new Set(Object.values(ABSCHNITTE).flatMap((r) => r.felder as string[]))

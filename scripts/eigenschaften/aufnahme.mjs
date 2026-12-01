@@ -11,6 +11,7 @@
 import { chromium } from 'playwright-core'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { erststartOverlayWeg } from '../lib/erststartOverlay.mjs'
 // Spiegel von MODULE_IDS in src/renderer/lib/modules.ts; ein fehlendes Modul
 // faellt beim Laden auf seine Vorgabe zurueck, ein ueberzaehliges wird ignoriert.
 const MODULE_IDS_FUER_AUFNAHME = ['festinstallation', 'mobile', 'rentman', 'rental', 'netbox', 'switching', 'gebaeude']
@@ -35,12 +36,7 @@ const p = await c.newPage()
 p.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 200)))
 await p.goto(url)
 await p.waitForTimeout(4000)
-for (let i = 0; i < 6; i++) {
-  const knopf = p.locator('.cp-modal-backdrop').getByRole('button', { name: /End tour|Tour beenden|Beenden|Skip|Überspringen|Fertig|Decide later|Später|Schließen|Close/i })
-  if (await knopf.count()) await knopf.first().click({ timeout: 1500 }).catch(() => {})
-  await p.keyboard.press('Escape').catch(() => {})
-  await p.waitForTimeout(300)
-}
+await erststartOverlayWeg(p, { lautScheitern: false })
 const demo = p.getByRole('button', { name: /Load example project|Beispielprojekt laden/i })
 if (await demo.count()) {
   await demo.first().click()
