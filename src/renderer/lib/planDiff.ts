@@ -419,6 +419,7 @@ export const EQUIPMENT_FIELD_CLASS: Record<string, FieldClass> = {
   // nicht bloss Optik: er sagt, worauf die Zahl daneben sich stuetzt.
   specSource: 'bookkeeping',
   libraryRef: 'bookkeeping',
+  groupInstance: 'bookkeeping',
   rackInternalSnapshot: 'bookkeeping',
   verifiedBy: 'bookkeeping',
 }

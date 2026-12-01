@@ -606,10 +606,16 @@ export const de: Dict = {
   'app.error.unknown': 'Unbekannter Fehler',
   'app.export.imageFailedTitle': '{fmt}-Export fehlgeschlagen',
   'app.libUpdate.body':
-    'Im Bibliotheks-Ordner liegt eine neuere Version. Auf die aktuellen Library-Stände aktualisieren?\n\nÜbernommen wird, was den Gerätetyp beschreibt: Kategorie, Ports, Rack-Maße, Bild und Symbol. Alles, was zum einzelnen Gerät gehört, bleibt — Name, Notizen, Position, Farbe, Netzwerk-Adresse und Zugangsdaten, Seriennummer, Status.\n\nKabel werden auf die neuen Ports mitgezogen (nach Steckertyp und Beschriftung). Findet ein Kabel keinen passenden Port mehr, wird es entfernt.\n\nRack/Gruppen-Updates müssen aktuell manuell neu platziert werden.',
+    'Im Bibliotheks-Ordner liegt eine neuere Version. Auf die aktuellen Library-Stände aktualisieren?\n\nÜbernommen wird, was den Gerätetyp beschreibt: Kategorie, Ports, Rack-Maße, Bild und Symbol. Alles, was zum einzelnen Gerät gehört, bleibt — Name, Notizen, Position, Farbe, Netzwerk-Adresse und Zugangsdaten, Seriennummer, Status.\n\nKabel werden auf die neuen Ports mitgezogen (nach Steckertyp und Beschriftung). Findet ein Kabel keinen passenden Port mehr, wird es entfernt.\n\nGruppen übernehmen Anschlüsse, fehlende Geräte und fehlende Kabel in ihre platzierten Kopien. Rack-Updates müssen aktuell manuell neu platziert werden.',
   'app.libUpdate.doneAppliedBody': '{n} Gerät(e) aktualisiert.',
   'app.libUpdate.doneSkippedBody':
-    '{n} Rack-/Gruppen-Eintrag/-Einträge übersprungen — bitte bei Bedarf von Hand neu platzieren.',
+    '{n} Rack-Eintrag/-Einträge übersprungen — bitte bei Bedarf von Hand neu platzieren.',
+  'toolbar.group.updateCopies': '„{name}“ ist in diesem Plan noch {n}-mal platziert. Den neuen Stand dort auch übernehmen?',
+  'toolbar.group.updateCopiesBody': 'Übernommen werden Anschlüsse, fehlende Geräte und fehlende Kabel untereinander. Namen, Positionen und Kabel nach außen bleiben; gelöscht wird nichts.',
+  'toolbar.group.updateCopiesOk': 'Übernehmen',
+  'toolbar.group.updateCopiesLater': 'Jetzt nicht',
+  'library.tabs.groups.updateCopies': '{n} platzierte Kopien aktualisieren',
+  'library.tabs.groups.updateCopiesTitle': 'Anschlüsse, fehlende Geräte und fehlende Kabel in die platzierten Kopien übernehmen. Gelöscht wird nichts.',
   'app.libUpdate.doneTitle': 'Update fertig',
   'app.libUpdate.kindDevice': 'Gerät',
   'app.libUpdate.kindGroup': 'Rack/Gruppe',

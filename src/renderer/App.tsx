@@ -146,6 +146,7 @@ import {
   markGroupSynced,
   findOutdatedEquipment,
   stampDeviceLibraryRef,
+  stampGroupLibraryRef,
   detectFolderDeletions,
   pushMissingItemsToFolder,
 } from './lib/librarySync'
@@ -570,7 +571,7 @@ export default function App() {
             `${lines.join('\n')}${more}\n\n` +
             t(
               'app.libUpdate.body',
-              'A newer version is in the library folder. Update to the current library state?\n\nWhat gets adopted is what describes the device type: category, ports, rack dimensions, image and icon. Everything belonging to the individual device stays — name, notes, position, colour, network address and credentials, serial number, status.\n\nCables are carried over to the new ports (matched by connector type and label). A cable that no longer finds a matching port is removed.\n\nRack/group updates currently have to be replaced manually.',
+              'A newer version is in the library folder. Update to the current library state?\n\nWhat gets adopted is what describes the device type: category, ports, rack dimensions, image and icon. Everything belonging to the individual device stays — name, notes, position, colour, network address and credentials, serial number, status.\n\nCables are carried over to the new ports (matched by connector type and label). A cable that no longer finds a matching port is removed.\n\nGroups adopt ports, missing devices and missing cables in their placed copies. Rack updates currently have to be replaced manually.',
             ),
           okLabel: t('app.libUpdate.okBtn', 'Update'),
         },
@@ -614,6 +615,20 @@ export default function App() {
         )
         applied += 1
       }
+      // #1363 — Gruppen ohne Rack uebernehmen den neuen Stand in ihre Kopien.
+      const gruppen = new Set(outdated.filter((o) => o.refKind === 'group').map((o) => o.refName))
+      for (const name of gruppen) {
+        const preset = freshState.groupPresets.find((p) => !p.rack && p.name === name)
+        if (!preset) continue
+        freshState.updateGroupCopies(preset.id)
+        const ref = stampGroupLibraryRef(name)
+        const fresh = useProjectStore.getState()
+        for (const e of fresh.project.equipment)
+          if (e.groupInstance?.presetId === preset.id && e.libraryRef?.kind === 'group') {
+            fresh.updateEquipment(e.id, { libraryRef: ref })
+            applied += 1
+          }
+      }
       const skipped = outdated.length - applied
       if (applied > 0 || skipped > 0) {
         await infoDialog(t('app.libUpdate.doneTitle', 'Update done'), {
@@ -624,7 +639,7 @@ export default function App() {
                 format(
                   t(
                     'app.libUpdate.doneSkippedBody',
-                    '{n} rack/group item(s) skipped — please re-place manually if needed.',
+                    '{n} rack item(s) skipped — please re-place manually if needed.',
                   ),
                   { n: skipped },
                 )

@@ -155,6 +155,12 @@
   checked, and an overloaded frame shows up in the plan check. The library
   brings the Ross OG3-FR (one or two power supplies) and openGear cards from
   AJA, Ross and Blackmagic, each with its datasheet.
+  checked, and an overloaded frame shows up in the plan check.
+- **One unit, placed many times.** Select devices, *As group*, and place the
+  group as often as needed (breakout rooms, camera positions). Change one
+  copy, save it under the same name, and the plan offers to apply the new
+  state to the other copies: ports, missing devices and the cables between
+  them. Names, positions and cables to the outside stay; nothing is deleted.
 - **Every list for the build day.** Pull list, patch list, termination list,
   BOM, patch sheets, faceplates, acceptance record, QR labels — one report
   editor, preview equals export. The installation handover hands every

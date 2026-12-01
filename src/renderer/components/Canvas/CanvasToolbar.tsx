@@ -3,7 +3,8 @@ import { selectionContainsRack as selectionHasRack } from '../../lib/rackArrange
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useOnSelectionChange, useReactFlow } from 'reactflow'
 import { useUiStore } from '../../store/uiStore'
-import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
+import { useCanvasProjectStore as useProjectStore, useCanvasProjectStoreInstance } from '../../store/projectStoreContext'
+import { copiesBehind } from '../../lib/groupInstances'
 import { LENGTH_COLOR_RULES } from '../../lib/cableColors'
 import { LayerVisibilityChips } from './LayerVisibilityChips'
 import { Gebaeude3DKnopf, RaumSichtbarkeit } from './RaumSichtbarkeit'
@@ -249,6 +250,7 @@ export const CanvasToolbar = ({ mode = 'main' }: { mode?: CanvasToolbarMode } = 
   )
   const saveGroupPreset = useProjectStore((state) => state.saveGroupPreset)
   const deleteGroupPreset = useProjectStore((state) => state.deleteGroupPreset)
+  const storeApi = useCanvasProjectStoreInstance()
   const groupPresetsForOverwrite = useProjectStore((state) => state.groupPresets)
   // #425 — Liste der bestehenden Preset-Namen fuer Duplikat-Check beim
   // Speichern einer neuen Geraetegruppe (case-insensitive). WICHTIG: aus dem
@@ -629,9 +631,38 @@ export const CanvasToolbar = ({ mode = 'main' }: { mode?: CanvasToolbarMode } = 
               const existing = groupPresetsForOverwrite.find(
                 (p) => p.name.trim().toLowerCase() === lower,
               )
-              if (existing) deleteGroupPreset(existing.id)
+              // Eine Gruppe ohne Rack schreibt `saveGroupPreset` fort (#1363):
+              // sie behaelt ihre Id, damit ihre Kopien im Plan folgen koennen.
+              if (existing?.rack) deleteGroupPreset(existing.id)
             }
             saveGroupPreset(trimmed, selectedEquipmentIds)
+            {
+              const st = storeApi.getState()
+              const preset = st.groupPresets.find((p) => !p.rack && p.name.trim().toLowerCase() === lower)
+              const n = preset ? copiesBehind(st.project.equipment, st.project.cables, preset) : 0
+              if (
+                preset &&
+                n > 0 &&
+                (await confirmDialog(
+                  format(
+                    t(
+                      'toolbar.group.updateCopies',
+                      '"{name}" is placed {n} more time(s) in this plan. Apply the new state there too?',
+                    ),
+                    { name: preset.name, n },
+                  ),
+                  {
+                    body: t(
+                      'toolbar.group.updateCopiesBody',
+                      'Ports, missing devices and missing cables between them are adopted. Names, positions and cables to the outside stay; nothing is deleted.',
+                    ),
+                    okLabel: t('toolbar.group.updateCopiesOk', 'Apply'),
+                    cancelLabel: t('toolbar.group.updateCopiesLater', 'Not now'),
+                  },
+                ))
+              )
+                st.updateGroupCopies(preset.id)
+            }
             setNamingGroup(false)
             setGroupName('')
           }}

@@ -152,6 +152,9 @@ export const createGroupPresetSpawnSlice: StateCreator<
       // Group-File-Stand damit Update-Prompt beim Projekt-Öffnen erkennt
       // wenn die Gruppe in der Library aktualisiert wurde.
       const groupRef = stampGroupLibraryRef(preset.name)
+      // #1363 — eine Gruppe ohne Rack merkt sich je Kopie, woher sie kommt;
+      // damit laesst sich ein neuer Stand der Gruppe in alle Kopien uebernehmen.
+      const kopieId = preset.rack ? undefined : uuidv4()
       // Create new equipment items with fresh IDs and port IDs.
       const newEquipment: EquipmentItem[] = preset.items.map((item, idx) => ({
         ...item,
@@ -164,6 +167,7 @@ export const createGroupPresetSpawnSlice: StateCreator<
         rackInstanceLabel: instanceOf(idx)?.label,
         rackInstanceStartUnit: placementByIndex.get(idx)?.startUnit,
         libraryRef: groupRef,
+        ...(kopieId ? { groupInstance: { id: kopieId, presetId: preset.id, index: idx } } : {}),
       }))
       // Build (itemIndex:portName) → new port ID lookup
       const portIdMap = new Map<string, string>()
