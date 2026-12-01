@@ -11,7 +11,7 @@ import { etagenIndex } from '../../lib/etagen'
 import { EtagenVerwaltung } from './EtagenVerwaltung'
 import { DEFAULT_LENGTH_ESTIMATION } from '../../lib/cableLengthEstimate'
 import { flaecheM2, meterZuPx, pxZuMeter, RAHMEN_MIN_PX } from '../../lib/raumMasse'
-import type { Floor } from '../../types/location'
+import { FENSTER_SEITEN, type Floor } from '../../types/location'
 import { useCallback } from 'react'
 import { StandortKarte } from './StandortKarte'
 import { FotoListe } from './sections/FotoSection'
@@ -141,6 +141,38 @@ export const LocationProperties = () => {
         />
         <span>{t('location.field.riser', 'Riser / vertical cable route')}</span>
       </label>
+
+      {/* #1359 — Fenster je Wand: Grundlage fuer „wann faellt Sonne auf die LED-Wand". */}
+      {!location.steigschacht && (
+        <div title={t('location.field.windowsTitle', 'Walls with windows. Building 3D → Sun shows when direct sun falls through them on a screen or into a camera.')}>
+          <div>{t('location.field.windows', 'Windows on the wall')}</div>
+          <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label={t('location.field.windows', 'Windows on the wall')}>
+            {FENSTER_SEITEN.map((seite) => {
+              const an = !!location.fenster?.includes(seite)
+              return (
+                <button
+                  key={seite}
+                  type="button"
+                  aria-pressed={an}
+                  onClick={() => {
+                    const neu = an ? (location.fenster ?? []).filter((x) => x !== seite) : [...(location.fenster ?? []), seite]
+                    updateLocation(location.id, { fenster: neu.length ? FENSTER_SEITEN.filter((x) => neu.includes(x)) : undefined })
+                  }}
+                  className="rounded-cp-control border border-cp-border px-2 py-1 text-cp-xs text-cp-text-secondary hover:text-cp-text aria-pressed:border-cp-accent aria-pressed:bg-cp-accent-soft aria-pressed:text-cp-text"
+                >
+                  {seite === 'oben'
+                    ? t('sonne.side.top', 'top')
+                    : seite === 'rechts'
+                      ? t('sonne.side.right', 'right')
+                      : seite === 'unten'
+                        ? t('sonne.side.bottom', 'bottom')
+                        : t('sonne.side.left', 'left')}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       <label className="block">
         {t('location.field.roomNumber', 'Room number')}

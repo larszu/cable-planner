@@ -103,6 +103,14 @@
   cables* each cable is a tube in its signal colour with its catalogue
   diameter; click it, then the floor or a wall, to route it through the room
   — the length along that route is what the length estimate and the BOM use.
+- **Sun on screens and cameras.** Mark the walls with windows in the room
+  properties (top, right, bottom, left as on the plan). *Building 3D → Sun*
+  takes the room's address, a date and a time slider and lists when direct
+  sun falls through those windows on a monitor, LED wall or screen, or into
+  a camera's picture (with its pan and angle of view from the camera plan);
+  hit devices glow with a ray towards the sun. *North (°)* says where north
+  points on the plan. No ray tracing: neighbouring buildings, trees and
+  blinds are not known, and the window band is assumed from 0.9 to 2.4 m.
 - **Notes and defects on site.** *Notes* (toolbar, also in the command
   palette) lists every point with title, details, photos, assignee, due date
   and status — all optional. *New note* attaches to the selected device,

@@ -463,6 +463,12 @@ export interface CablePlannerProject {
    * heilen zu [].
    */
   fotos?: import('./foto').Foto[]
+  /**
+   * #1359 — wohin Norden auf dem Plan zeigt, in Grad im Uhrzeigersinn von
+   * Plan-oben (90 = Norden rechts). Fehlt = oben. Dieselbe Konvention wie
+   * `avplan/scene3d/sonne.ts` und der light-planner.
+   */
+  nordDeg?: number
   /** #1356 — Maengel und Notizen am Ort (`types/notiz.ts`). */
   notizen?: import('./notiz').Notiz[]
   /**

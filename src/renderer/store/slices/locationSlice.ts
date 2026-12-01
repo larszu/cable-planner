@@ -27,6 +27,7 @@ export type LocationSlice = Pick<
   | 'moveLocationWithContents'
   | 'setFloors'
   | 'importGebaeude'
+  | 'setNordDeg'
   | 'renameFloor'
   | 'removeFloor'
 >
@@ -214,6 +215,12 @@ export const createLocationSlice: StateCreator<ProjectState, [], [], LocationSli
           floors: heileEtagen(floors, state.project.locations ?? []),
         }),
       }
+    }),
+  setNordDeg: (grad) =>
+    set((state) => {
+      if (isProjectLocked(state)) return state
+      const n = ((grad % 360) + 360) % 360
+      return { project: touchProject({ ...state.project, nordDeg: n === 0 ? undefined : n }) }
     }),
   importGebaeude: (floors, rahmen, ergaenzt = []) => {
     if (isProjectLocked(get())) return []
