@@ -10,6 +10,7 @@
 // ───────────────────────────────────────────────────────────────────────────
 import type { EquipmentItem } from '../types/equipment'
 import type { AtemEmuSource, AtemEmuTopology, EmuValues, VideohubEmuTopology } from '../types/emulator'
+import { DEFAULT_VIDEO_FORMAT, type VideoFormatId } from '../types/videoFormat'
 import {
   buildInnerMatrix,
   effectiveCounts,
@@ -23,7 +24,10 @@ import {
   MONITOR_PREFIX,
   lockBlocks,
   type InnerBlock,
+  transitionOf,
   type InnerMatrix,
+  type TransitionSettings,
+  type TransitionStyle,
 } from './switching'
 
 const matrixOf = (device: EquipmentItem): InnerMatrix =>
@@ -60,7 +64,34 @@ const format = (s: string, n: number) => s.replace('{n}', String(n))
 
 // ─── ATEM ──────────────────────────────────────────────────────────────
 
-export const atemEmuTopology = (device: EquipmentItem): AtemEmuTopology => {
+/**
+ * Videoformat des Plans -> atem-connection `VideoMode` und Frames je Sekunde.
+ * „60“ im Plan steht fuer 59,94/60; der ATEM-Modus ist die NTSC-Rate
+ * (`N1080i5994` usw.), weil die Mischer nur sie fuehren. DCI hat keinen Modus.
+ */
+const ATEM_MODE: Partial<Record<VideoFormatId, { mode: number; fps: number }>> = {
+  '576i50': { mode: 1, fps: 25 },
+  '720p50': { mode: 4, fps: 50 },
+  '720p60': { mode: 5, fps: 60000 / 1001 },
+  '1080i50': { mode: 6, fps: 25 },
+  '1080i60': { mode: 7, fps: 30000 / 1001 },
+  '1080p24': { mode: 9, fps: 24 },
+  '1080p25': { mode: 10, fps: 25 },
+  '1080p30': { mode: 11, fps: 30000 / 1001 },
+  '1080p50': { mode: 12, fps: 50 },
+  '1080p60': { mode: 13, fps: 60000 / 1001 },
+  '2160p24': { mode: 15, fps: 24 },
+  '2160p25': { mode: 16, fps: 25 },
+  '2160p30': { mode: 17, fps: 30000 / 1001 },
+  '2160p50': { mode: 18, fps: 50 },
+  '2160p60': { mode: 19, fps: 60000 / 1001 },
+}
+const atemMode = (vf: VideoFormatId | undefined) => ATEM_MODE[vf ?? DEFAULT_VIDEO_FORMAT] ?? ATEM_MODE['1080i50']!
+
+const STYLE_TO_ATEM: Record<TransitionStyle, number> = { mix: 0, dip: 1, wipe: 2 }
+const ATEM_TO_STYLE: Record<number, TransitionStyle> = { 0: 'mix', 1: 'dip', 2: 'wipe' }
+
+export const atemEmuTopology = (device: EquipmentItem, videoFormat?: VideoFormatId): AtemEmuTopology => {
   const profile = switchingProfileFor(device)
   const state = device.switching
   const c = effectiveCounts(profile, state)
@@ -98,14 +129,16 @@ export const atemEmuTopology = (device: EquipmentItem): AtemEmuTopology => {
     superSourceBoxes: c.superSourceBoxes ?? 0,
     stills: c.stills ?? 0,
     macros: c.macros ?? 0,
+    videoMode: atemMode(videoFormat).mode,
     sources,
   }
 }
 
-export const atemEmuValues = (device: EquipmentItem): EmuValues => {
+export const atemEmuValues = (device: EquipmentItem, videoFormat?: VideoFormatId): EmuValues => {
   const state = device.switching
   const matrix = matrixOf(device)
-  const topo = atemEmuTopology(device)
+  const topo = atemEmuTopology(device, videoFormat)
+  const fps = atemMode(videoFormat).fps
   const v: EmuValues = {}
   const src = (dest: string) => {
     const s = routeOf(device, matrix, state, dest)
@@ -117,6 +150,9 @@ export const atemEmuValues = (device: EquipmentItem): EmuValues => {
   for (let m = 0; m < topo.mixEffects; m++) {
     put(`me.${m}.pgm`, src(`me:${m + 1}/pgm`) ?? 0)
     put(`me.${m}.pvw`, src(`me:${m + 1}/pvw`) ?? 0)
+    const tr = transitionOf(state, `me:${m + 1}`)
+    put(`me.${m}.rate`, Math.max(1, Math.min(250, Math.round((tr.rateMs / 1000) * fps))))
+    put(`me.${m}.style`, STYLE_TO_ATEM[tr.style])
     for (let k = 0; k < topo.keyersPerMe; k++) {
       put(`me.${m}.key.${k}.on`, state?.keyers?.[`me:${m + 1}/key:${k + 1}`]?.onAir === true)
       put(`me.${m}.key.${k}.fill`, src(`me:${m + 1}/key:${k + 1}/fill`) ?? 0)
@@ -147,7 +183,7 @@ export const atemEmuValues = (device: EquipmentItem): EmuValues => {
  * Was ein Pult am Emulator geschaltet hat, als Patch fuer das Geraet.
  * Quellen, fuer die der Plan keinen Baustein hat, werden uebergangen.
  */
-export const atemPatchFromEmu = (device: EquipmentItem, changed: EmuValues): Partial<EquipmentItem> => {
+export const atemPatchFromEmu = (device: EquipmentItem, changed: EmuValues, videoFormat?: VideoFormatId): Partial<EquipmentItem> => {
   const matrix = matrixOf(device)
   const bySource = new Map(matrix.blocks.filter((b) => b.sourceId !== undefined).map((b) => [b.sourceId as number, b.id]))
   let cur: EquipmentItem = device
@@ -169,6 +205,16 @@ export const atemPatchFromEmu = (device: EquipmentItem, changed: EmuValues): Par
     const p = k.split('.')
     const n = Number(p[1]) + 1
     if (p[0] === 'me' && (p[2] === 'pgm' || p[2] === 'pvw')) route(`me:${n}/${p[2]}`, val)
+    else if (p[0] === 'me' && (p[2] === 'rate' || p[2] === 'style') && typeof val === 'number' && n <= (atemEmuTopology(device).mixEffects ?? 0)) {
+      // DVE und Stinger fuehrt das Modell nicht: die bleiben im Emulator.
+      const patch: TransitionSettings =
+        p[2] === 'rate' ? { rateMs: Math.round((val / atemMode(videoFormat).fps) * 1000) } : ATEM_TO_STYLE[val] ? { style: ATEM_TO_STYLE[val] } : {}
+      if (!Object.keys(patch).length) continue
+      const st = cur.switching ?? {}
+      const me = `me:${n}`
+      cur = { ...cur, switching: { ...st, transitions: { ...(st.transitions ?? {}), [me]: { ...(st.transitions?.[me] ?? {}), ...patch } } } }
+      touched = true
+    }
     else if (p[0] === 'me' && p[2] === 'key') {
       const kk = `me:${n}/key:${Number(p[3]) + 1}`
       if (p[4] === 'on') keyer(kk, val)

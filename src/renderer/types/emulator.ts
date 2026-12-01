@@ -12,6 +12,8 @@
 //   me.<m>.pgm / me.<m>.pvw          Quelle (ATEM-ID)
 //   me.<m>.key.<k>.on                Keyer auf Sendung
 //   me.<m>.key.<k>.fill / .key       Quelle
+//   me.<m>.rate                      Mix-Dauer in Frames (Auto, T-Bar)
+//   me.<m>.style                     Uebergangsart: 0 Mix, 1 Dip, 2 Wipe, 3 DVE, 4 Stinger
 //   dsk.<d>.on / dsk.<d>.fill / .key
 //   aux.<a>                          Quelle
 //   ss.<s>.box.<b>.on / .src         SuperSource-Box
@@ -48,6 +50,8 @@ export interface AtemEmuTopology {
   superSourceBoxes: number
   stills: number
   macros: number
+  /** Videomodus nach atem-connection `VideoMode` (6 = 1080i50); fehlt: 1080i50. */
+  videoMode?: number
   sources: AtemEmuSource[]
 }
 

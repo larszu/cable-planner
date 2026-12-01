@@ -36,7 +36,8 @@ let uebernehme = false
 
 const geraet = (id: string): EquipmentItem | undefined =>
   useProjectStore.getState().project.equipment.find((e) => e.id === id)
-const valuesOf = (kind: EmuKind, d: EquipmentItem) => (kind === 'atem' ? atemEmuValues(d) : videohubEmuValues(d))
+const format = () => useProjectStore.getState().project.metadata?.defaultVideoFormat
+const valuesOf = (kind: EmuKind, d: EquipmentItem) => (kind === 'atem' ? atemEmuValues(d, format()) : videohubEmuValues(d))
 
 const diff = (alt: EmuValues, neu: EmuValues): EmuValues => {
   const out: EmuValues = {}
@@ -62,7 +63,7 @@ const abonnieren = () => {
     const lauf = laeufe.get(c.kind)
     const d = lauf && lauf.equipmentId === c.equipmentId ? geraet(c.equipmentId) : undefined
     if (!lauf || !d) return
-    const patch = c.kind === 'atem' ? atemPatchFromEmu(d, c.values) : videohubPatchFromEmu(d, c.values)
+    const patch = c.kind === 'atem' ? atemPatchFromEmu(d, c.values, format()) : videohubPatchFromEmu(d, c.values)
     uebernehme = true
     try {
       if (Object.keys(patch).length) useProjectStore.getState().updateEquipment(d.id, patch)
@@ -92,7 +93,7 @@ export const emulatorStarten = async (kind: EmuKind, device: EquipmentItem, lan:
     kind,
     equipmentId: device.id,
     lan,
-    topology: kind === 'atem' ? atemEmuTopology(device) : videohubEmuTopology(device),
+    topology: kind === 'atem' ? atemEmuTopology(device, format()) : videohubEmuTopology(device),
     values,
   })
   if (st.running) {

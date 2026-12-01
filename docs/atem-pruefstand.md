@@ -34,8 +34,8 @@ ATEM bzw. Videohub schaltet **Als Gerät im Netz anbieten** ihn ein:
 
 | Gerät | Port | Was er kann |
 |---|---|---|
-| ATEM | UDP 9910 | Programm, Vorschau, Cut, Auto (ohne Blende: wie Cut), Aux, Keyer an/aus, DSK an/aus und Quellen, SuperSource-Boxen, Eingangsnamen, Tally (`TlSr`, durch SuperSource und M/E hindurch) |
-| Videohub | TCP 9990 | Vorspiel (Protokoll 2.8), Routing, Ein- und Ausgangsnamen, Sperren (`O`/`L`/`U`/`F`), `PING:`; ein vom Plan gesperrter Ausgang lässt sich nicht schalten |
+| ATEM | UDP 9910 | Programm, Vorschau, Cut, Auto und T-Bar als zeitlicher Übergang (`TrPs` je Frame, Dauer `TMxP` aus dem Plan, Art `TrSS` Mix/Dip/Wipe), Videomodus (`VidM`, aus dem Videoformat des Projekts), Aux, Keyer an/aus, DSK an/aus und Quellen, SuperSource-Boxen, Eingangsnamen, Tally (`TlSr`, durch SuperSource und M/E hindurch; während eines Übergangs auch die Vorschau) |
+| Videohub | TCP 9990 | Vorspiel (Protokoll 2.8), Routing, Ein- und Ausgangsnamen, Sperren (`O`/`L`/`U`/`F`, Besitz je IP-Adresse wie in der Blackmagic-Doku), `PING:`; ein vom Plan gesperrter Ausgang lässt sich nicht schalten; Kandidatenlisten und Ziel-folgt-Ziel des Plans gelten auch hier |
 
 - **Adresse.** Vorgabe ist `127.0.0.1`. Erst *Auch von anderen Rechnern
   erreichbar* bindet an alle Schnittstellen. Die Adresse steht sichtbar unter
@@ -47,9 +47,27 @@ ATEM bzw. Videohub schaltet **Als Gerät im Netz anbieten** ihn ein:
   bleiben nur im Emulator.
 - **Geprüft** ist der ATEM-Teil gegen `atem-connection` (dieselbe Bibliothek
   wie Companion) und gegen den eigenen Treiber mit Ziel *Prüfstand*
-  (`tests/emulatorServer.test.ts`). Ob sich *ATEM Software Control* verbindet,
-  ist **nicht geprüft**. Dafür fehlen ihm Abschnitte, die das Modell nicht
-  kennt (Videomodus, Multiviewer, Audio, Media-Pool).
+  (`tests/emulatorServer.test.ts`), die Grenzen in
+  `tests/atemEmulatorGrenzen.test.ts`. Ohne die Desktop-App startet ihn
+  `node scripts/switching/atem-emulator.mjs` (nach `npm run build:main`).
+- **ATEM Software Control verbindet sich noch nicht.** Stand 01.12.2026,
+  ATEM Software Control **10.2** auf macOS:
+  - Mit Protokoll 2.30 (bis #1348) meldete die App, sie brauche eine neuere
+    Version, und hing in einer Verbindungsschleife (rund 85 GB Speicher).
+  - Einen echten Mitschnitt mit Protokoll **2.32** (Constellation 2 M/E HD,
+    Software 9.6.2, aus den Tests von `atem-connection`, MIT) nahm die App
+    ohne Meldung an. Auch der Mitschnitt eines Mini Extreme ISO G2 mit
+    Software 10.1.1 meldet 2.32. Der Emulator meldet deshalb 2.32, und jede
+    Zustandsmeldung hat die Länge aus diesem Mitschnitt.
+  - Mit dem Befehlssatz des Emulators meldet die App „Failed to synchronize
+    with switcher“: sie wartet auf Abschnitte, die er nicht schickt. Beim
+    Mitschnitt fehlte ihr ohne `MvVM`, `VuMC` oder `SaMw` (Multiviewer)
+    dasselbe; die Liste ist nicht vollständig ermittelt.
+  - Seit #1348 begrenzt: nur eine Begrüßung mit Inhalt `0x01` eröffnet eine
+    Sitzung, höchstens 8 Pulte, höchstens 5 neue Sitzungen je Adresse in
+    10 s, wer 5 s nicht quittiert, fliegt raus. Eine ablehnende App kann
+    keine Schleife mehr auslösen.
+  - Prüfen nur mit ausdrücklichem Auftrag: die App läuft auf dem Arbeitsplatz.
 - **Grundlage:** die Befehlsklassen von `atem-connection` (gespiegelt) und
   der Paketrahmen nach pyAtemSim bzw. Swift-Atem. Der Videohub folgt der
   öffentlichen Blackmagic-Doku. Code: `src/main/services/emulator/`.
