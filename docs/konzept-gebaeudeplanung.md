@@ -47,10 +47,19 @@ wird, landet auf dem Canvas. Daran ändert dieses Konzept nichts.
    `THIRD-PARTY-LICENSES.md`, der Quelltext liegt öffentlich unter
    github.com/ThatOpen/engine_web-ifc. Wer web-ifc ändert, muss die
    geänderten Dateien unter MPL-2.0 veröffentlichen.
-3. **Mängel und Notizen am Ort** *(#1356)*. Ein Punkt im 3D oder auf
+3. **Mängel und Notizen am Ort** *(#1356, gebaut)*. Ein Punkt im 3D oder auf
    dem Plan, mit Text, Foto, Zuständigkeit, Status. Austausch als BCF 3.0,
    damit Architekt und Bauleitung sie in BIMcollab/Dalux sehen. Ohne
    BCF-Server-Abgleich zuerst — Datei rein, Datei raus.
+   Umsetzung: `project.notizen` (`types/notiz.ts`) zeigt wie ein Foto über
+   `zeigtAuf` auf Gerät, Kabel, Raum oder Stelle; Fotos einer Notiz zeigen
+   per `FotoZiel.notizId` auf sie. Die Notiz-Id ist die BCF-Topic-Guid, ein
+   Rückimport ersetzt statt zu verdoppeln. IFC-Räume tragen ihre
+   Modell-Grundfläche (`LocationFrame.ifcBox`), damit die Kamera im
+   Viewpoint auf die richtige Stelle im Modell schaut; zusätzlich steht der
+   IfcSpace in der Auswahl (`lib/bcf.ts`). Vom Telefon: eine übernommene
+   Problem-Meldung wird zur Notiz, offene Notizen lassen sich abhaken
+   (Meldung `notiz-erledigt`).
 4. **IFC-Modell als Hülle im 3D** *(#1357)*. Wände und Decken
    halbtransparent hinter den Räumen, zum Prüfen von Durchbrüchen und
    Trassen. Braucht eine Entscheidung, wo das Modell liegt (Anhang statt

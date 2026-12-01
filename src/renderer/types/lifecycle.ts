@@ -107,6 +107,8 @@ export type PendingChangeKind =
    *  `patch` traegt Name, Raum, vermutete Verbindung und Notiz; Uebernehmen
    *  legt ein unfertiges Geraet an (siehe `lib/erfassung.ts`). */
   | 'new-device'
+  /** #1356 — eine Notiz vor Ort abgehakt; `patch.notizId` nennt sie. */
+  | 'notiz-erledigt'
 
 /**
  * Feld-Rückkanal: eine vom Mobile-Companion (oder Viewer) gemeldete, noch

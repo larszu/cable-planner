@@ -150,7 +150,8 @@ describe('Bedarf 127 — welche Show hängt an dieser Freigabe?', () => {
     expect(mobil).toMatch(/const PROJECT_CACHE_KEY = \(showId: string \| null\)/)
     // Der Rueckweg traegt die Kennung — sonst weist der Server ihn ab.
     expect(mobil.match(/projectId: showId[,\s]/g) ?? []).toHaveLength(2)
-    expect(mobil.match(/projectId: showIdOf\(project\)/g) ?? []).toHaveLength(3)
+    // Jeder Schreibweg vom Handy — seit #1356 auch das Abhaken einer Notiz.
+    expect(mobil.match(/projectId: showIdOf\(project\)/g) ?? []).toHaveLength(4)
   })
 
   it('8. der Show-Wechsel wird bemerkt und nicht vollzogen', () => {

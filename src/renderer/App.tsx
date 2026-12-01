@@ -105,6 +105,7 @@ import { PlanFrageDialog } from './components/Help/PlanFrageDialog'
 import { CsvImportDialog } from './components/Import/CsvImportDialog'
 import { GdtfMvrImportDialog } from './components/Import/GdtfMvrImportDialog'
 import { IfcImportDialog } from './components/Import/IfcImportDialog'
+import { NotizenDialog } from './components/Notizen/NotizenDialog'
 import { TemplatesDialog } from './components/Project/TemplatesDialog'
 import { ProjectMetaDialog } from './components/Project/ProjectMetaDialog'
 import { CableBomDialog } from './components/Project/CableBomDialog'
@@ -218,6 +219,7 @@ const DROP_ART: Record<LoadDropKind, [key: string, de: string]> = {
   'cable-stock': ['app.loadReport.cableStock', 'Stock length of a cable type'],
   'led-wall': ['app.loadReport.ledWall', 'LED wall or panel type'],
   'foto': ['app.loadReport.foto', 'Photo'],
+  'notiz': ['app.loadReport.notiz', 'Note'],
 } satisfies Record<LoadDropKind, [string, string]>
 
 const DROP_GRUND: Record<LoadDropReason, [key: string, de: string]> = {
@@ -1647,6 +1649,7 @@ export default function App() {
       <CsvImportDialog />
       <GdtfMvrImportDialog />
       <IfcImportDialog />
+      <NotizenDialog />
       <TemplatesDialog />
       <CableContextMenu />
       <ScopeDialogHost />

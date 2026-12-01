@@ -29,6 +29,7 @@
 
 import type { CablePlannerProject } from '../types/project'
 import type { InstallStatus } from '../types/lifecycle'
+import { istOffen } from '../types/notiz'
 import type { CsvCell, CsvTable } from './csv'
 import { druckblatt, esc, fmt, quelle, tabelle, vergleich, type Uebersetzen } from './druckblatt'
 import { installStatusText } from './installStatusText'
@@ -102,6 +103,26 @@ export function maengel(project: CablePlannerProject): Mangel[] {
       gemeldet: tag(p.ts),
       von: p.author,
       schluessel: `p:${p.id}`,
+    })
+  }
+  // #1356 — offene Notizen am Ort sind Meldungen wie die vom Telefon: jemand
+  // hat vor Ort etwas festgehalten, das noch nicht erledigt ist.
+  const raumName = new Map((project.locations ?? []).map((l) => [l.id, l.name]))
+  for (const n of project.notizen ?? []) {
+    if (!istOffen(n)) continue
+    const z = n.zeigtAuf
+    const betrifft =
+      (z?.equipmentId && eqName.get(z.equipmentId)) ||
+      (z?.cableId && kabel.has(z.cableId) ? kabelName(kabel.get(z.cableId)!) : '') ||
+      (z?.locationId && raumName.get(z.locationId)) ||
+      ''
+    liste.push({
+      art: 'meldung',
+      betrifft,
+      beschreibung: { typ: 'meldung', text: [n.titel, n.text].filter(Boolean).join(' — ') },
+      gemeldet: tag(n.angelegtAm),
+      von: n.von ?? '',
+      schluessel: `n:${n.id}`,
     })
   }
   return liste.sort(

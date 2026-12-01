@@ -1005,6 +1005,17 @@ interface UiState extends PersistedUiState {
   /** #1187 — wartet auf einen Klick in den Plan, um die Marke dieses Fotos zu setzen. */
   fotoPunktFuer: string | null
   setFotoPunktFuer: (id: string | null) => void
+  /** #1356 — Notizen-Fenster offen; `notizGewaehlt` ist die gerade bearbeitete. */
+  notizenOpen: boolean
+  notizGewaehlt: string | null
+  openNotizen: (id?: string | null) => void
+  closeNotizen: () => void
+  /** #1356 — wartet auf einen Klick in den Plan, um die Stelle dieser Notiz zu setzen. */
+  notizPunktFuer: string | null
+  setNotizPunktFuer: (id: string | null) => void
+  /** #1356 — die Notiz, auf die das Gebaeude 3D beim Oeffnen schaut. */
+  gebaeude3dFokus: string | null
+  zeigeNotizIn3d: (id: string) => void
   setRundownOpen: (open: boolean) => void
   /** #1182 — der Abschnitt, zu dem der Warnungszaehler springt. */
   rundownFokus: string | null
@@ -1676,6 +1687,14 @@ export const useUiStore = create<UiState>((set) => ({
   setFotoAnsicht: (id) => set({ fotoAnsicht: id }),
   fotoPunktFuer: null,
   setFotoPunktFuer: (id) => set({ fotoPunktFuer: id }),
+  notizenOpen: false,
+  notizGewaehlt: null,
+  openNotizen: (id) => set((s) => ({ notizenOpen: true, notizGewaehlt: id === undefined ? s.notizGewaehlt : id })),
+  closeNotizen: () => set({ notizenOpen: false }),
+  notizPunktFuer: null,
+  setNotizPunktFuer: (id) => set({ notizPunktFuer: id }),
+  gebaeude3dFokus: null,
+  zeigeNotizIn3d: (id) => set({ gebaeude3dFokus: id, gebaeude3dOpen: true, notizenOpen: false }),
   setRundownOpen: (open) => set(open ? { rundownOpen: true } : { rundownOpen: false, rundownFokus: null }),
   rundownFokus: null,
   openRundownAt: (segmentId) => set({ rundownOpen: true, rundownFokus: segmentId }),
@@ -1708,7 +1727,7 @@ export const useUiStore = create<UiState>((set) => ({
   rackEditor: { open: false },
   gebaeude3dOpen: false,
   openGebaeude3d: () => set({ gebaeude3dOpen: true }),
-  closeGebaeude3d: () => set({ gebaeude3dOpen: false }),
+  closeGebaeude3d: () => set({ gebaeude3dOpen: false, gebaeude3dFokus: null }),
   openRackEditor: (rackInstanceId) => set({ rackEditor: { open: true, rackInstanceId } }),
   closeRackEditor: () => set({ rackEditor: { open: false } }),
   rackBuilderSeedTrigger: null,

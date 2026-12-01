@@ -108,6 +108,7 @@ export const CommandPalette = () => {
       { id: 'csvImport', group: gFile, title: t('app.menu.tools.csvImport', 'Import equipment from CSV…'), keywords: 'excel tabelle spreadsheet', run: () => ui().openCsvImport() },
       { id: 'gdtfImport', group: gFile, title: t('app.menu.file.gdtfImport', 'Import GDTF / MVR…'), keywords: 'mvr gdtf licht lighting fixture scheinwerfer hallenplan', run: () => ui().openGdtfImport() },
       { id: 'ifcImport', group: gFile, title: t('app.menu.file.ifcImport', 'Import IFC building (floors and rooms)…'), keywords: 'ifc bim gebaeude building etage floor raum room revit archicad', run: () => ui().openIfcImport() },
+      { id: 'notizen', group: gFile, title: t('notizen.title', 'Notes and defects'), keywords: 'notiz note mangel defect punch bcf bimcollab dalux foto photo', run: () => ui().openNotizen() },
       { id: 'rentmanImport', group: gFile, module: 'rentman', title: t('palette.rentmanImport', 'Import from Rentman…'), run: () => ui().openRentmanImport() },
       { id: 'netboxImport', group: gFile, module: 'netbox', title: t('palette.netboxImport', 'Import from NetBox…'), keywords: 'site rack', run: () => ui().openNetboxImport() },
       { id: 'cloud', group: gFile, title: t('app.menu.file.cloud', 'Cloud & share link…'), keywords: 'teilen share link freigeben', run: () => ui().openCloudDialog() },

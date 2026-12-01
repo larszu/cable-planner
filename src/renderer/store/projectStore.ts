@@ -11,6 +11,7 @@ import type { EquipmentItem, EquipmentTemplate, GroupPreset, Port } from '../typ
 import type { Floor, LocationFrame } from '../types/location'
 import { etageVon, heileEtagen } from '../lib/etagen'
 import { heileFotoZiel } from '../lib/fotoMasse'
+import { heileNotizen } from '../lib/notizen'
 import { geraeteUmbenannt, kabelUmbenannt, type StammdatenArt } from '../lib/stammdaten'
 import type { CablePlannerProject } from '../types/project'
 import { useUiStore } from './uiStore'
@@ -24,6 +25,7 @@ import { createDeliverySlice } from './slices/deliverySlice'
 import { createCableStockSlice } from './slices/cableStockSlice'
 import { createMcpSlice } from './slices/mcpSlice'
 import { createFotoSlice } from './slices/fotoSlice'
+import { createNotizSlice } from './slices/notizSlice'
 import { createAnhangSlice } from './slices/anhangSlice'
 import { createConductorSlice } from './slices/conductorSlice'
 import { createCrewSlice } from './slices/crewSlice'
@@ -464,7 +466,12 @@ export interface ProjectState {
   /** #911 — die Etagenliste ersetzen (Reihenfolge, Hoehen, neue Etagen). */
   setFloors: (floors: Floor[]) => void
   /** #1352 — Etagen und Raeume aus einem IFC-Modell in EINEM Schritt (ein Undo); liefert die neuen Ids. */
-  importGebaeude: (floors: Floor[], rahmen: Omit<LocationFrame, 'id'>[]) => string[]
+  importGebaeude: (
+    floors: Floor[],
+    rahmen: Omit<LocationFrame, 'id'>[],
+    /** #1356 — Modell-Grundflaeche fuer schon vorhandene Rahmen nachtragen. */
+    ergaenzt?: { id: string; ifcBox: NonNullable<LocationFrame['ifcBox']> }[],
+  ) => string[]
   /** #911 — Etage umbenennen; die Rahmen darauf ziehen mit. */
   renameFloor: (alt: string, neu: string) => void
   /** #911 — Etage entfernen; die Rahmen darauf verlieren ihre Etagen-Angabe. */
@@ -908,6 +915,14 @@ export interface ProjectState {
     id: string,
     patch: Partial<Pick<import('../types/foto').Foto, 'notiz' | 'zeigtAuf' | 'imPlan'>>,
   ) => void
+  /** #1356 — eine Notiz am Ort anlegen; liefert ihre Id. */
+  addNotiz: (anfang?: Partial<Omit<import('../types/notiz').Notiz, 'id'>>) => string
+  /** #1356 — Felder einer Notiz aendern; leere Werte entfernen das Feld. */
+  updateNotiz: (id: string, patch: Partial<Omit<import('../types/notiz').Notiz, 'id'>>) => void
+  /** #1356 — eine Notiz entfernen; ihre Fotos bleiben beim Projekt. */
+  removeNotiz: (id: string) => void
+  /** #1356 — Notizen und Schnappschuesse aus einer BCF-Datei uebernehmen. */
+  notizenUebernehmen: (notizen: import('../types/notiz').Notiz[], fotos: import('../types/foto').Foto[]) => void
   /** Anhänge — frisch abgelegte Dateien aufnehmen. */
   addAnhaenge: (neu: import('../types/anhang').ProjektAnhang[]) => void
   /** Anhänge — Titel, Art oder Ziel ändern. `ziel: undefined` = zur Anlage. */
@@ -1144,6 +1159,12 @@ const healProjectPositions = (
     })
   if ((project.fotos?.length ?? 0) !== fotos.length) {
     onDrop?.({ kind: 'foto', reason: 'invalid-value', label: '' })
+  }
+
+  // #1356 — Notizen am Ort. Ohne gueltige Id (UUID = BCF-Topic-Guid) faellt sie.
+  const notizen = heileNotizen(project.notizen)
+  if ((project.notizen?.length ?? 0) !== notizen.length) {
+    onDrop?.({ kind: 'notiz', reason: 'invalid-value', label: '' })
   }
 
   // B-45 — die Farbnormen und die Anschluss. Die Normen ZUERST: ein Anschluss
@@ -1899,6 +1920,8 @@ const healProjectPositions = (
     ledWalls,
     // #884 — dito.
     fotos,
+    // #1356 — dito.
+    notizen,
     // B-45 — dito: leere Liste, nicht `undefined`.
     farbnormen,
     berichtsvorlagen,
@@ -2139,6 +2162,7 @@ const buildProjectStore = (
   ...createCableStockSlice(set, get, store),
   ...createMcpSlice(set, get, store),
   ...createFotoSlice(set, get, store),
+  ...createNotizSlice(set, get, store),
   ...createAnhangSlice(set, get, store),
   ...createConductorSlice(set, get, store),
   ...createCrewSlice(set, get, store),

@@ -128,7 +128,11 @@ export const FotoListe = ({
               />
               <span className="text-cp-xs text-cp-text-faint">
                 {fotoDatum(f)} · {f.breite} × {f.hoehe} ·{' '}
-                {f.quelle === 'handy' ? t('foto.fromPhone', 'from the phone') : t('foto.fromPlanner', 'from the planner')}
+                {f.quelle === 'handy'
+                  ? t('foto.fromPhone', 'from the phone')
+                  : f.quelle === 'bcf'
+                    ? t('foto.fromBcf', 'from a BCF file')
+                    : t('foto.fromPlanner', 'from the planner')}
               </span>
               <button
                 type="button"
