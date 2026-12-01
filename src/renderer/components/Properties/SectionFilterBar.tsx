@@ -18,11 +18,10 @@ import { useTranslation } from '../../lib/i18n'
  *   Alle zu      der Weg zurueck zum Ueberblick, ohne achtundzwanzig Klicks.
  *   Alle auf     der Weg zum Durchlesen, ohne achtundzwanzig Klicks.
  *
- * WAS ES BEWUSST NICHT GIBT: eine Vorauswahl „wichtiger" Abschnitte. Welche
- * wichtig sind, haengt am Geraet und am Gewerk — eine Kamera braucht die
- * Netzkonfiguration, ein Stativ nie. Die Leiste raet das nicht; die Abschnitte,
- * die es an diesem Geraet nicht gibt, blenden sich schon heute selbst aus, und
- * die Reihenfolge kann jeder ziehen, wie er arbeitet.
+ * WAS SICH SEIT #1420 GEAENDERT HAT: die Leiste blendet Abschnitte aus, die
+ * nicht zum Geraet passen (DMX am Monitor), und zeigt leere als eine Zeile —
+ * aber nie einen Abschnitt, in dem schon etwas steht. Die Regeln stehen in
+ * `abschnittRelevanz.ts`; der Filter sucht weiter ueber alles, was da ist.
  *
  * Steht das Feld AUSSERHALB des `fieldset`, und das ist Absicht: die Leiste ist
  * im Betrachter- und im abgeschlossenen Projekt gesperrt, gesucht werden darf

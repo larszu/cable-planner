@@ -56,6 +56,7 @@ import { GreenGoLiveSection } from './sections/GreenGoLiveSection'
 import { OptikSection } from './sections/OptikSection'
 import { SourceIdentitySection } from './sections/SourceIdentitySection'
 import { DeviceToolsSection } from './sections/DeviceToolsSection'
+import { abschnittSichtbar } from './abschnittRelevanz'
 
 /** Module-level sensor options so re-renders don't churn the sensor
  *  instances. Stable references are critical for DnDContext's
@@ -108,6 +109,7 @@ export const EquipmentProperties = () => {
   // fieldset/disabled blockiert ALLE Form-Controls darunter; das CSS
   // greift dann mit grauerem Look (pointer-events:none + opacity).
   const projectMode = useProjectStore((s) => s.project.mode ?? 'editing')
+  const hausAuskunft = useProjectStore((s) => !!s.project.hausAuskunft)
 
   if (!equipment) {
     return <div className="text-cp-xs text-cp-text-muted">{t('inspector.selectEquipment', 'Select an equipment node.')}</div>
@@ -121,6 +123,10 @@ export const EquipmentProperties = () => {
     if (oldIndex < 0 || newIndex < 0) return
     setSectionOrder(arrayMove(sectionOrder, oldIndex, newIndex))
   }
+
+  // #1420 — ein Abschnitt erscheint, wenn er zum Geraet passt ODER schon
+  // etwas in ihm steht. Die Regeln stehen in `abschnittRelevanz.ts`.
+  const zeige = (id: string) => abschnittSichtbar(id, equipment, { hausAuskunft })
 
   const projectIsLocked = projectMode === 'finalized' || projectMode === 'viewer'
 
@@ -177,10 +183,10 @@ export const EquipmentProperties = () => {
       <TestPatternSection equipment={equipment} />
       <CategoryPropsSection equipment={equipment} />
 
-      <SourceIdentitySection equipment={equipment} />
+      {zeige('source-identity') && <SourceIdentitySection equipment={equipment} />}
 
       <NetworkAccessSection equipment={equipment} />
-      <StreamsSection equipment={equipment} />
+      {zeige('streams') && <StreamsSection equipment={equipment} />}
 
       <LifecycleSection equipment={equipment} />
       <ControlInterfacesSection equipment={equipment} />
@@ -197,15 +203,15 @@ export const EquipmentProperties = () => {
           Klemme welcher Anschluss haengt. Direkt hinter dem Verbrauch, weil
           beides dieselbe Frage von zwei Seiten ist — wie viel zieht es, und
           wann zieht es ueberhaupt. */}
-      <CircuitSection equipment={equipment} />
-      <AdapterSection equipment={equipment} />
+      {zeige('circuit') && <CircuitSection equipment={equipment} />}
+      {zeige('adapter') && <AdapterSection equipment={equipment} />}
       {/* DMX direkt hinter dem Adapter: beides sind Angaben, die kein
           Namensabgleich liefern kann und die im Aufbau darueber entscheiden,
           ob ueberhaupt etwas ankommt. */}
-      <DmxSection equipment={equipment} />
-      <HausSection equipment={equipment} />
-      <SinkProfileSection equipment={equipment} />
-      <SwitchingSection equipment={equipment} />
+      {zeige('dmx') && <DmxSection equipment={equipment} />}
+      {zeige('haus') && <HausSection equipment={equipment} />}
+      {zeige('sink-profile') && <SinkProfileSection equipment={equipment} />}
+      {zeige('switching') && <SwitchingSection equipment={equipment} />}
 
       {/* #216/#422 — Physische Dimensionen (Breite/Höhe/Tiefe in mm). Eine
           einzige Sektion (frueher gab es zusaetzlich einen Inline-Block mit

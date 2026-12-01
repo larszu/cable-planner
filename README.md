@@ -48,6 +48,11 @@
   "Controlled via" in the properties panel lists the documented control
   protocols (serial with pinout, baud and network-bridge setup, or IP with
   port); values the manufacturer does not publish are marked as such.
+  The properties panel shows only what fits the device: DMX and circuit for
+  lighting, switching for devices with inputs and outputs, house connection
+  once a building file is loaded. Empty sections collapse to one line
+  ("Power consumption · not set +") below the filled ones; a section that
+  already holds a value always stays visible.
   A new cable starts with the type and length of the last cable drawn
   between the same connectors; its name stays empty and the label shows the
   type. A cable runs from an output to an input, whichever end you start at;
