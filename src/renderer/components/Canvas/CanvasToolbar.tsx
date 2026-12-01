@@ -8,6 +8,7 @@ import { LENGTH_COLOR_RULES } from '../../lib/cableColors'
 import { LayerVisibilityChips } from './LayerVisibilityChips'
 import { Gebaeude3DKnopf, RaumSichtbarkeit } from './RaumSichtbarkeit'
 import { SignalwegChip } from './SignalwegChip'
+import { KabelBuendelChip } from './KabelBuendelChip'
 import { FlowModeChip } from './FlowModeChip'
 import { CircuitChip } from './CircuitChip'
 import { PatternChip } from './PatternChip'
@@ -942,6 +943,7 @@ export const CanvasToolbar = ({ mode = 'main' }: { mode?: CanvasToolbarMode } = 
           Schaltbild und Pruefbild melden in ihrem Chip, was gerade gilt
           (Ziele, Vertauschungen, brennende Leuchten). Ein Zustand, der den
           Plan veraendert, darf nicht hinter „Mehr" verschwinden. */}
+      <KabelBuendelChip />
       {!telefon && <SignalwegChip />}
       {!telefon && schaltbildAn && <CircuitChip />}
       {!telefon && pruefbildAn && <PatternChip />}

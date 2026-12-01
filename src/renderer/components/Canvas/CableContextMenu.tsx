@@ -23,7 +23,7 @@
 
 import { gezeichneterWegVon, wegpunktEinfuegen } from '../../lib/wegpunktEinfuegen'
 import { useEffect, useRef, useState } from 'react'
-import { Pencil, Pin, X, Plus, Minus, RotateCcw, Navigation, CornerDownRight, Check, Milestone, ChevronDown, ChevronRight, Activity, MessageSquare } from 'lucide-react'
+import { Pencil, Pin, X, Plus, Minus, RotateCcw, Navigation, CornerDownRight, Check, Milestone, ChevronDown, ChevronRight, Activity, MessageSquare, Cable as CableIcon } from 'lucide-react'
 import { hasDesktopBridge } from '../../lib/bridge'
 import { messpunkt } from '../../lib/scopes'
 import { useScopeStore } from '../../store/scopeStore'
@@ -83,6 +83,8 @@ export const CableContextMenu = () => {
   const cableIsChecked = useProjectStore(
     (s) => (cable ? !!s.project.checkState?.cables[cable.id] : false),
   )
+  const toggleKabelAuswahl = useProjectStore((s) => s.toggleKabelAuswahl)
+  const imBuendel = useProjectStore((s) => (cable ? (s.kabelAuswahl?.includes(cable.id) ?? false) : false))
   const [submenu, setSubmenu] = useState<'routing' | null>(null)
   // larszu/lz-scopes#15 — Messpunkt: das Scope am Steckfeld.
   const equipment = useProjectStore((s) => s.project.equipment)
@@ -338,6 +340,18 @@ export const CableContextMenu = () => {
       </Item>
       <Item onClick={rerouteWithAStar} icon={<Icon icon={Navigation} size="xs" />}>
         {t('canvas.cableMenu.reroute', 'Auto-reroute')}
+      </Item>
+      {/* #1308 — dasselbe wie Umschalt-Klick, fuer Hand und Finger ohne Umschalttaste. */}
+      <Item
+        onClick={() => {
+          toggleKabelAuswahl(cable.id)
+          close()
+        }}
+        icon={<Icon icon={CableIcon} size="xs" />}
+      >
+        {imBuendel
+          ? t('canvas.cableMenu.bundleRemove', 'Remove from bundle selection')
+          : t('canvas.cableMenu.bundleAdd', 'Select for bundling (Shift+click)')}
       </Item>
       <Separator />
       {/* Routing submenu */}

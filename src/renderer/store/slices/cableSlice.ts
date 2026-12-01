@@ -41,6 +41,7 @@ export type CableSlice = Pick<
   | 'addCablesBulk'
   | 'updateCable'
   | 'setCableWaypointsBatch'
+  | 'buendleKabel'
   | 'renumberCables'
   | 'deleteCable'
   | 'reconnectCable'
@@ -366,6 +367,20 @@ export const createCableSlice: StateCreator<ProjectState, [], [], CableSlice> = 
           ...state.project,
           cables: state.project.cables.map((item) =>
             byId.has(item.id) ? { ...item, waypoints: byId.get(item.id) } : item,
+          ),
+        }),
+      }
+    }),
+  buendleKabel: (byId) =>
+    set((state) => {
+      if (isProjectLocked(state) || byId.size === 0) return state
+      return {
+        project: touchProject({
+          ...state.project,
+          cables: state.project.cables.map((item) =>
+            byId.has(item.id)
+              ? { ...item, routing: 'orthogonal' as const, waypoints: byId.get(item.id) }
+              : item,
           ),
         }),
       }

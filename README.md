@@ -53,6 +53,10 @@
   type. A cable runs from an output to an input, whichever end you start at;
   input to input or output to output is still created, with a note in the
   cable dialog; network ports and patch panel sockets work both ways.
+  To bundle cables, select the cable whose route the others should follow,
+  Shift-click the others (or *Select for bundling* in the cable's context
+  menu) and press *Bundle* in the toolbar: they run in parallel along that
+  route, each entering and leaving at its own port.
   Library categories can have subcategories (Audio → Lautsprecher).
   The plan check tests the amplifier load per channel from impedance and
   power data.
