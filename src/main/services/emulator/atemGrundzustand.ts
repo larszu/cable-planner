@@ -52,7 +52,7 @@ export const strBuf = (s: string, len: number): Buffer => {
 const tpl = (name: string, variant = 'all'): Buffer => {
   const v = ATEM_GRUND_VORLAGE[name]
   const hex = v?.[variant] ?? v?.all ?? Object.values(v ?? {})[0]
-  if (hex === undefined) throw new Error(`keine Vorlage fuer ${name}`)
+  if (hex === undefined) throw new Error(`no template for ${name}`)
   return Buffer.from(hex, 'hex')
 }
 /** Vorlage mit gesetzten Bytes (u8) am Anfang. */
