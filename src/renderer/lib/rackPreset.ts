@@ -37,7 +37,8 @@
 import { v4 as uuidv4 } from 'uuid'
 import type { EquipmentItem, GroupPreset } from '../types/equipment'
 import type { Cable } from '../types/cable'
-import type { RackPlacementDraft, InternalCableDraft } from '../components/Rack/rackBuilderTypes'
+import type { RackPlacementDraft, InternalCableDraft, RackBayDraft } from '../components/Rack/rackBuilderTypes'
+import { isRackSet, placementBay, RACK_SET_CANVAS_COLUMN_PX } from './rackSet'
 
 export interface RackPresetDraft {
   rackName: string
@@ -45,6 +46,8 @@ export interface RackPresetDraft {
   depthMm?: number
   /** #335 — Rentman-Kombi-Id des Racks selbst. */
   rentmanId?: string
+  /** #1351 — racks of a set (two or more), see lib/rackSet.ts. */
+  bays?: RackBayDraft[]
   placements: RackPlacementDraft[]
   internalCables: InternalCableDraft[]
 }
@@ -64,7 +67,11 @@ export const presetFromDraft = (
   draft: RackPresetDraft,
   editingId?: string,
 ): GroupPreset => {
-  const sorted = draft.placements.slice().sort((a, b) => a.startUnit - b.startUnit)
+  // #1351 — in a rack set, rack by rack (left to right), then top to bottom.
+  const sorted = draft.placements
+    .slice()
+    .sort((a, b) => placementBay(a) - placementBay(b) || a.startUnit - b.startUnit)
+  const set = isRackSet(draft)
 
   const items: GroupPreset['items'] = sorted.map((placement) => ({
     name: placement.name,
@@ -88,7 +95,9 @@ export const presetFromDraft = (
     ...(placement.rentmanId ? { rentmanId: placement.rentmanId } : {}),
     width: 240,
     height: itemHeight(placement),
-    offsetX: 0,
+    // #1351 — one canvas column per rack, so a set placed as single devices
+    // does not stack all racks on top of each other.
+    offsetX: set ? placementBay(placement) * RACK_SET_CANVAS_COLUMN_PX : 0,
     offsetY: (placement.startUnit - 1) * 44,
   }))
 
@@ -103,6 +112,7 @@ export const presetFromDraft = (
     ...(placement.shelfOffsetX != null ? { shelfOffsetX: placement.shelfOffsetX } : {}),
     ...(placement.shelfOffsetZ != null ? { shelfOffsetZ: placement.shelfOffsetZ } : {}),
     ...(placement.rackHalfWidth && placement.rackHalf ? { rackHalf: placement.rackHalf } : {}),
+    ...(set && placementBay(placement) > 0 ? { bay: placementBay(placement) } : {}),
   }))
 
   // v7.8.5 — Interne Kabel referenzieren Geraete per Placement-Id; hier auf
@@ -153,6 +163,7 @@ export const presetFromDraft = (
       ...(draft.rentmanId ? { rentmanId: draft.rentmanId } : {}),
       // v7.9.73 / #170 — Rack-Tiefe nur persistieren wenn vom User gesetzt.
       ...(draft.depthMm ? { depthMm: draft.depthMm } : {}),
+      ...(set ? { bays: draft.bays!.map((b) => ({ name: b.name, totalUnits: b.totalUnits, ...(b.depthMm ? { depthMm: b.depthMm } : {}) })) } : {}),
       placements,
       ...(hasPositions ? { internalCanvasPositions } : {}),
     },
@@ -207,6 +218,7 @@ export const presetFromDraft = (
  */
 export const RACK_DRAFT_FIELDS_NOT_FROM_EQUIPMENT = [
   'id',            // frisch vergeben
+  'bay',           // Rack eines Rack-Sets (#1351)
   'templateName',  // Herkunfts-Name im Builder
   'startUnit',     // Lage im Rack
   'canvasX',       // Position in der internen 2D-Ansicht
@@ -400,10 +412,12 @@ export const presetFromBlackBoxRack = (
       // #335 — die Kombi-Id des Racks. Das Equipment traegt sie (siehe
       // insertBlackBoxRack), der Rueckbau liess sie bisher liegen.
       ...(eq.rentmanId ? { rentmanId: eq.rentmanId } : {}),
+      ...(snap.bays && snap.bays.length >= 2 ? { bays: snap.bays.map((b) => ({ ...b })) } : {}),
       placements: snap.items.map((it, idx) => ({
         itemIndex: idx,
         startUnit: it.startUnit,
         heightUnits: it.rackUnits,
+        ...(it.bay ? { bay: it.bay } : {}),
       })),
     },
     items: snap.items.map((it, idx) => ({

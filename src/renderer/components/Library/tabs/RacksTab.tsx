@@ -115,7 +115,9 @@ export const RacksTab = ({ onCreateRack, onEditRack }: RacksTabProps) => {
                   const cx = (-canvasState.x + 400) / zoom
                   const cy = (-canvasState.y + 250) / zoom
                   const totalUnits =
-                    preset.rack?.totalUnits ??
+                    (preset.rack?.bays && preset.rack.bays.length >= 2
+                      ? preset.rack.bays.reduce((sum, b) => sum + b.totalUnits, 0)
+                      : preset.rack?.totalUnits) ??
                     preset.items.reduce((sum, item) => sum + (item.rackUnits ?? 1), 0)
                   return (
                     <SortablePresetCard
@@ -147,6 +149,15 @@ export const RacksTab = ({ onCreateRack, onEditRack }: RacksTabProps) => {
                               cables: preset.cables.length,
                             })}
                           </div>
+                          {preset.rack?.bays && preset.rack.bays.length >= 2 && (
+                            <div className="mt-0.5 text-cp-xs text-cp-text-muted">
+                              {format(t('library.tabs.racks.setInfo', 'Rack set: {racks}'), {
+                                racks: preset.rack.bays
+                                  .map((b) => format(t('library.tabs.racks.bayUnits', '{name} ({units} RU)'), { name: b.name, units: b.totalUnits }))
+                                  .join(' · '),
+                              })}
+                            </div>
+                          )}
                           <div className="mt-0.5 truncate text-cp-xs text-cp-text-muted">
                             {preset.items.map((i) => i.name).join(', ')}
                           </div>

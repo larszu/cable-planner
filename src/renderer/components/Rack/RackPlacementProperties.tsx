@@ -36,6 +36,9 @@ export interface RackPlacementPropertiesProps {
   onUpdate: (id: string, patch: Partial<RackPlacementDraft>) => void
   onPickPanelImage: (placementId: string, side: 'front' | 'rear', src: string) => void
   onSyncStlToTemplate: (templateName: string, stlDataUri: string | undefined) => void
+  /** #1351 — names of the racks of a rack set; missing for a single rack. */
+  bayNames?: string[]
+  onMoveToBay?: (placementId: string, bay: number) => void
 }
 
 export const RackPlacementProperties = ({
@@ -50,6 +53,8 @@ export const RackPlacementProperties = ({
   onUpdate,
   onPickPanelImage,
   onSyncStlToTemplate,
+  bayNames,
+  onMoveToBay,
 }: RackPlacementPropertiesProps) => {
   const t = useTranslation()
   // #1221 — Entf/Backspace entfernt das ausgewaehlte Geraet (nur solange
@@ -115,6 +120,22 @@ export const RackPlacementProperties = ({
             className="mt-1 w-full border border-cp-border bg-cp-surface-3 p-1.5"
           />
         </label>
+        {bayNames && onMoveToBay && (
+          <label className="block">
+            {t('rack.props.bay', 'Rack')}
+            <select
+              value={Math.min(selectedPlacement.bay ?? 0, bayNames.length - 1)}
+              onChange={(event) => onMoveToBay(selectedPlacement.id, Number(event.target.value))}
+              className="mt-1 w-full border border-cp-border bg-cp-surface-3 p-1.5"
+            >
+              {bayNames.map((name, index) => (
+                <option key={index} value={index}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="flex items-center gap-2 opacity-60" title={t('rack.readonlyInBuilder', 'Read-only in the builder — was set on add.')}>
           <input type="checkbox" checked={selectedPlacement.isRackDevice} disabled readOnly />
           <span>{t('rack.isRackInBuilder', 'Is a rack device (fixed in the builder)')}</span>

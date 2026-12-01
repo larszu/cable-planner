@@ -5,6 +5,7 @@ import { STORAGE_KEYS } from '../../lib/storageKeys'
 import { LIMITS } from '../../lib/layoutConstants'
 import type { EquipmentTemplate, GroupPreset } from '../../types/equipment'
 import type { RackDraft, RackPlacementDraft, InternalCableDraft } from './rackBuilderTypes'
+import { normalizeRackSet } from '../../lib/rackSet'
 
 export const RACK_PANEL_ASPECT_PER_1HE = 10.857
 // v7.9.82 / #170 — geteilt mit Rack3DView.tsx: 19″ standardisierte
@@ -90,13 +91,17 @@ export const normalizeDraft = (draft: RackDraft): RackDraft => {
   const normalizedCables = (draft.internalCables ?? []).filter(
     (c) => livePlacementIds.has(c.fromPlacementId) && livePlacementIds.has(c.toPlacementId),
   )
-  return {
-    ...draft,
-    rackName: draft.rackName.trim() || 'Neues Rack',
-    totalUnits: Math.max(1, Math.min(LIMITS.MAX_RACK_HEIGHT_HE, Math.round(draft.totalUnits) || 42)),
-    placements: normalizedPlacements,
-    internalCables: normalizedCables,
-  }
+  const clampUnits = (u: number) => Math.max(1, Math.min(LIMITS.MAX_RACK_HEIGHT_HE, Math.round(u) || 42))
+  return normalizeRackSet(
+    {
+      ...draft,
+      rackName: draft.rackName.trim() || 'Neues Rack',
+      totalUnits: clampUnits(draft.totalUnits),
+      placements: normalizedPlacements,
+      internalCables: normalizedCables,
+    },
+    clampUnits,
+  )
 }
 
 export const formatRackUnits = (value: number): string => `${value} HE`
@@ -119,7 +124,9 @@ export const draftFromPreset = (preset: GroupPreset): RackDraft => {
   // v7.9.82 / #170 — Shelf-Offsets dito.
   const shelfOffsetByIndex = new Map<number, { x?: number; z?: number }>()
   const rackHalfByIndex = new Map<number, 'left' | 'right'>()
+  const bayByIndex = new Map<number, number>()
   for (const p of preset.rack?.placements ?? []) {
+    if (p.bay) bayByIndex.set(p.itemIndex, p.bay)
     if (p.mountSide) mountSideByIndex.set(p.itemIndex, p.mountSide)
     if (p.rackHalf) rackHalfByIndex.set(p.itemIndex, p.rackHalf)
     if (p.shelfOffsetX != null || p.shelfOffsetZ != null) {
@@ -158,6 +165,7 @@ export const draftFromPreset = (preset: GroupPreset): RackDraft => {
         : {}),
       // #335 — Rentman-ID des Inhalts über Reload erhalten.
       rentmanId: item.rentmanId,
+      ...(bayByIndex.get(index) ? { bay: bayByIndex.get(index) } : {}),
     }
   })
   // Hydrate internal cables: cables in the stored preset reference items
@@ -192,6 +200,9 @@ export const draftFromPreset = (preset: GroupPreset): RackDraft => {
     depthMm: preset.rack?.depthMm,
     // #335 — Kombi-ID des Racks über Reload erhalten.
     rentmanId: preset.rack?.rentmanId,
+    ...(preset.rack?.bays && preset.rack.bays.length >= 2
+      ? { bays: preset.rack.bays.map((b) => ({ ...b })) }
+      : {}),
     viewMode: 'front',
     placements,
     internalCables,

@@ -22,7 +22,7 @@
  * STLLoader geladen und in die HE-Box eingepasst. Sonst prozedurale Box.
  */
 import { standardPortPosition } from '../../lib/portRaster'
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree, useLoader } from '@react-three/fiber'
 import { OrbitControls, Edges, Html } from '@react-three/drei'
 import { STLLoader } from 'three-stdlib'
@@ -32,12 +32,25 @@ import { useUiStore } from '../../store/uiStore'
 import { Icon } from '../shared/Icon'
 import { useTranslation } from '../../lib/i18n'
 import { buildPanelSymbolDataUri, panelSymbolKey } from '../../lib/panelSymbolImage'
+import { RACK_SET_GAP_MM, placementBay, rackSetWidthMm } from '../../lib/rackSet'
 
 const HE_HEIGHT_MM = 44.45
 const RACK_OUTER_WIDTH_MM = 482.6
 const RACK_MOUNT_WIDTH_MM = 450
 const DEFAULT_RACK_DEPTH_MM = 800
 const DEFAULT_DEVICE_DEPTH_MM = 400
+
+/** #1351 — World-X of the bay a component is rendered in. Every bay is its
+ *  own mirrored group (see #517 below) placed at `offset + RACK_OUTER_WIDTH_MM`,
+ *  so world → local inside a bay is `RACK_OUTER_WIDTH_MM + offset − world.x`.
+ *  Drag handlers read it from here instead of assuming the rack sits at 0. */
+const BayWorldOffset = createContext(0)
+
+/** #1351 — World-X offset of bay `index`. World +X shows on screen LEFT with the
+ *  front camera (#517), so bay 0 gets the largest offset and appears leftmost,
+ *  matching the left-to-right order of the bay strip in the 2D builder. */
+const bayWorldOffset = (index: number, bayCount: number): number =>
+  (bayCount - 1 - index) * (RACK_OUTER_WIDTH_MM + RACK_SET_GAP_MM)
 
 interface Rack3DPort {
   id: string
@@ -79,6 +92,8 @@ interface Rack3DPlacement {
   /** v7.9.82 / #170 — Shelf-Device Tiefen-Position (mm von vorne).
    *  Default 0 = ganz vorne. */
   shelfOffsetZ?: number
+  /** #1351 — rack of a rack set (index into `bays`). Missing = 0. */
+  bay?: number
 }
 
 /** v7.9.77 / #170 — Port-Connector-Type → Dot-Farbe. Vereinheitlicht mit
@@ -106,6 +121,9 @@ const computeDefaultPortPosition = standardPortPosition
 interface Rack3DViewProps {
   totalUnits: number
   rackDepthMm?: number
+  /** #1351 — racks of a rack set, left to right. Missing = one rack from
+   *  `totalUnits`/`rackDepthMm`. */
+  bays?: Array<{ name: string; totalUnits: number; depthMm?: number }>
   placements: Rack3DPlacement[]
   selectedPlacementId: string | null
   onSelectPlacement: (id: string | null) => void
@@ -282,6 +300,7 @@ const DeviceBox = ({
   // move-events auf der Mesh übersetzen e.point (World-Hit auf die Box-
   // Geometrie) zurück in mm-Offsets innerhalb des Racks.
   const shelfDragRef = useRef<{ pointerId: number; offsetX: number; offsetZ: number } | null>(null)
+  const bayOffset = useContext(BayWorldOffset)
   const [shelfDragOverride, setShelfDragOverride] = useState<{ x: number; z: number } | null>(null)
   const mountSide = placement.mountSide ?? 'full'
   const depthMm = Math.max(20, placement.depthMm ?? DEFAULT_DEVICE_DEPTH_MM)
@@ -415,7 +434,7 @@ const DeviceBox = ({
           // muss daher von world→local zurückgerechnet werden (world_x =
           // RACK_OUTER_WIDTH_MM − local_x), sonst läuft der Drag invertiert
           // zum Cursor. Z ist von der X-Spiegelung unberührt.
-          const hitX = RACK_OUTER_WIDTH_MM - e.point.x
+          const hitX = RACK_OUTER_WIDTH_MM + bayOffset - e.point.x
           const hitZ = e.point.z
           shelfDragRef.current = {
             pointerId: e.pointerId,
@@ -428,7 +447,7 @@ const DeviceBox = ({
           if (!drag || drag.pointerId !== e.pointerId) return
           if (!isShelfDevice) return
           // #517 — world→local für X (siehe onPointerDown), Z unverändert.
-          const newCenterX = (RACK_OUTER_WIDTH_MM - e.point.x) - drag.offsetX
+          const newCenterX = (RACK_OUTER_WIDTH_MM + bayOffset - e.point.x) - drag.offsetX
           const newCenterZ = e.point.z - drag.offsetZ
           // Center → linke Vorderkante zurück
           const newLeftX = newCenterX - widthMm / 2
@@ -603,6 +622,7 @@ const PortDots = ({
   orbitRef?: React.RefObject<{ enabled: boolean } | null>
 }) => {
   const { camera, pointer } = useThree()
+  const bayOffset = useContext(BayWorldOffset)
 
   // Während eines Drags speichern wir lokal die neue Position, damit der
   // Dot beim Slide live folgt (statt erst nach Drop neu zu rendern).
@@ -646,7 +666,7 @@ const PortDots = ({
     // #517 — Szene per <group scale-x=−1> gespiegelt: hit.x ist WORLD,
     // faceCenter LOCAL. X von world→local zurückrechnen, sonst läuft der
     // Port-Dot-Drag horizontal invertiert. Y/Z sind unberührt.
-    const localHitX = RACK_OUTER_WIDTH_MM - hit.x
+    const localHitX = RACK_OUTER_WIDTH_MM + bayOffset - hit.x
     return { x: localHitX - faceCenter[0], y: hit.y - faceCenter[1] }
   }
 
@@ -950,13 +970,14 @@ const CameraKeyboardController = ({
  */
 const InternalCables3D = ({
   placements,
-  totalUnits,
-  rackDepthMm,
+  bayGeometry,
   cables,
 }: {
   placements: Rack3DPlacement[]
-  totalUnits: number
-  rackDepthMm: number
+  /** #1351 — height, depth and world offset of the bay a placement sits in.
+   *  The cables are drawn in WORLD space (outside the mirrored bay groups),
+   *  so a cable between two racks of a set runs across the gap. */
+  bayGeometry: (placement: Rack3DPlacement) => { totalUnits: number; rackDepthMm: number; offset: number }
   cables: NonNullable<Rack3DViewProps['internalCables']>
 }) => {
   // Helper: berechne World-Position eines bestimmten Port-Dots auf einer
@@ -972,6 +993,7 @@ const InternalCables3D = ({
     const idx = ports.findIndex((p) => p.id === portId)
     if (idx < 0) return null
     const p = ports[idx]
+    const { totalUnits, rackDepthMm, offset } = bayGeometry(placement)
     const depthMm = Math.max(20, placement.depthMm ?? DEFAULT_DEVICE_DEPTH_MM)
     const mountSide = placement.mountSide ?? 'full'
     const yBottom = (totalUnits - placement.startUnit - placement.rackUnits + 1) * HE_HEIGHT_MM
@@ -986,7 +1008,8 @@ const InternalCables3D = ({
     const py = p.panelPosY ?? computeDefaultPortPosition(idx, ports.length).y
     const faceX = (px - 0.5) * widthMm
     const faceY = (0.5 - py) * heightActiveMm
-    return new THREE.Vector3(xCenter + faceX, yCenter + faceY, faceZ)
+    // Local → world: the same mirror the bay group applies (#517, #1351).
+    return new THREE.Vector3(offset + RACK_OUTER_WIDTH_MM - (xCenter + faceX), yCenter + faceY, faceZ)
   }
 
   return (
@@ -1024,6 +1047,7 @@ const InternalCables3D = ({
 export const Rack3DView = ({
   totalUnits,
   rackDepthMm,
+  bays,
   placements,
   selectedPlacementId,
   onSelectPlacement,
@@ -1051,15 +1075,24 @@ export const Rack3DView = ({
   // OrbitControls kurz aus damit Pointer-Drag nicht gleichzeitig die
   // Kamera dreht).
   const orbitRef = useRef<{ target: THREE.Vector3; update: () => void; enabled: boolean } | null>(null)
-  const rackHeightMm = totalUnits * HE_HEIGHT_MM
+  // #1351 — a rack set is drawn as its racks side by side; a single rack is a
+  // set of one, so there is exactly one render path.
+  const sceneBays = bays && bays.length >= 2
+    ? bays.map((b) => ({ name: b.name, totalUnits: b.totalUnits, depthMm: b.depthMm ?? DEFAULT_RACK_DEPTH_MM }))
+    : [{ name: '', totalUnits, depthMm }]
+  const bayCount = sceneBays.length
+  const sceneWidthMm = rackSetWidthMm(bayCount)
+  const maxDepthMm = Math.max(...sceneBays.map((b) => b.depthMm))
+  const clampBay = (p: Rack3DPlacement) => Math.min(placementBay(p), bayCount - 1)
+  const rackHeightMm = Math.max(...sceneBays.map((b) => b.totalUnits)) * HE_HEIGHT_MM
   // Set initial camera so the rack is fully visible.
   // #506 — Kamera VOR das Rack (−Z): die Frontblenden zeigen nach −Z. Vorher
   // stand sie auf +Z (hinter dem Rack) → man sah die Rückseite und die
   // Frontansicht war links/rechts spiegelverkehrt zur 2D-Front-Ansicht.
   const cameraPos: [number, number, number] = [
-    RACK_OUTER_WIDTH_MM * 1.8,
+    sceneWidthMm / 2 + RACK_OUTER_WIDTH_MM * 1.3,
     rackHeightMm * 0.7,
-    -depthMm * 2.2,
+    -Math.max(maxDepthMm * 2.2, sceneWidthMm * 1.4),
   ]
   return (
     <div
@@ -1089,80 +1122,106 @@ export const Rack3DView = ({
             <Html> (DOM-Overlay) und bleiben aufrecht/lesbar. Kamera +
             OrbitControls liegen bewusst AUSSERHALB dieser Gruppe, damit die
             Steuerung nicht mitspiegelt. */}
-        <group scale={[-1, 1, 1]} position={[RACK_OUTER_WIDTH_MM, 0, 0]}>
-        <Chassis totalUnits={totalUnits} depthMm={depthMm} isLight={isLight} />
-        <Suspense fallback={null}>
-          {placements.map((p) => {
-            if (p.isRackShelf) {
-              return (
-                <Shelf
-                  key={p.id}
-                  placement={p}
-                  rackDepthMm={depthMm}
-                  totalUnits={totalUnits}
-                  selected={selectedPlacementId === p.id}
-                  onClick={() => onSelectPlacement(p.id)}
-                />
-              )
-            }
-            if (p.stlDataUri) {
-              return (
-                <DeviceSTL
-                  key={p.id}
-                  placement={p}
-                  rackDepthMm={depthMm}
-                  totalUnits={totalUnits}
-                  selected={selectedPlacementId === p.id}
-                  onClick={() => onSelectPlacement(p.id)}
-                />
-              )
-            }
-            return (
-              <DeviceBox
-                key={p.id}
-                placement={p}
-                siblings={placements}
-                rackDepthMm={depthMm}
-                totalUnits={totalUnits}
-                selected={selectedPlacementId === p.id}
-                showSymbols={showSymbols}
-                onClick={() => onSelectPlacement(p.id)}
-                onPortMoved={onPortMoved}
-                onShelfDeviceMoved={onShelfDeviceMoved}
-                orbitRef={orbitRef as React.RefObject<{ enabled: boolean } | null>}
-              />
-            )
-          })}
-          {/* v7.9.78 / #170 — Rack-interne Verkabelung als Linien zwischen
-              den jeweiligen Port-Dots. Vereinfachte gerade Linie — wer
-              schöne Routing-Kurven will, kann später CatmullRomCurve3
-              dazwischen ziehen. */}
-          <InternalCables3D
-            placements={placements}
-            totalUnits={totalUnits}
-            rackDepthMm={depthMm}
-            cables={internalCables ?? []}
-          />
-        </Suspense>
-        </group>
+        {sceneBays.map((bay, bayIndex) => {
+          const offset = bayWorldOffset(bayIndex, bayCount)
+          const bayPlacements = placements.filter((p) => clampBay(p) === bayIndex)
+          return (
+            <BayWorldOffset.Provider key={bayIndex} value={offset}>
+              <group scale={[-1, 1, 1]} position={[offset + RACK_OUTER_WIDTH_MM, 0, 0]}>
+                <Chassis totalUnits={bay.totalUnits} depthMm={bay.depthMm} isLight={isLight} />
+                {bayCount > 1 && (
+                  <Html position={[RACK_OUTER_WIDTH_MM / 2, bay.totalUnits * HE_HEIGHT_MM + 40, 0]} center>
+                    <div
+                      style={{
+                        background: overlayBg,
+                        color: overlayLegendText,
+                        padding: '2px 6px',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        whiteSpace: 'nowrap',
+                        pointerEvents: 'none',
+                      }}
+                    >
+                      {bay.name}
+                    </div>
+                  </Html>
+                )}
+                <Suspense fallback={null}>
+                  {bayPlacements.map((p) => {
+                    if (p.isRackShelf) {
+                      return (
+                        <Shelf
+                          key={p.id}
+                          placement={p}
+                          rackDepthMm={bay.depthMm}
+                          totalUnits={bay.totalUnits}
+                          selected={selectedPlacementId === p.id}
+                          onClick={() => onSelectPlacement(p.id)}
+                        />
+                      )
+                    }
+                    if (p.stlDataUri) {
+                      return (
+                        <DeviceSTL
+                          key={p.id}
+                          placement={p}
+                          rackDepthMm={bay.depthMm}
+                          totalUnits={bay.totalUnits}
+                          selected={selectedPlacementId === p.id}
+                          onClick={() => onSelectPlacement(p.id)}
+                        />
+                      )
+                    }
+                    return (
+                      <DeviceBox
+                        key={p.id}
+                        placement={p}
+                        siblings={bayPlacements}
+                        rackDepthMm={bay.depthMm}
+                        totalUnits={bay.totalUnits}
+                        selected={selectedPlacementId === p.id}
+                        showSymbols={showSymbols}
+                        onClick={() => onSelectPlacement(p.id)}
+                        onPortMoved={onPortMoved}
+                        onShelfDeviceMoved={onShelfDeviceMoved}
+                        orbitRef={orbitRef as React.RefObject<{ enabled: boolean } | null>}
+                      />
+                    )
+                  })}
+                </Suspense>
+              </group>
+            </BayWorldOffset.Provider>
+          )
+        })}
+        {/* v7.9.78 / #170 — Rack-interne Verkabelung als Linien zwischen den
+            Port-Dots; seit #1351 in Weltkoordinaten, damit Kabel zwischen zwei
+            Racks eines Sets ueber die Fuge laufen. */}
+        <InternalCables3D
+          placements={placements}
+          bayGeometry={(p) => {
+            const i = clampBay(p)
+            return { totalUnits: sceneBays[i].totalUnits, rackDepthMm: sceneBays[i].depthMm, offset: bayWorldOffset(i, bayCount) }
+          }}
+          cables={internalCables ?? []}
+        />
         <OrbitControls
           ref={orbitRef as never}
-          target={[RACK_OUTER_WIDTH_MM / 2, rackHeightMm / 2, depthMm / 2]}
+          target={[sceneWidthMm / 2, rackHeightMm / 2, maxDepthMm / 2]}
           enablePan
           enableZoom
           enableRotate
           minDistance={150}
-          maxDistance={4000}
+          maxDistance={Math.max(4000, sceneWidthMm * 3)}
         />
         <CameraKeyboardController orbitTargetRef={orbitRef} />
         <gridHelper
           args={[
-            2000,
+            Math.max(2000, Math.ceil(sceneWidthMm / 500) * 500 + 1000),
             20,
             isLight ? '#94a3b8' : '#334155',
             isLight ? '#cbd5e1' : '#1e293b',
           ]}
-          position={[RACK_OUTER_WIDTH_MM / 2, -1, depthMm / 2]}
+          position={[sceneWidthMm / 2, -1, maxDepthMm / 2]}
         />
       </Canvas>
       {/* Legend */}
