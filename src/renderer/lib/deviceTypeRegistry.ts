@@ -43,6 +43,7 @@ import { CLEARCOM_CATALOG } from './clearcomCatalog'
 import { LUMINEX_CATALOG } from './luminexCatalog'
 import { NETGEAR_AV_CATALOG } from './netgearAvCatalog'
 import { LIGHTWARE_CATALOG } from './lightwareCatalog'
+import { OPENGEAR_CATALOG } from './openGearCatalog'
 import { CRESTRON_CATALOG } from './crestronCatalog'
 import { CISCO_CATALOG } from './ciscoCatalog'
 import { BLACKMAGIC_CATALOG } from './blackmagicCatalog'
@@ -182,6 +183,9 @@ const buildRegistry = (): Map<string, DeviceTypeInfo> => {
   for (const e of LIGHTWARE_CATALOG) {
     put(e.deviceTypeId, { template: { ...e.template, deviceTypeId: e.deviceTypeId } })
   }
+  for (const e of OPENGEAR_CATALOG) {
+    put(e.deviceTypeId, { template: { ...e.template, deviceTypeId: e.deviceTypeId } })
+  }
   for (const e of BLACKMAGIC_CATALOG) {
     put(e.deviceTypeId, {
       template: { ...e.template, deviceTypeId: e.deviceTypeId },
@@ -306,6 +310,9 @@ const buildRegistry = (): Map<string, DeviceTypeInfo> => {
     put(e.deviceTypeId, { template: { ...e.template, deviceTypeId: e.deviceTypeId }, networkKind: e.networkKind })
   }
   for (const e of LIGHTWARE_CATALOG) {
+    put(e.deviceTypeId, { template: { ...e.template, deviceTypeId: e.deviceTypeId } })
+  }
+  for (const e of OPENGEAR_CATALOG) {
     put(e.deviceTypeId, { template: { ...e.template, deviceTypeId: e.deviceTypeId } })
   }
   return map

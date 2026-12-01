@@ -162,7 +162,8 @@ export const rahmenBilanz = (rahmen: Kartenrahmen): RahmenBilanz => {
     for (let s = k.slot; s < k.slot + breite; s++) if (plaetze[s - 1] !== k) return true
     return false
   })
-  const leistungW = karten.reduce((sum, k) => sum + (k.leistungW ?? 0), 0)
+  // Auf 0,1 W gerundet: 10 x 4,6 W sind sonst 45,99999 W.
+  const leistungW = Math.round(karten.reduce((sum, k) => sum + (k.leistungW ?? 0), 0) * 10) / 10
   return {
     slots: plaetze.length,
     belegt: plaetze.filter(Boolean).length,

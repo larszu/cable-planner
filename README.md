@@ -149,7 +149,9 @@
   The card's rear-module ports appear on the frame, grouped by slot, and are
   cabled like any other port; removing the card removes its cables. Slot
   count, double-width cards, card system and the power supply budget are
-  checked, and an overloaded frame shows up in the plan check.
+  checked, and an overloaded frame shows up in the plan check. The library
+  brings the Ross OG3-FR (one or two power supplies) and openGear cards from
+  AJA, Ross and Blackmagic, each with its datasheet.
 - **Every list for the build day.** Pull list, patch list, termination list,
   BOM, patch sheets, faceplates, acceptance record, QR labels — one report
   editor, preview equals export. The installation handover hands every

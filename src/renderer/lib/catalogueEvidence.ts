@@ -74,6 +74,7 @@ import { NETGEAR_AV_CATALOG } from './netgearAvCatalog'
 import { CRESTRON_CATALOG } from './crestronCatalog'
 import { CISCO_CATALOG } from './ciscoCatalog'
 import { LIGHTWARE_CATALOG } from './lightwareCatalog'
+import { OPENGEAR_CATALOG } from './openGearCatalog'
 import { GREENGO_CATALOG } from './greengoCatalog'
 import { LED_PROCESSOR_CATALOG } from './ledProcessorCatalog'
 import { LYNX_CATALOG } from './lynxCatalog'
@@ -145,6 +146,7 @@ export const CATALOGUES: ReadonlyArray<{ name: string; entries: readonly Evidenc
   { name: 'langBroadcast', entries: LANG_BROADCAST_CATALOG },
   { name: 'clearcom', entries: CLEARCOM_CATALOG },
   { name: 'lightware', entries: LIGHTWARE_CATALOG },
+  { name: 'opengear', entries: OPENGEAR_CATALOG },
   { name: 'luminex', entries: LUMINEX_CATALOG },
   { name: 'netgearAv', entries: NETGEAR_AV_CATALOG },
   { name: 'cisco', entries: CISCO_CATALOG },
