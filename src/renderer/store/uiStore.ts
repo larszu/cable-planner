@@ -1062,6 +1062,10 @@ interface UiState extends PersistedUiState {
   rackEditor: { open: boolean; rackInstanceId?: string }
   /** #916 — Gebaeude-3D-Dialog (lazy, hinter der Three.js-Grenze). */
   gebaeude3dOpen: boolean
+  /** #1374 — das Gebaeude des Projekts (Modul `gebaeude`). */
+  hausDialogOpen: boolean
+  openHausDialog: () => void
+  closeHausDialog: () => void
   openGebaeude3d: () => void
   closeGebaeude3d: () => void
   openRackEditor: (rackInstanceId: string) => void
@@ -1726,6 +1730,9 @@ export const useUiStore = create<UiState>((set) => ({
   closeLocationBom: () => set({ locationBom: { open: false } }),
   rackEditor: { open: false },
   gebaeude3dOpen: false,
+  hausDialogOpen: false,
+  openHausDialog: () => set({ hausDialogOpen: true }),
+  closeHausDialog: () => set({ hausDialogOpen: false }),
   openGebaeude3d: () => set({ gebaeude3dOpen: true }),
   closeGebaeude3d: () => set({ gebaeude3dOpen: false, gebaeude3dFokus: null }),
   openRackEditor: (rackInstanceId) => set({ rackEditor: { open: true, rackInstanceId } }),

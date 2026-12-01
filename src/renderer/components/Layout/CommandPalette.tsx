@@ -111,6 +111,7 @@ export const CommandPalette = () => {
       { id: 'notizen', group: gFile, title: t('notizen.title', 'Notes and defects'), keywords: 'notiz note mangel defect punch bcf bimcollab dalux foto photo', run: () => ui().openNotizen() },
       { id: 'rentmanImport', group: gFile, module: 'rentman', title: t('palette.rentmanImport', 'Import from Rentman…'), run: () => ui().openRentmanImport() },
       { id: 'netboxImport', group: gFile, module: 'netbox', title: t('palette.netboxImport', 'Import from NetBox…'), keywords: 'site rack', run: () => ui().openNetboxImport() },
+      { id: 'building', group: gFile, module: 'gebaeude', title: t('app.menu.tools.building', 'Building…'), keywords: 'haus gebäude house facility knx dali verteilung stromkreis dose', run: () => ui().openHausDialog() },
       { id: 'cloud', group: gFile, title: t('app.menu.file.cloud', 'Cloud & share link…'), keywords: 'teilen share link freigeben', run: () => ui().openCloudDialog() },
       { id: 'mobileShare', group: gFile, module: 'mobile', title: t('palette.mobileShare', 'Share to phone…'), note: t('palette.mobileShare.note', 'Patch list and plug check on a phone in the same network'), keywords: 'handy smartphone qr mobil', run: () => ui().openMobileShare() },
       { id: 'planCheck', group: gTools, title: t('app.menu.tools.planCheck', 'Plan check…'), note: t('app.menu.tools.planCheck.note', 'Finds gaps and contradictions in the plan'), keywords: 'pruefen fehler validate errors', run: () => ui().openPlanCheck() },
