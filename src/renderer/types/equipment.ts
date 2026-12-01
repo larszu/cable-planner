@@ -1343,6 +1343,10 @@ export interface EquipmentItem {
    *  werden. Die HE-Höhe bleibt die volle Höhe (1HU = klassisches Single-
    *  Shelf), die echte Plattform liegt oben in dieser HE-Range. */
   isRackShelf?: boolean
+  /** #1351 — Generic rack accessory: drawer, slide-out keyboard drawer or work
+   *  surface. Occupies rack units like any rack part; the case facts count
+   *  them from the populated rack. */
+  rackAccessory?: 'drawer' | 'keyboardDrawer' | 'workSurface'
   /** #285 — Wandler-Marker. Geraete mit diesem Flag werden in der
    *  Patchliste "durchgereicht": statt Kabel-A endet-bei-Wandler zu
    *  zeigen, folgt die Patchliste dem Output-Kabel des Wandlers und

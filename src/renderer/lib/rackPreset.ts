@@ -92,6 +92,7 @@ export const presetFromDraft = (
     // v7.9.75 / #170 — Patchblende-/Shelf-Marker persistieren.
     isPatchPanel: placement.isPatchPanel,
     isRackShelf: placement.isRackShelf,
+    ...(placement.rackAccessory ? { rackAccessory: placement.rackAccessory } : {}),
     ...(placement.rackHalfWidth ? { rackHalfWidth: true } : {}),
     // #335 — Rentman-Id des Inhalts erhalten (nur wenn gesetzt).
     ...(placement.rentmanId ? { rentmanId: placement.rentmanId } : {}),
@@ -273,6 +274,7 @@ export const itemFromEquipment = (eq: EquipmentItem): GroupPreset['items'][numbe
   // v7.9.75 / #170 — Patchblende/Shelf sind Eigenschaften des Geraets.
   isPatchPanel: eq.isPatchPanel,
   isRackShelf: eq.isRackShelf,
+  ...(eq.rackAccessory ? { rackAccessory: eq.rackAccessory } : {}),
   // Aus dem Gruppen-Weg: der stand dort seit jeher und fehlte dem Rack-Weg.
   notes: eq.notes,
   ipAddress: eq.ipAddress,

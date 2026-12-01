@@ -295,6 +295,7 @@ export const EQUIPMENT_FIELD_CLASS: Record<string, FieldClass> = {
   // Rack und Mechanik.
   isRackDevice: 'substantive',
   isRackShelf: 'substantive',
+  rackAccessory: 'substantive',
   rackUnits: 'substantive',
   rackHalfWidth: 'substantive',
   rackInstanceId: 'substantive',

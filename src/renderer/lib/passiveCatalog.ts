@@ -186,7 +186,36 @@ const bodentank = (
   outputs: einsaetze.flatMap((e) => ports(e.name, e.n, e.connectorType)),
 })
 
+/**
+ * #1351 — Rack accessories: drawer, slide-out keyboard drawer, work surface,
+ * shelf. Generic forms that occupy rack units (the unit is standardised, so
+ * the height is no claim about a product). NO depth: typical depths differ per
+ * maker and none is cited here, so the rack keeps its default until the user
+ * enters one. Case facts count them from the populated rack.
+ */
+const zubehoer = (
+  name: string,
+  rackUnits: number,
+  extra: Partial<EquipmentTemplate>,
+): EquipmentTemplate => ({
+  name,
+  category: 'Rack accessories',
+  isRackDevice: true,
+  rackUnits,
+  width: 240,
+  height: 60,
+  inputs: [],
+  outputs: [],
+  ...extra,
+})
+
 export const passiveTemplates: EquipmentTemplate[] = [
+  ...[1, 2, 3, 4].map((u) => zubehoer(`Rack drawer ${u} RU`, u, { rackAccessory: 'drawer' })),
+  zubehoer('Slide-out keyboard drawer 1 RU', 1, { rackAccessory: 'keyboardDrawer' }),
+  zubehoer('Rack work surface 2 RU', 2, { rackAccessory: 'workSurface' }),
+  zubehoer('Rack shelf 1 RU', 1, { isRackShelf: true }),
+  zubehoer('Rack shelf 2 RU', 2, { isRackShelf: true }),
+
   blende('Patch panel 12x BNC', 12, 'BNC'),
   blende('Patch panel 24x BNC', 24, 'BNC'),
   blende('Patch panel 48x BNC', 48, 'BNC'),

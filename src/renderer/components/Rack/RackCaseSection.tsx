@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react'
 import { format, useTranslation } from '../../lib/i18n'
-import { RACK_CASE_TYPES, caseCount, maxDiagonal169Inch, rackCaseType, type RackCaseTypeId } from '../../lib/rackCaseTypes'
+import { RACK_CASE_TYPES, accessoryCounts, caseCount, maxDiagonal169Inch, rackCaseType, type RackCaseTypeId } from '../../lib/rackCaseTypes'
 import { Icon } from '../shared/Icon'
 
 /**
@@ -10,12 +10,16 @@ import { Icon } from '../shared/Icon'
 interface RackCaseSectionProps {
   enclosure: string | undefined
   bayCount: number
+  placements?: Parameters<typeof accessoryCounts>[0]
   onChange: (caseTypeId: string | undefined) => void
 }
 
+/** Indices in `extras` that state drawers or keyboard drawers. */
+const fixedAccessoryIdx: Record<string, number[]> = { flypackWorkstation: [1, 2], armorWorkstation: [2], compactWorkstation: [0] }
+
 const mm = (v: number) => Math.round(v)
 
-export const RackCaseSection = ({ enclosure, bayCount, onChange }: RackCaseSectionProps) => {
+export const RackCaseSection = ({ enclosure, bayCount, placements = [], onChange }: RackCaseSectionProps) => {
   const t = useTranslation()
   const c = rackCaseType(enclosure)
   const caseName: Record<RackCaseTypeId, string> = {
@@ -41,6 +45,18 @@ export const RackCaseSection = ({ enclosure, bayCount, onChange }: RackCaseSecti
       t('rack.case.extra.slideOutShelves', 'dual slide-out shelves'),
     ],
   }
+  const n = accessoryCounts(placements)
+  const placed = [
+    n.drawers ? format(t('rack.case.placed.drawers', '{n} drawer(s) in the rack'), { n: n.drawers }) : null,
+    n.keyboardDrawers ? format(t('rack.case.placed.keyboard', '{n} keyboard drawer(s) in the rack'), { n: n.keyboardDrawers }) : null,
+    n.workSurfaces ? format(t('rack.case.placed.workSurface', '{n} work surface(s) in the rack'), { n: n.workSurfaces }) : null,
+    n.shelves ? format(t('rack.case.placed.shelves', '{n} shelf/shelves in the rack'), { n: n.shelves }) : null,
+  ].filter((x): x is string => !!x)
+  const hasPlacedAccessory = n.drawers + n.keyboardDrawers + n.workSurfaces > 0
+  // Fixed drawer/keyboard statements give way to what is actually placed.
+  const fixed = (c ? extras[c.id] : []).filter(
+    (_, i) => !(hasPlacedAccessory && c && ['flypackWorkstation', 'armorWorkstation', 'compactWorkstation'].includes(c.id) && fixedAccessoryIdx[c.id].includes(i)),
+  )
   return (
     <div className="mb-3 flex flex-wrap items-start gap-x-3 gap-y-1 text-cp-xs">
       <label className="flex items-center gap-2 font-medium text-cp-text-secondary">
@@ -75,7 +91,7 @@ export const RackCaseSection = ({ enclosure, bayCount, onChange }: RackCaseSecti
               ? ` · ${format(t('rack.case.railDepth', '{mm} mm rail to rail'), { mm: mm(c.railDepthMm) })}`
               : ` · ${t('rack.case.railDepthUnknown', 'rail depth not published, set it yourself')}`}
           </div>
-          {(c.lids || c.monitorLid || c.workSurface || extras[c.id].length > 0) && (
+          {(c.lids || c.monitorLid || c.workSurface || fixed.length > 0 || placed.length > 0) && (
             <div>
               {[
                 c.lids
@@ -89,7 +105,8 @@ export const RackCaseSection = ({ enclosure, bayCount, onChange }: RackCaseSecti
                     })
                   : null,
                 c.workSurface ? t('rack.case.workSurface', 'work surface') : null,
-                ...extras[c.id],
+                ...fixed,
+                ...placed,
               ]
                 .filter(Boolean)
                 .join(' · ')}
