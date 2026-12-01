@@ -68,7 +68,9 @@
 - **Real cable lengths.** Put the floor plan under the canvas, calibrate it, and
   lengths follow the drawn route — split into the stock lengths you own.
   The plan can be an image or a PDF (pick the page), cropped to the part you
-  need, and each floor can carry its own plan.
+  need, and each floor can carry its own plan — so can each room: drop the
+  file onto its frame or right-click the frame → *Insert floor plan*.
+  Calibrating a room plan with two points brings it to the canvas scale.
   GDTF/MVR import brings in fixtures with DMX modes, connectors and
   addresses from a lighting plan.
 - **The building itself (module *Building*, off by default).** *Tools →

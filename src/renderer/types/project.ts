@@ -201,6 +201,10 @@ export interface CablePlannerProject {
   grundriss?: import('./grundriss').Grundriss
   /** #984 — Hallenplan je Etage, Schluessel `etagenSchluessel(name)`. */
   etagenGrundrisse?: Record<string, import('./grundriss').Grundriss>
+  /** #1381 — Plan je Rahmen (Raum/Ort), Schluessel = Rahmen-Id. Lage und
+   *  Kalibrierpunkte RELATIV zur linken oberen Ecke des Rahmens, damit der
+   *  Plan mit dem Rahmen wandert; lesen ueber `grundrissVon` (etagenPlaene). */
+  rahmenGrundrisse?: Record<string, import('./grundriss').Grundriss>
   /** Symbole auf dem Canvas. */
   symbole?: import('./symbol').PlatziertesSymbol[]
   /** Eigene Symbol-Definitionen dieses Projekts (importiert, per KI erzeugt).

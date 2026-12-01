@@ -141,6 +141,9 @@ export interface SzeneVerbindung {
 export interface SzenePlan {
   /** Etagenschluessel; `null` fuer den allgemeinen Plan. */
   etage: string | null
+  /** #1381 — Id des Rahmens, wenn es der Plan eines Raums ist. Er liegt dann
+   *  auf der Etage des Rahmens, knapp ueber dem Etagenplan. */
+  rahmen?: string
   src: string
   /** Linke obere Ecke (Canvas) = x/z hier, in m. */
   x: number
@@ -224,7 +227,7 @@ export function gebaeudeSzene(
     locations: readonly LocationFrame[]
     floors: readonly Floor[]
     /** #1352 — Hallenplaene je Etage (`alleGrundrisse`). */
-    plaene?: ReadonlyArray<{ etage: string | null; g: Grundriss }>
+    plaene?: ReadonlyArray<{ etage: string | null; rahmen?: string; g: Grundriss }>
     /** #1356 — Notizen am Ort. */
     notizen?: readonly Notiz[]
   },
@@ -277,10 +280,12 @@ export function gebaeudeSzene(
   // duerfen sie nicht: der Plan ist im Projekt, also ist er zu sehen.
   const plaene: SzenePlan[] = (daten.plaene ?? [])
     .filter(({ etage }) => etage == null || !opt.verborgeneEtagen?.has(etagenSchluessel(etage)))
-    .map(({ etage, g }) => {
+    .filter(({ rahmen }) => !rahmen || !opt.verborgeneRahmen?.has(rahmen))
+    .map(({ etage, rahmen, g }) => {
       const i = etage == null ? -1 : etagenIndex(etage, daten.floors)
       return {
         etage,
+        ...(rahmen ? { rahmen } : {}),
         src: g.src,
         x: g.x * m,
         z: g.y * m,
