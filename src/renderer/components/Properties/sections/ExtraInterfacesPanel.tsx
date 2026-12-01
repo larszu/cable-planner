@@ -104,6 +104,17 @@ export const ExtraInterfacesPanel = ({ equipment }: { equipment: EquipmentItem }
         </select>
       </label>
 
+      {detectNetworkDevice(equipment) === 'switch' && (
+        <label className="mb-2 flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={equipment.igmpQuerier ?? false}
+            onChange={(e) => updateEquipment(equipment.id, { igmpQuerier: e.target.checked || undefined })}
+          />
+          <span className="text-cp-text-secondary">{t('nic.igmpQuerier', 'IGMP querier of its network')}</span>
+        </label>
+      )}
+
       {nics.length === 0 ? (
         <p className="text-cp-xs text-cp-text-faint">{t('nic.none', 'No additional interfaces.')}</p>
       ) : (

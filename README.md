@@ -159,6 +159,12 @@
   as an MS-05-02 block tree. *File → Import NMOS registry* turns an IS-04
   registry response (JSON file, or the Query API in the desktop app) into an
   inventory after a preview. Checked against the official AMWA schemas.
+- **IP media networks (ST 2110, red and blue).** Switches that are cabled to
+  each other form one network; a device belongs to it by its cable or by the
+  switch named at its interface. From that the plan check knows which
+  receivers a sender can reach, reports senders without a receiver, receivers
+  without a sender, networks without an IGMP querier, clashing multicast
+  groups, and links that carry less than the flows crossing them.
 - **Scopes at the device.** Waveform, vectorscope, parade and histogram
   ([LZ Scopes](https://github.com/larszu/lz-scopes)) live from a device's
   RTSP, RTMP, SRT, HLS or MJPEG stream: *Scopes* next to the stream in the

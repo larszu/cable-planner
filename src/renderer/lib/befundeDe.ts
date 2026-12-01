@@ -544,6 +544,12 @@ export const BEFUNDE_DE: Readonly<Record<string, string>> = {
     '{flussBein} trägt {adresse} — das ist keine Multicast-Adresse (224.0.0.0/4).',
   'multicast.text.reserved':
     '{flussBein} trägt {adresse} aus {grund}.',
+  'multicast.text.noReceiver':
+    '{geraet} sendet {n}× {standard} nach {netz}, und dort nimmt es niemand ab.',
+  'multicast.text.noSender':
+    '{geraet} erwartet {n}× {standard} aus {netz}, und dort sendet es niemand.',
+  'multicast.text.noQuerier':
+    '{netz} trägt Multicast, und kein Switch darin ist als IGMP-Querier benannt. Ohne ihn laufen die Gruppenmitgliedschaften ab, und die Ströme reißen ab oder fluten.',
   'multicast.text.outsidePool':
     '{n} Vergabe(n) liegen außerhalb von {pool}: {liste}.',
   'transmission.text.noEvents':

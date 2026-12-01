@@ -41,6 +41,10 @@ import { pruefeEndstufen } from './endstufenLast'
 import { tr, format } from './i18n'
 import { adresseMehrdeutig } from '../types/hausAuskunft'
 import { trassenBuendel } from './buendel'
+import { buildMediaTopology, linkLoads } from './mediaNetwork'
+import { MULTICAST_FINDING_SEVERITY, buildMulticastPlan } from './multicastPlan'
+import { befundText } from './satz'
+import type { CablePlannerProject } from '../types/project'
 export type { CheckSeverity, CheckFinding } from '../types/checkFinding'
 import type { CheckSeverity, CheckFinding } from '../types/checkFinding'
 
@@ -113,7 +117,31 @@ export interface DrawingCheckInput {
   hausAuskunft?: import('../types/hausAuskunft').HausAuskunft
   /** #1178 — lichter Rohrdurchmesser je Trasse; ohne ihn kein Fuellgrad-Check. */
   pathwayDuctMm?: Record<string, number>
+  /** #1372 — der Multicast-Adressplan. */
+  multicast?: import('../types/multicast').MulticastConfig
 }
+
+/**
+ * Was die Pruefung aus einem Projekt liest — an EINER Stelle. Fussleiste,
+ * Palette und MCP hatten je eine eigene Feldliste; ein neues Feld fehlte dann
+ * dort, wo es jemand vergass.
+ */
+export const drawingCheckInput = (project: Readonly<CablePlannerProject>): DrawingCheckInput => ({
+  equipment: project.equipment,
+  cables: project.cables,
+  drumKit: project.drumKit,
+  sourceIdentities: project.sourceIdentities,
+  anschlussListe: project.anschlussListe,
+  farbnormen: project.farbnormen,
+  polaritaetsnormen: project.polaritaetsnormen,
+  polaritaetsnormId: project.polaritaetsnormId,
+  ledWalls: project.ledWalls,
+  ledPanelTypes: project.ledPanelTypes,
+  defaultVideoFormat: project.metadata?.defaultVideoFormat,
+  hausAuskunft: project.hausAuskunft,
+  pathwayDuctMm: project.pathwayDuctMm,
+  multicast: project.multicast,
+})
 
 export interface DrawingCheckResult {
   findings: CheckFinding[]
@@ -141,6 +169,7 @@ export const runDrawingChecks = (
     defaultVideoFormat,
     hausAuskunft,
     pathwayDuctMm,
+    multicast,
   }: DrawingCheckInput,
 ): DrawingCheckResult => {
   const findings: CheckFinding[] = []
@@ -1655,6 +1684,41 @@ export const runDrawingChecks = (
         cableId: b.kabel[0]?.id,
       })
     }
+  }
+
+  // — Mediennetz (#1363, #1372): Last je Link und Multicast ------------------
+  const topo = buildMediaTopology(equipment, cables, defaultVideoFormat)
+  if (topo.nets.length) {
+    for (const l of linkLoads(topo)) {
+      const cap = l.link.capacityMbps
+      const last = Math.max(l.ab, l.ba)
+      if (cap === undefined || last <= cap) continue
+      const [von, nach] = l.ab >= l.ba ? [l.link.a, l.link.b] : [l.link.b, l.link.a]
+      findings.push({
+        id: `link-oversubscribed:${l.link.id}`,
+        severity: 'warning',
+        category: 'Network bandwidth',
+        message: format(
+          tr(
+            'check.linkOversubscribed',
+            '{from} → {to}: up to {load} Mbps in {flows} flows, the link carries {cap} Mbps',
+          ),
+          { from: eqName(von), to: eqName(nach), load: Math.round(last), flows: l.flows, cap },
+        ),
+        cableId: l.link.cableIds[0],
+        equipmentId: von,
+      })
+    }
+  }
+  for (const [i, f] of buildMulticastPlan({ equipment, cables, multicast }, topo).findings.entries()) {
+    const geraet = f.flowKeys[0]?.split(':')[0]
+    findings.push({
+      id: `multicast:${f.kind}:${f.flowKeys[0] ?? i}`,
+      severity: MULTICAST_FINDING_SEVERITY[f.kind],
+      category: 'Multicast',
+      message: befundText(f, tr),
+      ...(geraet && eqById.has(geraet) ? { equipmentId: geraet } : {}),
+    })
   }
 
   // Sortierung: error → warning → info, innerhalb stabil nach category.

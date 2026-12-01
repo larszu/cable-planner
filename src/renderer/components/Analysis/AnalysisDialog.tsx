@@ -112,7 +112,9 @@ import {
   buildMulticastPlan,
   multicastMac,
   multicastTable,
+  type MulticastFlow,
 } from '../../lib/multicastPlan'
+import { buildMediaTopology, flowPath } from '../../lib/mediaNetwork'
 import { MULTICAST_LEG_LABEL } from '../../types/multicast'
 import {
   ASSET_FINDING_LABEL,
@@ -517,6 +519,14 @@ const NetworkTab = ({ projectName }: { projectName: string }) => {
   // Kabelgraph, die Adressen aus dem Projekt.
   const setMulticastConfig = useProjectStore((s) => s.setMulticastConfig)
   const multicast = useMemo(() => buildMulticastPlan(projekt), [projekt])
+  // #1372 — Gruppe waehlen, Weg durch die Switche im Plan zeigen.
+  const setSignalweg = useUiStore((s) => s.setSignalweg)
+  const zeigeWeg = (f: MulticastFlow) => {
+    const weg = flowPath(buildMediaTopology(equipment, cables, vorgabeFormat), f.equipmentId, f.standard)
+    if (!weg.cableIds.length) return
+    setSignalweg({ cableId: weg.cableIds[0], kabelIds: weg.cableIds, geraetIds: weg.equipmentIds })
+    useUiStore.getState().closeAnalysis()
+  }
   // Der Entwurf liegt lokal, damit das Tippen im Pool-Feld nicht bei jedem
   // Zeichen eine Vergabe-Rechnung ueber mehrere hundert Fluesse ausloest.
   // BEDARF 78 — welche Kiste welchen Platz fuellt. Der Bestand und die
@@ -1269,7 +1279,18 @@ const NetworkTab = ({ projectName }: { projectName: string }) => {
                 const a = multicast.assignments.find((x) => x.flowKey === f.key && x.leg === leg)
                 return (
                   <li key={`${f.key}-${leg}`} className="flex flex-wrap items-baseline gap-2">
-                    <span className="flex-1 text-[var(--cp-text)]">{f.label}</span>
+                    {f.nets.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => zeigeWeg(f)}
+                        title={t('analysis.mc.showPath', 'Show the path through the switches in the plan')}
+                        className="flex-1 text-left text-[var(--cp-text)] underline decoration-dotted underline-offset-2 hover:text-cp-accent"
+                      >
+                        {f.label}
+                      </button>
+                    ) : (
+                      <span className="flex-1 text-[var(--cp-text)]">{f.label}</span>
+                    )}
                     <span className="w-20 shrink-0 text-[var(--cp-text-muted)]">
                       {MULTICAST_ESSENCE_LABEL[f.essence]}
                     </span>
@@ -1475,6 +1496,7 @@ const RedundancyTab = ({ projectName }: { projectName: string }) => {
         if (isSt) r.st2110 = true
       }
     }
+    const topo = buildMediaTopology(project.equipment, project.cables)
     const out: { name: string; reason: string }[] = []
     for (const e of project.equipment) {
       const row = byDevice.get(e.id) ?? { power: 0, network: 0, st2110: false }
@@ -1491,7 +1513,11 @@ const RedundancyTab = ({ projectName }: { projectName: string }) => {
       // #352 — ST 2110-7: Geräte im 2110-Pfad sollten zwei unabhängige
       // Netzwerk-Pfade (Red/Blue) haben. Nur ein Netzwerk-Link → keine
       // nahtlose Protection.
-      if (row.st2110 && row.network <= 1) {
+      // Haengt das Geraet an Switchen, zaehlen die NETZE: zwei Kabel in
+      // denselben Stapel sind ein Weg, nicht zwei.
+      const netze = topo.netsOfDevice.get(e.id)
+      const st2110 = row.st2110 || topo.ports.some((p) => p.equipmentId === e.id && p.standard.startsWith('ST2110'))
+      if (st2110 && !topo.netOfSwitch.has(e.id) && (netze ? netze.length < 2 : row.network <= 1)) {
         out.push({
           name: e.name,
           reason: t('analysis.redundancy.st2110', 'ST 2110 without 2110-7 redundancy (only one network path)'),

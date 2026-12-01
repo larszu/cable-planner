@@ -26,7 +26,7 @@
 // REIN: keine Uhr, kein Store, kein IO.
 // ───────────────────────────────────────────────────────────────────────────
 import { signalChains } from './signalChain'
-import { runDrawingChecks } from './drawingChecks'
+import { drawingCheckInput, runDrawingChecks } from './drawingChecks'
 import { portDisplayLabel } from './portLabel'
 import { deviceInterfaces } from './networkInterfaces'
 import { streamZeilen } from './streamEndpoints'
@@ -110,21 +110,7 @@ const kabelZeile = (c: CablePlannerProject['cables'][number], name: (id: string)
 const befunde = (project: Readonly<CablePlannerProject>) =>
   // DIESELBE Pruefung wie die Fussleiste und die Plan-Check-Palette. Eine
   // zweite hier waere eine zweite Vorstellung davon, was in Ordnung ist.
-  runDrawingChecks({
-    equipment: project.equipment,
-    cables: project.cables,
-    drumKit: project.drumKit,
-    sourceIdentities: project.sourceIdentities,
-    anschlussListe: project.anschlussListe,
-    farbnormen: project.farbnormen,
-    polaritaetsnormen: project.polaritaetsnormen,
-    polaritaetsnormId: project.polaritaetsnormId,
-    ledWalls: project.ledWalls,
-    ledPanelTypes: project.ledPanelTypes,
-    defaultVideoFormat: project.metadata?.defaultVideoFormat,
-    hausAuskunft: project.hausAuskunft,
-    pathwayDuctMm: project.pathwayDuctMm,
-  })
+  runDrawingChecks(drawingCheckInput(project))
 
 const befundZeile = (f: ReturnType<typeof befunde>['findings'][number]) => ({
   id: f.id,

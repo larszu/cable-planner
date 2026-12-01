@@ -14,6 +14,7 @@ import { cablePlannerApi, hasDesktopBridge } from '../../lib/bridge'
 import { fotoMasse } from '../../lib/fotoMasse'
 import { buildAddressPlan } from '../../lib/addressPlan'
 import { segmentFindings } from '../../lib/networkSegments'
+import { usePlanCheckInput } from '../../store/usePlanCheckInput'
 import { actionCounts, actionItems } from '../../lib/actionItems'
 import { Icon } from '../shared/Icon'
 import { useAusgaben, useBestand } from '../../lager'
@@ -197,22 +198,6 @@ export const StatusBar = ({
   // Cables); ein Klick oeffnet/schliesst die Plan-Check-Palette.
   const equipment = useProjectStore((s) => s.project.equipment)
   const cables = useProjectStore((s) => s.project.cables)
-  const drumKit = useProjectStore((s) => s.project.drumKit)
-  const sourceIdentities = useProjectStore((s) => s.project.sourceIdentities)
-  const anschlussListe = useProjectStore((s) => s.project.anschlussListe)
-  const farbnormen = useProjectStore((s) => s.project.farbnormen)
-  // #885 — die Polaritaets-Methoden. Ohne gewaehlte urteilt die Pruefung
-  // nicht, sie sagt nur, dass die Polaritaet ungeprueft ist.
-  const polaritaetsnormen = useProjectStore((s) => s.project.polaritaetsnormen)
-  const polaritaetsnormId = useProjectStore((s) => s.project.polaritaetsnormId)
-  // #881 — die LED-Waende. Ihre Last haengt am Anschlusspunkt des Hauses.
-  const ledWalls = useProjectStore((s) => s.project.ledWalls)
-  const ledPanelTypes = useProjectStore((s) => s.project.ledPanelTypes)
-  const defaultVideoFormat = useProjectStore((s) => s.project.metadata.defaultVideoFormat)
-  // Die Auskunft des Gebaeudes speist die Haus-Checks (facility Issue #2).
-  // Fehlt sie, schweigen sie vollstaendig.
-  const hausAuskunft = useProjectStore((s) => s.project.hausAuskunft)
-  const pathwayDuctMm = useProjectStore((s) => s.project.pathwayDuctMm)
   const networkSegments = useProjectStore((s) => s.project.networkSegments)
   const togglePlanCheck = useUiStore((s) => s.togglePlanCheck)
   // Beim Rendern gefragt und nicht abonniert: die Fussleiste rendert ohnehin
@@ -230,9 +215,10 @@ export const StatusBar = ({
   // Check-Engine aber ueber den ganzen Plan laeuft (seit ADR-001 auch ueber
   // den Kabelgraph). Abhaengigkeiten sind Store-Referenzen, wechseln also nur
   // bei echter Projekt-Aenderung.
+  const planCheckInput = usePlanCheckInput()
   const { errorCount, warningCount, findings } = useMemo(
-    () => runDrawingChecks({ equipment, cables, drumKit, sourceIdentities, anschlussListe, farbnormen, polaritaetsnormen, polaritaetsnormId, ledWalls, ledPanelTypes, defaultVideoFormat, hausAuskunft, pathwayDuctMm }),
-    [equipment, cables, drumKit, sourceIdentities, anschlussListe, farbnormen, polaritaetsnormen, polaritaetsnormId, ledWalls, ledPanelTypes, defaultVideoFormat, hausAuskunft, pathwayDuctMm],
+    () => runDrawingChecks(planCheckInput),
+    [planCheckInput],
   )
   // #1182 — der Ablauf: dieselben Befunde, auf die verknuepften Geraete und
   // Wege je Abschnitt bezogen. Kein zweiter Plan-Check.
