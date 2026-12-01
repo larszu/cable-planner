@@ -83,7 +83,7 @@ try {
   let feeds = []
   for (let i = 0; i < 40 && feeds.length < 2; i++) {
     await desk.waitForTimeout(500)
-    feeds = (await (await fetch(ENGINE + '/api/outputs')).json()).map((o) => o.name)
+    feeds = await desk.evaluate(async () => (await (await fetch('/api/outputs')).json()).map((o) => o.name))
   }
   ok(feeds.includes('Testbild') && feeds.includes('Datei'), `LZ Scopes gibt beide Feeds heraus (${feeds})`)
 
