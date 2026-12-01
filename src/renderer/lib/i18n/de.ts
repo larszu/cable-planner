@@ -8825,6 +8825,8 @@ export const de: Dict = {
   'templates.builtin.liveStage.name': 'Live-Bühne',
   'templates.builtin.corporate.name': 'Konferenz / Corporate',
   'templates.builtin.worship.name': 'Houses of Worship',
+  'templates.builtin.ipRegie.name': 'IP-Regie (ST 2110)',
+  'templates.builtin.ipRegie.desc': 'Ausgearbeitetes Beispiel: rotes und blaues Mediennetz, PTP, NMOS, Gateways, Breakouts.',
   'templates.builtin.studio.projectName': 'TV-Studio',
   'templates.builtin.studio.projectDesc': 'Studio-Setup',
   'templates.builtin.liveStage.projectName': 'Live-Bühne',

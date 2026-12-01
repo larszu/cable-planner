@@ -13,6 +13,7 @@ import type { LocationFrame } from '../types/location'
 import { stripForTemplate, projectVenue, type TemplateScope } from './templateScope'
 import { assessJobHandover, latestAsBuilt, type JobBasis } from './jobHandover'
 import { tr } from './i18n'
+import { createIpRegieBeispiel } from './ipRegieBeispiel'
 
 export interface ProjectTemplate {
   id: string
@@ -152,6 +153,17 @@ export const buildBuiltinTemplates = (): ProjectTemplate[] => {
         frame(tr('templates.area.sanctuary', 'Sanctuary'), 40, 40, 640, 320, '#fbbf24'),
         frame(tr('templates.area.techGallery', 'Tech gallery'), 40, 400, 640, 220, '#38bdf8'),
       ]),
+    },
+    // #1363 — die eine Vorlage MIT Geraeten: an einem leeren Rahmen sieht man
+    // nicht, wie Rot/Blau, PTP und Multicast im Plan zusammenhaengen.
+    {
+      id: 'builtin-ip-regie',
+      builtin: true,
+      nameKey: 'templates.builtin.ipRegie.name',
+      descKey: 'templates.builtin.ipRegie.desc',
+      name: 'IP control room (ST 2110)',
+      description: 'Worked example: red and blue media network, PTP, NMOS, gateways, breakouts.',
+      project: createIpRegieBeispiel(),
     },
   ]
 }
