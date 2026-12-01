@@ -13,6 +13,7 @@ import type { IntercomPlan } from '../types/intercomPlan'
 import { findIntercomStationForEquipment } from './greengoSync'
 import { aktuellesRaster } from './aktuellesRaster'
 import { rasterSkaliert, type Raster } from './raster'
+import { hatPortBaender, platzierePortBaender } from './portBaender'
 
 // v7.9.23 — Layout-Konstanten zentralisiert in lib/layoutConstants.ts.
 // Vorher waren diese Werte zwischen EquipmentNode.tsx + equipmentLayout.ts
@@ -102,21 +103,28 @@ export const computeEquipmentLayout = (
         ? HEADER_HEIGHT + EXTRA_HEADER_LINE
         : HEADER_HEIGHT) + beltpackLine + optikLine
 
-  // Side bucketing — identical to EquipmentNode.
-  const inputPlacement = new Map<string, { side: PortSide; slot: number }>()
-  const outputPlacement = new Map<string, { side: PortSide; slot: number }>()
-  const sideCounts: Record<PortSide, number> = { left: 0, right: 0 }
-  for (const port of inputs) {
-    const side = resolveSide(port, 'left', portsFlipped)
-    const slot = sideCounts[side]
-    sideCounts[side] += 1
-    inputPlacement.set(port.id, { side, slot })
-  }
-  for (const port of outputs) {
-    const side = resolveSide(port, 'right', portsFlipped)
-    const slot = sideCounts[side]
-    sideCounts[side] += 1
-    outputPlacement.set(port.id, { side, slot })
+  // Side bucketing — identical to EquipmentNode (Baender: lib/portBaender).
+  let inputPlacement = new Map<string, { side: PortSide; slot: number }>()
+  let outputPlacement = new Map<string, { side: PortSide; slot: number }>()
+  let sideCounts: Record<PortSide, number> = { left: 0, right: 0 }
+  if (hatPortBaender(eq)) {
+    const platz = platzierePortBaender(eq, (p, standard) => resolveSide(p, standard, portsFlipped))
+    inputPlacement = platz.inputPlacement
+    outputPlacement = platz.outputPlacement
+    sideCounts = platz.sideCounts
+  } else {
+    for (const port of inputs) {
+      const side = resolveSide(port, 'left', portsFlipped)
+      const slot = sideCounts[side]
+      sideCounts[side] += 1
+      inputPlacement.set(port.id, { side, slot })
+    }
+    for (const port of outputs) {
+      const side = resolveSide(port, 'right', portsFlipped)
+      const slot = sideCounts[side]
+      sideCounts[side] += 1
+      outputPlacement.set(port.id, { side, slot })
+    }
   }
 
   // Width: same auto-expand logic as EquipmentNode (longest port label

@@ -10,6 +10,7 @@ import { scheduleProjectAutosave } from '../projectAutosave'
 import type { ProjectState } from '../projectStore'
 import { resolvePortLabel } from '../../lib/portLabel'
 import { mitKatalogTyp } from '../../lib/deviceTypeMatch'
+import { steckeKarte, zieheKarte } from '../../lib/kartenrahmen'
 
 /**
  * #308 — Equipment-Slice. Equipment-CRUD-Actions:
@@ -52,11 +53,13 @@ export type EquipmentSlice = Pick<
   | 'setEquipmentSizes'
   | 'deleteEquipment'
   | 'setActiveDeviceMode'
+  | 'steckeKarte'
+  | 'zieheKarte'
   | 'addOpenEndStub'
   | 'replaceEquipmentWithTemplate'
 >
 
-export const createEquipmentSlice: StateCreator<ProjectState, [], [], EquipmentSlice> = (set) => ({
+export const createEquipmentSlice: StateCreator<ProjectState, [], [], EquipmentSlice> = (set, get) => ({
   addEquipment: (equipment) =>
     set((state) => {
       if (isProjectLocked(state)) return state
@@ -352,6 +355,41 @@ export const createEquipmentSlice: StateCreator<ProjectState, [], [], EquipmentS
         ...state.project,
         equipment: nextEquipment,
         cables: nextCables,
+      })
+      scheduleProjectAutosave(updated)
+      return { project: updated }
+    }),
+  steckeKarte: (rahmenId, vorlage, slot) => {
+    const state = get()
+    if (isProjectLocked(state)) return null
+    const rahmen = state.project.equipment.find((e) => e.id === rahmenId)
+    if (!rahmen) return 'kein-rahmen'
+    const erg = steckeKarte(rahmen, vorlage, slot)
+    if ('fehler' in erg) return erg.fehler
+    set((s) => {
+      const updated = touchProject({
+        ...s.project,
+        equipment: s.project.equipment.map((e) => (e.id === rahmenId ? { ...e, ...erg.patch } : e)),
+      })
+      scheduleProjectAutosave(updated)
+      return { project: updated }
+    })
+    return null
+  },
+  zieheKarte: (rahmenId, kartenId) =>
+    set((state) => {
+      if (isProjectLocked(state)) return state
+      const rahmen = state.project.equipment.find((e) => e.id === rahmenId)
+      const erg = rahmen ? zieheKarte(rahmen, kartenId) : null
+      if (!erg) return state
+      const updated = touchProject({
+        ...state.project,
+        equipment: state.project.equipment.map((e) => (e.id === rahmenId ? { ...e, ...erg.patch } : e)),
+        cables: state.project.cables.filter(
+          (c) =>
+            !(c.fromEquipmentId === rahmenId && erg.entfernt.has(c.fromPortId)) &&
+            !(c.toEquipmentId === rahmenId && erg.entfernt.has(c.toPortId)),
+        ),
       })
       scheduleProjectAutosave(updated)
       return { project: updated }

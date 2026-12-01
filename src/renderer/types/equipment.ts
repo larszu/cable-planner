@@ -479,6 +479,8 @@ export interface Port {
    *  legacy-Rack-Items ohne Snapshot ignoriert. */
   rackOriginDeviceIndex?: number
   rackOriginDeviceName?: string
+  /** #1393 — Port einer gesteckten Karte: Id aus `kartenrahmen.karten`. */
+  kartenId?: string
   /** v7.9.17 — Ursprünglicher Port-Name im Quell-Gerät (also OHNE
    *  "Device · "-Präfix). Wird genutzt um interne Cable-Endpunkte
    *  aus rackInternalSnapshot.cables (by-name) auf reale Port-Handles
@@ -1347,6 +1349,10 @@ export interface EquipmentItem {
    *  surface. Occupies rack units like any rack part; the case facts count
    *  them from the populated rack. */
   rackAccessory?: 'drawer' | 'keyboardDrawer' | 'workSurface'
+  /** #1393 — dieses Geraet ist ein Kartenrahmen (openGear o. a.) mit Slots. */
+  kartenrahmen?: import('./kartenrahmen').Kartenrahmen
+  /** #1393 — diese Vorlage ist eine steckbare Karte fuer einen Kartenrahmen. */
+  karte?: import('./kartenrahmen').Karte
   /** #285 — Wandler-Marker. Geraete mit diesem Flag werden in der
    *  Patchliste "durchgereicht": statt Kabel-A endet-bei-Wandler zu
    *  zeigen, folgt die Patchliste dem Output-Kabel des Wandlers und

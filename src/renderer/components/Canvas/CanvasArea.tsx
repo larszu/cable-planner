@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { TranslatedControls } from './TranslatedControls'
+import { useKartenHinweis } from '../../store/kartenHinweisStore'
 import ReactFlow, {
   Background,
   MiniMap,
@@ -2035,6 +2036,21 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
         // Geraet auf dem Canvas landet.
         const hasNoPorts =
           (template.inputs?.length ?? 0) === 0 && (template.outputs?.length ?? 0) === 0
+        // #1393 — eine Karte auf einen Kartenrahmen gezogen: stecken statt
+        // daneben ablegen. Neben einen Rahmen gezogen bleibt sie ein Geraet.
+        if (template.karte) {
+          const rahmenId = (event.target as HTMLElement | null)
+            ?.closest('.react-flow__node-equipment')
+            ?.getAttribute('data-id')
+          const store = projectStoreInstance.getState()
+          const rahmen = rahmenId ? store.project.equipment.find((e) => e.id === rahmenId) : undefined
+          if (rahmen?.kartenrahmen) {
+            const fehler = store.steckeKarte(rahmen.id, template)
+            useKartenHinweis.getState().setze(fehler ? { rahmenId: rahmen.id, fehler, karte: template.name } : null)
+            store.setSelection(rahmen.id, undefined, undefined)
+            return
+          }
+        }
         if (hasNoPorts) {
           useUiStore.getState().triggerEmptyDeviceDrop({
             name: template.name ?? '',

@@ -41,6 +41,7 @@ import { pruefeEndstufen } from './endstufenLast'
 import { tr, format } from './i18n'
 import { adresseMehrdeutig } from '../types/hausAuskunft'
 import { trassenBuendel } from './buendel'
+import { rahmenBilanz } from './kartenrahmen'
 import { buildMediaTopology, linkLoads } from './mediaNetwork'
 import { MULTICAST_FINDING_SEVERITY, buildMulticastPlan } from './multicastPlan'
 import { befundText } from './satz'
@@ -1765,6 +1766,38 @@ export const runDrawingChecks = (
         category: 'Sync / PTP',
         message: befundText(f, tr),
         equipmentId: f.deviceIds[0],
+      })
+    }
+  }
+
+  // — #1393: Kartenrahmen — Netzteil-Budget und Slot-Belegung -----------------
+  for (const e of equipment) {
+    if (!e.kartenrahmen?.karten?.length) continue
+    const b = rahmenBilanz(e.kartenrahmen)
+    if (b.ueberlast) {
+      findings.push({
+        id: `card-frame-power:${e.id}`,
+        severity: 'error',
+        category: 'Card frame',
+        message: format(tr('check.cardFramePower', '{name}: cards draw {w} W, the frame supplies {budget} W'), {
+          name: e.name,
+          w: b.leistungW,
+          budget: b.budgetW ?? 0,
+        }),
+        equipmentId: e.id,
+      })
+    }
+    if (b.konflikte.length > 0) {
+      findings.push({
+        id: `card-frame-slots:${e.id}`,
+        severity: 'error',
+        category: 'Card frame',
+        message: format(tr('check.cardFrameSlots', '{name}: cards overlap or exceed the {slots} slots ({cards})'), {
+          name: e.name,
+          slots: b.slots,
+          cards: b.konflikte.map((k) => k.name).join(', '),
+        }),
+        equipmentId: e.id,
       })
     }
   }
