@@ -9,7 +9,7 @@ import {
   type DmxModus,
   type ModusHerkunft,
 } from '../../../lib/dmx'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { PanelHint } from '../../shared/PanelHint'
 import { NumberInput } from '../../shared/NumberInput'
 
@@ -81,7 +81,7 @@ export const DmxSection = ({ equipment }: { equipment: EquipmentItem }) => {
         })
 
   return (
-    <SortableSection id="dmx" title={t('dmx.title', 'DMX')} subtitle={summary}>
+    <PropertySection id="dmx" title={t('dmx.title', 'DMX')} subtitle={summary}>
       <label className="flex items-center gap-2 text-cp-xs">
         <input
           type="checkbox"
@@ -266,6 +266,6 @@ export const DmxSection = ({ equipment }: { equipment: EquipmentItem }) => {
           ))}
         </div>
       )}
-    </SortableSection>
+    </PropertySection>
   )
 }

@@ -1,22 +1,7 @@
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  closestCenter,
-  type DragEndEvent,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core'
-import {
-  SortableContext,
-  arrayMove,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable'
 import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
-import { useUiStore } from '../../store/uiStore'
 import { CategorySelect } from '../shared/CategorySelect'
 import { useTranslation } from '../../lib/i18n'
+import type { ReactNode } from 'react'
 import { DimensionsSection } from './sections/DimensionsSection'
 import { PowerConsumptionSection } from './sections/PowerConsumptionSection'
 import { CircuitSection } from './sections/CircuitSection'
@@ -37,9 +22,7 @@ import { FotoSection } from './sections/FotoSection'
 import { DisplayFlagsSection } from './sections/DisplayFlagsSection'
 import { RentmanSyncBadge } from './sections/RentmanSyncBadge'
 import { PortsSection } from './sections/PortsSection'
-import { LibrarySaveSection } from './sections/LibrarySaveSection'
 import { CatalogueSection } from './sections/CatalogueSection'
-import { PrintSection } from './sections/PrintSection'
 import { RackSection } from './sections/RackSection'
 import { SectionFilterBar } from './SectionFilterBar'
 import { IdentityBlock, NotesBlock } from './sections/IdentityBlock'
@@ -47,7 +30,6 @@ import { NetworkConfigSection } from './sections/NetworkConfigSection'
 import { ModesSection } from './sections/ModesSection'
 import { KartenrahmenSection } from './sections/KartenrahmenSection'
 import { RackInstanceCard } from './sections/RackInstanceCard'
-import { ReplaceDeviceSection } from './sections/ReplaceDeviceSection'
 import { LifecycleSection } from './sections/LifecycleSection'
 import { ControlInterfacesSection } from './sections/ControlInterfacesSection'
 import { CameraControlsSection } from './sections/CameraControlsSection'
@@ -55,27 +37,30 @@ import { PtzControlSection } from './sections/PtzControlSection'
 import { GreenGoLiveSection } from './sections/GreenGoLiveSection'
 import { OptikSection } from './sections/OptikSection'
 import { SourceIdentitySection } from './sections/SourceIdentitySection'
-import { DeviceToolsSection } from './sections/DeviceToolsSection'
 import { abschnittSichtbar } from './abschnittRelevanz'
 
-/** Module-level sensor options so re-renders don't churn the sensor
- *  instances. Stable references are critical for DnDContext's
- *  internal subscriptions — fresh sensor objects on every render
- *  was a known #185 contributor before. */
-const POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 6 } } as const
-const KEYBOARD_SENSOR_OPTIONS = {
-  coordinateGetter: sortableKeyboardCoordinates,
-} as const
+/** #1420 — eine Gruppe der Eigenschaften. Die Ueberschrift ist eine kleine
+ *  Overline, kein Kasten; leere Abschnitte (`order: 1`) sammeln sich am Ende
+ *  der Gruppe. `:has()` blendet die Ueberschrift aus, wenn der Filter alle
+ *  Abschnitte der Gruppe weggenommen hat. */
+const Gruppe = ({ titel, children }: { titel?: string; children: ReactNode }) => (
+  <section
+    aria-label={titel}
+    className="flex flex-col gap-2 [&:not(:has(>:not(h3)))]:hidden"
+  >
+    {titel && (
+      <h3 className="mt-2 px-1 text-cp-xs font-semibold uppercase tracking-[0.08em] text-cp-text-muted">
+        {titel}
+      </h3>
+    )}
+    {children}
+  </section>
+)
 
 /**
  * #306 — God-Component-Reduktion. Vorher 2758 LOC mit allen Sektionen
- * inline. Jetzt nur noch DnD-Setup + die Section-Reihenfolge. Alle
- * Sektionen liegen in `sections/`, der gemeinsame `<details>`-Wrapper
- * `SortableSection` ist eine eigene Datei.
- *
- * Order-Persistenz laeuft via uiStore.equipmentSectionOrder; jede
- * SortableSection liest sie selbstaendig — der Parent-Component
- * mutiert sie nur beim DragEnd.
+ * inline. Alle Sektionen liegen in `sections/`, der gemeinsame
+ * `<details>`-Rahmen `PropertySection` ist eine eigene Datei.
  */
 export const EquipmentProperties = () => {
   const t = useTranslation()
@@ -89,22 +74,8 @@ export const EquipmentProperties = () => {
   // sich Verkabelung aendert.
   const updateEquipment = useProjectStore((state) => state.updateEquipment)
 
-  // v7.4.0 — sortable accordion sections. The parent is `flex flex-col`
-  // so CSS `order` works. Non-movable elements (device-kind cards,
-  // Name, Category, Rentman badge) have no `order` declared → they
-  // default to 0 → render first in JSX order. Each SortableSection
-  // sets its own `order` based on the uiStore-persisted user order.
-  //
-  // WICHTIG: ALLE Hooks (sectionOrder/sensors/projectMode) MUESSEN vor dem
-  // `if (!equipment)`-Early-Return stehen (Rules of Hooks) — sonst aendert
-  // sich die Hook-Anzahl wenn die Auswahl zwischen "kein Geraet" und "Geraet"
-  // wechselt ("Rendered more hooks than during the previous render").
-  const sectionOrder = useUiStore((s) => s.equipmentSectionOrder)
-  const setSectionOrder = useUiStore((s) => s.setEquipmentSectionOrder)
-  const dragSensors = useSensors(
-    useSensor(PointerSensor, POINTER_SENSOR_OPTIONS),
-    useSensor(KeyboardSensor, KEYBOARD_SENSOR_OPTIONS),
-  )
+  // WICHTIG: ALLE Hooks MUESSEN vor dem `if (!equipment)`-Early-Return
+  // stehen (Rules of Hooks).
   // v7.9.5 — Property-Panel im Lock-Modus visuell + funktional sperren.
   // fieldset/disabled blockiert ALLE Form-Controls darunter; das CSS
   // greift dann mit grauerem Look (pointer-events:none + opacity).
@@ -115,15 +86,6 @@ export const EquipmentProperties = () => {
     return <div className="text-cp-xs text-cp-text-muted">{t('inspector.selectEquipment', 'Select an equipment node.')}</div>
   }
 
-  const handleSectionDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event
-    if (!over || active.id === over.id) return
-    const oldIndex = sectionOrder.indexOf(String(active.id))
-    const newIndex = sectionOrder.indexOf(String(over.id))
-    if (oldIndex < 0 || newIndex < 0) return
-    setSectionOrder(arrayMove(sectionOrder, oldIndex, newIndex))
-  }
-
   // #1420 — ein Abschnitt erscheint, wenn er zum Geraet passt ODER schon
   // etwas in ihm steht. Die Regeln stehen in `abschnittRelevanz.ts`.
   const zeige = (id: string) => abschnittSichtbar(id, equipment, { hausAuskunft })
@@ -131,8 +93,7 @@ export const EquipmentProperties = () => {
   const projectIsLocked = projectMode === 'finalized' || projectMode === 'viewer'
 
   return (
-    <DndContext sensors={dragSensors} collisionDetection={closestCenter} onDragEnd={handleSectionDragEnd}>
-    <SortableContext items={sectionOrder} strategy={verticalListSortingStrategy}>
+    <>
     {/* #903 — der Weg zu EINEM Abschnitt. Ausserhalb des `fieldset`, damit
         auch im gesperrten Projekt gesucht werden kann: Lesen ist keine
         Aenderung. */}
@@ -149,103 +110,70 @@ export const EquipmentProperties = () => {
             : t('inspector.finalizedLocked', 'Plan finalised — fields locked. Click "Re-enable editing" in the canvas banner.')}
         </div>
       )}
-      {/* Name, Kurzname, Untertitel — dann FEST die Anschluesse, dann die
-          Notiz (#957, 2026-09-28). Die Anschluesse sind kein sortierbarer
-          Abschnitt mehr (`fest` in `PortsSection`), darum entscheidet hier
-          allein die JSX-Reihenfolge. Die Geraete-Art-Karte (GreenGo, Videohub,
-          ATEM) stand frueher darueber: eine Abkuerzung gehoert nicht vor das
-          Feld, das man sucht. */}
-      <IdentityBlock equipment={equipment} />
+      {/* #1420 — DREI FESTE GRUPPEN statt einunddreissig frei sortierbarer
+          Abschnitte: was das Geraet IST, was es TECHNISCH kann, WO es steht
+          und was es im Bestand ist. Die Notiz bleibt in der ersten Gruppe
+          direkt unter den Anschluessen (#957, Lars 2026-09-28: „ganz oben
+          name und notiz, dann inputs und outputs"); eine eigene vierte Gruppe
+          „Notizen" am Ende haette genau das wieder umgedreht. Die Aktionen
+          (Ersetzen, Vorlage, Drucken, Werkzeuge) stehen im ⋯-Menue der
+          Kopfzeile, nicht mehr als Abschnitte. */}
+      <Gruppe>
+        <IdentityBlock equipment={equipment} />
+        <PortsSection equipment={equipment} />
+        <NotesBlock equipment={equipment} />
+        <DeviceKindCards equipment={equipment} />
+        <RentmanSyncBadge equipment={equipment} />
+        <label className="block">
+          <span className="mb-1 block text-cp-text-secondary">{t('eq.field.category', 'Category')}</span>
+          <CategorySelect
+            value={equipment.category}
+            onChange={(category) => updateEquipment(equipment.id, { category })}
+            extraOptions={[equipment.category]}
+          />
+        </label>
+        <CatalogueSection equipment={equipment} />
+        <CategoryPropsSection equipment={equipment} />
+        <DisplayPropertiesBlock equipment={equipment} />
+        {/* BEDARF 103 — Faehigkeiten je Modell. Rendert sich an Nicht-Kameras
+            selbst weg. */}
+        <OptikSection equipment={equipment} />
+        <ModesSection equipment={equipment} />
+        {zeige('source-identity') && <SourceIdentitySection equipment={equipment} />}
+        <DisplayFlagsSection equipment={equipment} />
+      </Gruppe>
 
-      <PortsSection equipment={equipment} />
+      <Gruppe titel={t('props.group.technical', 'Technical')}>
+        <NetworkAccessSection equipment={equipment} />
+        <NetworkConfigSection equipment={equipment} />
+        {zeige('streams') && <StreamsSection equipment={equipment} />}
+        <ControlInterfacesSection equipment={equipment} />
+        <CameraControlsSection equipment={equipment} />
+        <PtzControlSection equipment={equipment} />
+        <GreenGoLiveSection equipment={equipment} />
+        <TestPatternSection equipment={equipment} />
+        <PowerConsumptionSection equipment={equipment} />
+        {/* Schaltbild (Strom) direkt hinter dem Verbrauch: beides ist dieselbe
+            Frage von zwei Seiten — wie viel zieht es, und wann. */}
+        {zeige('circuit') && <CircuitSection equipment={equipment} />}
+        {zeige('switching') && <SwitchingSection equipment={equipment} />}
+        {zeige('adapter') && <AdapterSection equipment={equipment} />}
+        {zeige('sink-profile') && <SinkProfileSection equipment={equipment} />}
+        {zeige('dmx') && <DmxSection equipment={equipment} />}
+        <DimensionsSection equipment={equipment} />
+        <DeviceConfigsBlock equipmentId={equipment.id} />
+      </Gruppe>
 
-      <NotesBlock equipment={equipment} />
-
-      <DeviceKindCards equipment={equipment} />
-
-      <OptionalFieldsSection equipment={equipment} />
-
-      <FotoSection ziel={{ equipmentId: equipment.id }} typId={equipment.deviceTypeId} id="fotos" />
-
-      <DisplayFlagsSection equipment={equipment} />
-
-      <RentmanSyncBadge equipment={equipment} />
-      <label className="block">
-        <span className="mb-1 block text-cp-text-secondary">{t('eq.field.category', 'Category')}</span>
-        <CategorySelect
-          value={equipment.category}
-          onChange={(category) => updateEquipment(equipment.id, { category })}
-          extraOptions={[equipment.category]}
-        />
-      </label>
-
-      <DisplayPropertiesBlock equipment={equipment} />
-      <TestPatternSection equipment={equipment} />
-      <CategoryPropsSection equipment={equipment} />
-
-      {zeige('source-identity') && <SourceIdentitySection equipment={equipment} />}
-
-      <NetworkAccessSection equipment={equipment} />
-      {zeige('streams') && <StreamsSection equipment={equipment} />}
-
-      <LifecycleSection equipment={equipment} />
-      <ControlInterfacesSection equipment={equipment} />
-      {/* BEDARF 103 — Faehigkeiten je Modell. Rendert sich an Nicht-Kameras
-          selbst weg; ein aufklappbares Feld an jedem Stativ waere Laerm. */}
-      <OptikSection equipment={equipment} />
-      <CameraControlsSection equipment={equipment} />
-      <PtzControlSection equipment={equipment} />
-      <GreenGoLiveSection equipment={equipment} />
-
-      <PowerConsumptionSection equipment={equipment} />
-
-      {/* Schaltbild (Strom): welche Bauart im Stromkreis, und an welcher
-          Klemme welcher Anschluss haengt. Direkt hinter dem Verbrauch, weil
-          beides dieselbe Frage von zwei Seiten ist — wie viel zieht es, und
-          wann zieht es ueberhaupt. */}
-      {zeige('circuit') && <CircuitSection equipment={equipment} />}
-      {zeige('adapter') && <AdapterSection equipment={equipment} />}
-      {/* DMX direkt hinter dem Adapter: beides sind Angaben, die kein
-          Namensabgleich liefern kann und die im Aufbau darueber entscheiden,
-          ob ueberhaupt etwas ankommt. */}
-      {zeige('dmx') && <DmxSection equipment={equipment} />}
-      {zeige('haus') && <HausSection equipment={equipment} />}
-      {zeige('sink-profile') && <SinkProfileSection equipment={equipment} />}
-      {zeige('switching') && <SwitchingSection equipment={equipment} />}
-
-      {/* #216/#422 — Physische Dimensionen (Breite/Höhe/Tiefe in mm). Eine
-          einzige Sektion (frueher gab es zusaetzlich einen Inline-Block mit
-          Legacy-Feldern dimensionHmm/Wmm/Dmm — die werden beim Project-Load
-          in heightMm/widthMm/depthMm migriert, siehe healProjectPositions). */}
-      <DimensionsSection equipment={equipment} />
-
-      <NetworkConfigSection equipment={equipment} />
-
-      <ModesSection equipment={equipment} />
-
-      <KartenrahmenSection equipment={equipment} />
-
-      <RackSection equipment={equipment} />
-
-      <LibrarySaveSection equipment={equipment} />
-
-      <CatalogueSection equipment={equipment} />
-
-      <ReplaceDeviceSection equipment={equipment} />
-
-      <RackInstanceCard equipment={equipment} />
-
-      {/* Die Werkzeuge DIESES Geraets (2026-09-07). Vorher standen sie nur im
-          Werkzeuge-Menue — man musste wissen, dass es sie gibt, und drinnen
-          erst das Geraet waehlen, das man gerade ausgewaehlt hatte. */}
-      <DeviceToolsSection equipment={equipment} />
-
-      <DeviceConfigsBlock equipmentId={equipment.id} />
-
-      <PrintSection equipment={equipment} />
-
+      <Gruppe titel={t('props.group.placeAndStock', 'Location & stock')}>
+        <RackSection equipment={equipment} />
+        <RackInstanceCard equipment={equipment} />
+        <KartenrahmenSection equipment={equipment} />
+        {zeige('haus') && <HausSection equipment={equipment} />}
+        <FotoSection ziel={{ equipmentId: equipment.id }} typId={equipment.deviceTypeId} id="fotos" />
+        <LifecycleSection equipment={equipment} />
+        <OptionalFieldsSection equipment={equipment} />
+      </Gruppe>
     </fieldset>
-    </SortableContext>
-    </DndContext>
+    </>
   )
 }

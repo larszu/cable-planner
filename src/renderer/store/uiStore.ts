@@ -6,6 +6,17 @@ export type Language = 'de' | 'en'
 /** v7.9.59 — Pro Theme: die fünf Farb-Rollen einer Geräte-Karte.
  *  In Settings → Geräte-Darstellung kann der User jede Farbe per
  *  Color-Picker überschreiben. */
+
+/** #1420 — alle aufklappbaren Abschnitte der Geraete-Eigenschaften, fuer
+ *  „Alle auf / Alle zu". Seit die Abschnitte nicht mehr sortierbar sind, gibt
+ *  es keine gespeicherte Liste mehr, aus der sich die Ids ablesen liessen. */
+export const EIGENSCHAFTEN_ABSCHNITTE = [
+  'ports', 'catalogue', 'modes', 'source-identity', 'flags',
+  'network', 'network-config', 'streams', 'camera-control', 'greengo-live',
+  'power', 'circuit', 'switching', 'adapter', 'sink-profile', 'dmx', 'dimensions',
+  'rack', 'card-frame', 'haus', 'fotos', 'optional',
+] as const
+
 export interface EquipmentColorTokens {
   /** Karten-Body (Hintergrund). */
   body: string
@@ -347,17 +358,12 @@ interface PersistedUiState {
     gridColor: string
     accent: string
   } | null
-  /** v7.4.0 — user-defined order of the accordion sections in the
-   *  EquipmentProperties panel. Unknown ids fall back to the natural
-   *  default position so adding new sections in future versions
-   *  doesn't lose the user's existing ordering. */
-  equipmentSectionOrder: string[]
   /**
    * ISSUE #903 — „Rechte Seitenleiste zu unuebersichtlich."
    *
    * Welche Abschnitte der Eigenschaften-Leiste OFFEN sind, je Abschnitts-Id.
    *
-   * WAS VORHER FEHLTE. `SortableSection` bekam `open={defaultOpen}` und sonst
+   * WAS VORHER FEHLTE. `PropertySection` bekam `open={defaultOpen}` und sonst
    * nichts. Der Zustand lebte damit allein im DOM: er ueberlebte kein
    * Neu-Montieren, und beim Geraetewechsel stand die Leiste wieder als Wand
    * aus achtundzwanzig gleich aussehenden zugeklappten Zeilen da — auch der
@@ -484,75 +490,6 @@ const defaults: PersistedUiState = {
   canvasBgImageFit: 'cover',
   portLabelFontSize: 11,
   equipmentSectionOpen: {},
-  equipmentSectionOrder: [
-    // DIE ANSCHLUESSE STEHEN NICHT IN DIESER LISTE (#957, 2026-09-28). Sie
-    // sind kein sortierbarer Abschnitt mehr, sondern liegen fest unter Name,
-    // Kurzname und Untertitel — `PortsSection` rendert mit `fest`. Vorher war
-    // `ports` der erste Eintrag hier und zugleich per JSX-Stelle oben; wer den
-    // Griff anfasste, zog ihn unter den Kopf und fand ihn nicht wieder. Ein
-    // Abschnitt, der immer oben stehen soll, braucht keinen Griff.
-    'source-identity',
-    'modes',
-    // #1393 — die Slot-Ansicht eines Kartenrahmens, neben den Modi: beides
-    // bestimmt, welche Ports das Geraet hat.
-    'card-frame',
-    'network',
-    'sdi',
-    'power',
-    // Schaltbild (Strom, 2026-09-08) direkt hinter dem Verbrauch: beides ist
-    // dieselbe Frage von zwei Seiten -- wie viel zieht es, und wann zieht es
-    // ueberhaupt. Bestandsnutzer bekommen den Eintrag ueber die
-    // Vollstaendigkeits-Schleife weiter unten nachgetragen; ohne sie waere
-    // die Sektion fuer jeden gebaut, der die App schon einmal geoeffnet hat,
-    // unerreichbar.
-    'circuit',
-    // Die Schaltung (Signalweg, 2026-09-08) direkt hinter dem Schaltbild:
-    // dieselbe Frage fuer das andere Gewerk -- was leitet dieses Geraet
-    // wohin weiter. Bestandsnutzer bekommen den Eintrag ueber die
-    // Vollstaendigkeits-Schleife weiter unten nachgetragen.
-    'switching',
-    // Die Kamerasteuerung (LZ Camera Bridge, 2026-09-29) hinter der Schaltung:
-    // dieselbe Frage fuer den Kopf -- wohin schaut er, und wer sagt es ihm.
-    // Bestandsnutzer bekommen den Eintrag ueber die Vollstaendigkeits-Schleife.
-    'camera-control',
-    // Green-GO live (2026-09-29) direkt daneben: dieselbe Frage fuer die Intercom.
-    'greengo-live',
-    // Der Adapter (B-46) hinter der Schaltung: beides beantwortet dieselbe
-    // Frage -- was gibt dieses Geraet weiter, und unter welcher Bedingung.
-    // Bestandsnutzer bekommen den Eintrag ueber die
-    // Vollstaendigkeits-Schleife weiter unten nachgetragen; ohne sie waere
-    // die Sektion fuer jeden unerreichbar, der die App schon einmal
-    // geoeffnet hat.
-    'adapter',
-    // Das Formatprofil (B-47) hinter dem Adapter: beide beantworten
-    // dieselbe Frage von zwei Seiten -- traegt der Weg das Bild. Bestands-
-    // nutzer bekommen den Eintrag ueber die Vollstaendigkeits-Schleife
-    // weiter unten nachgetragen.
-    'sink-profile',
-    'dimensions',
-    'display',
-    'network-config',
-    // #946 — Streams hinter der Netzwerk-Konfiguration: dieselbe Frage
-    // (was geht ueber das Netz), eine Ebene hoeher. Bestandsnutzer bekommen
-    // den Eintrag ueber die Vollstaendigkeits-Schleife nachgetragen.
-    'streams',
-    'optional',
-    // #884 — die Fotos. Direkt hinter den optionalen Feldern, weil dort auch
-    // das Referenzbild steht: beides sind Bilder, und sie sind NICHT dasselbe
-    // (Typbild gegen Aufnahme von diesem Tag). Bestandsnutzer bekommen den
-    // Eintrag ueber die Vollstaendigkeits-Schleife weiter unten nachgetragen.
-    'fotos',
-    'flags',
-    'rack',
-    'library',
-    // 2026-09-28 — Katalog & Herkunft neben „In Bibliothek speichern": beides
-    // betrifft das MODELL, nicht diese Instanz. Stand vorher als Picker ganz
-    // oben in der Identitaet.
-    'catalogue',
-    'configs',
-    'rack-instance',
-    'print',
-  ],
 }
 
 const load = (): PersistedUiState => {
@@ -643,33 +580,11 @@ const load = (): PersistedUiState => {
         typeof merged.customPalette.accent !== 'string')
     )
       merged.customPalette = null
-    if (!Array.isArray(merged.equipmentSectionOrder)) {
-      merged.equipmentSectionOrder = defaults.equipmentSectionOrder
-    } else {
-      // v7.8.2 — also strip non-string entries and duplicates. SortableContext
-      // tolerates extra IDs but a non-string in `items` could throw inside
-      // dnd-kit's matching during a drag.
-      const seen = new Set<string>()
-      const cleaned = merged.equipmentSectionOrder.filter((id): id is string => {
-        if (typeof id !== 'string' || !id) return false
-        if (seen.has(id)) return false
-        seen.add(id)
-        return true
-      })
-      // Make sure every default ID is present so newly-added sections
-      // (e.g. 'modes' added in v7.5, 'power' in v7.4) appear for users
-      // upgrading from older versions.
-      for (const def of defaults.equipmentSectionOrder) {
-        if (!seen.has(def)) {
-          cleaned.push(def)
-          seen.add(def)
-        }
-      }
-      // Ids, die keinen Abschnitt mehr haben, fallen weg — `ports` stand bis
-      // 2026-09-28 in dieser Liste und ist seit #957 fest verankert.
-      const bekannt = new Set(defaults.equipmentSectionOrder)
-      merged.equipmentSectionOrder = cleaned.filter((id) => bekannt.has(id))
-    }
+    // #1420 — die Abschnitte sind nicht mehr sortierbar. Eine gespeicherte
+    // Reihenfolge aus aelteren Versionen wird still verworfen: sie beschrieb
+    // eine Leiste, die es so nicht mehr gibt, und jede Uebersetzung in die
+    // festen Gruppen waere geraten.
+    delete (merged as unknown as Record<string, unknown>).equipmentSectionOrder
     // #903 — der Offen-Zustand je Abschnitt. Ein kaputter Satz (Array, null,
     // Zahlen als Werte) waere kein Grund, die Leiste unbenutzbar zu machen;
     // die Vorgabe ist ein leerer Satz, und dann gilt wieder `defaultOpen`.
@@ -906,7 +821,6 @@ interface UiState extends PersistedUiState {
   setAnnotationsPanelFloating: (value: boolean) => void
   setAnnotationsPanelFloatingPos: (pos: { x: number; y: number }) => void
   setCustomPalette: (palette: { canvasBg: string; gridColor: string; accent: string } | null) => void
-  setEquipmentSectionOrder: (order: string[]) => void
   /** #903 — einen Abschnitt der Eigenschaften-Leiste auf- oder zuklappen. */
   setEquipmentSectionOpen: (id: string, open: boolean) => void
   /** #903 — alle Abschnitte auf einmal. `null` loescht die Merkung, sodass
@@ -1576,7 +1490,6 @@ export const useUiStore = create<UiState>((set) => ({
   setAnnotationsPanelFloatingPos: (pos) =>
     set(applyPatch({ annotationsPanelFloatingPos: pos })),
   setCustomPalette: (palette) => set(applyPatch({ customPalette: palette })),
-  setEquipmentSectionOrder: (order) => set(applyPatch({ equipmentSectionOrder: order })),
   setEquipmentSectionOpen: (id, open) =>
     set((state) => applyPatch({ equipmentSectionOpen: { ...state.equipmentSectionOpen, [id]: open } })(state)),
   setAllEquipmentSectionsOpen: (open) =>
@@ -1585,7 +1498,7 @@ export const useUiStore = create<UiState>((set) => ({
         equipmentSectionOpen:
           open === null
             ? {}
-            : Object.fromEntries(state.equipmentSectionOrder.map((id) => [id, open])),
+            : Object.fromEntries(EIGENSCHAFTEN_ABSCHNITTE.map((id) => [id, open])),
       })(state),
     ),
   propsFilter: '',

@@ -9,6 +9,7 @@ import { FloatingPanelShell } from '../Layout/FloatingPanelShell'
 import { openPanelPopout, isPopout } from '../../lib/panelPopout'
 import { usePanelTearOff } from '../../lib/usePanelTearOff'
 import { PanelWindowMenu } from '../shared/PanelWindowMenu'
+import { GeraetAktionenMenu } from './GeraetAktionenMenu'
 import { triggerCanvasFitView } from '../../lib/canvasViewport'
 import { format, useTranslation } from '../../lib/i18n'
 
@@ -129,11 +130,14 @@ export const PropertiesPanel = () => {
     return (
       <FloatingPanelShell
         title={
-          <span className="flex flex-col">
-            <span className="text-cp-base font-semibold text-cp-text">{title}</span>
-            <span className="text-cp-xs text-cp-text-muted">
-              {t('inspector.subtitle', 'Properties')}
+          <span className="flex items-start gap-2">
+            <span className="flex flex-col">
+              <span className="text-cp-base font-semibold text-cp-text">{title}</span>
+              <span className="text-cp-xs text-cp-text-muted">
+                {t('inspector.subtitle', 'Properties')}
+              </span>
             </span>
+            {selectedEquipment && <GeraetAktionenMenu equipment={selectedEquipment} />}
           </span>
         }
         position={floatingPos}
@@ -191,11 +195,15 @@ export const PropertiesPanel = () => {
           Inneren. Damit sah der Kopf der Spalte aus wie ein Abschnitt
           in ihr. */}
       <div className="spaltenkopf flex flex-wrap items-start justify-between gap-2 border-b border-cp-accent px-3 py-2.5">
-        <div className="min-w-0">
-          <h2 className="truncate text-cp-base font-semibold">{title}</h2>
-          <div className="mt-0.5 text-cp-xs text-cp-text-muted">
-            {t('inspector.subtitle', 'Properties')}
+        {/* #1420 — die Aktionen am Geraet (⋯) direkt neben dem Namen. */}
+        <div className="flex min-w-0 items-start gap-2">
+          <div className="min-w-0">
+            <h2 className="truncate text-cp-base font-semibold">{title}</h2>
+            <div className="mt-0.5 text-cp-xs text-cp-text-muted">
+              {t('inspector.subtitle', 'Properties')}
+            </div>
           </div>
+          {selectedEquipment && <GeraetAktionenMenu equipment={selectedEquipment} />}
         </div>
         <div className={`flex shrink-0 items-center gap-1 ${inPopout ? 'hidden' : ''}`}>
           <PanelWindowMenu

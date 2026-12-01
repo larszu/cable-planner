@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { useCanvasProjectStore as useProjectStore } from '../../../store/projectStoreContext'
 import { useTranslation } from '../../../lib/i18n'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { Icon } from '../../shared/Icon'
 import { ExtraInterfacesPanel } from './ExtraInterfacesPanel'
 import { detectNetworkDevice } from '../../../lib/deviceKind'
@@ -10,7 +10,7 @@ import type { EquipmentItem } from '../../../types/equipment'
 import { identityAnchors, unitLabel, useBestand, useEinheiten } from '../../../lager'
 
 /**
- * #306 — "Network & Access"-SortableSection aus EquipmentProperties
+ * #306 — "Network & Access"-PropertySection aus EquipmentProperties
  * ausgelagert. Verwaltet die "Basics" pro Geraet: IP, Seriennummer,
  * Subnet, Username, Password (mit Show/Hide-Toggle), Notes.
  *
@@ -42,7 +42,7 @@ export const NetworkAccessSection = ({ equipment }: { equipment: EquipmentItem }
   }
 
   return (
-    <SortableSection
+    <PropertySection
       id="network"
       title={t('netAccess.title', 'Network & access')}
       subtitle={t('netAccess.subtitle', 'IP · MAC · S/N · tags · login')}
@@ -251,6 +251,6 @@ export const NetworkAccessSection = ({ equipment }: { equipment: EquipmentItem }
           Abschnitt finden, aufklappen, ganz nach unten, unter den
           Zugangsdaten. */}
       <ExtraInterfacesPanel equipment={equipment} />
-    </SortableSection>
+    </PropertySection>
   )
 }

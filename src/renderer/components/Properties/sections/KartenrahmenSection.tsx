@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { X } from 'lucide-react'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { useProjectStore } from '../../../store/projectStore'
 import { useKartenHinweis } from '../../../store/kartenHinweisStore'
 import { Icon } from '../../shared/Icon'
@@ -116,7 +116,7 @@ export const KartenrahmenSection = ({ equipment }: { equipment: EquipmentItem })
   }
 
   return (
-    <SortableSection id="card-frame" title={t('cardFrame.title', 'Card slots')} subtitle={subtitle} defaultOpen>
+    <PropertySection id="card-frame" title={t('cardFrame.title', 'Card slots')} subtitle={subtitle} defaultOpen>
       <div className="flex flex-col gap-2 text-cp-xs">
         {bilanz.ueberlast && (
           <p role="alert" className="rounded-cp-control bg-cp-danger/15 p-1.5 text-cp-danger">
@@ -227,6 +227,6 @@ export const KartenrahmenSection = ({ equipment }: { equipment: EquipmentItem })
           {t('cardFrame.hint', 'Drag a card from the library onto a slot or onto the frame on the canvas. Its ports appear on the frame, grouped by slot.')}
         </p>
       </div>
-    </SortableSection>
+    </PropertySection>
   )
 }

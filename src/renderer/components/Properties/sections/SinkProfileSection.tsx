@@ -12,7 +12,7 @@ import {
   type SenkenFormat,
   type Senkenprofil,
 } from '../../../types/displayCapability'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { PanelHint } from '../../shared/PanelHint'
 
 /**
@@ -57,7 +57,7 @@ export const SinkProfileSection = ({ equipment }: { equipment: EquipmentItem }) 
     : t('sink.none', 'not declared')
 
   return (
-    <SortableSection id="sink-profile" title={t('sink.title', 'Format profile (sink)')} subtitle={summary}>
+    <PropertySection id="sink-profile" title={t('sink.title', 'Format profile (sink)')} subtitle={summary}>
       <label className="flex items-center gap-2 text-cp-xs">
         <input
           type="checkbox"
@@ -216,6 +216,6 @@ export const SinkProfileSection = ({ equipment }: { equipment: EquipmentItem }) 
           </label>
         </>
       )}
-    </SortableSection>
+    </PropertySection>
   )
 }

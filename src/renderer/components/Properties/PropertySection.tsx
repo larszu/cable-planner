@@ -1,15 +1,20 @@
 import { useState, type ReactNode } from 'react'
-import { useSortable } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
 import { useTranslation } from '../../lib/i18n'
 import { useUiStore } from '../../store/uiStore'
 import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
 import { abschnittLeer } from './abschnittRelevanz'
 
 /**
- * #306 — SortableSection-Wrapper aus EquipmentProperties ausgelagert.
- * Wird vom Hauptcontainer innerhalb eines SortableContext mit `id` aus
- * equipmentSectionOrder gemountet.
+ * #306 — der gemeinsame `<details>`-Rahmen eines Abschnitts der
+ * Geraete-Eigenschaften.
+ *
+ * #1420 — NICHT MEHR SORTIERBAR. Bis 2026-12 trug jeder Abschnitt einen
+ * Griff, und die Reihenfolge stand je Nutzer im UI-Store
+ * (`equipmentSectionOrder`). Ergebnis: einunddreissig Abschnitte in einer
+ * Folge, die niemand ausser dem Nutzer selbst kannte — keine Anleitung, kein
+ * Screenshot und kein Kollege fand ein Feld an derselben Stelle. Jetzt stehen
+ * die Abschnitte in festen Gruppen (`EquipmentProperties`), und die einzige
+ * Umordnung ist: leere hinter die gefuellten derselben Gruppe.
  *
  * ─── ISSUE #903: „Rechte Seitenleiste zu unuebersichtlich" (2026-09-24) ─────
  *
@@ -51,12 +56,11 @@ const textVon = (node: ReactNode): string => {
   return props?.children !== undefined ? textVon(props.children) : ''
 }
 
-export const SortableSection = ({
+export const PropertySection = ({
   id,
   title,
   subtitle,
   defaultOpen = false,
-  fest = false,
   leer: leerVorgabe,
   children,
 }: {
@@ -64,19 +68,12 @@ export const SortableSection = ({
   title: ReactNode
   subtitle?: ReactNode
   defaultOpen?: boolean
-  /** #957 — FEST: kein Griff, kein `order`, steht dort, wo es im JSX steht.
-   *  Offen-Zustand und Filter gelten trotzdem; nur die Reihenfolge nicht.
-   *  `useSortable` laeuft auch dann (Hook-Regel) und findet die Id schlicht
-   *  nicht in der Liste — das ist beabsichtigt, nicht ein Fehler. */
-  fest?: boolean
   /** #1420 — ueberschreibt die Leer-Pruefung aus `abschnittRelevanz`, fuer
    *  Abschnitte, deren Daten nicht am Geraet haengen (Fotos). */
   leer?: boolean
   children: ReactNode
 }) => {
   const t = useTranslation()
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging, index } =
-    useSortable({ id })
   const gemerkt = useUiStore((s) => s.equipmentSectionOpen[id])
   const setOffen = useUiStore((s) => s.setEquipmentSectionOpen)
   const filter = useUiStore((s) => s.propsFilter)
@@ -116,7 +113,6 @@ export const SortableSection = ({
   if (leer && !offen) {
     return (
       <details
-        ref={fest ? undefined : setNodeRef}
         open={false}
         data-leer=""
         onToggle={(event) => {
@@ -126,11 +122,11 @@ export const SortableSection = ({
           }
         }}
         className="rounded-cp-control [&_summary]:cursor-pointer"
-        style={fest ? undefined : { order: 1000 + (index < 0 ? 999 : index) }}
+        style={{ order: 1 }}
       >
         <summary className="flex items-center gap-2 rounded-cp-control px-3 py-1 text-cp-xs text-cp-text-muted hover:bg-cp-surface-2 hover:text-cp-text [&::-webkit-details-marker]:hidden list-none">
           <span className="flex-1 truncate">
-            {title}
+            <span data-abschnitt-titel="">{title}</span>
             <span className="text-cp-text-faint"> · {t('props.section.notSet', 'not set')}</span>
           </span>
           <span aria-hidden="true" className="text-cp-sm leading-none">+</span>
@@ -141,44 +137,17 @@ export const SortableSection = ({
 
   return (
     <details
-      ref={fest ? undefined : setNodeRef}
       open={offen}
       onToggle={(event) => {
         const nun = (event.currentTarget as HTMLDetailsElement).open
         if (leer && !nun) setLeerOffenFuer(null)
         if (nun !== offen) setOffen(id, nun)
       }}
-      className={`overflow-hidden rounded-cp-control border border-cp-border bg-cp-surface-1 [&_summary]:cursor-pointer ${
-        isDragging ? 'opacity-60' : ''
-      }`}
-      style={
-        fest
-          ? undefined
-          : {
-              order: (hinten ? 1000 : 0) + (index < 0 ? 999 : index),
-              transform: CSS.Transform.toString(transform),
-              transition,
-            }
-      }
+      className="overflow-hidden rounded-cp-control border border-cp-border bg-cp-surface-1 [&_summary]:cursor-pointer"
+      style={hinten ? { order: 1 } : undefined}
     >
       <summary className="flex items-center gap-2 px-3 py-2 text-cp-sm font-semibold text-cp-text-secondary hover:text-cp-text-bright">
-        {/* #421 — Drag-Handle deutlicher: groesseres ⠿-Glyph, hellere Farbe,
-            breitere Klickflaeche; sichtbar auf jeder Sektion damit klar ist,
-            dass die Reihenfolge per Drag&Drop am Handle aenderbar ist. */}
-        {!fest && (
-          <span
-            {...attributes}
-            {...listeners}
-            title={t('props.section.dragTitle', 'Drag section to change order (persists across devices).')}
-            className="-my-1 inline-flex h-5 w-5 cursor-grab items-center justify-center text-cp-lg leading-none text-cp-text-muted hover:bg-cp-surface-4/40 hover:text-cp-text-bright active:cursor-grabbing"
-            aria-label={t('props.section.dragAria', 'Move section')}
-            role="button"
-            onClick={(e) => e.preventDefault()}
-          >
-            ⠿
-          </span>
-        )}
-        <span className="flex-1">{title}</span>
+        <span className="flex-1" data-abschnitt-titel="">{title}</span>
         {subtitle && (
           <span className="normal-case text-cp-xs text-cp-text-muted">{subtitle}</span>
         )}

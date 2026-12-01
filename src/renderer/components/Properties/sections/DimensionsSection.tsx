@@ -1,7 +1,7 @@
 import { useProjectStore } from '../../../store/projectStore'
 import { useTranslation } from '../../../lib/i18n'
 import type { EquipmentItem } from '../../../types/equipment'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { PanelHint } from '../../shared/PanelHint'
 
 /**
@@ -26,7 +26,7 @@ export const DimensionsSection = ({ equipment }: { equipment: EquipmentItem }) =
     return Math.round(n)
   }
   return (
-    <SortableSection id="dimensions" title={t('dims.title', 'Dimensions')} subtitle={summary}>
+    <PropertySection id="dimensions" title={t('dims.title', 'Dimensions')} subtitle={summary}>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-cp-xs">
         <label className="block">
           <span className="mb-1 block text-cp-text-muted">{t('dims.width', 'Width (mm)')}</span>
@@ -78,6 +78,6 @@ export const DimensionsSection = ({ equipment }: { equipment: EquipmentItem }) =
           'Physical outer dimensions. 19" rack device: 1 U = 44.45 mm, standard width 482 mm, typical depth 400-600 mm. Used by the 3D rack renderer + logistics tools.',
         )}
       />
-    </SortableSection>
+    </PropertySection>
   )
 }

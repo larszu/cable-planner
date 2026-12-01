@@ -2,7 +2,7 @@ import { Zap } from 'lucide-react'
 import { useProjectStore } from '../../../store/projectStore'
 import { useTranslation } from '../../../lib/i18n'
 import type { EquipmentItem } from '../../../types/equipment'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { Icon } from '../../shared/Icon'
 import { PanelHint } from '../../shared/PanelHint'
 
@@ -29,7 +29,7 @@ export const PowerConsumptionSection = ({ equipment }: { equipment: EquipmentIte
         ? `~${Math.round(computedW)} W`
         : '–'
   return (
-    <SortableSection id="power" title={t('power.title', 'Power consumption')} subtitle={summary}>
+    <PropertySection id="power" title={t('power.title', 'Power consumption')} subtitle={summary}>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-cp-xs">
         <label className="block">
           <span className="mb-1 block text-cp-text-muted">{t('power.voltage', 'Voltage (V)')}</span>
@@ -122,6 +122,6 @@ export const PowerConsumptionSection = ({ equipment }: { equipment: EquipmentIte
           'When voltage and current are set, power is computed automatically (P = U × I). Tools → power consumption sums the power field across all devices.',
         )}
       />
-    </SortableSection>
+    </PropertySection>
   )
 }

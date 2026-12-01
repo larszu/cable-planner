@@ -7,7 +7,7 @@ import { ProvenanceBadge } from '../../shared/ProvenanceBadge'
 import { detectDeviceKind } from '../../../lib/deviceKind'
 import { portProvenanceUpdate } from '../../../lib/portProvenance'
 import { useTranslation } from '../../../lib/i18n'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { PortList } from '../PortList'
 import { PortAiSuggestButton } from './PortAiSuggestButton'
 import { usePortZiehen } from '../usePortZiehen'
@@ -67,7 +67,7 @@ const PortListe = ({
  * (#185). showAtemSourceId triggert die ATEM-spezifische Source-ID-Spalte in
  * PortList.
  *
- * #957 — FEST unter Name, Kurzname und Untertitel (`fest`), kein Griff. Der
+ * #957 — FEST unter Name, Kurzname und Untertitel, kein Griff. Der
  * Abschnitt war bis 2026-09-28 sortierbar und stand per Vorgabe oben; wer den
  * Griff beruehrte, hatte ihn unten. An einem Panel, dessen Zweck die
  * Verkabelung ist, ist „immer oben" keine Vorgabe, sondern eine Eigenschaft.
@@ -130,12 +130,11 @@ export const PortsSection = ({ equipment }: { equipment: EquipmentItem }) => {
   )
 
   return (
-    <SortableSection
+    <PropertySection
       id="ports"
       title={t('portsSection.title', 'Inputs & outputs')}
       subtitle={`${equipment.inputs.length} ${t('portsSection.in', 'In')} · ${equipment.outputs.length} ${t('portsSection.out', 'Out')}`}
       defaultOpen
-      fest
     >
       <div className="space-y-2">
         {equipment.portsUnknown && equipment.inputs.length === 0 && equipment.outputs.length === 0 && (
@@ -235,6 +234,6 @@ export const PortsSection = ({ equipment }: { equipment: EquipmentItem }) => {
           </SortableContext>
         </DndContext>
       </div>
-    </SortableSection>
+    </PropertySection>
   )
 }

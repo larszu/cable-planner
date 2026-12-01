@@ -20,11 +20,12 @@ import { join } from 'node:path'
  * WARUM DAS EIN TEST AM QUELLTEXT IST UND KEIN GERENDERTES PANEL. Die
  * Reihenfolge entsteht aus ZWEI Stellen, die nichts voneinander wissen: die
  * JSX-Folge in `EquipmentProperties` und `equipmentSectionOrder` im UI-Store
- * (`SortableSection` setzt daraus `order: index`). Ein Rendertest wuerde eine
+ * (`PropertySection` setzt daraus `order: index`). Ein Rendertest wuerde eine
  * Verschiebung sehen, aber nicht, welche der beiden Stellen sie verursacht hat
  * — und genau das ist die Falle: `ports` nach vorn zu setzen wirkt nur, solange
  * `PortsSection` auch im JSX oben steht, weil beide im Band `order: 0` liegen
- * und dort die DOM-Folge entscheidet.
+ * und dort die DOM-Folge entscheidet. Seit #1420 gibt es die gemerkte
+ * Reihenfolge nicht mehr; es zaehlt allein die JSX-Folge.
  */
 const lies = (...teile: string[]) => readFileSync(join(process.cwd(), ...teile), 'utf8')
 
@@ -98,27 +99,19 @@ describe('Eigenschaften-Leiste: der Kopf', () => {
       '<NetworkConfigSection',
       '<ModesSection',
       '<RackSection',
-      '<LibrarySaveSection',
-      '<ReplaceDeviceSection',
       '<RackInstanceCard',
-      '<DeviceToolsSection',
       '<DeviceConfigsBlock',
-      '<PrintSection',
     ]) {
       expect(PANEL.indexOf(spaeter), spaeter).toBeGreaterThan(notiz)
     }
   })
 
-  it('die Anschluesse sind FEST — kein Griff, nicht in der gemerkten Reihenfolge (#957)', () => {
-    // „Immer oben" ist keine Vorgabe, die ein Griff wieder aufheben darf.
-    expect(PORTS).toMatch(/<SortableSection[\s\S]*?\bfest\b[\s\S]*?>/)
-    const block = STORE.slice(STORE.indexOf('equipmentSectionOrder: ['))
-    const liste = block.slice(0, block.indexOf('],'))
-    const ids = [...liste.matchAll(/^\s*'([a-z-]+)',$/gm)].map((m) => m[1])
-    expect(ids).not.toContain('ports')
-    // Ein Bestandssatz mit altem `ports`-Eintrag verliert ihn beim Laden.
-    expect(STORE).toContain('cleaned.filter((id) => bekannt.has(id))')
-    expect(STORE).not.toContain('portsVorangestellt')
+  it('die Anschluesse stehen fest oben; es gibt keine gemerkte Reihenfolge mehr (#957, #1420)', () => {
+    // „Immer oben" ist keine Vorgabe, die ein Griff wieder aufheben darf —
+    // und seit #1420 gibt es gar keinen Griff mehr.
+    expect(STORE).not.toContain('equipmentSectionOrder: [')
+    expect(STORE).toContain('delete (merged as unknown as Record<string, unknown>).equipmentSectionOrder')
+    expect(PANEL).not.toContain('DndContext')
   })
 
   it('Inputs und Outputs tauschen ist dasselbe wie Ports spiegeln (#958)', () => {

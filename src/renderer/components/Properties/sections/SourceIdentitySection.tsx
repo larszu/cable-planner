@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useCanvasProjectStore as useProjectStore } from '../../../store/projectStoreContext'
 import { useTranslation, format } from '../../../lib/i18n'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import {
   UMD_ADDRESS_MAX,
   UMD_ADDRESS_MIN,
@@ -120,7 +120,7 @@ export const SourceIdentitySection = ({ equipment }: { equipment: EquipmentItem 
   }
 
   return (
-    <SortableSection
+    <PropertySection
       id="source-identity"
       title={t('sourceIdentity.title', 'Signal source (role)')}
       subtitle={
@@ -371,6 +371,6 @@ export const SourceIdentitySection = ({ equipment }: { equipment: EquipmentItem 
           </>
         )}
       </div>
-    </SortableSection>
+    </PropertySection>
   )
 }

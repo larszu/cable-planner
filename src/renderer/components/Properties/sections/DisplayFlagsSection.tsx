@@ -7,11 +7,11 @@ import {
   plattenDurchleitung,
 } from '../../../lib/patchPanel'
 import { ColorField } from '../../shared/ColorField'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import type { EquipmentItem } from '../../../types/equipment'
 
 /**
- * #306 — "Darstellung & Flags"-SortableSection. Boolean-Flags fuer
+ * #306 — "Darstellung & Flags"-PropertySection. Boolean-Flags fuer
  * Canvas-Erscheinungsbild (collapsed, portsFlipped, packed,
  * isConverter) + Geraetefarbe.
  *
@@ -31,7 +31,7 @@ export const DisplayFlagsSection = ({ equipment }: { equipment: EquipmentItem })
   const ausPlatte = plattenDurchleitung(equipment)
 
   return (
-    <SortableSection id="flags" title={t('flags.title', 'Display & flags')} subtitle={t('flags.subtitle', 'compact · colour · packed')}>
+    <PropertySection id="flags" title={t('flags.title', 'Display & flags')} subtitle={t('flags.subtitle', 'compact · colour · packed')}>
       <div className="space-y-2">
         <label className="flex items-center gap-2 text-[12px] text-cp-text-secondary">
           <input
@@ -197,6 +197,6 @@ export const DisplayFlagsSection = ({ equipment }: { equipment: EquipmentItem })
           </label>
         </div>
       </div>
-    </SortableSection>
+    </PropertySection>
   )
 }

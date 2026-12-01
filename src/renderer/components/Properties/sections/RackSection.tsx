@@ -4,7 +4,7 @@ import { Icon } from '../../shared/Icon'
 import { NumberInput } from '../../shared/NumberInput'
 import { useCanvasProjectStore as useProjectStore } from '../../../store/projectStoreContext'
 import { pickImageAsDataUri } from '../../../lib/readImageAsDataUri'
-import { SortableSection } from '../SortableSection'
+import { PropertySection } from '../PropertySection'
 import { RackImageCropDialog } from '../../Rack/RackImageCropDialog'
 import { RackFacePreview } from './RackFacePreview'
 import type { EquipmentItem } from '../../../types/equipment'
@@ -30,7 +30,7 @@ export const RackSection = ({ equipment }: { equipment: EquipmentItem }) => {
 
   return (
     <>
-      <SortableSection
+      <PropertySection
         id="rack"
         title={t('props.rack.title', 'Rack / 19" settings')}
         subtitle={
@@ -149,7 +149,7 @@ export const RackSection = ({ equipment }: { equipment: EquipmentItem }) => {
             </>
           )}
         </fieldset>
-      </SortableSection>
+      </PropertySection>
 
       <RackImageCropDialog
         open={!!cropDialog}
