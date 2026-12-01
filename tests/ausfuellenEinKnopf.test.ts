@@ -99,7 +99,7 @@ describe('die Heuristik ist entfernt und nicht nur ausgeblendet', () => {
 describe('es gibt einen Ausfuellen-Knopf und eine Stelle, die ihn steuert', () => {
   /** Die drei Flaechen, die vorher zusammen sechs Knoepfe fuehrten. */
   const FLAECHEN = [
-    'components/Library/LibraryPanel.tsx',
+    'components/Library/CreateDeviceDialog.tsx',
     'components/Rentman/NewRentmanDeviceWizard.tsx',
     'components/Properties/sections/PortAiSuggestButton.tsx',
   ]
@@ -147,7 +147,7 @@ describe('es gibt einen Ausfuellen-Knopf und eine Stelle, die ihn steuert', () =
 // ─── Zusage 1: von einer vorhandenen Vorlage ausgehen ──────────────────────
 
 describe('eine vorhandene Vorlage kann die Felder fuellen', () => {
-  const src = () => lies('components/Library/LibraryPanel.tsx')
+  const src = () => lies('components/Library/CreateDeviceDialog.tsx')
 
   it('das Namensfeld IST die Vorlagen-Suche — kein zweites Feld (#955)', () => {
     expect(src()).toContain('presetUebernehmen')

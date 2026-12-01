@@ -40,7 +40,7 @@ import {
 const lies = (...teile: string[]) => readFileSync(join(process.cwd(), ...teile), 'utf8')
 
 const DIALOGE = [
-  ['LibraryPanel', lies('src', 'renderer', 'components', 'Library', 'LibraryPanel.tsx')],
+  ['CreateDeviceDialog', lies('src', 'renderer', 'components', 'Library', 'CreateDeviceDialog.tsx')],
   [
     'NewRentmanDeviceWizard',
     lies('src', 'renderer', 'components', 'Rentman', 'NewRentmanDeviceWizard.tsx'),
