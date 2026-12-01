@@ -33,6 +33,8 @@ import {
 import { projectHistory } from '../../store/projectHistory'
 import { confirmDialog } from '../../lib/confirmDialog'
 import { infoDialog } from '../../lib/infoDialog'
+import { zeigeToast } from '../../lib/toast'
+import { etageVon } from '../../lib/etagen'
 import { inZeichenrichtung } from '../../lib/connectionDirection'
 import { griffAusdehnung } from '../../lib/griffFlaeche'
 import { useRaster } from '../../lib/aktuellesRaster'
@@ -1919,12 +1921,18 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
   const rahmenPlanZielRef = useRef<string | null>(null)
   // #1381 — Plan in einen Rahmen: eingepasst, danach steht das Plan-Panel
   // auf diesem Rahmen, damit die Kalibrierung gleich folgen kann.
+  //
+  // Abgelegt (statt ueber das Kontextmenue gewaehlt) war die Absicht nicht
+  // ausgesprochen: wer den Hallenplan zufaellig ueber einem Rahmen loslaesst,
+  // bekommt einen Raumplan. Ein Hinweis bietet dann den Etagenplan an —
+  // ein Klick, ein Undo-Schritt, der Raum hat danach wieder seinen alten Plan.
   const rahmenPlanEinfuegen = useCallback(
-    async (rahmenId: string, datei: File) => {
+    async (rahmenId: string, datei: File, abgelegtBei?: { x: number; y: number }) => {
       const store = projectStoreInstance.getState()
       const rahmen = (store.project.locations ?? []).find((l) => l.id === rahmenId)
       if (!rahmen) return
       const ort = { rahmen: rahmenId }
+      const vorher = store.project.rahmenGrundrisse?.[rahmenId]
       const r = await planUebernehmen({
         datei,
         ursprung: () => ({ x: rahmen.x, y: rahmen.y }),
@@ -1940,6 +1948,28 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
       const ui = useGrundrissUi.getState()
       ui.setPlanEtage(ort)
       ui.setGrundrissPanel(true)
+      if (!abgelegtBei) return
+      zeigeToast(t('floorplan.drop.asRoomPlan', 'Added as room plan.'), {
+        label: t('floorplan.drop.useAsFloorPlan', 'Use as floor plan instead'),
+        onClick: () => {
+          const jetzt = projectStoreInstance.getState().project
+          const etage = etageVon(rahmen, jetzt.floors ?? [])?.name ?? null
+          void planUebernehmen({
+            datei,
+            ursprung: (plan) => ursprungUm(abgelegtBei, plan),
+            aktuell: grundrissVon(jetzt, etage),
+            setze: (g) => projectStoreInstance.getState().raumplanAlsEtagenplan(rahmenId, vorher, etage, g),
+            t,
+          }).then((u) => {
+            if (u.status === 'fehler') {
+              void infoDialog(t('floorplan.drop.failedTitle', 'Floor plan not loaded'), { body: u.text, tone: 'warning' })
+              return
+            }
+            if (u.status !== 'ok') return
+            useGrundrissUi.getState().setPlanEtage(etage)
+          })
+        },
+      })
     },
     [projectStoreInstance, t],
   )
@@ -1955,7 +1985,7 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
           const projekt = projectStoreInstance.getState().project
           const rahmenId = rahmenAm(projekt, punkt)
           if (rahmenId) {
-            void rahmenPlanEinfuegen(rahmenId, datei)
+            void rahmenPlanEinfuegen(rahmenId, datei, punkt)
             return
           }
           const ort = useGrundrissUi.getState().planEtage

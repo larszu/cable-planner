@@ -8059,6 +8059,8 @@ export const de: Dict = {
   'floorplan.calibrate.progress': '{n} von {total}',
   'floorplan.calibrate.rectHint': 'Klicke die vier Ecken der {w} × {d} m großen Fläche an: links oben, rechts oben, rechts unten, links unten.',
   'floorplan.calibrate.twoPointHint': 'Klicke beide Enden einer Strecke von {m} m an.',
+  'floorplan.drop.asRoomPlan': 'Als Raumplan eingefügt.',
+  'floorplan.drop.useAsFloorPlan': 'Stattdessen als Etagenplan',
   'floorplan.drop.failedTitle': 'Hallenplan nicht geladen',
   'floorplan.drop.here': 'Bild ablegen, um es als Hallenplan zu verwenden',
   'floorplan.drop.frameHint': 'Auf einem Rahmen abgelegt, wird es der Plan dieses Raums.',

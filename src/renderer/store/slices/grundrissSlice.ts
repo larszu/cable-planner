@@ -10,6 +10,7 @@ import type { ProjectState } from '../projectStore'
 export type GrundrissSlice = Pick<
   ProjectState,
   | 'setGrundriss'
+  | 'raumplanAlsEtagenplan'
   | 'updateGrundriss'
   | 'kalibriereGrundriss'
   | 'addSymbol'
@@ -24,6 +25,20 @@ export const createGrundrissSlice: StateCreator<ProjectState, [], [], GrundrissS
     set((state) => {
       if (isProjectLocked(state)) return state
       return { project: touchProject(mitGrundriss(state.project, etage, g)) }
+    }),
+  // #1381 — ein abgelegter Raumplan wird zum Etagenplan: der Rahmen bekommt
+  // seinen alten Plan zurueck (roh, relativ zum Rahmen gespeichert — so
+  // stimmt er auch, wenn der Rahmen inzwischen verschoben wurde), die Etage
+  // den neuen. EIN set(): ein Undo-Schritt.
+  raumplanAlsEtagenplan: (rahmenId, vorher, etage, g) =>
+    set((state) => {
+      if (isProjectLocked(state)) return state
+      const p = mitGrundriss(state.project, etage, g)
+      const plaene = { ...(p.rahmenGrundrisse ?? {}) }
+      if (vorher) plaene[rahmenId] = vorher
+      else delete plaene[rahmenId]
+      const { rahmenGrundrisse: _alt, ...rest } = p
+      return { project: touchProject(Object.keys(plaene).length > 0 ? { ...rest, rahmenGrundrisse: plaene } : rest) }
     }),
   // Lage oder Groesse aendern fuehrt die Kalibrierung mit: ihre Punkte sind
   // Canvas-Koordinaten und gehoeren zum Bild, nicht zum Canvas.
