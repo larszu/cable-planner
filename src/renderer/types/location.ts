@@ -29,6 +29,12 @@ export interface LocationFrame {
    * laufen durch den naechstgelegenen statt als Luftlinie.
    */
   steigschacht?: boolean
+  /**
+   * #1352 — GlobalId des `IfcSpace`, aus dem der Rahmen importiert wurde.
+   * Verhindert Dubletten beim erneuten Import und ist der Bezug fuer
+   * BCF-Punkte (#1356).
+   */
+  ifcGuid?: string
 }
 
 /**

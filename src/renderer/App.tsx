@@ -104,6 +104,7 @@ import { AiPlanGenDialog } from './components/Project/AiPlanGenDialog'
 import { PlanFrageDialog } from './components/Help/PlanFrageDialog'
 import { CsvImportDialog } from './components/Import/CsvImportDialog'
 import { GdtfMvrImportDialog } from './components/Import/GdtfMvrImportDialog'
+import { IfcImportDialog } from './components/Import/IfcImportDialog'
 import { TemplatesDialog } from './components/Project/TemplatesDialog'
 import { ProjectMetaDialog } from './components/Project/ProjectMetaDialog'
 import { CableBomDialog } from './components/Project/CableBomDialog'
@@ -1645,6 +1646,7 @@ export default function App() {
       <PlanFrageDialog />
       <CsvImportDialog />
       <GdtfMvrImportDialog />
+      <IfcImportDialog />
       <TemplatesDialog />
       <CableContextMenu />
       <ScopeDialogHost />

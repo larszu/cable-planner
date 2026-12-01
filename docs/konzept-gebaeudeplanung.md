@@ -29,14 +29,24 @@ wird, landet auf dem Canvas. Daran ändert dieses Konzept nichts.
    Ein eigener Plan je Raum ist nicht nötig: der Etagenplan liegt unter
    jedem Raum, und ein Detailplan ist ein zugeschnittener Etagenplan
    (Zuschnitt gibt es schon).
-2. **IFC-Import: Etagen und Räume** *(nächster Schritt)*. Aus dem Architektenmodell
+2. **IFC-Import: Etagen und Räume** *(gebaut, Datei → IFC-Gebäude importieren)*. Aus dem Architektenmodell
    kommen `IfcBuildingStorey` (Name, Höhe) als Etagen und `IfcSpace` (Name,
    Nummer, Grundfläche) als Rahmen auf ihrer Etage. Danach ist es ein
    normales Projekt: Geräte hineinziehen, Kabel ziehen, Längen schätzen.
    Das Modell selbst (Wände, Decken) wird nicht gespeichert — die
    Projektdatei bleibt klein, und für AV reicht der Raum als Kasten.
-   Bibliothek: `web-ifc` (That Open Company, MPL-2.0), unverändert, nur
-   lazy geladen.
+   Ein Raum wird als Hüllrechteck seiner Grundfläche übernommen (ein
+   L-förmiger Raum wird also zum umschließenden Rechteck); die GlobalId
+   steht am Rahmen (`ifcGuid`), damit ein zweiter Import nichts doppelt
+   anlegt und BCF-Punkte (#1356) einen Bezug haben.
+   Bibliothek: `web-ifc` 0.0.79 (That Open Company, MPL-2.0) — unverändert
+   aus npm eingebunden, nur per `import()` geladen (`lib/ifc/ifcLaden.ts`,
+   bewacht von `tests/ifcBundleGrenze.test.ts`). MPL-2.0 ist eine
+   Datei-Copyleft-Lizenz: solange wir die web-ifc-Dateien nicht ändern,
+   entstehen für den eigenen Code keine Pflichten; der Lizenztext steht in
+   `THIRD-PARTY-LICENSES.md`, der Quelltext liegt öffentlich unter
+   github.com/ThatOpen/engine_web-ifc. Wer web-ifc ändert, muss die
+   geänderten Dateien unter MPL-2.0 veröffentlichen.
 3. **Mängel und Notizen am Ort** *(#1356)*. Ein Punkt im 3D oder auf
    dem Plan, mit Text, Foto, Zuständigkeit, Status. Austausch als BCF 3.0,
    damit Architekt und Bauleitung sie in BIMcollab/Dalux sehen. Ohne

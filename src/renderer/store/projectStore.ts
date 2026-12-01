@@ -447,6 +447,8 @@ export interface ProjectState {
   updateLocation: (id: string, patch: Partial<LocationFrame>) => void
   /** #911 — die Etagenliste ersetzen (Reihenfolge, Hoehen, neue Etagen). */
   setFloors: (floors: Floor[]) => void
+  /** #1352 — Etagen und Raeume aus einem IFC-Modell in EINEM Schritt (ein Undo); liefert die neuen Ids. */
+  importGebaeude: (floors: Floor[], rahmen: Omit<LocationFrame, 'id'>[]) => string[]
   /** #911 — Etage umbenennen; die Rahmen darauf ziehen mit. */
   renameFloor: (alt: string, neu: string) => void
   /** #911 — Etage entfernen; die Rahmen darauf verlieren ihre Etagen-Angabe. */
