@@ -73,7 +73,9 @@
   panel: socket on top, house run below. In *Building 3D* they lie on the
   floor, and every device or floor box can be dragged there; the move lands
   on the canvas. *See inside* opens the walls and ceiling, and every device
-  carries a sign with its short name that faces the camera. Under *Single
+  carries a sign with its short name that faces the camera. Each floor's
+  plan (PDF or image) lies under the rooms of its floor, exactly where it
+  sits on the canvas; *Plans* hides them. Under *Single
   cables* each cable is a tube in its signal colour with its catalogue
   diameter; click it, then the floor or a wall, to route it through the room
   — the length along that route is what the length estimate and the BOM use.

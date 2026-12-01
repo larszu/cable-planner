@@ -1,0 +1,62 @@
+# Gebäudeplanung — Konzept (#1352)
+
+Vorbild ist ein iPad-IFC-Viewer (IFC-Modell, PDF-Pläne, beides verknüpft,
+BCF-Issues, AR auf der Baustelle) und die Produkte BIMx, Dalux, BIMcollab.
+Die sind für Architektur und Bauleitung gemacht. Für AV-Planung zählt ein
+kleinerer Ausschnitt: **wo** stehen Geräte, **welchen Weg** nimmt ein Kabel,
+**was** ist vor Ort falsch. Alles Weitere ist Luxus und kommt nur, wenn es
+diesen drei Fragen dient.
+
+## Was es schon gibt
+
+| Baustein | Wo |
+|---|---|
+| Räume = Rahmen auf dem Canvas, mit Etage, Raumnummer, Adresse | `types/location.ts` (`LocationFrame`, `Floor`) |
+| Etagenliste mit Höhe, Steigschacht als Rahmen | `lib/etagen.ts`, `LocationFrame.steigschacht` |
+| Hallenplan je Etage, Bild oder PDF (Seite wählbar), kalibriert | `lib/grundriss/*`, `Grundriss/GrundrissPanel.tsx` (#984) |
+| Gebäude 3D: Räume, Geräte, Kabel als Schlauch, Kabelweg mit Stützpunkten | `Rack/Gebaeude3DDialog.tsx`, `lib/gebaeudeSzene.ts` (#916, #1190) |
+| Fotos mit Ort auf dem Plan | `project.fotos` (Fotomarke) |
+
+Eine Wahrheit: die 3D-Ansicht hat keine eigenen Positionen. Was dort gezogen
+wird, landet auf dem Canvas. Daran ändert dieses Konzept nichts.
+
+## Was für AV-Planung zählt — in dieser Reihenfolge
+
+1. **Plan je Etage im 3D** *(gebaut)*. Der PDF- oder Bildplan liegt als Boden
+   unter den Räumen seiner Etage, genau an seiner Canvas-Lage. Ist er
+   kalibriert, stimmt der Massstab, weil die Kalibrierung `metersPer100px`
+   setzt. Kein neues Datenfeld; ein Schalter *Pläne* blendet sie aus.
+   Ein eigener Plan je Raum ist nicht nötig: der Etagenplan liegt unter
+   jedem Raum, und ein Detailplan ist ein zugeschnittener Etagenplan
+   (Zuschnitt gibt es schon).
+2. **IFC-Import: Etagen und Räume** *(nächster Schritt)*. Aus dem Architektenmodell
+   kommen `IfcBuildingStorey` (Name, Höhe) als Etagen und `IfcSpace` (Name,
+   Nummer, Grundfläche) als Rahmen auf ihrer Etage. Danach ist es ein
+   normales Projekt: Geräte hineinziehen, Kabel ziehen, Längen schätzen.
+   Das Modell selbst (Wände, Decken) wird nicht gespeichert — die
+   Projektdatei bleibt klein, und für AV reicht der Raum als Kasten.
+   Bibliothek: `web-ifc` (That Open Company, MPL-2.0), unverändert, nur
+   lazy geladen.
+3. **Mängel und Notizen am Ort** *(#1356)*. Ein Punkt im 3D oder auf
+   dem Plan, mit Text, Foto, Zuständigkeit, Status. Austausch als BCF 3.0,
+   damit Architekt und Bauleitung sie in BIMcollab/Dalux sehen. Ohne
+   BCF-Server-Abgleich zuerst — Datei rein, Datei raus.
+4. **IFC-Modell als Hülle im 3D** *(#1357)*. Wände und Decken
+   halbtransparent hinter den Räumen, zum Prüfen von Durchbrüchen und
+   Trassen. Braucht eine Entscheidung, wo das Modell liegt (Anhang statt
+   Projektdatei).
+5. **AR vor Ort** *(#1358)*. Geräte und Kabelwege im Kamerabild des
+   Tablets. WebXR geht nur auf wenigen Geräten; der Nutzen ist hoch, der
+   Aufwand auch. Erst nach 3.
+
+Bewusst **nicht**: Raytracing und Sternenhimmel. Für die Frage „wo liegt
+das Kabel" bringt ein schöneres Licht nichts. Tageslicht nur als AV-Frage —
+wann fällt Sonne auf LED-Wand oder in die Kameraachse (#1359).
+
+## Bedienung
+
+- Kein neuer Modus und kein Modul-Schalter: Pläne und Import erweitern
+  vorhandene Stellen (Gebäude 3D, Datei → Import). Wer kein IFC hat, sieht
+  nur einen Menüeintrag mehr.
+- Keine Pflichtfelder. Fehlt einem IFC-Raum die Geometrie, wird er nicht
+  geraten, sondern im Ergebnis genannt.
