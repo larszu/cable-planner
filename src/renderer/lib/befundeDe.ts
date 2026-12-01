@@ -368,6 +368,12 @@ export const BEFUNDE_DE: Readonly<Record<string, string>> = {
     'Domäne {domain} nennt keine Uhr. Der Aufbau läuft trotzdem an — das BMCA wählt ein Gerät aus. Welches, steht dann nirgends.',
   'ptp.text.twoGrandmasters':
     'Domäne {domain} nennt {n} Uhren ({uhren}). Auch das läuft an, und auch hier wählt das BMCA — nur hatte diesmal jemand eine Absicht, und der Plan sagt nicht, welche.',
+  'ptpPath.text.noClock':
+    '{netz} trägt getaktete Essenz für {n} Gerät(e), und keine erklärte Uhr hängt daran.',
+  'ptpPath.text.notBoundary':
+    '{switch} liegt in {netz} zwischen Uhr und Geräten und nennt keine PTP-Rolle. Ein Switch, der PTP unbeteiligt durchreicht, legt mit jedem Sprung Jitter dazu; ST 2059-2 erwartet eine Boundary oder Transparent Clock.',
+  'ptpPath.text.domainMismatch':
+    '{geraet} steht auf PTP-Domäne {eigene}; die Uhr, die es über {netz} erreicht, steht auf Domäne {uhr}.',
   'clientSummary.text.emptyPlan':
     'Der Plan trägt weder Geräte noch Kabel noch Ausspielziele. Eine Übersicht darüber wäre ein leeres Blatt mit einer Überschrift.',
   'clientSummary.text.progressUnreported':

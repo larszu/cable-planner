@@ -322,6 +322,7 @@ export const EQUIPMENT_FIELD_CLASS: Record<string, FieldClass> = {
   streams: 'substantive',
   primaryInterfaceRole: 'substantive',
   igmpQuerier: 'substantive',
+  flowLimit: 'substantive',
   mgmtUrl: 'substantive',
   firmware: 'substantive',
 

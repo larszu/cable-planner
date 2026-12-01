@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { useCanvasProjectStore as useProjectStore } from '../../../store/projectStoreContext'
-import { useTranslation } from '../../../lib/i18n'
+import { format, useTranslation } from '../../../lib/i18n'
+import { deviceFlows } from '../../../lib/flowCount'
 import { Icon } from '../../shared/Icon'
 import { detectNetworkDevice } from '../../../lib/deviceKind'
 import {
@@ -30,6 +31,15 @@ export const ExtraInterfacesPanel = ({ equipment }: { equipment: EquipmentItem }
   const updateEquipment = useProjectStore((state) => state.updateEquipment)
   const allEquipment = useProjectStore((state) => state.project.equipment)
   const switches = allEquipment.filter((e) => detectNetworkDevice(e) === 'switch')
+  const cables = useProjectStore((state) => state.project.cables)
+  const fluesse = deviceFlows([equipment], cables)[0]
+  const grenze = (feld: 'senders' | 'receivers', roh: string) => {
+    const n = roh === '' ? undefined : Math.max(0, Math.floor(Number(roh)))
+    const next = { ...equipment.flowLimit, [feld]: Number.isFinite(n) ? n : undefined }
+    updateEquipment(equipment.id, {
+      flowLimit: next.senders === undefined && next.receivers === undefined ? undefined : next,
+    })
+  }
 
   const nics = equipment.networkInterfaces ?? []
   const commit = (next: NetworkInterface[]) =>
@@ -113,6 +123,38 @@ export const ExtraInterfacesPanel = ({ equipment }: { equipment: EquipmentItem }
           />
           <span className="text-cp-text-secondary">{t('nic.igmpQuerier', 'IGMP querier of its network')}</span>
         </label>
+      )}
+
+      {fluesse && (
+        <div className="mb-2">
+          <p className="mb-1 text-cp-xs text-cp-text-muted">
+            {format(
+              t(
+                'nic.flowLimit.hint',
+                'Flows of this device: {senders} senders, {receivers} receivers. Limit from channel count or licence, empty = not stated.',
+              ),
+              { senders: fluesse.senders, receivers: fluesse.receivers },
+            )}
+          </p>
+          <div className="flex gap-2">
+            {(['senders', 'receivers'] as const).map((feld) => (
+              <label key={feld} className="flex-1">
+                <span className="mb-1 block text-cp-text-secondary">
+                  {feld === 'senders'
+                    ? t('nic.flowLimit.senders', 'Max. senders')
+                    : t('nic.flowLimit.receivers', 'Max. receivers')}
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  value={equipment.flowLimit?.[feld] ?? ''}
+                  onChange={(e) => grenze(feld, e.target.value)}
+                  className={inputCls}
+                />
+              </label>
+            ))}
+          </div>
+        </div>
       )}
 
       {nics.length === 0 ? (

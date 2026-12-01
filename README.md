@@ -173,7 +173,12 @@
   switch named at its interface. From that the plan check knows which
   receivers a sender can reach, reports senders without a receiver, receivers
   without a sender, networks without an IGMP querier, clashing multicast
-  groups, and links that carry less than the flows crossing them.
+  groups, and links that carry less than the flows crossing them. The PTP
+  path runs from each declared clock through the switches (leader and
+  follower per link, switches without a PTP role, devices on another domain
+  than their clock). Flows are counted per device against an optional limit
+  (channels or licence), so a gateway that is asked for more than it carries
+  shows up.
 - **Scopes at the device.** Waveform, vectorscope, parade and histogram
   ([LZ Scopes](https://github.com/larszu/lz-scopes)) live from a device's
   RTSP, RTMP, SRT, HLS or MJPEG stream: *Scopes* next to the stream in the

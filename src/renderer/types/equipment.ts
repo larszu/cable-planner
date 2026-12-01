@@ -942,6 +942,8 @@ export interface EquipmentItem {
   primaryInterfaceRole?: import('./network').NetworkInterfaceRole
   /** #1372 — dieser Switch ist IGMP-Querier seines Netzes. */
   igmpQuerier?: boolean
+  /** #1363 — wie viele Fluesse das Geraet traegt (Kanaele, Lizenz). Fehlt = keine Angabe. */
+  flowLimit?: { senders?: number; receivers?: number }
   username?: string
   password?: string
   notes?: string
