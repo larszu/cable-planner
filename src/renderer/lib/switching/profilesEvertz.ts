@@ -24,3 +24,5 @@ export const PROFILE_EVERTZ_EQX16 = router('https://evertz.com/products/EQX16', 
 export const PROFILE_EVERTZ_EQX26 = router('https://evertz.com/products/EQX26', 576)
 /** EQT-1616-3G-C: „routing of up to 16 input and 16 output 12Gbps signals“. */
 export const PROFILE_EVERTZ_EQT_1616 = router('https://evertz.com/products/EQT-1616-3G-C', 16)
+/** EQT-3232-3G: „32x32 SD/HD/3G router“, „Fixed at 32x32 (coaxial)“ (Datenblatt Rev. 18-1). */
+export const PROFILE_EVERTZ_EQT_3232 = router('https://evertz.com/products/catalogue/EQT-3232.pdf', 32)

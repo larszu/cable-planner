@@ -103,4 +103,6 @@ export const SWITCHING_PROFILES_BY_TYPE: Readonly<Record<string, SwitchingProfil
   '4c29b3f7-9868-430b-a0e7-c38bdb45f18c': evertz.PROFILE_EVERTZ_EQX16,
   '8d05ac43-0615-4cb2-908f-2c9c211a3dfd': evertz.PROFILE_EVERTZ_EQX26,
   'a8899cd2-afef-44c6-b051-020001e6a917': evertz.PROFILE_EVERTZ_EQT_1616,
+  /** Evertz EQT-3232-3G (broadcastToolsCatalog) */
+  '80adcf66-1eb6-4fb8-b1a6-bf569c930103': evertz.PROFILE_EVERTZ_EQT_3232,
 }
