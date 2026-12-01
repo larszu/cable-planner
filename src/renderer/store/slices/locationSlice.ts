@@ -215,11 +215,13 @@ export const createLocationSlice: StateCreator<ProjectState, [], [], LocationSli
         }),
       }
     }),
-  importGebaeude: (floors, rahmen) => {
+  importGebaeude: (floors, rahmen, ergaenzt = []) => {
     if (isProjectLocked(get())) return []
     const neu = rahmen.map((r) => ({ ...r, id: uuidv4() }))
+    const box = new Map(ergaenzt.map((e) => [e.id, e.ifcBox]))
     set((state) => {
-      const locations = [...(state.project.locations ?? []), ...neu]
+      const alt = (state.project.locations ?? []).map((l) => (box.has(l.id) ? { ...l, ifcBox: box.get(l.id) } : l))
+      const locations = [...alt, ...neu]
       return {
         project: touchProject({ ...state.project, locations, floors: heileEtagen(floors, locations) }),
       }

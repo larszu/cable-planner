@@ -266,8 +266,14 @@ const Szene = ({
   onWaehlen,
   onStuetzpunkt,
   onStuetzpunktWeg,
+  onNotiz,
+  fokus,
 }: {
   szene: GebaeudeSzene
+  /** #1356 — Klick auf eine Notiz-Nadel. */
+  onNotiz: (id: string) => void
+  /** #1356 — die Notiz, auf die die Kamera schaut. */
+  fokus: string | null
   modus: Modus
   plaeneZeigen: boolean
   beschriftung: boolean
@@ -450,7 +456,42 @@ const Szene = ({
             </group>
           )
         })}
-      <OrbitControls target={[szene.mitte.x, szene.mitte.y, szene.mitte.z]} makeDefault enabled={!zug} />
+      {/* #1356 — Notizen als Nadeln: Stiel vom Boden, Kopf auf Augenhoehe. */}
+      {szene.notizen.map((n) => {
+        const farbe = n.offen ? '#f97316' : '#22c55e'
+        const stiel = 1.6
+        return (
+          <group key={n.id} position={[n.pos.x, n.pos.y, n.pos.z]}>
+            <mesh position={[0, -stiel / 2, 0]} raycast={() => null}>
+              <cylinderGeometry args={[0.02, 0.02, stiel, 6]} />
+              <meshStandardMaterial color={farbe} />
+            </mesh>
+            <mesh
+              onClick={(e) => {
+                if (!istKlick(e)) return
+                e.stopPropagation()
+                onNotiz(n.id)
+              }}
+            >
+              <sphereGeometry args={[fokus === n.id ? 0.28 : 0.18, 16, 12]} />
+              <meshStandardMaterial color={farbe} emissive={fokus === n.id ? farbe : '#000000'} emissiveIntensity={0.4} />
+            </mesh>
+            {beschriftung && n.titel && (
+              <Html position={[0, 0.4, 0]} center zIndexRange={[20, 0]}>
+                {schild(n.titel)}
+              </Html>
+            )}
+          </group>
+        )
+      })}
+      <OrbitControls
+        target={(() => {
+          const f = fokus ? szene.notizen.find((n) => n.id === fokus) : undefined
+          return f ? [f.pos.x, f.pos.y, f.pos.z] : [szene.mitte.x, szene.mitte.y, szene.mitte.z]
+        })()}
+        makeDefault
+        enabled={!zug}
+      />
     </>
   )
 }
@@ -459,6 +500,9 @@ export const Gebaeude3DDialog = () => {
   const t = useTranslation()
   const open = useUiStore((s) => s.gebaeude3dOpen)
   const close = useUiStore((s) => s.closeGebaeude3d)
+  const fokus = useUiStore((s) => s.gebaeude3dFokus)
+  const openNotizen = useUiStore((s) => s.openNotizen)
+  const notizen = useProjectStore((s) => s.project.notizen)
   const isLight = useUiStore((s) => s.canvasTheme) === 'light'
   const layerVisibility = useUiStore((s) => s.layerVisibility)
   const ausgeblendeteRaeume = useUiStore((s) => s.ausgeblendeteRaeume)
@@ -498,7 +542,7 @@ export const Gebaeude3DDialog = () => {
   const szene = useMemo(() => {
     const sicht = ansicht(equipment, cables, locations, { ausgeblendeteRaeume, ausgeblendeteEtagen, signalweg: null })
     return gebaeudeSzene(
-      { equipment, cables, locations, floors, plaene: alleGrundrisse({ grundriss, etagenGrundrisse }) },
+      { equipment, cables, locations, floors, plaene: alleGrundrisse({ grundriss, etagenGrundrisse }), ...(notizen ? { notizen } : {}) },
       {
         metersPer100px,
         geschosshoeheM,
@@ -508,7 +552,7 @@ export const Gebaeude3DDialog = () => {
         kabelSichtbar: (c) => isCableVisibleByLayer(c, layerVisibility),
       },
     )
-  }, [equipment, cables, locations, floors, grundriss, etagenGrundrisse, metersPer100px, geschosshoeheM, ausgeblendeteRaeume, ausgeblendeteEtagen, layerVisibility])
+  }, [equipment, cables, locations, floors, grundriss, etagenGrundrisse, notizen, metersPer100px, geschosshoeheM, ausgeblendeteRaeume, ausgeblendeteEtagen, layerVisibility])
 
   // #1190 — Durchmesser aus dem Katalog (#1178): eigener Wert des Kabels vor
   // dem des Kabeltyps; fehlt beides, ein Standard — gezeichnet wird trotzdem.
@@ -547,6 +591,11 @@ export const Gebaeude3DDialog = () => {
   if (!open) return null
   const angenommen = szene.etagen.filter((e) => e.hoeheAngenommen)
   const abstand = szene.groesse * 1.4
+  // #1356 — „In 3D zeigen": die Kamera schaut aus der Naehe auf die Notiz.
+  const fokusNotiz = fokus ? szene.notizen.find((n) => n.id === fokus) : undefined
+  const kameraPos: [number, number, number] = fokusNotiz
+    ? [fokusNotiz.pos.x + 6, fokusNotiz.pos.y + 6, fokusNotiz.pos.z + 6]
+    : [szene.mitte.x + abstand, szene.mitte.y + abstand * 0.8, szene.mitte.z + abstand]
 
   return (
     <BodyPortal>
@@ -659,7 +708,7 @@ export const Gebaeude3DDialog = () => {
             </p>
           ) : (
             <Canvas
-              camera={{ position: [szene.mitte.x + abstand, szene.mitte.y + abstand * 0.8, szene.mitte.z + abstand], fov: 45, near: 0.1, far: abstand * 20 }}
+              camera={{ position: kameraPos, fov: 45, near: 0.1, far: abstand * 20 }}
               onPointerMissed={() => setGewaehlt(null)}
             >
               <Szene szene={szene} modus={modus} plaeneZeigen={plaeneZeigen} beschriftung={beschriftung}
@@ -672,6 +721,8 @@ export const Gebaeude3DDialog = () => {
                 onWaehlen={setGewaehlt}
                 onStuetzpunkt={stuetzpunktSetzen}
                 onStuetzpunktWeg={stuetzpunktWeg}
+                onNotiz={(id) => openNotizen(id)}
+                fokus={fokus}
               />
             </Canvas>
           )}

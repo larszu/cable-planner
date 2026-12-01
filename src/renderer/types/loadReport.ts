@@ -107,6 +107,8 @@ export type LoadDropKind =
    * Foto, sondern ein Loch, das jede Rechnung darueber still verfaelscht.
    */
   | 'foto'
+  /** #1356 — eine Notiz ohne gueltige Id (UUID): sie waere beim BCF-Austausch kein Punkt. */
+  | 'notiz'
   | 'ader'
   | 'senkenprofil'
   /**

@@ -35,6 +35,15 @@ export interface LocationFrame {
    * BCF-Punkte (#1356).
    */
   ifcGuid?: string
+  /**
+   * #1356 — Grundflaeche des Raums im IFC-Modell, in Metern und in den
+   * Achsen des Modells (Z oben, Y nach Norden). Damit laesst sich eine Stelle
+   * im Rahmen zurueck in Modellkoordinaten rechnen — fuer die Kamera eines
+   * BCF-Punkts, die BIMcollab sonst irgendwo hinstellt. Der Rahmen auf dem
+   * Canvas darf sich danach verschieben oder strecken: gerechnet wird
+   * relativ zu seinen Kanten.
+   */
+  ifcBox?: { minX: number; maxX: number; minY: number; maxY: number }
 }
 
 /**

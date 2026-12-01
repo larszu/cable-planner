@@ -62,6 +62,7 @@ import { cableLabelId } from '../renderer/lib/docIds'
 import { portDisplayLabel } from '../renderer/lib/portLabel'
 import { keepScreenAwake } from '../renderer/lib/wakeLock'
 import type { CablePlannerProject } from '../renderer/types/project'
+import { istOffen } from '../renderer/types/notiz'
 import { PatternWalk } from './PatternWalk'
 import { verkleinere } from './fotoVerkleinern'
 import { format, uebersetzer } from './i18n'
@@ -3021,6 +3022,8 @@ const MobileReportModal = ({
                 )}
               </p>
 
+              <MobileOffeneNotizen project={project} reporter={reporter} />
+
               <div className="grid grid-cols-2 gap-1 bg-cp-bg p-0.5">
                 {(
                   [
@@ -3204,6 +3207,70 @@ const MobileReportModal = ({
           )}
         </div>
       </div>
+    </div>
+  )
+}
+
+/**
+ * #1356 — die offenen Notizen des Plans, vor Ort abzuhaken.
+ *
+ * Abhaken ist eine Meldung wie jede andere (`notiz-erledigt`): der Planer
+ * uebernimmt sie am Desktop. Ein Problem, das hier gemeldet wird, wird beim
+ * Uebernehmen selbst zur Notiz — so entsteht ein Punkt vor Ort.
+ */
+const MobileOffeneNotizen = ({ project, reporter }: { project: CablePlannerProject; reporter: string }) => {
+  const [gesendet, setGesendet] = useState<Set<string>>(() => new Set())
+  const [fehler, setFehler] = useState(false)
+  const offen = (project.notizen ?? []).filter(istOffen)
+  if (offen.length === 0) return null
+  const ort = (n: (typeof offen)[number]) =>
+    project.equipment.find((e) => e.id === n.zeigtAuf?.equipmentId)?.name ??
+    project.locations?.find((l) => l.id === n.zeigtAuf?.locationId)?.name ??
+    ''
+  const erledigt = async (n: (typeof offen)[number]) => {
+    setFehler(false)
+    try {
+      const res = await apiFetch('/pending-changes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId: showIdOf(project),
+          author: reporter.trim() || undefined,
+          kind: 'notiz-erledigt',
+          summary: format(t('mobile.notes.doneSummary', 'Done: {title}'), { title: n.titel || n.text || n.id }),
+          patch: { notizId: n.id },
+        }),
+      })
+      if (!res.ok) throw new Error(String(res.status))
+      setGesendet((g) => new Set(g).add(n.id))
+    } catch {
+      setFehler(true)
+    }
+  }
+  return (
+    <div className="space-y-1">
+      <div className="font-semibold text-cp-text-secondary">{t('mobile.notes.open', 'Open notes')}</div>
+      {offen.map((n) => (
+        <div key={n.id} className="flex items-center gap-2 border border-cp-border bg-cp-bg px-2 py-1.5">
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-cp-text">{n.titel || n.text || '—'}</span>
+            {ort(n) && <span className="block truncate text-cp-text-muted">{ort(n)}</span>}
+          </span>
+          {gesendet.has(n.id) ? (
+            <span className="text-cp-text-muted">{t('mobile.notes.sent', 'reported')}</span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void erledigt(n)}
+              className="inline-flex min-h-11 items-center gap-1 bg-cp-surface-4 px-3 text-cp-text hover:bg-cp-surface-5"
+            >
+              <Icon icon={Check} size="xs" />
+              {t('mobile.notes.done', 'Done')}
+            </button>
+          )}
+        </div>
+      ))}
+      {fehler && <p className="text-cp-warn">{t('mobile.report.sendFailedShort', 'Could not send the report.')}</p>}
     </div>
   )
 }

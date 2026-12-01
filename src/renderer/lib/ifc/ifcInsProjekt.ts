@@ -31,7 +31,20 @@ export interface IfcImportErgebnis {
   neueRahmen: Omit<LocationFrame, 'id'>[]
   /** Raeume, die es (nach GlobalId) schon gibt. */
   schonDa: number
+  /**
+   * #1356 — schon vorhandene Rahmen, denen die Modell-Grundflaeche fehlt
+   * (importiert, bevor es `ifcBox` gab). Ein zweiter Import traegt sie nach.
+   */
+  ergaenzt: { id: string; ifcBox: NonNullable<LocationFrame['ifcBox']> }[]
 }
+
+/** Draufsicht von web-ifc (x rechts, z nach Sueden) zurueck in IFC-Achsen (Y nach Norden). */
+export const ifcBoxAus = (r: { minX: number; maxX: number; minZ: number; maxZ: number }) => ({
+  minX: r.minX,
+  maxX: r.maxX,
+  minY: -r.maxZ,
+  maxY: -r.minZ,
+})
 
 export function ifcInsProjekt(
   gebaeude: IfcGebaeude,
@@ -63,7 +76,12 @@ export function ifcInsProjekt(
 
   const bekannt = new Set(vorhanden.map((l) => l.ifcGuid).filter(Boolean))
   const neu = gebaeude.raeume.filter((r) => !r.guid || !bekannt.has(r.guid))
-  if (neu.length === 0) return { floors, neueRahmen: [], schonDa: gebaeude.raeume.length }
+  const ergaenzt = vorhanden.flatMap((l) => {
+    if (!l.ifcGuid || l.ifcBox) return []
+    const r = gebaeude.raeume.find((x) => x.guid === l.ifcGuid)
+    return r ? [{ id: l.id, ifcBox: ifcBoxAus(r) }] : []
+  })
+  if (neu.length === 0) return { floors, neueRahmen: [], schonDa: gebaeude.raeume.length, ergaenzt }
 
   const minX = Math.min(...gebaeude.raeume.map((r) => r.minX))
   const minZ = Math.min(...gebaeude.raeume.map((r) => r.minZ))
@@ -94,6 +112,7 @@ export function ifcInsProjekt(
     ...(r.etage ? { floor: r.etage } : {}),
     ...(r.roomNumber ? { roomNumber: r.roomNumber } : {}),
     ...(r.guid ? { ifcGuid: r.guid } : {}),
+    ifcBox: ifcBoxAus(r),
   }))
-  return { floors, neueRahmen, schonDa: gebaeude.raeume.length - neu.length }
+  return { floors, neueRahmen, schonDa: gebaeude.raeume.length - neu.length, ergaenzt }
 }

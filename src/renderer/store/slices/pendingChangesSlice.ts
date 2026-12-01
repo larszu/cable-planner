@@ -159,6 +159,34 @@ export const createPendingChangesSlice: StateCreator<
         if (geraet) project = { ...project, equipment: [...project.equipment, { ...geraet, id: uuidv4() }] }
       }
 
+      // (1c) #1356 — ein Problem vom Telefon wird zum Punkt am Ort: offen,
+      // am gemeldeten Geraet oder Kabel. Vorher verschwand es nach dem
+      // Uebernehmen aus der Maengelliste, obwohl niemand es behoben hatte.
+      if (pc.kind === 'issue') {
+        const ziel = pc.target?.id
+          ? pc.target.type === 'cable'
+            ? { cableId: pc.target.id }
+            : { equipmentId: pc.target.id }
+          : undefined
+        project = {
+          ...project,
+          notizen: [
+            ...(project.notizen ?? []),
+            { id: uuidv4(), titel: pc.summary, angelegtAm: pc.ts, ...(pc.author ? { von: pc.author } : {}), ...(ziel ? { zeigtAuf: ziel } : {}) },
+          ],
+        }
+      }
+      // (1d) #1356 — vor Ort abgehakt.
+      if (pc.kind === 'notiz-erledigt' && typeof pc.patch?.notizId === 'string') {
+        const id = pc.patch.notizId
+        project = {
+          ...project,
+          notizen: (project.notizen ?? []).map((n) =>
+            n.id === id ? { ...n, status: 'erledigt' as const, geaendertAm: new Date().toISOString() } : n,
+          ),
+        }
+      }
+
       // (2) Ins Änderungsprotokoll + (3) aus der Queue entfernen.
       project = appendLog(project, 'change', `Feld-Meldung übernommen: ${pc.summary}`, pc.target)
       project = { ...project, pendingChanges: list.filter((p) => p.id !== id) }

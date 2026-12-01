@@ -7,6 +7,7 @@ import { useCanvasProjectStore as useProjectStore } from '../../store/projectSto
 import { LENGTH_COLOR_RULES } from '../../lib/cableColors'
 import { LayerVisibilityChips } from './LayerVisibilityChips'
 import { Gebaeude3DKnopf, RaumSichtbarkeit } from './RaumSichtbarkeit'
+import { NotizenKnopf } from '../Notizen/NotizenKnopf'
 import { SignalwegChip } from './SignalwegChip'
 import { KabelBuendelChip } from './KabelBuendelChip'
 import { FlowModeChip } from './FlowModeChip'
@@ -965,6 +966,7 @@ export const CanvasToolbar = ({ mode = 'main' }: { mode?: CanvasToolbarMode } = 
           {telefon && <SignalwegChip />}
           <RaumSichtbarkeit />
           <Gebaeude3DKnopf />
+          <NotizenKnopf />
           <FlowModeChip />
           {(telefon || !schaltbildAn) && <CircuitChip />}
           {(telefon || !pruefbildAn) && <PatternChip />}

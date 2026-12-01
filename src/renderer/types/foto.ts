@@ -50,10 +50,14 @@ export interface FotoZiel {
    * auf dem Canvas, ein Klick oeffnet das Foto.
    */
   punkt?: { x: number; y: number }
+  /** #1356 — die Notiz (`Notiz.id`), deren Bild es ist: „so sieht der Mangel aus". */
+  notizId?: string
 }
 
 /** Woher das Foto kam. Kein Freitext: davon hängt ab, wem man glaubt. */
 export type FotoQuelle = 'planer' | 'handy'
+  /** #1356 — Schnappschuss aus einer BCF-Datei (BIMcollab, Dalux …). */
+  | 'bcf'
 
 export interface Foto {
   id: string

@@ -27,6 +27,9 @@ import { styleForLayer } from './cableLayers'
 import { istBodentank } from '../types/frontplatte'
 import { effectiveShortName } from './shortName'
 import { punktAusFuehrung, streckenLaengeM } from './kabelFuehrung'
+import type { Notiz } from '../types/notiz'
+import { istOffen } from '../types/notiz'
+import { notizOrt, notizRaum } from './notizen'
 
 export interface Punkt3D {
   x: number
@@ -147,6 +150,15 @@ export interface SzenePlan {
   deckkraft: number
 }
 
+/** #1356 — eine Notiz als Nadel ueber ihrer Stelle. */
+export interface SzeneNotiz {
+  id: string
+  titel?: string
+  offen: boolean
+  /** Spitze der Nadel, in m. */
+  pos: Punkt3D
+}
+
 export interface GebaeudeSzene {
   etagen: SzeneEtage[]
   plaene: SzenePlan[]
@@ -155,6 +167,7 @@ export interface GebaeudeSzene {
   kabel: SzeneKabel[]
   verbindungen: SzeneVerbindung[]
   schaechte: SzeneSchacht[]
+  notizen: SzeneNotiz[]
   /** Mittelpunkt und Ausdehnung — fuer die Kamera. */
   mitte: Punkt3D
   groesse: number
@@ -210,6 +223,8 @@ export function gebaeudeSzene(
     floors: readonly Floor[]
     /** #1352 — Hallenplaene je Etage (`alleGrundrisse`). */
     plaene?: ReadonlyArray<{ etage: string | null; g: Grundriss }>
+    /** #1356 — Notizen am Ort. */
+    notizen?: readonly Notiz[]
   },
   opt: SzenenOptionen,
 ): GebaeudeSzene {
@@ -352,6 +367,23 @@ export function gebaeudeSzene(
     }
   }
 
+  // #1356 — eine Notiz steht auf dem Boden ihres Raums, die Spitze auf
+  // Augenhoehe. Ohne Raum auf 0 m wie ein Geraet ohne Raum. Ein verborgener
+  // Raum verbirgt auch seine Notizen.
+  const notizen: SzeneNotiz[] = []
+  for (const n of daten.notizen ?? []) {
+    const ort = notizOrt(n, daten)
+    if (!ort) continue
+    const raum = notizRaum(n, ort, daten.locations)
+    if (raum && opt.verborgeneRahmen?.has(raum.id)) continue
+    notizen.push({
+      id: n.id,
+      ...(n.titel ? { titel: n.titel } : {}),
+      offen: istOffen(n),
+      pos: { x: ort.x * m, y: (raum ? hoeheVonRahmen(raum) : 0) + 1.6, z: ort.y * m },
+    })
+  }
+
   const punkte = [
     ...raeume.flatMap((r) => [
       { x: r.x, y: r.y, z: r.z },
@@ -377,7 +409,7 @@ export function gebaeudeSzene(
   const mitte = leer ? { x: 0, y: 0, z: 0 } : { x: (min.x + max.x) / 2, y: (min.y + max.y) / 2, z: (min.z + max.z) / 2 }
   const groesse = leer ? 10 : Math.max(5, max.x - min.x, max.y - min.y, max.z - min.z)
 
-  return { etagen, plaene, raeume, geraete: [...geraetById.values()], kabel, verbindungen: [...verbindungByKey.values()], schaechte, mitte, groesse }
+  return { etagen, plaene, raeume, geraete: [...geraetById.values()], kabel, verbindungen: [...verbindungByKey.values()], schaechte, notizen, mitte, groesse }
 }
 
 /**

@@ -86,6 +86,18 @@
   cables* each cable is a tube in its signal colour with its catalogue
   diameter; click it, then the floor or a wall, to route it through the room
   — the length along that route is what the length estimate and the BOM use.
+- **Notes and defects on site.** *Notes* (toolbar, also in the command
+  palette) lists every point with title, details, photos, assignee, due date
+  and status — all optional. *New note* attaches to the selected device,
+  cable or room; *Set spot in plan* pins it with one click on the canvas,
+  and it shows as a pin in *Building 3D* too. *Export BCF* / *Import BCF…*
+  exchange the points as a BCF 3.0 file with BIMcollab, Dalux or Solibri:
+  for rooms from an IFC import the viewpoint selects the IfcSpace and the
+  camera looks at the spot in model coordinates; points that come back keep
+  their place here and bring status and comments along. On the phone the
+  report dialog lists open notes to tick off, and an accepted *Problem*
+  report becomes a note. Open notes appear in the defect list of the
+  acceptance sheet.
 - **Racks side by side as one set.** In the rack builder, *Add rack alongside*
   turns a rack into a rack set: each rack keeps its own height and depth, the
   strip above the elevation shows all of them and picks the one you edit

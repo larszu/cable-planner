@@ -463,6 +463,8 @@ export interface CablePlannerProject {
    * heilen zu [].
    */
   fotos?: import('./foto').Foto[]
+  /** #1356 — Maengel und Notizen am Ort (`types/notiz.ts`). */
+  notizen?: import('./notiz').Notiz[]
   /**
    * #880 — Berichts-Vorlagen, die mit DIESEM Plan reisen.
    *

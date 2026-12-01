@@ -191,6 +191,10 @@ const de: Record<string, string> = {
     'Konnte Meldung nicht senden: {error}. Verbindung zum Desktop prüfen.',
   'mobile.report.sendFailedShort': 'Konnte Meldung nicht senden.',
   'mobile.report.heading': 'Meldung an Planer',
+  'mobile.notes.done': 'Erledigt',
+  'mobile.notes.doneSummary': 'Erledigt: {title}',
+  'mobile.notes.open': 'Offene Notizen',
+  'mobile.notes.sent': 'gemeldet',
   'mobile.report.sent': 'Meldung gesendet — erscheint am Desktop unter „Feld-Rückmeldungen"',
   'mobile.report.hint':
     'Wird NICHT direkt geändert — der Planer übernimmt oder verwirft deine Meldung am Desktop (landet dann im Änderungsprotokoll).',

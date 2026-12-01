@@ -101,10 +101,12 @@ export const mitBilddaten = (
 /** Die Fotos zu einem Gerät oder Kabel. */
 export const fotosZu = (
   fotos: readonly Foto[] | undefined,
-  ziel: { equipmentId?: string; cableId?: string; deviceTypeId?: string; locationId?: string },
+  ziel: { equipmentId?: string; cableId?: string; deviceTypeId?: string; locationId?: string; notizId?: string },
 ): Foto[] =>
   (fotos ?? []).filter((f) =>
-    ziel.equipmentId
+    ziel.notizId
+      ? f.zeigtAuf?.notizId === ziel.notizId
+      : ziel.equipmentId
       ? f.zeigtAuf?.equipmentId === ziel.equipmentId
       : ziel.cableId
         ? f.zeigtAuf?.cableId === ziel.cableId
@@ -122,8 +124,17 @@ export const fotosZu = (
  */
 export const fotosOhneZiel = (fotos: readonly Foto[] | undefined): Foto[] =>
   (fotos ?? []).filter(
-    (f) => !f.zeigtAuf?.equipmentId && !f.zeigtAuf?.cableId && !f.zeigtAuf?.deviceTypeId && !f.zeigtAuf?.locationId,
+    (f) =>
+      !f.zeigtAuf?.equipmentId &&
+      !f.zeigtAuf?.cableId &&
+      !f.zeigtAuf?.deviceTypeId &&
+      !f.zeigtAuf?.locationId &&
+      !f.zeigtAuf?.notizId,
   )
+
+/** #1356 — die Fotos einer Notiz. */
+export const fotosZurNotiz = (fotos: readonly Foto[] | undefined, notizId: string): Foto[] =>
+  (fotos ?? []).filter((f) => f.zeigtAuf?.notizId === notizId)
 
 /** #1187 — die Fotos mit einer Marke im Plan. */
 export const fotosMitPunkt = (fotos: readonly Foto[] | undefined): Foto[] =>
@@ -138,7 +149,7 @@ export const heileFotoZiel = (z: unknown): FotoZiel | undefined => {
   if (!z || typeof z !== 'object') return undefined
   const r = z as Record<string, unknown>
   const out: FotoZiel = {}
-  for (const k of ['equipmentId', 'cableId', 'deviceTypeId', 'locationId'] as const) {
+  for (const k of ['equipmentId', 'cableId', 'deviceTypeId', 'locationId', 'notizId'] as const) {
     const v = r[k]
     if (typeof v === 'string' && v !== '') out[k] = v
   }

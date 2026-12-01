@@ -63,6 +63,9 @@ import { CanvasToolbar } from './CanvasToolbar'
 import { LocationFrameNode } from './LocationFrameNode'
 import { GrundrissNode } from './GrundrissNode'
 import { FotoMarkeNode } from './FotoMarkeNode'
+import { NotizMarkeNode } from './NotizMarkeNode'
+import { notizAusMarkeId, notizMarkeId, notizRaum } from '../../lib/notizen'
+import { istOffen } from '../../types/notiz'
 import { fotoAusMarkeId, fotoDatum, fotoMarkeId, fotosMitPunkt } from '../../lib/fotoMasse'
 import { SymbolNode } from './SymbolNode'
 import { GrundrissKalibrierung } from '../Grundriss/GrundrissKalibrierung'
@@ -104,14 +107,18 @@ import { DRUCK_MS, LangerDruck } from '../../lib/langerDruck'
 import { ansicht } from '../../lib/ansicht'
 import { portAmKoerper } from '../../lib/portAmKoerper'
 
-const nodeTypes = { equipment: EquipmentNode, location: LocationFrameNode, grundriss: GrundrissNode, symbol: SymbolNode, fotomarke: FotoMarkeNode }
+const nodeTypes = { equipment: EquipmentNode, location: LocationFrameNode, grundriss: GrundrissNode, symbol: SymbolNode, fotomarke: FotoMarkeNode, notizmarke: NotizMarkeNode }
 
 /** Knoten, die weder Geraet noch Raum sind und ihre Aenderungen selbst
  *  verbuchen — die Geraete-Logik in `onNodesChange` bekommt sie nie zu sehen. */
 const istEigenerKnoten = (id: string, symbolIds: Set<string>) =>
-  etageAusKnotenId(id) !== undefined || symbolIds.has(id) || fotoAusMarkeId(id) !== undefined
-/** Knoten, deren Lage `eigeneKnotenAendern` schreibt (Plan, Symbol, Fotomarke #1187). */
-const istEigenerTyp = (type: string | undefined) => type === 'grundriss' || type === 'symbol' || type === 'fotomarke'
+  etageAusKnotenId(id) !== undefined ||
+  symbolIds.has(id) ||
+  fotoAusMarkeId(id) !== undefined ||
+  notizAusMarkeId(id) !== undefined
+/** Knoten, deren Lage `eigeneKnotenAendern` schreibt (Plan, Symbol, Fotomarke #1187, Notizmarke #1356). */
+const istEigenerTyp = (type: string | undefined) =>
+  type === 'grundriss' || type === 'symbol' || type === 'fotomarke' || type === 'notizmarke'
 const edgeTypes = { cable: CableEdge }
 
 /**
@@ -567,8 +574,18 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
       zIndex: 1000,
       draggable: !projectIsLocked,
     }))
-    return [...grundrissNodes, ...locationNodes, ...symbolNodes, ...equipmentNodes, ...fotoNodes]
-  }, [project.equipment, project.grundriss, project.etagenGrundrisse, ausgeblendeteEtagen, vollansicht, project.symbole, project.symbolDefs, project.fotos, locations, pdfExportThemeOverride, lockFrames, lockEquipment, projectIsLocked])
+    // #1356 — Notizen mit eigener Stelle im Plan, ueber den Fotomarken.
+    const notizNodes: Node[] = (project.notizen ?? [])
+      .filter((n) => n.zeigtAuf?.punkt)
+      .map((n) => ({
+        id: notizMarkeId(n.id),
+        type: 'notizmarke',
+        position: { x: n.zeigtAuf!.punkt!.x, y: n.zeigtAuf!.punkt!.y },
+        data: { notizId: n.id, titel: n.titel, offen: istOffen(n) },
+        zIndex: 1001,
+      }))
+    return [...grundrissNodes, ...locationNodes, ...symbolNodes, ...equipmentNodes, ...fotoNodes, ...notizNodes]
+  }, [project.equipment, project.grundriss, project.etagenGrundrisse, ausgeblendeteEtagen, vollansicht, project.symbole, project.symbolDefs, project.fotos, project.notizen, locations, pdfExportThemeOverride, lockFrames, lockEquipment, projectIsLocked])
   const symbolIds = useMemo(() => new Set((project.symbole ?? []).map((s) => s.id)), [project.symbole])
   const updateGrundriss = useProjectStore((state) => state.updateGrundriss)
   const updateSymbol = useProjectStore((state) => state.updateSymbol)
@@ -578,6 +595,21 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
   const setFotoAnsicht = useUiStore((s) => s.setFotoAnsicht)
   const fotoPunktFuer = useUiStore((s) => s.fotoPunktFuer)
   const setFotoPunktFuer = useUiStore((s) => s.setFotoPunktFuer)
+  const updateNotiz = useProjectStore((state) => state.updateNotiz)
+  const notizPunktFuer = useUiStore((s) => s.notizPunktFuer)
+  const setNotizPunktFuer = useUiStore((s) => s.setNotizPunktFuer)
+  const openNotizen = useUiStore((s) => s.openNotizen)
+  /** #1356 — die Stelle einer Notiz setzen oder verschieben; Geraet, Kabel, Raum bleiben. */
+  const setzeNotizPunkt = (notizId: string, punkt: { x: number; y: number }) => {
+    const n = projectStoreInstance.getState().project.notizen?.find((x) => x.id === notizId)
+    if (!n) return
+    const p = { x: Math.round(punkt.x), y: Math.round(punkt.y) }
+    // Der Raum folgt der Stelle: wer die Nadel in einen anderen Raum setzt,
+    // meint diesen — sonst stuende sie im Plan hier und im BCF dort.
+    const raum = notizRaum({}, p, projectStoreInstance.getState().project.locations ?? [])
+    const { locationId: _alt, ...rest } = n.zeigtAuf ?? {}
+    updateNotiz(notizId, { zeigtAuf: { ...rest, ...(raum ? { locationId: raum.id } : {}), punkt: p } })
+  }
   /** #1187 — die Marke eines Fotos setzen oder verschieben; die Ziele bleiben. */
   const setzeFotoPunkt = (fotoId: string, punkt: { x: number; y: number }) => {
     const f = projectStoreInstance.getState().project.fotos?.find((x) => x.id === fotoId)
@@ -613,6 +645,11 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
       const planEtage = 'id' in c ? etageAusKnotenId(c.id) : undefined
       const istPlan = planEtage !== undefined
       const fotoId = 'id' in c ? fotoAusMarkeId(c.id) : undefined
+      const notizId = 'id' in c ? notizAusMarkeId(c.id) : undefined
+      if (notizId) {
+        if (c.type === 'position' && c.position && c.dragging !== true) setzeNotizPunkt(notizId, c.position)
+        continue
+      }
       if (c.type === 'position' && c.position && c.dragging !== true) {
         const pos = c.dragging === false ? { x: snap(c.position.x), y: snap(c.position.y) } : c.position
         if (fotoId) setzeFotoPunkt(fotoId, pos)
@@ -2175,6 +2212,22 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
         lastMousePosRef.current = { x: event.clientX, y: event.clientY }
       }}
     >
+      {/* #1356 — wartet auf die Stelle einer Notiz. Esc bricht ab. */}
+      {notizPunktFuer && (
+        <div className="absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-cp-card bg-cp-surface-raised px-3 py-2 text-cp-sm text-cp-text shadow-cp-2">
+          {t('notizen.placeHint', 'Click the spot for the note in the plan.')}
+          <button
+            type="button"
+            onClick={() => {
+              setNotizPunktFuer(null)
+              openNotizen()
+            }}
+            className="rounded-cp-control px-2 py-0.5 text-cp-xs text-cp-text-muted hover:bg-cp-surface-3"
+          >
+            {t('common.cancel', 'Cancel')}
+          </button>
+        </div>
+      )}
       {planAblageAktiv && (
         <div
           data-testid="grundriss-ablage"
@@ -2424,10 +2477,29 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
             setFotoPunktFuer(null)
             return
           }
+          // #1356 — „Stelle im Plan setzen": der naechste Klick, dann zurueck zur Notiz.
+          if (notizPunktFuer) {
+            setzeNotizPunkt(notizPunktFuer, screenToFlowPosition({ x: event.clientX, y: event.clientY }))
+            setNotizPunktFuer(null)
+            openNotizen(notizPunktFuer)
+            return
+          }
           setSelection(undefined, undefined, undefined)
           waehleSymbol(null)
         }}
-        onNodeClick={(_event, node) => {
+        onNodeClick={(event, node) => {
+          // #1356 — eine Notiz liegt meist IN einem Raum oder an einem Geraet:
+          // der Klick dort setzt ihre Stelle, statt den Knoten zu waehlen.
+          if (notizPunktFuer) {
+            setzeNotizPunkt(notizPunktFuer, screenToFlowPosition({ x: event.clientX, y: event.clientY }))
+            setNotizPunktFuer(null)
+            openNotizen(notizPunktFuer)
+            return
+          }
+          if (node.type === 'notizmarke') {
+            openNotizen((node.data as { notizId: string }).notizId)
+            return
+          }
           if (node.type === 'fotomarke') {
             setFotoAnsicht((node.data as { fotoId: string }).fotoId)
             return

@@ -71,7 +71,7 @@ export const IfcImportDialog = () => {
 
   const uebernehmen = () => {
     if (!ergebnis) return
-    importGebaeude(ergebnis.floors, ergebnis.neueRahmen)
+    importGebaeude(ergebnis.floors, ergebnis.neueRahmen, ergebnis.ergaenzt)
     const n = ergebnis.neueRahmen.length
     const etagen = gebaeude?.etagen.length ?? 0
     schliessen()
@@ -94,7 +94,7 @@ export const IfcImportDialog = () => {
       footer={
         <div className="flex justify-end gap-2">
           <Button onClick={schliessen}>{t('common.cancel', 'Cancel')}</Button>
-          <Button variant="primary" onClick={uebernehmen} disabled={!ergebnis || ergebnis.neueRahmen.length === 0}>
+          <Button variant="primary" onClick={uebernehmen} disabled={!ergebnis || (ergebnis.neueRahmen.length === 0 && ergebnis.ergaenzt.length === 0)}>
             {t('ifcImport.apply', 'Add floors and rooms')}
           </Button>
         </div>
