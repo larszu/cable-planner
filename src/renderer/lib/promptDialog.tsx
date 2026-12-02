@@ -1,13 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from './i18n'
-import {
-  MODAL_BACKDROP,
-  MODAL_BUTTON_SECONDARY,
-  MODAL_CARD,
-  backdropMouseDown,
-  modalButtonPrimary,
-  mountModal,
-} from './modalRoot'
+import { Button } from '../components/shared/Button'
+import { RueckfrageShell } from '../components/shared/RueckfrageShell'
+import { RUECKFRAGE_FELD, mountModal } from './modalRoot'
 
 /**
  * Promise-based replacement for window.prompt(). Electron disables the native
@@ -44,51 +39,39 @@ const PromptDialog = ({ title, defaultValue, onDone }: Props) => {
     onDone(trimmed.length > 0 ? trimmed : null)
   }
 
+  const formId = useId()
+
+  // Enter schickt das Formular ab (Knopf mit `form=`), Esc schliesst ueber
+  // den Rahmen — dafuer braucht es keinen eigenen Tastenhoerer.
   return (
-    <div style={MODAL_BACKDROP} onMouseDown={backdropMouseDown(() => onDone(null))}>
+    <RueckfrageShell
+      title={title}
+      onCancel={() => onDone(null)}
+      actions={
+        <>
+          <Button onClick={() => onDone(null)}>{t('common.cancel', 'Cancel')}</Button>
+          <Button type="submit" form={formId} variant="primary">
+            {t('common.ok', 'OK')}
+          </Button>
+        </>
+      }
+    >
       <form
+        id={formId}
         onSubmit={(e) => {
           e.preventDefault()
           submit()
         }}
-        style={{ ...MODAL_CARD, minWidth: 320 }}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
       >
-        <div style={{ marginBottom: 8, fontSize: 14 }}>{title}</div>
         <input
           ref={inputRef}
+          data-autofocus
+          aria-label={title}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              e.preventDefault()
-              onDone(null)
-            }
-          }}
-          style={{
-            width: '100%',
-            padding: '6px 8px',
-            background: 'var(--cp-bg)',
-            border: '1px solid var(--cp-border-strong)',
-            color: 'var(--cp-text)',
-            fontSize: 14,
-          }}
+          className={RUECKFRAGE_FELD}
         />
-        <div style={{ marginTop: 12, display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <button
-            type="button"
-            onClick={() => onDone(null)}
-            style={MODAL_BUTTON_SECONDARY}
-          >
-            {t('common.cancel', 'Cancel')}
-          </button>
-          <button type="submit" style={modalButtonPrimary('#10b981')}>
-            {t('common.ok', 'OK')}
-          </button>
-        </div>
       </form>
-    </div>
+    </RueckfrageShell>
   )
 }

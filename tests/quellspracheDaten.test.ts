@@ -77,7 +77,8 @@ describe('Beschriftungen ohne t() (Einstellungen-Durchgang)', () => {
 describe('Kategorie-Dialog', () => {
   it('ist ein Dialog und nutzt Tokens statt Dunkel-Hex', () => {
     const src = readFileSync(resolve(__dirname, '../src/renderer/lib/bilingualCategoryDialog.tsx'), 'utf8')
-    expect(src).toContain('role="dialog"')
+    // #1387: die Dialog-Rolle kommt aus dem gemeinsamen Rahmen (ModalShell).
+    expect(src).toContain('<RueckfrageShell')
     expect(src).not.toMatch(/#0f172a|#475569|#e2e8f0|#94a3b8/)
   })
 })

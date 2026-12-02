@@ -1,14 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from './i18n'
-import {
-  MODAL_BACKDROP,
-  MODAL_BUTTON_SECONDARY,
-  MODAL_CARD,
-  backdropMouseDown,
-  modalButtonPrimary,
-  mountModal,
-  useModalKeyboard,
-} from './modalRoot'
+import { Button } from '../components/shared/Button'
+import { RueckfrageShell } from '../components/shared/RueckfrageShell'
+import { RUECKFRAGE_TEXT, mountModal, useModalKeyboard } from './modalRoot'
 
 /**
  * ADR-005 — was mit einem `.avplan`-Slot geschieht, den diese App nicht kennt.
@@ -67,103 +61,90 @@ const UnknownDomainsDialog = ({ slots, freeTargets, onDone }: Props) => {
   const set = (slot: string, action: UnknownSlotAction) =>
     setDecisions((prev) => ({ ...prev, [slot]: action }))
 
+  const radio = 'flex items-center gap-1.5 text-cp-xs'
   return (
-    <div style={MODAL_BACKDROP} onMouseDown={backdropMouseDown(cancel)}>
-      <div style={{ ...MODAL_CARD, maxWidth: 560 }} role="dialog" aria-modal="true">
-        <div style={{ marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
-          {t('avplan.unknown.title', 'This file contains unknown sections')}
-        </div>
-        <div style={{ marginBottom: 12, fontSize: 13, color: '#cbd5e1' }}>
-          {t(
-            'avplan.unknown.body',
-            'The file carries sections this app does not know — probably from a newer build or another trade. By default they are carried through unchanged and will be in the file again on the next export.',
-          )}
-        </div>
-
-        <div style={{ display: 'grid', gap: 10, marginBottom: 16 }}>
-          {slots.map((slot) => {
-            const decision = decisions[slot]
-            return (
-              <div
-                key={slot}
-                style={{
-                  border: '1px solid #334155',
-                  padding: 10,
-                  display: 'grid',
-                  gap: 6,
-                }}
-              >
-                <div style={{ fontSize: 13, fontWeight: 600, fontFamily: 'monospace' }}>{slot}</div>
-                <label style={{ fontSize: 12, display: 'flex', gap: 6, alignItems: 'center' }}>
-                  <input
-                    type="radio"
-                    name={`slot-${slot}`}
-                    checked={decision.kind === 'keep'}
-                    onChange={() => set(slot, { kind: 'keep' })}
-                  />
-                  {t('avplan.unknown.keep', 'Carry through (unchanged, preserved on export)')}
-                </label>
-
-                {freeTargets.length > 0 && (
-                  <label style={{ fontSize: 12, display: 'flex', gap: 6, alignItems: 'center' }}>
-                    <input
-                      type="radio"
-                      name={`slot-${slot}`}
-                      checked={decision.kind === 'assign'}
-                      onChange={() => set(slot, { kind: 'assign', target: freeTargets[0] })}
-                    />
-                    {t('avplan.unknown.assign', 'Take over as')}
-                    <select
-                      disabled={decision.kind !== 'assign'}
-                      value={decision.kind === 'assign' ? decision.target : freeTargets[0]}
-                      onChange={(e) => set(slot, { kind: 'assign', target: e.target.value })}
-                      style={{ fontSize: 12, background: '#1e293b', color: '#e2e8f0' }}
-                    >
-                      {freeTargets.map((target) => (
-                        <option key={target} value={target}>
-                          {target}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-
-                <label style={{ fontSize: 12, display: 'flex', gap: 6, alignItems: 'center' }}>
-                  <input
-                    type="radio"
-                    name={`slot-${slot}`}
-                    checked={decision.kind === 'discard'}
-                    onChange={() => set(slot, { kind: 'discard' })}
-                  />
-                  {t('avplan.unknown.discard', 'Discard')}
-                </label>
-              </div>
-            )
-          })}
-        </div>
-
-        {freeTargets.length === 0 && (
-          <div style={{ marginBottom: 12, fontSize: 12, color: '#94a3b8' }}>
-            {t(
-              'avplan.unknown.noTargets',
-              'No known section is free — taking over is therefore not offered.',
-            )}
-          </div>
-        )}
-
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <button type="button" onClick={cancel} style={MODAL_BUTTON_SECONDARY}>
-            {t('avplan.unknown.keepAll', 'Carry all through')}
-          </button>
-          <button
-            type="button"
-            onClick={() => onDone(decisions)}
-            style={modalButtonPrimary('#10b981')}
-          >
+    <RueckfrageShell
+      title={t('avplan.unknown.title', 'This file contains unknown sections')}
+      onCancel={cancel}
+      maxWidth="lg"
+      actions={
+        <>
+          <Button onClick={cancel}>{t('avplan.unknown.keepAll', 'Carry all through')}</Button>
+          <Button variant="primary" onClick={() => onDone(decisions)} data-autofocus>
             {t('common.ok', 'OK')}
-          </button>
-        </div>
+          </Button>
+        </>
+      }
+    >
+      <p className={`${RUECKFRAGE_TEXT} mb-3`}>
+        {t(
+          'avplan.unknown.body',
+          'The file carries sections this app does not know — probably from a newer build or another trade. By default they are carried through unchanged and will be in the file again on the next export.',
+        )}
+      </p>
+
+      <div className="grid gap-2.5">
+        {slots.map((slot) => {
+          const decision = decisions[slot]
+          return (
+            <div key={slot} className="grid gap-1.5 rounded-cp-control border border-cp-border p-2.5">
+              <div className="font-mono text-cp-sm font-semibold">{slot}</div>
+              <label className={radio}>
+                <input
+                  type="radio"
+                  name={`slot-${slot}`}
+                  checked={decision.kind === 'keep'}
+                  onChange={() => set(slot, { kind: 'keep' })}
+                />
+                {t('avplan.unknown.keep', 'Carry through (unchanged, preserved on export)')}
+              </label>
+
+              {freeTargets.length > 0 && (
+                <label className={radio}>
+                  <input
+                    type="radio"
+                    name={`slot-${slot}`}
+                    checked={decision.kind === 'assign'}
+                    onChange={() => set(slot, { kind: 'assign', target: freeTargets[0] })}
+                  />
+                  {t('avplan.unknown.assign', 'Take over as')}
+                  <select
+                    disabled={decision.kind !== 'assign'}
+                    value={decision.kind === 'assign' ? decision.target : freeTargets[0]}
+                    onChange={(e) => set(slot, { kind: 'assign', target: e.target.value })}
+                    className="rounded-cp-s border border-cp-border bg-cp-surface-3 text-cp-xs text-cp-text"
+                  >
+                    {freeTargets.map((target) => (
+                      <option key={target} value={target}>
+                        {target}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              <label className={radio}>
+                <input
+                  type="radio"
+                  name={`slot-${slot}`}
+                  checked={decision.kind === 'discard'}
+                  onChange={() => set(slot, { kind: 'discard' })}
+                />
+                {t('avplan.unknown.discard', 'Discard')}
+              </label>
+            </div>
+          )
+        })}
       </div>
-    </div>
+
+      {freeTargets.length === 0 && (
+        <p className="mt-3 text-cp-xs text-cp-text-muted">
+          {t(
+            'avplan.unknown.noTargets',
+            'No known section is free — taking over is therefore not offered.',
+          )}
+        </p>
+      )}
+    </RueckfrageShell>
   )
 }

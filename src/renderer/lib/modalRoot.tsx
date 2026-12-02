@@ -8,7 +8,7 @@
 // Jetzt: mountModal() kümmert sich um createRoot+unmount+container-
 // remove. Die Style-Konstanten + Keyboard-Hook leben hier zentral.
 
-import { useEffect, type ReactNode, type CSSProperties } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 /** Mount an imperative one-shot modal. Returns a promise that resolves
@@ -24,7 +24,12 @@ export const mountModal = <T,>(
     const container = document.createElement('div')
     document.body.appendChild(container)
     const root = createRoot(container)
+    let erledigt = false
     const done = (value: T) => {
+      // Esc kann ueber zwei Wege kommen (Dialog-Kopf und Fenster-Hoerer);
+      // ein zweites `unmount` auf einem abgebauten Baum wirft.
+      if (erledigt) return
+      erledigt = true
       root.unmount()
       container.remove()
       prevFocus?.focus?.()
@@ -33,50 +38,6 @@ export const mountModal = <T,>(
     root.render(render(done))
   })
 }
-
-// Geteilte Styles. Inline-Style-Objekte statt Tailwind, weil diese
-// Komponenten via createRoot in einen ad-hoc-Container gemountet werden
-// — wir können nicht garantieren dass Tailwind-Styles dort sicher
-// greifen (bei Print-to-PDF-Pipelines etc. wird das DOM separat
-// gerendert). Inline ist robust.
-
-export const MODAL_BACKDROP: CSSProperties = {
-  position: 'fixed',
-  inset: 0,
-  background: 'rgba(0,0,0,0.5)',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  zIndex: 10000,
-}
-
-export const MODAL_CARD: CSSProperties = {
-  background: 'var(--cp-surface-1)',
-  color: 'var(--cp-text)',
-  border: '1px solid var(--cp-border)',
-  padding: 16,
-  minWidth: 320,
-  maxWidth: 560,
-}
-
-export const MODAL_BUTTON_SECONDARY: CSSProperties = {
-  padding: '6px 14px',
-  background: 'var(--cp-surface-3)',
-  border: 'none',
-  color: 'var(--cp-text)',
-  cursor: 'pointer',
-  fontSize: 13,
-}
-
-export const modalButtonPrimary = (color: string): CSSProperties => ({
-  padding: '6px 14px',
-  background: color,
-  border: 'none',
-  color: '#ffffff',
-  cursor: 'pointer',
-  fontSize: 13,
-  fontWeight: 600,
-})
 
 /** Wire Escape + (optional) Enter zur Promise-Resolver-Funktion. */
 export const useModalKeyboard = (
@@ -88,7 +49,13 @@ export const useModalKeyboard = (
       if (e.key === 'Escape') {
         e.preventDefault()
         onEscape()
-      } else if (onEnter && e.key === 'Enter') {
+      } else if (
+        onEnter &&
+        e.key === 'Enter' &&
+        // Enter auf einem Knopf (Abbrechen, das X) loest DIESEN Knopf aus und
+        // nicht die Bestaetigung — sonst bestaetigte Enter auf „Abbrechen".
+        !(e.target instanceof Element && e.target.closest('button, select, textarea'))
+      ) {
         e.preventDefault()
         onEnter()
       }
@@ -108,3 +75,9 @@ export const backdropMouseDown = <E extends React.MouseEvent<HTMLElement>>(
 }
 
 export type { ReactNode }
+
+/** Text unter dem Titel einer Rueckfrage. */
+export const RUECKFRAGE_TEXT = 'whitespace-pre-line text-cp-sm text-cp-text-secondary'
+/** Eingabefeld in einer Rueckfrage. */
+export const RUECKFRAGE_FELD =
+  'w-full rounded-cp-control border border-cp-border-strong bg-cp-bg px-2 py-1.5 text-cp-base text-cp-text'

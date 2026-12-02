@@ -1,14 +1,7 @@
-import { useRef } from 'react'
 import { useTranslation } from './i18n'
-import {
-  MODAL_BACKDROP,
-  MODAL_BUTTON_SECONDARY,
-  MODAL_CARD,
-  backdropMouseDown,
-  modalButtonPrimary,
-  mountModal,
-  useModalKeyboard,
-} from './modalRoot'
+import { Button } from '../components/shared/Button'
+import { RueckfrageShell } from '../components/shared/RueckfrageShell'
+import { RUECKFRAGE_TEXT, mountModal, useModalKeyboard } from './modalRoot'
 
 /**
  * Promise-based replacement for window.confirm(). Matches `promptDialog`
@@ -31,7 +24,7 @@ export interface ConfirmDialogOptions {
   /** Custom cancel button label. Default "Abbrechen". */
   cancelLabel?: string
   /**
-   * Render OK button red instead of green. Use for destructive actions
+   * Render the OK button as a danger button instead of the primary one. Use for destructive actions
    * (delete, overwrite, etc.). Default: false.
    */
   destructive?: boolean
@@ -53,7 +46,6 @@ interface Props {
 }
 
 const ConfirmDialog = ({ title, options, onDone }: Props) => {
-  const okRef = useRef<HTMLButtonElement>(null)
   const t = useTranslation()
 
   useModalKeyboard(
@@ -61,37 +53,24 @@ const ConfirmDialog = ({ title, options, onDone }: Props) => {
     () => onDone(true),
   )
 
-  const okColor = options.destructive ? '#dc2626' : '#10b981'
-  const okHover = options.destructive ? '#b91c1c' : '#059669'
-
   return (
-    <div style={MODAL_BACKDROP} onMouseDown={backdropMouseDown(() => onDone(false))}>
-      <div style={MODAL_CARD} role="dialog" aria-modal="true" aria-label={title}>
-        <div style={{ marginBottom: options.body ? 8 : 16, fontSize: 14, fontWeight: 600 }}>
-          {title}
-        </div>
-        {options.body && (
-          <div style={{ marginBottom: 16, fontSize: 13, color: 'var(--cp-text-secondary)', whiteSpace: 'pre-line' }}>
-            {options.body}
-          </div>
-        )}
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <button type="button" onClick={() => onDone(false)} style={MODAL_BUTTON_SECONDARY}>
-            {options.cancelLabel ?? t('common.cancel', 'Cancel')}
-          </button>
-          <button
-            ref={okRef}
-            type="button"
+    <RueckfrageShell
+      title={title}
+      onCancel={() => onDone(false)}
+      actions={
+        <>
+          <Button onClick={() => onDone(false)}>{options.cancelLabel ?? t('common.cancel', 'Cancel')}</Button>
+          <Button
+            variant={options.destructive ? 'danger' : 'primary'}
             onClick={() => onDone(true)}
-            style={modalButtonPrimary(okColor)}
-            onMouseEnter={(e) => (e.currentTarget.style.background = okHover)}
-            onMouseLeave={(e) => (e.currentTarget.style.background = okColor)}
-            autoFocus
+            data-autofocus
           >
             {options.okLabel ?? t('common.ok', 'OK')}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </>
+      }
+    >
+      {options.body && <p className={RUECKFRAGE_TEXT}>{options.body}</p>}
+    </RueckfrageShell>
   )
 }

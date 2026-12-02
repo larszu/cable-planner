@@ -45,7 +45,21 @@ interface ModalShellProps {
   /** Wenn gesetzt → Dialog ist draggable; der String ist die
    *  Persistenz-Key (siehe useDraggablePosition). */
   draggableKey?: string
-  /** Optional footer rendered below the body, separated by border. */
+  /** Second line under the title (context such as a device or project name). */
+  subtitle?: ReactNode
+  /** Extra buttons in the header, rendered BETWEEN the title and the close X.
+   *  The X always stays the last element on the right (#1387). */
+  headerActions?: ReactNode
+  /** Replaces the max-w-* class for dialogs that need a custom width
+   *  (e.g. `w-[min(1400px,calc(100vw-1rem))]`). */
+  widthClass?: string
+  /** Fixed height for dialogs whose body lays itself out (e.g. `h-[85vh]`). */
+  heightClass?: string
+  /** Replaces the default body padding `px-5 py-cp-3` — for bodies with
+   *  their own toolbar, sidebar or full-bleed canvas. */
+  bodyClassName?: string
+  /** Actions row below the body. Wrap the buttons in `DialogActions` so they
+   *  sit bottom right with the primary action last (#1387). */
   footer?: ReactNode
   /** Default: body scrollt mit max-h-[80vh]. Auf false setzen wenn der
    *  Body selber das Scroll-Layout managt (z.B. RackBuilder mit eigener
@@ -71,6 +85,11 @@ export const ModalShell = ({
   titleIcon,
   maxWidth = 'md',
   draggableKey,
+  subtitle,
+  headerActions,
+  widthClass,
+  heightClass,
+  bodyClassName,
   footer,
   scrollBody = true,
   zIndex = 50,
@@ -115,7 +134,7 @@ export const ModalShell = ({
         aria-labelledby={titleId}
         {...dialogProps}
         style={draggableKey ? drag.containerStyle : undefined}
-        className={`cp-modal-panel flex max-h-[90vh] w-full ${MAX_WIDTH_CLASS[maxWidth]} flex-col overflow-hidden rounded-cp-modal border border-cp-border bg-cp-surface-1 text-cp-text shadow-cp-3 outline-none`}
+        className={`cp-modal-panel flex max-h-[90vh] w-full ${widthClass ?? MAX_WIDTH_CLASS[maxWidth]} ${heightClass ?? ''} flex-col overflow-hidden rounded-cp-modal border border-cp-border bg-cp-surface-1 text-cp-text shadow-cp-3 outline-none`}
       >
         <header
           {...(draggableKey ? drag.headerProps : {})}
@@ -124,24 +143,31 @@ export const ModalShell = ({
              gehoeren zum Dialog und nicht zum Rahmen. */
           className="cp-panel-head justify-between select-none"
         >
-          <h2 id={titleId} className="flex items-center text-cp-xl font-semibold text-cp-text-bright">
-            {titleIcon && <span className="mr-2">{titleIcon}</span>}
-            {title}
-          </h2>
+          <div className="min-w-0 flex-1">
+            <h2 id={titleId} className="flex items-center text-cp-xl font-semibold text-cp-text-bright">
+              {titleIcon && <span className="mr-2">{titleIcon}</span>}
+              {title}
+            </h2>
+            {subtitle && <div className="mt-0.5 text-cp-xs text-cp-text-muted">{subtitle}</div>}
+          </div>
+          {headerActions && (
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">{headerActions}</div>
+          )}
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-cp-full text-cp-text-muted hover:bg-cp-surface-2 hover:text-cp-text"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-cp-full text-cp-text-muted hover:bg-cp-surface-2 hover:text-cp-text"
             aria-label={t('common.close', 'Close')}
+            data-dialog-close=""
           >
             <Icon icon={X} size="md" />
           </button>
         </header>
-        <div className={`flex-1 ${scrollBody ? 'overflow-y-auto' : 'overflow-hidden'} px-5 py-cp-3`}>
+        <div className={`min-h-0 flex-1 ${scrollBody ? 'overflow-y-auto' : 'overflow-hidden'} ${bodyClassName ?? 'px-5 py-cp-3'}`}>
           {children}
         </div>
         {footer && (
-          <footer className="px-5 pb-4 pt-cp-3">
+          <footer className="shrink-0 px-5 pb-4 pt-cp-3">
             {footer}
           </footer>
         )}
@@ -150,3 +176,13 @@ export const ModalShell = ({
     </BodyPortal>
   )
 }
+
+/** Actions row for `ModalShell`'s `footer`: bottom right, secondary actions
+ *  first, the primary action last (rightmost) — one order in every dialog
+ *  (#1387). Content on the left (a hint, a counter) goes into `start`. */
+export const DialogActions = ({ start, children }: { start?: ReactNode; children: ReactNode }) => (
+  <div className="flex flex-wrap items-center justify-end gap-2">
+    {start && <div className="mr-auto min-w-0 text-cp-xs text-cp-text-muted">{start}</div>}
+    {children}
+  </div>
+)

@@ -1,14 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from './i18n'
 import { useUiStore } from '../store/uiStore'
-import {
-  MODAL_BACKDROP,
-  MODAL_BUTTON_SECONDARY,
-  MODAL_CARD,
-  backdropMouseDown,
-  modalButtonPrimary,
-  mountModal,
-} from './modalRoot'
+import { Button } from '../components/shared/Button'
+import { RueckfrageShell } from '../components/shared/RueckfrageShell'
+import { RUECKFRAGE_FELD, mountModal } from './modalRoot'
 
 /**
  * #309 — Bilinguale Kategorie-Eingabe. Statt zwei nacheinander
@@ -93,61 +88,49 @@ const BilingualCategoryPrompt = ({ title, initial, onDone }: Props) => {
         ]
   )
 
+  const formId = useId()
+
+  // Enter schickt ab (Knopf mit `form=`), Esc schliesst ueber den Rahmen.
   return (
-    <div style={MODAL_BACKDROP} onMouseDown={backdropMouseDown(() => onDone(null))}>
+    <RueckfrageShell
+      title={title}
+      onCancel={() => onDone(null)}
+      actions={
+        <>
+          <Button onClick={() => onDone(null)}>{t('common.cancel', 'Cancel')}</Button>
+          <Button type="submit" form={formId} variant="primary">
+            {t('common.ok', 'OK')}
+          </Button>
+        </>
+      }
+    >
       <form
+        id={formId}
         onSubmit={(e) => {
           e.preventDefault()
           submit()
         }}
-        style={{ ...MODAL_CARD, minWidth: 360 }}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
       >
-        <div style={{ marginBottom: 8, fontSize: 14 }}>{title}</div>
-        <div style={{ marginBottom: 10, fontSize: 11, color: 'var(--cp-text-muted)', lineHeight: 1.4 }}>
+        <p className="mb-2.5 text-cp-xs leading-snug text-cp-text-muted">
           {t(
             'category.bilingual.hint',
             'Fill in both languages — when switching the UI language the matching label is shown. Leaving one empty is fine; the display falls back to the other language then.',
           )}
-        </div>
+        </p>
         {fields.map((field, idx) => (
-          <label key={field.key} style={{ display: 'block', marginBottom: idx === 0 ? 8 : 0 }}>
-            <div style={{ fontSize: 11, color: 'var(--cp-text-muted)', marginBottom: 4 }}>
-              {field.label}
-            </div>
+          <label key={field.key} className={`block ${idx === 0 ? 'mb-2' : ''}`}>
+            <div className="mb-1 text-cp-xs text-cp-text-muted">{field.label}</div>
             <input
               ref={field.ref}
+              data-autofocus={idx === 0 ? '' : undefined}
               value={field.value}
               onChange={(e) => field.set(e.target.value)}
               placeholder={field.placeholder}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') {
-                  e.preventDefault()
-                  onDone(null)
-                }
-              }}
-              style={{
-                width: '100%',
-                padding: '6px 8px',
-                background: 'var(--cp-bg)',
-                border: '1px solid var(--cp-border-strong)',
-                color: 'var(--cp-text)',
-                fontSize: 14,
-              }}
+              className={RUECKFRAGE_FELD}
             />
           </label>
         ))}
-        <div style={{ marginTop: 12, display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <button type="button" onClick={() => onDone(null)} style={MODAL_BUTTON_SECONDARY}>
-            {t('common.cancel', 'Cancel')}
-          </button>
-          <button type="submit" style={modalButtonPrimary('#10b981')}>
-            {t('common.ok', 'OK')}
-          </button>
-        </div>
       </form>
-    </div>
+    </RueckfrageShell>
   )
 }
