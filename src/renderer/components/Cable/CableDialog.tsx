@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { Save } from 'lucide-react'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useUiStore } from '../../store/uiStore'
 import { confirmDialog } from '../../lib/confirmDialog'
 import { promptDialog } from '../../lib/promptDialog'
@@ -28,10 +27,10 @@ import {
 import { adapterVorschlag } from '../../lib/adapterVorschlag'
 import type { VideoFormatId } from '../../types/videoFormat'
 import { CUSTOM_CABLE_SPEC_ID, makeCustomCableSpec } from './customCableSpec'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { cableChoiceKey, defaultCableSpecId, rankCablesForPorts, rememberedLength } from '../../lib/lastCableChoice'
 import { endenAusKabeltyp } from '../../lib/kabelEnden'
-import { BodyPortal } from '../shared/BodyPortal'
+import { DialogActions, ModalShell } from '../shared/ModalShell'
+import { Button } from '../shared/Button'
 
 export interface CableDialogProps {
   fromPort?: Port
@@ -51,7 +50,6 @@ export interface CableDialogProps {
 export const CableDialog = ({ fromPort, toPort, fromDev, toDev, richtungsHinweis, defaultVideoFormat, onCancel, onCreate }: CableDialogProps) => {
   const t = useTranslation()
   // Dialog ist gemountet == offen → open=true. Escape/Tab-Trap/Fokus-Rückgabe.
-  const { panelRef, titleId, dialogProps } = useDialogA11y(true, onCancel)
   // Issue #70: optional global override of connector-mismatch warnings.
   // When enabled, the dialog still SHOWS the warning banner so the user
   // sees what's happening, but the submit path skips the modal confirm
@@ -308,24 +306,29 @@ export const CableDialog = ({ fromPort, toPort, fromDev, toDev, richtungsHinweis
   // B-44 — der Dialog legt ein Kabel an; bis zum Klick auf „Anlegen" ist
   // nichts geschrieben. Gefragt wird, sobald der Nutzer etwas an der
   // Vorbelegung geaendert hat — beim unberuehrten Dialog nicht.
-  const backdrop = useBackdropClose(onCancel, {
-    schutz: () => specId !== initialSpecId || length !== initialLength || notes.trim().length > 0,
-    frage: t('cableDialog.closeUnsaved', 'Discard cable settings?'),
-  })
+  const schutz = () => specId !== initialSpecId || length !== initialLength || notes.trim().length > 0
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
+    <ModalShell
+      open
+      onClose={onCancel}
+      title={t('cable.dialog.title', 'New cable')}
+      maxWidth="lg"
+      schutz={schutz}
+      frage={t('cableDialog.closeUnsaved', 'Discard cable settings?')}
+      footer={<DialogActions>
+          <Button
+            onClick={onCancel}
+          >
+            {t('common.cancel', 'Cancel')}
+          </Button>
+          <Button variant="primary" data-autofocus
+            onClick={submit}
+          >
+            {t('cable.dialog.create', 'Create')}
+          </Button>
+        </DialogActions>}
     >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="max-h-full w-full max-w-lg overflow-y-auto border border-cp-border bg-cp-surface-1 p-4 text-cp-text outline-none"
-      >
-        <h3 id={titleId} className="mb-2 text-cp-2xl font-semibold">{t('cable.dialog.title', 'New cable')}</h3>
 
         {fromPort && toPort && (
           <div className="mb-3 bg-cp-surface-3 p-2 text-cp-xs">
@@ -617,24 +620,6 @@ export const CableDialog = ({ fromPort, toPort, fromDev, toDev, richtungsHinweis
           )}
         </div>
 
-        <div className="sticky -bottom-4 -mx-4 mt-3 flex justify-end gap-2 bg-cp-surface-1 px-4 py-3 text-cp-base">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="bg-cp-surface-4 px-3 py-1 hover:bg-cp-surface-5"
-          >
-            {t('common.cancel', 'Cancel')}
-          </button>
-          <button
-            type="button"
-            onClick={submit}
-            className="bg-cp-ok text-white px-3 py-1 hover:brightness-110"
-          >
-            {t('cable.dialog.create', 'Create')}
-          </button>
-        </div>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

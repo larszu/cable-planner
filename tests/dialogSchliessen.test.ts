@@ -108,9 +108,12 @@ describe('Jeder Dialog schliesst auf dem Hintergrund — nach einer Regel', () =
 
   it('findet ueberhaupt Overlays — sonst waere die Ruhe oben wertlos', () => {
     // Ein umbenanntes Layout-Utility, und der Suchlauf oben findet nichts
-    // mehr. Die Zahl ist bewusst weit unter dem Ist-Stand (26 Overlays in 24
-    // Dateien am 2026-09-08).
-    expect(overlays().length).toBeGreaterThan(18)
+    // mehr. Frueher stand hier eine Mindestzahl (26 Overlays in 24 Dateien am
+    // 2026-09-08); seit #1387 wandern die Eigenbauten auf ModalShell und die
+    // Zahl SOLL sinken. Der Beweis, dass die Suche greift, ist deshalb der
+    // eine Overlay, den es immer gibt: der in ModalShell selbst.
+    const gefunden = overlays().map((o) => o.datei.split(sep).join('/'))
+    expect(gefunden.some((d) => d.endsWith('shared/ModalShell.tsx'))).toBe(true)
   })
 
   it('die Regel steht an EINER Stelle — ModalShell hat keine eigene mehr', () => {

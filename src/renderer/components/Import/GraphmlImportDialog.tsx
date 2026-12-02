@@ -15,7 +15,7 @@
 //      Then click "Importieren" to commit.
 
 import { useMemo, useState } from 'react'
-import { AlertTriangle, X, Ruler, Map, Library, RotateCcw } from 'lucide-react'
+import { AlertTriangle, Ruler, Map, Library, RotateCcw } from 'lucide-react'
 import { Icon } from '../shared/Icon'
 import { cablePlannerApi } from '../../lib/bridge'
 import { parseGraphmlText } from '../../lib/graphml/parser'
@@ -40,9 +40,7 @@ export interface GraphmlImportDialogProps {
 
 import type { GraphmlDocument } from '../../lib/graphml/types'
 import { GraphmlViewer } from './GraphmlViewer'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
-import { BodyPortal } from '../shared/BodyPortal'
+import { ModalShell } from '../shared/ModalShell'
 
 type Stage =
   | { kind: 'empty' }
@@ -155,16 +153,6 @@ export const GraphmlImportDialog = ({ open, onClose }: GraphmlImportDialogProps)
     reset()
     onClose()
   }
-
-  const { panelRef, titleId, dialogProps } = useDialogA11y(open, closeDialog)
-
-  // B-44 — der Hintergrund schliesst. Mit Rueckfrage, weil dieser Dialog
-  // eine eingelesene Datei samt Zuordnung haelt: sie wegzuwerfen heisst,
-  // die Datei noch einmal zu suchen und noch einmal zuzuordnen.
-  const backdrop = useBackdropClose(closeDialog, {
-    schutz: () => true,
-    frage: t('graphml.closeUnsaved', 'Discard import?'),
-  })
 
   if (!open) return null
 
@@ -690,34 +678,23 @@ export const GraphmlImportDialog = ({ open, onClose }: GraphmlImportDialogProps)
   }
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
+    <ModalShell
+      open={open}
+      onClose={closeDialog}
+      title={t('graphml.dialog.heading', 'Import yEd / GraphML')}
+      widthClass="w-[min(1100px,95vw)] max-w-none"
+      heightClass="h-[80vh]"
+      scrollBody={false}
+      bodyClassName="flex flex-col"
+      // B-44 — eine eingelesene Datei samt Zuordnung wegzuwerfen heisst, sie
+      // noch einmal zu suchen und zuzuordnen: der Hintergrund fragt nach.
+      schutz={() => true}
+      frage={t('graphml.closeUnsaved', 'Discard import?')}
     >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex h-[80vh] w-[min(1100px,95vw)] flex-col overflow-hidden border border-cp-border bg-cp-surface-1 text-cp-text"
-      >
-        <div className="flex items-center justify-between border-b border-cp-border px-4 py-2">
-          <h3 id={titleId} className="text-cp-base font-semibold">{t('graphml.dialog.heading', 'Import yEd / GraphML')}</h3>
-          <button
-            type="button"
-            onClick={closeDialog}
-            className="text-cp-text-faint hover:text-cp-text-bright"
-            aria-label={t('graphml.dialog.closeAria', 'Close')}
-          >
-            <Icon icon={X} size="sm" />
-          </button>
-        </div>
         {stage.kind === 'empty' && renderEmpty()}
         {stage.kind === 'parsing' && renderParsing(stage.fileName)}
         {stage.kind === 'error' && renderError(stage.fileName, stage.message)}
         {stage.kind === 'preview' && renderPreview(stage)}
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

@@ -60,18 +60,9 @@ export const AUSNAHMEN = {
   'renderer/components/Atem/AtemAudioRouterDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
   'renderer/components/Atem/AtemMvConfigDialog.tsx': { anzahl: 2, grund: 'offen #1387' },
   'renderer/components/Atem/MultiviewerLayoutView.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Cable/CableDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Canvas/CircuitSuggestDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Canvas/HubSwitchDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Delivery/DeliveryDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/DrumMicing/DrumMicingDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
   'renderer/components/Export/ExportDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
   'renderer/components/Export/GreenGoExportDialog.tsx': { anzahl: 2, grund: 'offen #1387' },
   'renderer/components/Export/VideohubExportDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Import/GraphmlImportDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Library/DeviceLibrarySubmitDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Library/LibraryPanel.tsx': { anzahl: 2, grund: 'offen #1387' },
-  'renderer/components/Network/ReconcileDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
   'renderer/components/Rack/Gebaeude3DDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
   'renderer/components/Rack/RackBuilderDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
   'renderer/components/Rack/RackEditorDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
@@ -79,9 +70,6 @@ export const AUSNAHMEN = {
   'renderer/components/Rack/RackInternalWireOverlay.tsx': { anzahl: 1, grund: 'offen #1387' },
   'renderer/components/Rentman/NewRentmanDeviceWizard.tsx': { anzahl: 1, grund: 'offen #1387' },
   'renderer/components/Rentman/RentmanImportDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Settings/SettingsDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Wireless/WirelessRigDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/lager/ui/ScannerModal.tsx': { anzahl: 1, grund: 'offen #1387' },
 }
 
 const OVERLAY_KLASSE = /["'`][^"'`]*\bfixed inset-0\b[^"'`]*["'`]/g

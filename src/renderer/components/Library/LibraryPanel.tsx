@@ -35,9 +35,10 @@ import { pickTextFile } from '../../lib/pickFile'
 import { CableLibraryPanel } from './CableLibraryPanel'
 
 import { PanelHint } from '../shared/PanelHint'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
-import { BodyPortal } from '../shared/BodyPortal'
+import { DialogActions, ModalShell } from '../shared/ModalShell'
+import { Button } from '../shared/Button'
+import { AlertTriangle } from 'lucide-react'
+import { Icon } from '../shared/Icon'
 
 
 
@@ -418,33 +419,6 @@ export const LibraryPanel = () => {
     }
   }
 
-  // Phase 3 der UI-Pruefung. Das Panel selbst ist kein Modal; die drei
-  // Ueberlagerungen darin sind es, und keine hatte Escape oder Fokus-Falle.
-  // Je eine eigene Falle, weil sie nacheinander stehen und nicht ineinander.
-  // Die Haken stehen VOR den bedingten Ausstiegen unten — Haken duerfen nicht
-  // bedingt laufen; ihre Wirkung schaltet der jeweilige Zustand.
-  //
-  // Auseinandergenommen und nicht als Objekt behalten: `ref={netBoxRef}`
-  // liest waehrend des Renderns eine Eigenschaft eines Ref-Traegers, und
-  // `react-hooks/refs` macht daraus einen Fehler. Der Zugriff ist harmlos,
-  // die Regel ist es nicht — und eine Regel zu unterdruecken, um eine
-  // Schreibweise zu behalten, ist der schlechtere Handel.
-  const {
-    panelRef: netBoxRef,
-    titleId: netBoxTitleId,
-    dialogProps: netBoxProps,
-  } = useDialogA11y(showNetBoxDialog, () => setShowNetBoxDialog(false))
-
-  // B-44 — die Unter-Dialoge des Bibliotheks-Panels schliessen auch auf dem
-  // Hintergrund. Der NetBox-Dialog ist eine Auswahl und haelt keinen Entwurf;
-  // der Anlegen-Dialog (`CreateDeviceDialog`) haelt einen und fragt deshalb.
-  const netBoxBackdrop = useBackdropClose(() => setShowNetBoxDialog(false))
-  const seedBackdrop = useBackdropClose(() => setSeedPreset(null))
-  const {
-    panelRef: dubletteRef,
-    titleId: dubletteTitleId,
-    dialogProps: dubletteProps,
-  } = useDialogA11y(!!netBoxConflict, () => setNetBoxConflict(null))
 
   // #427 — In separates OS-Fenster ausgelagert: im Hauptfenster NICHT rendern
   // (sonst doppelt offen). In-flow Platzhalter besetzt die (0px) Grid-Spalte,
@@ -675,36 +649,19 @@ export const LibraryPanel = () => {
       )}
 
       {showNetBoxDialog && (
-        <BodyPortal>
-        <div
-          {...netBoxBackdrop}
-          className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
-        >
-          <div
-            ref={netBoxRef}
-            aria-labelledby={netBoxTitleId}
-            {...netBoxProps}
-            className="max-h-[90vh] w-full max-w-3xl overflow-auto border border-cp-border bg-cp-surface-1 p-4"
-          >
-            <div className="mb-3 flex items-start justify-between gap-3">
-              <div>
-                <h3 id={netBoxTitleId} className="text-cp-xl font-semibold">{t('library.netbox.title', 'NetBox import')}</h3>
-                <PanelHint
-                  className="mt-1 text-cp-xs text-cp-text-muted"
+        <ModalShell
+          open
+          onClose={() => setShowNetBoxDialog(false)}
+          title={t('library.netbox.title', 'NetBox import')}
+          subtitle={<PanelHint
+                  className="text-cp-xs text-cp-text-muted"
                   text={t(
                     'library.netbox.intro',
                     'Imports devices from the NetBox device-type-library into the local library. Non-destructive: existing devices on the canvas remain unchanged.',
                   )}
-                />
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowNetBoxDialog(false)}
-                className="bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5"
-              >
-                {t('common.close', 'Close')}
-              </button>
-            </div>
+                />}
+          maxWidth="3xl"
+        >
 
             <div className="mb-3 flex gap-2">
               <input
@@ -802,9 +759,7 @@ export const LibraryPanel = () => {
                 })
               )}
             </div>
-          </div>
-        </div>
-        </BodyPortal>
+        </ModalShell>
       )}
 
       {showCreateDialog && (
@@ -866,18 +821,52 @@ export const LibraryPanel = () => {
       )}
 
       {netBoxConflict && (
-        <BodyPortal>
-        <div
-          {...seedBackdrop}
-          className="fixed inset-0 z-[75] flex items-center justify-center cp-scrim p-6"
+        <ModalShell
+          open
+          onClose={() => setNetBoxConflict(null)}
+          title={t('library.duplicate.title', 'Device already exists')}
+          titleIcon={<Icon icon={AlertTriangle} size="md" className="text-cp-warn" />}
+          maxWidth="xl"
+          zIndex={75}
+          footer={<DialogActions>
+              <Button
+                onClick={() => setNetBoxConflict(null)}
+              >
+                {t('common.cancel', 'Cancel')}
+              </Button>
+              <Button
+                onClick={async () => {
+                  setNetBoxConflict(null)
+                  await infoDialog(t('library.netbox.keepLocalTitle', 'Kept local version'), {
+                    body: t('library.netbox.keepLocalBody', 'The existing library version stays unchanged.'),
+                    tone: 'info',
+                  })
+                }}
+              >
+                {t('library.netbox.keepLocalBtn', 'Keep local')}
+              </Button>
+              <Button variant="danger"
+                onClick={async () => {
+                  addCustomTemplate(netBoxConflict.incoming)
+                  setNetBoxConflict(null)
+                  await infoDialog(t('library.netbox.replacedTitle', 'Replaced with NetBox version'), {
+                    body: t('library.netbox.replacedBody', 'The local version was replaced by the NetBox version.'),
+                    tone: 'success',
+                  })
+                }}
+              >
+                {t('common.overwrite', 'Overwrite')}
+              </Button>
+              <Button variant="primary"
+                onClick={() => {
+                  setNetBoxMergePair(netBoxConflict)
+                  setNetBoxConflict(null)
+                }}
+              >
+                {t('library.netbox.mergePortsBtn', 'Merge Ports')}
+              </Button>
+          </DialogActions>}
         >
-          <div
-            ref={dubletteRef}
-            aria-labelledby={dubletteTitleId}
-            {...dubletteProps}
-            className="max-h-full w-full max-w-xl overflow-y-auto border border-amber-600 bg-cp-surface-1 p-4 text-cp-text"
-          >
-            <h3 id={dubletteTitleId} className="mb-2 text-cp-xl font-semibold text-amber-300">{t('library.duplicate.title', 'Device already exists')}</h3>
             <p className="mb-3 text-cp-base text-cp-text-secondary">
               {format(
                 t('library.netbox.duplicateIntro', '{name} is already in the local library. Choose how to import.'),
@@ -889,55 +878,7 @@ export const LibraryPanel = () => {
               <br />
               NetBox: {netBoxConflict.incoming.inputs.length} In / {netBoxConflict.incoming.outputs.length} Out
             </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setNetBoxConflict(null)}
-                className="bg-cp-surface-4 px-3 py-1 text-cp-base hover:bg-cp-surface-5"
-              >
-                {t('common.cancel', 'Cancel')}
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  setNetBoxConflict(null)
-                  await infoDialog(t('library.netbox.keepLocalTitle', 'Kept local version'), {
-                    body: t('library.netbox.keepLocalBody', 'The existing library version stays unchanged.'),
-                    tone: 'info',
-                  })
-                }}
-                className="bg-cp-surface-4 px-3 py-1 text-cp-base hover:bg-cp-surface-5"
-              >
-                {t('library.netbox.keepLocalBtn', 'Keep local')}
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  addCustomTemplate(netBoxConflict.incoming)
-                  setNetBoxConflict(null)
-                  await infoDialog(t('library.netbox.replacedTitle', 'Replaced with NetBox version'), {
-                    body: t('library.netbox.replacedBody', 'The local version was replaced by the NetBox version.'),
-                    tone: 'success',
-                  })
-                }}
-                className="bg-amber-700 px-3 py-1 text-cp-base hover:bg-amber-600"
-              >
-                {t('common.overwrite', 'Overwrite')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setNetBoxMergePair(netBoxConflict)
-                  setNetBoxConflict(null)
-                }}
-                className="bg-cp-ok text-white px-3 py-1 text-cp-base hover:brightness-110"
-              >
-                {t('library.netbox.mergePortsBtn', 'Merge Ports')}
-              </button>
-            </div>
-          </div>
-        </div>
-        </BodyPortal>
+        </ModalShell>
       )}
 
       <TemplateMergeDialog

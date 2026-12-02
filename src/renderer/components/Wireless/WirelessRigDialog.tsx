@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { X, Plus, Trash2, Check, AlertTriangle, Radio, Download, Printer, Table2 } from 'lucide-react'
+import { Plus, Trash2, Check, AlertTriangle, Radio, Download, Printer, Table2 } from 'lucide-react'
 import { useProjectStore } from '../../store/projectStore'
 import { useUiStore } from '../../store/uiStore'
 import { useTranslation, format } from '../../lib/i18n'
@@ -19,10 +19,8 @@ import { printHtmlDocument } from '../../lib/printHtml'
 import { buildExportFilenameWithSuffix } from '../../lib/exportFilename'
 import { downloadBlob } from '../../lib/downloadBlob'
 import { PanelHint } from '../shared/PanelHint'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { Icon } from '../shared/Icon'
-import { BodyPortal } from '../shared/BodyPortal'
+import { ModalShell } from '../shared/ModalShell'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Funkstrecken / Gesang — Kanalplan: je Kanal Body + kompatible Kapsel/Headset +
@@ -80,13 +78,6 @@ export const WirelessRigDialog = () => {
   }, [])
   const table = countryTable(plan.country)
 
-  // Phase 3 der UI-Pruefung: Escape, Fokus-Falle und Fokus-Rueckgabe aus dem
-  // Haken. Vor dem bedingten Ausstieg, weil Haken nicht bedingt laufen.
-  const { panelRef, titleId, dialogProps } = useDialogA11y(open, () => setOpen(false))
-
-  // B-44 — der Hintergrund schliesst, aus derselben Quelle wie ueberall.
-  const backdrop = useBackdropClose(() => setOpen(false))
-
   if (!open) return null
 
   const addChannel = () => {
@@ -142,30 +133,16 @@ export const WirelessRigDialog = () => {
   }
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-[200] flex items-center justify-center cp-scrim p-4"
+    <ModalShell
+      open={open}
+      onClose={() => setOpen(false)}
+      title={t('wireless.title', 'Wireless / vocals')}
+      titleIcon={<Radio size={18} />}
+      maxWidth="5xl"
+      zIndex={200}
+      scrollBody={false}
+      bodyClassName="flex flex-col"
     >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden border border-cp-border bg-cp-bg"
-      >
-        <header className="flex shrink-0 items-center justify-between border-b border-cp-border-muted px-4 py-2.5">
-          <h2 id={titleId} className="flex items-center gap-2 text-cp-lg font-semibold">
-            <Radio size={18} /> {t('wireless.title', 'Wireless / vocals')}
-          </h2>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="px-2 py-1 text-cp-text-muted hover:bg-cp-surface-2 hover:text-cp-text"
-            aria-label={t('common.close', 'Close')}
-          >
-            <X size={18} />
-          </button>
-        </header>
 
         {/* Toolbar + Zusammenfassung */}
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-cp-border-muted px-4 py-2 text-cp-sm">
@@ -437,8 +414,6 @@ export const WirelessRigDialog = () => {
               weil wer zuordnet, die Frequenz daneben braucht. */}
           <MicPlotPanel />
         </div>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

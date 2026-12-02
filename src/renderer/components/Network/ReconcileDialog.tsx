@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { FileUp, Download, X, AlertTriangle } from 'lucide-react'
+import { FileUp, Download, AlertTriangle } from 'lucide-react'
 import { useProjectStore } from '../../store/projectStore'
 import { useUiStore } from '../../store/uiStore'
 import { useTranslation, format } from '../../lib/i18n'
@@ -26,9 +26,7 @@ import {
   unverifiedEntries,
 } from '../../lib/asBuilt'
 import { PanelHint } from '../shared/PanelHint'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
-import { BodyPortal } from '../shared/BodyPortal'
+import { ModalShell } from '../shared/ModalShell'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Plan gegen Vorgefundenes (Bedarf 21).
@@ -97,13 +95,6 @@ export const ReconcileDialog = () => {
 
   const asBuiltStand = useMemo(() => asBuiltSummary(asBuilt), [asBuilt])
 
-  // Phase 3 der UI-Pruefung: Escape, Fokus-Falle und Fokus-Rueckgabe aus dem
-  // Haken. Vor dem bedingten Ausstieg, weil Haken nicht bedingt laufen.
-  const { panelRef, titleId, dialogProps } = useDialogA11y(open, () => setOpen(false))
-
-  // B-44 — der Hintergrund schliesst, aus derselben Quelle wie ueberall.
-  const backdrop = useBackdropClose(() => setOpen(false))
-
   if (!open) return null
 
   const load = async () => {
@@ -168,30 +159,14 @@ export const ReconcileDialog = () => {
     v === 'match' ? 'text-cp-text-muted' : v === 'renamed' ? 'text-cp-text-secondary' : 'text-amber-300/90'
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
+    <ModalShell
+      open={open}
+      onClose={() => setOpen(false)}
+      title={t('reconcile.title', 'Plan vs. found')}
+      maxWidth="4xl"
+      scrollBody={false}
+      bodyClassName="flex flex-col"
     >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden border border-cp-border bg-cp-surface-1"
-      >
-        <div className="flex items-center justify-between border-b border-cp-border px-4 py-2.5">
-          <h2 id={titleId} className="text-cp-base font-semibold text-cp-text">
-            {t('reconcile.title', 'Plan vs. found')}
-          </h2>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label={t('common.close', 'Close')}
-            className="text-cp-text-muted hover:text-cp-text"
-          >
-            <Icon icon={X} size="sm" />
-          </button>
-        </div>
 
         <div className="flex-1 overflow-y-auto p-4">
           <PanelHint
@@ -305,8 +280,6 @@ export const ReconcileDialog = () => {
             </>
           )}
         </div>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

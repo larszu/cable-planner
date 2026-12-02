@@ -33,6 +33,13 @@ const OEFFNER = {
   unknown: `import('/src/renderer/lib/unknownDomainsDialog.tsx').then((m) => { m.unknownDomainsDialog(['light.fixtures'], ['intercom']) })`,
   kategorie: `import('/src/renderer/lib/kategorieLoeschenDialog.tsx').then((m) => { m.kategorieLoeschenDialog('Kamera', 3) })`,
   credential: `import('/src/renderer/lib/credentialChoiceDialog.tsx').then((m) => { m.credentialChoiceDialog(2, 'into the shared folder.') })`,
+  // Fenster, die am uiStore haengen — derselbe Modul-Pfad wie in der App,
+  // also dieselbe Store-Instanz.
+  settings: `import('/src/renderer/store/uiStore.ts').then((m) => { m.useUiStore.getState().openSettings() })`,
+  delivery: `import('/src/renderer/store/uiStore.ts').then((m) => { m.useUiStore.getState().setDeliveryOpen(true) })`,
+  drum: `import('/src/renderer/store/uiStore.ts').then((m) => { m.useUiStore.getState().setDrumMicingOpen(true) })`,
+  wireless: `import('/src/renderer/store/uiStore.ts').then((m) => { m.useUiStore.getState().setWirelessRigOpen(true) })`,
+  reconcile: `import('/src/renderer/store/uiStore.ts').then((m) => { m.useUiStore.getState().setReconcileOpen(true) })`,
 }
 
 const auswahl = namen.length ? namen : Object.keys(OEFFNER)

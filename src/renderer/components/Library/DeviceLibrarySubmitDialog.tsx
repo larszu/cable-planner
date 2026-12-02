@@ -14,8 +14,6 @@ import { useEffect, useState } from 'react'
 import { ExternalLink } from 'lucide-react'
 import { Icon } from '../shared/Icon'
 import { format, useTranslation } from '../../lib/i18n'
-import { backdropMouseDown } from '../../lib/modalRoot'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { cablePlannerApi } from '../../lib/bridge'
 import { downloadBlob } from '../../lib/downloadBlob'
 import { deviceUrl } from '../../lib/deviceLibraryClient'
@@ -26,7 +24,8 @@ import type { DeviceLibraryErrorCode } from '../../types/deviceLibrary'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useDeviceLibraryStore } from '../../store/deviceLibraryStore'
 import { useUiStore } from '../../store/uiStore'
-import { BodyPortal } from '../shared/BodyPortal'
+import { DialogActions, ModalShell } from '../shared/ModalShell'
+import { Button } from '../shared/Button'
 
 type Ergebnis = { ok: true; slug: string } | { ok: false; text: string; code: DeviceLibraryErrorCode }
 
@@ -37,7 +36,6 @@ interface Zeile {
   ergebnis?: Ergebnis
 }
 
-const knopf = 'bg-cp-surface-3 px-3 py-1 text-cp-xs hover:bg-cp-surface-4 disabled:opacity-40'
 const feld = 'min-w-0 flex-1 border border-cp-border bg-cp-surface-3 px-2 py-1 text-cp-xs'
 
 /** Geoeffnet ueber `mountModal` (siehe `LocalEquipmentTab`). */
@@ -52,7 +50,6 @@ export const DeviceLibrarySubmitDialog = ({ paket, total, onClose }: { paket: Ei
     paket.eintraege.map((e) => ({ auswahl: true, ...namenFuer(uploads, e.vorlage) })),
   )
   const [busy, setBusy] = useState(false)
-  const { panelRef, titleId, dialogProps } = useDialogA11y(true, onClose)
 
   useEffect(() => {
     void refreshSession(server)
@@ -89,20 +86,31 @@ export const DeviceLibrarySubmitDialog = ({ paket, total, onClose }: { paket: Ei
     downloadBlob('cable-planner-devices.submission.json', JSON.stringify(paket, null, 2), 'application/json')
 
   return (
-    <BodyPortal>
-    <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center cp-scrim p-4"
-      onMouseDown={backdropMouseDown(onClose)}
+    <ModalShell
+      open
+      onClose={onClose}
+      title={t('library.submit.title', 'Submit templates')}
+      maxWidth="2xl"
+      zIndex={10000}
+      scrollBody={false}
+      bodyClassName="flex flex-col"
+      footer={<DialogActions>
+          <Button onClick={onClose}>
+            {t('common.close', 'Close')}
+          </Button>
+          <Button onClick={alsDatei} disabled={paket.eintraege.length === 0}>
+            {t('deviceLibrary.saveFile', 'Save submission file')}
+          </Button>
+          <Button variant="primary"
+            onClick={() => void senden()}
+            disabled={busy || !signedIn || bereit.length === 0}
+          >
+            {busy
+              ? t('deviceLibrary.sending', 'Sending…')
+              : format(t('deviceLibrary.send', 'Send {n} to device library'), { n: bereit.length })}
+          </Button>
+        </DialogActions>}
     >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex max-h-[85vh] w-full max-w-2xl flex-col border border-cp-border bg-cp-surface-1 text-cp-text"
-      >
-        <header id={titleId} className="border-b border-cp-border-muted px-4 py-2 text-cp-base font-semibold">
-          {t('library.submit.title', 'Submit templates')}
-        </header>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 text-cp-xs">
           <p>
             {format(t('library.submit.summary', '{n} of {total} templates can be submitted.'), {
@@ -221,26 +229,6 @@ export const DeviceLibrarySubmitDialog = ({ paket, total, onClose }: { paket: Ei
             </div>
           )}
         </div>
-        <footer className="flex flex-wrap justify-end gap-2 border-t border-cp-border-muted px-4 py-2">
-          <button type="button" onClick={onClose} className={knopf}>
-            {t('common.close', 'Close')}
-          </button>
-          <button type="button" onClick={alsDatei} disabled={paket.eintraege.length === 0} className={knopf}>
-            {t('deviceLibrary.saveFile', 'Save submission file')}
-          </button>
-          <button
-            type="button"
-            onClick={() => void senden()}
-            disabled={busy || !signedIn || bereit.length === 0}
-            className="bg-cp-accent px-3 py-1 text-cp-xs text-cp-accent-text disabled:opacity-40"
-          >
-            {busy
-              ? t('deviceLibrary.sending', 'Sending…')
-              : format(t('deviceLibrary.send', 'Send {n} to device library'), { n: bereit.length })}
-          </button>
-        </footer>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }
