@@ -1,3 +1,4 @@
+import { hatSichBewegt } from '../../lib/ziehEnde'
 import { sollStandAnlegen } from '../Project/umbauAktion'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { TranslatedControls } from './TranslatedControls'
@@ -1652,8 +1653,11 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
     }
     const px = snap(lockedPos.x)
     const py = snap(lockedPos.y)
+    // #1431 — Ein Klick ohne Bewegung rastet nichts ein: sonst steht die
+    // gerasterte Lage im Store, die Anzeige bleibt auf der ungerasterten.
+    const bewegt = hatSichBewegt(dragStartPositionsRef.current.get(node.id), node.position)
 
-    if (Number.isFinite(px) && Number.isFinite(py)) {
+    if (bewegt && Number.isFinite(px) && Number.isFinite(py)) {
       if (node.type === 'location') {
         const drag = locationDragRef.current
         const loc = locations.find((l) => l.id === node.id)
@@ -1662,9 +1666,23 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
           const dy = py - loc.y
           if (dx || dy) {
             moveLocationWithContents(node.id, dx, dy, drag.containedEquipmentIds)
+            // Anzeige und Store gemeinsam einrasten (wie beim Geraet unten).
+            const enthalten = new Set(drag.containedEquipmentIds)
+            setRfNodes((current) =>
+              current.map((n) =>
+                n.id === node.id
+                  ? { ...n, position: { x: px, y: py } }
+                  : enthalten.has(n.id)
+                    ? { ...n, position: { x: n.position.x + dx, y: n.position.y + dy } }
+                    : n,
+              ),
+            )
           }
         } else if (loc && (loc.x !== px || loc.y !== py)) {
           updateLocation(node.id, { x: px, y: py })
+          setRfNodes((current) =>
+            current.map((n) => (n.id === node.id ? { ...n, position: { x: px, y: py } } : n)),
+          )
         }
       } else {
         const eq = project.equipment.find((e) => e.id === node.id)
