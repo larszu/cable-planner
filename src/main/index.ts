@@ -1,4 +1,5 @@
 import './userDataPin.js'
+import { eigeneAntwort } from './cspGeltung.js'
 import { app, BrowserWindow, Menu, session, shell } from 'electron'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -334,6 +335,11 @@ app.whenReady().then(async () => {
   // the threat model is the shipped app, not the local dev server.
   if (!isDev) {
     session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+      // Fremde Dokumente (der OSM-Rahmen, #952) behalten ihre eigene Policy.
+      if (!eigeneAntwort(details.url)) {
+        callback({ responseHeaders: details.responseHeaders })
+        return
+      }
       callback({
         responseHeaders: {
           ...details.responseHeaders,
