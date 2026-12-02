@@ -2,6 +2,7 @@ import type { StateCreator } from 'zustand'
 import { ohneVerwaisteRahmenplaene } from '../../lib/grundriss/etagenPlaene'
 import { v4 as uuidv4 } from 'uuid'
 import type { LocationFrame } from '../../types/location'
+import { useUiStore } from '../uiStore'
 import { aktuellesRaster } from '../../lib/aktuellesRaster'
 import { etagenSchluessel, heileEtagen } from '../../lib/etagen'
 import { isProjectLocked, touchProject } from '../projectStoreHelpers'
@@ -102,13 +103,22 @@ export const createLocationSlice: StateCreator<ProjectState, [], [], LocationSli
         if (e.x + w > maxX) maxX = e.x + w
         if (e.y + h > maxY) maxY = e.y + h
       }
+      // #1431 — Auf dem Raster, nach aussen gerundet (der Rahmen umschliesst
+      // weiterhin alles). Ein Rahmen daneben wurde bei jedem vollstaendigen
+      // Abgleich (Strg+Z, Laden) nachtraeglich eingerastet und sprang.
+      const ui = useUiStore.getState()
+      const g = ui.snapToGrid && ui.gridSize > 0 ? ui.gridSize : 0
+      const ab = (v: number) => (g ? Math.floor(v / g) * g : v)
+      const auf = (v: number) => (g ? Math.ceil(v / g) * g : v)
+      const x0 = ab(minX - PAD)
+      const y0 = ab(minY - TITLE_PAD - PAD)
       const loc: LocationFrame = {
         id: uuidv4(),
         name: partial?.name ?? 'Neue Location',
-        x: minX - PAD,
-        y: minY - TITLE_PAD - PAD,
-        width: maxX - minX + PAD * 2,
-        height: maxY - minY + TITLE_PAD + PAD * 2,
+        x: x0,
+        y: y0,
+        width: auf(maxX + PAD) - x0,
+        height: auf(maxY + PAD) - y0,
         color: partial?.color ?? '#38bdf8',
         ...(partial?.width ? { width: partial.width } : {}),
         ...(partial?.height ? { height: partial.height } : {}),
