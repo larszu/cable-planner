@@ -77,6 +77,8 @@ unter `docs/` muss von einer Einstiegsseite aus über Links erreichbar sein.
   M/E, Keyer, SuperSource, Mediaplayer), Innenansicht am Gerät, Simulation mit
   Ergebnisbild, Setup-Dateien zum Aufspielen, Emulator-Server und NMOS IS-04/05/08/12.
 - [`konzept-gebaeudeplanung.md`](konzept-gebaeudeplanung.md) — was aus BIM
+- [`konzepte/raumkonzept-statik-repos.md`](konzepte/raumkonzept-statik-repos.md) — Raumkonzept zum Epic #1404: ein Raummodell, Träger/Verbindung/Last, Traversenstatik, BIM, Repo-Entscheidungen (verbindlich)
+- [`konzepte/raumkonzept-v1.md`](konzepte/raumkonzept-v1.md) — erste Fassung ohne Statik (überholt)
   (IFC, PDF-Pläne, BCF, AR) für AV-Planung zählt und in welcher Reihenfolge:
   Plan je Etage im 3D, IFC-Etagen und -Räume, Mängel am Ort.
 
