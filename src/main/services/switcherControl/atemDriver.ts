@@ -26,7 +26,7 @@ export const atemDriver: SwitcherDriver = {
     if (action.protocol !== 'atem') {
       return { ok: false, message: 'Falscher Treiber für dieses Protokoll.' }
     }
-    const { host, befehle } = action
+    const { host, port, befehle } = action
     if (!host || !/^[\w.\-:]+$/.test(host)) {
       return { ok: false, message: 'Ungültige IP-Adresse' }
     }
@@ -38,8 +38,8 @@ export const atemDriver: SwitcherDriver = {
     // wer gerade verbunden ist, weiss nur sie.
     let atem = connectedAtem()
     try {
-      if (!atem || atemStatus().ip !== host) {
-        atem = await connectAtem(host)
+      if (!atem || atemStatus().ip !== host || atemStatus().port !== (port ?? null)) {
+        atem = await connectAtem(host, port)
       }
     } catch (e) {
       return {

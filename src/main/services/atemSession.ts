@@ -27,6 +27,7 @@ import { Atem, AtemConnectionStatus } from 'atem-connection'
 
 let atem: Atem | null = null
 let connectedIp: string | null = null
+let connectedPort: number | null = null
 // v7.9.93 — Connect-Lock gegen Race wenn der User schnell zwei IPs
 // hintereinander connect't. Ohne Lock konnten zwei parallele atem.connect()
 // im selben Modul-Scope laufen — alte Listener feuerten auf neue atem-
@@ -46,9 +47,10 @@ export const pushAtemEvent = (line: string): void => {
 
 export const atemEvents = (): string[] => events.slice(-100)
 
-export const atemStatus = (): { connected: boolean; ip: string | null } => ({
+export const atemStatus = (): { connected: boolean; ip: string | null; port: number | null } => ({
   connected: !!atem && atem.status === AtemConnectionStatus.CONNECTED,
   ip: connectedIp,
+  port: connectedPort,
 })
 
 /**
@@ -75,6 +77,7 @@ export const disconnectAtem = async (): Promise<void> => {
     }
     atem = null
     connectedIp = null
+    connectedPort = null
   }
 }
 
@@ -85,7 +88,7 @@ export const disconnectAtem = async (): Promise<void> => {
  * zusammenfassen kann, ohne ein zweites Mal nach ihr zu fragen (zwischen
  * zwei Aufrufen koennte sie schon eine andere sein).
  */
-export const connectAtem = async (ip: string): Promise<Atem> => {
+export const connectAtem = async (ip: string, port?: number): Promise<Atem> => {
   if (!ip || typeof ip !== 'string') {
     throw new Error('ATEM IP address is required.')
   }
@@ -100,6 +103,7 @@ export const connectAtem = async (ip: string): Promise<Atem> => {
     const localAtem = new Atem()
     atem = localAtem
     connectedIp = ip
+    connectedPort = port ?? null
 
     // v7.9.93 — Event-Wait via Promise statt Polling-Loop. Wir wrappen
     // 'connected' / 'error' / Timeout in race().
@@ -131,7 +135,7 @@ export const connectAtem = async (ip: string): Promise<Atem> => {
     localAtem.on('info', (msg: string) => pushAtemEvent(`ATEM: ${msg}`))
 
     try {
-      await localAtem.connect(ip)
+      await localAtem.connect(ip, port)
       await handshake
     } catch (err) {
       // Wenn dieser Connect noch der "aktuelle" ist → aufräumen. Bei
