@@ -25,6 +25,14 @@ import type { SignalStandard } from '../types/cableSpec'
 // es bei 300 W — das zweite ist Redundanz, keine Verdopplung. Die
 // Netzaufnahme des Rahmens nennt kein Blatt, `powerWatts` bleibt deshalb leer.
 //
+// ─── WEITERE RAHMEN (#1393) ────────────────────────────────────────────────
+//
+// Ross OGX-FR und Cobalt HPF-9000 sind openGear-kompatibel und nehmen die
+// openGear-Karten. Evertz 7800FR hat ein eigenes Kartensystem ('Evertz 7800').
+// Nicht aufgenommen: Evertz 3080-Rahmen (kein Herstellerblatt gefunden),
+// Cobalt-eigene Karten (kein Blatt geprueft), AJA FS (Einzelgeraete im 1-HE-
+// Gehaeuse; kein Rahmen mit Karten-Slots).
+//
 // ─── WAS FEHLT, UND WARUM ──────────────────────────────────────────────────
 //
 // Blackmagic fuehrt die openGear-Converter nicht mehr (Produktseite leitet
@@ -36,6 +44,7 @@ import type { SignalStandard } from '../types/cableSpec'
 // ───────────────────────────────────────────────────────────────────────────
 
 const OG = 'openGear'
+const EVERTZ_7800 = 'Evertz 7800'
 
 const bnc = (name: string, standard?: SignalStandard, connectorType: Port['connectorType'] = 'BNC'): Port => ({
   id: '',
@@ -87,13 +96,14 @@ const karte = (
   slotBreite: 1 | 2,
   leistungW?: number,
   rearModul?: string,
+  familie: string = OG,
 ): EquipmentTemplate => ({
   category: 'Video Converter',
   width: 220,
   height: 200,
   ...t,
   karte: {
-    familie: OG,
+    familie,
     slotBreite,
     ...(leistungW !== undefined ? { leistungW } : {}),
     ...(rearModul ? { rearModul } : {}),
@@ -289,6 +299,133 @@ export const OPENGEAR_CATALOG: OpenGearEntry[] = [
           outputs: reihe('Ref Out', 10, (n) => bnc(n)),
         },
         2,
+      ),
+    },
+  },
+  // Ross OGX-FR — 2 HE, 20 Slots, 500 W gesamt (PS-OGX), 15 W je Karte am geteilten Rear-Modul = 15 W je Slot.
+  // Mit zwei PS-OGX 9,07 kg, Tiefe 45 cm. Rear-Module wie OG3-FR: je zwei Slots.
+  // OGX-FR User Guide, Kap. 9 „Technical Specifications".
+  // Quelle: https://documentation.rossvideo.com/files/openGear%20Partners/OGX%20USER%20GUIDE%20SRC-8322DR-204-01.docx
+  {
+    match: ['ogx-fr'],
+    deviceTypeId: '191f19bd-762a-4145-9171-9f36d2f87a9f',
+    template: {
+      manufacturerUrl: 'https://documentation.rossvideo.com/files/openGear%20Partners/OGX%20USER%20GUIDE%20SRC-8322DR-204-01.docx',
+      name: 'Ross Video OGX-FR (2x PS-OGX)',
+      category: 'Video',
+      inputs: [
+        { id: '', name: 'Ethernet', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45', direction: 'bidirectional' },
+        bnc('REF 1 In'),
+        bnc('REF 2 In'),
+      ],
+      outputs: [bnc('REF 1 Loop'), bnc('REF 2 Loop')],
+      isRackDevice: true,
+      rackUnits: 2,
+      depthMm: 450,
+      weightKg: 9.07,
+      kartenrahmen: { slots: 20, raster: 2, budgetW: 500, slotLeistungW: 15, familie: OG },
+      notes:
+        '20 slots for openGear cards, rear modules span 2 slots. Card power 500 W total; max. per card: 15 W ' +
+        '(split rear module), 30 W (standard), 60 W (double-wide). Two PS-OGX installed.',
+      width: 260,
+      height: 200,
+    },
+  },
+  // Cobalt HPF-9000 — openGear-kompatibel, 2 HE, 20 Slots, 360 W Nettoleistung, gleiche Rear-Module wie andere 20-Slot-Rahmen.
+  // 6,3 kg mit einem PS-9000, 43 cm tief, je AC-Eingang max. 500 W. Eine Slot-Grenze nennt das Blatt nicht.
+  // Quelle: https://cobaltdigital.com/wp-content/uploads/2024/02/HPF-9000_datasht-newCG_6-29-20.pdf
+  {
+    match: ['hpf-9000'],
+    deviceTypeId: 'f0fabb47-19e6-4e97-b579-e347f5f9fee6',
+    template: {
+      manufacturerUrl: 'https://cobaltdigital.com/wp-content/uploads/2024/02/HPF-9000_datasht-newCG_6-29-20.pdf',
+      name: 'Cobalt HPF-9000 (1x PS-9000)',
+      category: 'Video',
+      inputs: [
+        { id: '', name: 'Ethernet', type: 'Ethernet/RJ45', connectorType: 'Ethernet/RJ45', direction: 'bidirectional' },
+        bnc('REF 1 In'),
+        bnc('REF 2 In'),
+        { id: '', name: 'PSU1 AC In', type: 'IEC 230V', connectorType: 'IEC 230V' },
+      ],
+      outputs: [bnc('REF 1 Loop'), bnc('REF 2 Loop')],
+      isRackDevice: true,
+      rackUnits: 2,
+      depthMm: 430,
+      weightKg: 6.3,
+      powerWatts: 500,
+      kartenrahmen: { slots: 20, raster: 2, budgetW: 360, familie: OG },
+      notes:
+        '20 slots, openGear-compatible cards and rear modules. 360 W net user power, 100-240 VAC, 500 W max per AC input.',
+      width: 260,
+      height: 200,
+    },
+  },
+  // Evertz 7800FR — 3 HE, bis 15 Einzel-Slots, 360 W Modullast (450 W max Aufnahme), 24 W je Slot, 7,9 kg leer, 368 mm tief.
+  // Eigenes Kartensystem (7700/7800), kein openGear. Ein Netzteil Standard, zweites optional (eigener Eingang je Netzteil).
+  // Quelle: https://evertz.com/products/catalogue/7800FR.pdf
+  {
+    match: ['7800fr'],
+    deviceTypeId: '51437505-c317-4ed3-94e1-379fbe85de1c',
+    template: {
+      manufacturerUrl: 'https://evertz.com/products/catalogue/7800FR.pdf',
+      name: 'Evertz 7800FR',
+      category: 'Video',
+      inputs: [{ id: '', name: 'PSU1 AC In', type: 'IEC 230V', connectorType: 'IEC 230V' }],
+      outputs: [],
+      isRackDevice: true,
+      rackUnits: 3,
+      depthMm: 368,
+      weightKg: 7.9,
+      powerWatts: 450,
+      kartenrahmen: { slots: 15, budgetW: 360, slotLeistungW: 24, familie: EVERTZ_7800 },
+      notes:
+        '3RU multiframe for up to 15 single-slot 7700/7800 modules. 360 W module load, 24 W per slot, 450 W max consumption, ' +
+        '100-240 VAC. Dual-slot modules take two slots. Frame controller (7800FC) not modelled.',
+      width: 260,
+      height: 200,
+    },
+  },
+  // Evertz 7800DA2T-3G — 2 BNC In, je Eingang 3 Ausgaenge (oder 6 aus Eingang 1), 1 Slot, 10 W.
+  // Quelle: https://evertz.com/products/catalogue/7800DA2T.pdf
+  {
+    match: ['7800da2t-3g'],
+    deviceTypeId: '1c2aa6f5-0f71-4846-b4b6-230e70c08d07',
+    template: {
+      manufacturerUrl: 'https://evertz.com/products/catalogue/7800DA2T.pdf',
+      ...karte(
+        {
+          name: 'Evertz 7800DA2T-3G',
+          category: 'Video',
+          inputs: reihe('SDI In', 2, (n) => bnc(n, 'SDI-3G')),
+          outputs: reihe('SDI Out', 6, (n) => bnc(n, 'SDI-3G')),
+          isDistributionAmp: true,
+        },
+        1,
+        10,
+        undefined,
+        EVERTZ_7800,
+      ),
+    },
+  },
+  // Evertz 7800IDA8-3G — 1x BNC In, 8 Ausgaenge (DIN 1.0/2.3), 1 Slot, 9 W.
+  // Quelle: https://evertz.com/products/catalogue/7800IDA8.pdf
+  {
+    match: ['7800ida8-3g'],
+    deviceTypeId: 'ed4e757a-f4b2-42c5-a8ca-2252fe48b300',
+    template: {
+      manufacturerUrl: 'https://evertz.com/products/catalogue/7800IDA8.pdf',
+      ...karte(
+        {
+          name: 'Evertz 7800IDA8-3G',
+          category: 'Video',
+          inputs: [bnc('SDI In', 'SDI-3G')],
+          outputs: reihe('SDI Out', 8, (n) => bnc(n, 'SDI-3G', 'DIN 1.0/2.3')),
+          isDistributionAmp: true,
+        },
+        1,
+        9,
+        undefined,
+        EVERTZ_7800,
       ),
     },
   },
