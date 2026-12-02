@@ -63,14 +63,14 @@ const VenueScopeDialog = ({ count, venue, onDone }: Props) => {
         </>
       }
     >
-      <p className={RUECKFRAGE_TEXT}>
+      <div className={RUECKFRAGE_TEXT}>
         {t(
           'tplScope.body',
           '{n} venue-bound entries hang on this project \u2014 the venue IT answers and the address{venue}. A neutral template leaves them out; a venue template takes them along and remembers which venue they apply to.',
         )
           .replace('{n}', String(count))
           .replace('{venue}', venue ? ` (${venue})` : '')}
-      </p>
+      </div>
     </RueckfrageShell>
   )
 }

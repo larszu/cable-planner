@@ -76,12 +76,12 @@ const UnknownDomainsDialog = ({ slots, freeTargets, onDone }: Props) => {
         </>
       }
     >
-      <p className={`${RUECKFRAGE_TEXT} mb-3`}>
+      <div className={`${RUECKFRAGE_TEXT} mb-3`}>
         {t(
           'avplan.unknown.body',
           'The file carries sections this app does not know — probably from a newer build or another trade. By default they are carried through unchanged and will be in the file again on the next export.',
         )}
-      </p>
+      </div>
 
       <div className="grid gap-2.5">
         {slots.map((slot) => {

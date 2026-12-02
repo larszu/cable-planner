@@ -35,14 +35,12 @@
 // ───────────────────────────────────────────────────────────────────────────
 
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
+import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// Unter vitest (jsdom) ist `import.meta.url` keine file:-URL; dort laeuft der
-// Test aus der Repo-Wurzel.
-const ROOT = import.meta.url.startsWith('file:')
-  ? fileURLToPath(new URL('..', import.meta.url))
-  : process.cwd()
+// Als Zeichenkette, nicht als `new URL(...)`: unter vitest (jsdom) ist `URL`
+// die jsdom-Klasse, und `fileURLToPath` lehnt deren Objekte ab.
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 /** Datei (relativ zu src/, mit `/`) → erlaubte Zahl eigener Overlays + Grund. */
 export const AUSNAHMEN = {
@@ -190,7 +188,7 @@ export const pruefe = (root = ROOT) => {
 
 const ja = (b) => (b ? 'ja' : '—')
 
-if (import.meta.url.startsWith('file:') && process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { zeilen, verstoesse } = pruefe()
   if (process.argv.includes('--liste')) {
     console.log('| Datei | ModalShell | eigene Overlays | X | Esc | Enter | Aktionen | Ausnahme |')

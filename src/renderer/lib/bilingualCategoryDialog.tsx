@@ -111,12 +111,12 @@ const BilingualCategoryPrompt = ({ title, initial, onDone }: Props) => {
           submit()
         }}
       >
-        <p className="mb-2.5 text-cp-xs leading-snug text-cp-text-muted">
+        <div className="mb-2.5 text-cp-xs leading-snug text-cp-text-muted">
           {t(
             'category.bilingual.hint',
             'Fill in both languages — when switching the UI language the matching label is shown. Leaving one empty is fine; the display falls back to the other language then.',
           )}
-        </p>
+        </div>
         {fields.map((field, idx) => (
           <label key={field.key} className={`block ${idx === 0 ? 'mb-2' : ''}`}>
             <div className="mb-1 text-cp-xs text-cp-text-muted">{field.label}</div>
