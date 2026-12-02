@@ -33,7 +33,7 @@ describe('openGear-Katalog', () => {
       expect(e.template.manufacturerUrl).toMatch(/^https:\/\//)
       expect(!!e.template.kartenrahmen !== !!e.template.karte).toBe(true)
       if (e.template.karte) {
-        expect(e.template.karte.familie).toBe('openGear')
+        expect(['openGear', 'Evertz 7800']).toContain(e.template.karte.familie)
         expect([1, 2]).toContain(e.template.karte.slotBreite)
       }
     }
@@ -42,6 +42,22 @@ describe('openGear-Katalog', () => {
 
   it('traegt am OG3-FR die 15 W je Slot aus dem Ross-Blatt', () => {
     expect(rahmen().kartenrahmen).toMatchObject({ budgetW: 300, slotLeistungW: 15 })
+  })
+
+  it('Evertz-Karten passen in den 7800FR, nicht in einen openGear-Rahmen', () => {
+    const evertz: EquipmentItem = { ...vorlage('Evertz 7800FR'), id: 'ev', x: 0, y: 0 }
+    const erg = steckeKarte(evertz, vorlage('Evertz 7800DA2T-3G'))
+    expect('fehler' in erg).toBe(false)
+    expect(steckeKarte(evertz, vorlage('AJA OG-FiDO-2T'))).toEqual({ fehler: 'familie' })
+    expect(steckeKarte(rahmen(), vorlage('Evertz 7800IDA8-3G'))).toEqual({ fehler: 'familie' })
+    expect(evertz.kartenrahmen).toMatchObject({ slots: 15, budgetW: 360, slotLeistungW: 24 })
+  })
+
+  it('Cobalt HPF-9000 und Ross OGX-FR nehmen openGear-Karten', () => {
+    for (const n of ['Cobalt HPF-9000 (1x PS-9000)', 'Ross Video OGX-FR (2x PS-OGX)']) {
+      const r: EquipmentItem = { ...vorlage(n), id: 'r', x: 0, y: 0 }
+      expect('fehler' in steckeKarte(r, vorlage('AJA OG-FiDO-2T'))).toBe(false)
+    }
   })
 
   it('liegt in der eingebauten Bibliothek', () => {
