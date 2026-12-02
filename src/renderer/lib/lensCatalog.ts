@@ -5,7 +5,7 @@
 // ║  Pruefen:    npm run katalog:check                                    ║
 // ╚═══════════════════════════════════════════════════════════════════════╝
 //
-// 835 Eintraege, davon 823 mit Datenblatt-Link.
+// 836 Eintraege, davon 824 mit Datenblatt-Link.
 //
 // JEDER EINTRAG TRAEGT `portsUnknown: true`. Die Quelle kennt keine
 // Anschluesse, und eine erfundene Belegung saehe im Plan genauso autoritativ
@@ -2694,6 +2694,23 @@ export const LENS_CATALOG: LensEntry[] = [
       category: LENS,
       subtitle: '4.12-98.9 mm · integrated',
       notes: '4.12-98.9 mm · T/F 1.8 · integrated mount · 24x optical zoom',
+      width: 200,
+      height: 120,
+      inputs: [],
+      outputs: [],
+      portsUnknown: true,
+    },
+  },
+  // Quelle: https://www.lbm-distribution.com/en/broadcast-grade-cameras/788-eagle-p20-12g.html
+  {
+    match: ['avmatrixeaglep20integrated20x', 'eaglep20integrated20x'],
+    deviceTypeId: '288900e6-2a6d-5966-9687-308e5fd331f4',
+    template: {
+      manufacturerUrl: 'https://www.lbm-distribution.com/en/broadcast-grade-cameras/788-eagle-p20-12g.html',
+      name: 'AVMatrix Eagle P20 integrated 20x',
+      category: LENS,
+      subtitle: '7.1-141.3 mm · integrated',
+      notes: '7.1-141.3 mm · T/F 1.61 · integrated mount · 20x optical zoom, HFOV 59.2° (W) – 3.6° (T)',
       width: 200,
       height: 120,
       inputs: [],
