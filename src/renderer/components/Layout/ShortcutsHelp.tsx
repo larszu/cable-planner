@@ -166,7 +166,9 @@ export const ShortcutsHelp = () => {
       onClose={() => setOpen(false)}
       title={t('shortcutsHelp.title', 'Keyboard shortcuts')}
       titleIcon={<Icon icon={Keyboard} size="sm" />}
-      maxWidth="lg"
+      // 2xl: die Tastatur-Ansicht ist mindestens 34rem breit; in `lg` (32rem)
+      // wurde die rechte Tastengruppe (ß, Enter, Pfeile) abgeschnitten.
+      maxWidth="2xl"
     >
       <div
         className="mb-3 inline-flex rounded-cp-control border border-cp-border p-0.5"
