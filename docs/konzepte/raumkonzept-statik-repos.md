@@ -126,7 +126,7 @@ Einrasten ist die Beziehung. Wer eine Last nahe an eine Traverse zieht, hängt s
 | Bühne, Podest, Bestuhlung, Traversenmodelle | – | – | selbst bauen | nichts Brauchbares vorhanden |
 | Stadion-Generator | football-stadium | PolyForm NC | meiden | nicht kommerziell |
 
-Quellen der Tabelle: die oben verlinkten Repos sowie [mlightcad/cad-viewer](https://github.com/mlightcad/cad-viewer), [potree/potree](https://github.com/potree/potree), [gkjohnson/three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh), [mvrdevelopment/libMVRgdtf](https://github.com/mvrdevelopment/libMVRgdtf), [IfcOpenShell](https://github.com/IfcOpenShell/IfcOpenShell), [xeokit-sdk](https://github.com/xeokit/xeokit-sdk) und [opensourceBIM/BIMserver](https://github.com/opensourceBIM/BIMserver).
+Quellen der Tabelle: die oben verlinkten Repos sowie [mlightcad/cad-viewer](https://github.com/mlightcad/cad-viewer), [potree/potree](https://github.com/potree/potree), [gkjohnson/three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh), [mvrdevelopment/libMVRgdtf](https://github.com/mvrdevelopment/libMVRgdtf), [IfcOpenShell](https://github.com/IfcOpenShell/IfcOpenShell), [xeokit-sdk](https://github.com/xeokit/xeokit-sdk) und [OSSBIM/BIMserver](https://github.com/OSSBIM/BIMserver).
 
 ### Was bewusst weggelassen wird
 
