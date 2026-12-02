@@ -40,3 +40,17 @@ describe('Rahmen um Geraete liegt auf dem Raster (#1431)', () => {
     expect(l.y).toBeLessThanOrEqual(eq.y)
   })
 })
+
+describe('addLocation rastet auf das Raster (#1431)', () => {
+  it('krumme Lage und Groesse werden Vielfache des Rasters; ohne Raster bleibt alles', () => {
+    useProjectStore.setState((s) => ({ project: { ...s.project, locations: [] } }))
+    useUiStore.setState({ snapToGrid: true, gridSize: 11 })
+    useProjectStore.getState().addLocation({ x: 281.82, y: -180.71, width: 363, height: 241 })
+    const l = useProjectStore.getState().project.locations!.at(-1)!
+    for (const v of [l.x, l.y, l.width, l.height]) expect(Math.abs(v % 11)).toBe(0)
+    useUiStore.setState({ snapToGrid: false })
+    useProjectStore.getState().addLocation({ x: 281.82, y: 5 })
+    expect(useProjectStore.getState().project.locations!.at(-1)!.x).toBe(281.82)
+    useUiStore.setState({ snapToGrid: true })
+  })
+})

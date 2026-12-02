@@ -61,13 +61,18 @@ export const createLocationSlice: StateCreator<ProjectState, [], [], LocationSli
   addLocation: (partial) =>
     set((state) => {
       if (isProjectLocked(state)) return state
+      // #1431 — Lage und Groesse auf dem Raster (wie bei addLocationAroundEquipment),
+      // sonst rastet ein spaeterer vollstaendiger Abgleich den Rahmen ein und er springt.
+      const ui = useUiStore.getState()
+      const g = ui.snapToGrid && ui.gridSize > 0 ? ui.gridSize : 0
+      const r = (v: number) => (g ? Math.round(v / g) * g : v)
       const loc: LocationFrame = {
         id: uuidv4(),
         name: partial?.name ?? 'Location',
-        x: partial?.x ?? 100,
-        y: partial?.y ?? 100,
-        width: partial?.width ?? RAHMEN_VORGABE.width,
-        height: partial?.height ?? RAHMEN_VORGABE.height,
+        x: r(partial?.x ?? 100),
+        y: r(partial?.y ?? 100),
+        width: r(partial?.width ?? RAHMEN_VORGABE.width),
+        height: r(partial?.height ?? RAHMEN_VORGABE.height),
         color: partial?.color ?? '#38bdf8',
         // v7.9.81 / #194 — Default ist jetzt 'Inhalt mitbewegen' = true.
         // Erwartung: wenn ich eine Location verschiebe, geht der Inhalt
