@@ -67,8 +67,9 @@ describe('Tally durch SuperSource und M/E', () => {
 
 describe('ATEM-Emulator gegen atem-connection', () => {
   const changes: EmuValues[] = []
-  const emu = new AtemEmulator({ host: '127.0.0.1', port: 9910, topology: TOPO, values: START, onChange: (c) => changes.push(c) })
+  const emu = new AtemEmulator({ host: '127.0.0.1', port: 0, topology: TOPO, values: START, onChange: (c) => changes.push(c) })
   const atem = new Atem({ disableMultithreaded: true })
+  let emuAddr = 0
   afterAll(async () => {
     await atem.disconnect().catch(() => undefined)
     await disconnectAtem()
@@ -76,9 +77,10 @@ describe('ATEM-Emulator gegen atem-connection', () => {
   })
 
   it('verbindet sich und bekommt Topologie, Namen und Busse', async () => {
-    await emu.start()
+    const { port: emuPort } = await emu.start()
+    emuAddr = emuPort
     const connected = new Promise<void>((r) => atem.once('connected', () => r()))
-    await atem.connect('127.0.0.1')
+    await atem.connect('127.0.0.1', emuPort)
     await connected
     const s = atem.state!
     expect(s.info.productIdentifier).toBe('Emulator ATEM 2 M/E Constellation HD')
@@ -210,6 +212,7 @@ describe('ATEM-Emulator gegen atem-connection', () => {
       equipmentId: 'atem',
       equipmentName: 'ATEM',
       host: '127.0.0.1',
+      port: emuAddr,
       vorschau: '',
       art: 'aufruf',
       befehle: [

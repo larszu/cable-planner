@@ -261,6 +261,8 @@ export type ControlActionBody =
       equipmentId: string
       equipmentName: string
       host: string
+      /** Nur fuer Tests (Emulator auf freiem Port); sonst fehlt er und die Bibliothek nimmt 9910. */
+      port?: number
       vorschau: string
       art: 'aufruf'
       befehle: AtemBefehl[]
