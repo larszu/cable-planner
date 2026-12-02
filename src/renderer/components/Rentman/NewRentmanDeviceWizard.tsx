@@ -14,9 +14,8 @@ import { useProjectStore } from '../../store/projectStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { format, useTranslation } from '../../lib/i18n'
 import { CategorySelect } from '../shared/CategorySelect'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
-import { BodyPortal } from '../shared/BodyPortal'
+import { DialogActions, ModalShell } from '../shared/ModalShell'
+import { Button } from '../shared/Button'
 
 const connectorOptions: ConnectorType[] = [
   'XLR',
@@ -102,16 +101,9 @@ export const NewRentmanDeviceWizard = ({
 
   const progress = useMemo(() => `${Math.min(index + 1, items.length)} / ${items.length}`, [index, items.length])
 
-  // Phase 3 der UI-Pruefung. Vor dem bedingten Ausstieg, weil Haken nicht
-  // bedingt laufen duerfen; `open` schaltet stattdessen ihre Wirkung.
-  const { panelRef, titleId, dialogProps } = useDialogA11y(open, onCancel)
-
   // B-44 — der Assistent haelt Eingaben ueber mehrere Seiten. Wer auf
   // Seite drei steht, verliert bei einem Fehlklick daneben alles davor.
-  const backdrop = useBackdropClose(onCancel, {
-    schutz: () => index > 0 || name.trim().length > 0 || groups.length > 0,
-    frage: t('rentmanWizard.closeUnsaved', 'Cancel the wizard and discard your input?'),
-  })
+  const schutz = () => index > 0 || name.trim().length > 0 || groups.length > 0
 
   if (!open || !current) return null
 
@@ -219,36 +211,45 @@ export const NewRentmanDeviceWizard = ({
   const isLast = index + 1 >= items.length
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-[60] flex items-center justify-center cp-scrim p-6"
-    >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="max-h-[90vh] w-full max-w-3xl overflow-auto border border-cp-border bg-cp-surface-1 p-4 text-cp-text"
-      >
-        <div className="mb-3 flex items-center justify-between">
-          <div>
-            <h3 id={titleId} className="text-cp-xl font-semibold">
-              {format(t('rentman.wizard.title', 'New Rentman device ({progress})'), { progress })}
-            </h3>
-            <p className="mt-1 text-cp-xs text-cp-text-muted">
-              {t('rentman.wizard.introPre', 'First time we see')}{' '}
-              <span className="text-cp-text-bright">{current.name}</span>
-              {t('rentman.wizard.introPost', '. Confirm inputs/outputs — they’ll be remembered in your custom library.')}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5"
-          >
+    <ModalShell
+      open
+      onClose={onCancel}
+      title={format(t('rentman.wizard.title', 'New Rentman device ({progress})'), { progress })}
+      subtitle={<>
+        {t('rentman.wizard.introPre', 'First time we see')}{' '}
+        <span className="text-cp-text-bright">{current.name}</span>
+        {t('rentman.wizard.introPost', '. Confirm inputs/outputs — they’ll be remembered in your custom library.')}
+      </>}
+      maxWidth="3xl"
+      zIndex={60}
+      schutz={schutz}
+      frage={t('rentmanWizard.closeUnsaved', 'Cancel the wizard and discard your input?')}
+      footer={<DialogActions
+        start={
+          <Button variant="ghost" onClick={onCancel}>
             {t('rentman.wizard.cancelImport', 'Cancel import')}
-          </button>
-        </div>
+          </Button>
+        }
+      >
+          <Button variant="danger"
+            onClick={handleExclude}
+            title={t('rentman.wizard.excludeTitle', 'Skip this device and do NOT import')}
+          >
+            {t('rentman.wizard.exclude', 'Do not import')}
+          </Button>
+          <Button
+            onClick={handleSkip}
+            title={t('rentman.wizard.skipTitle', 'Import without creating a library entry (1 generic input + output)')}
+          >
+            {t('rentman.wizard.skip', 'Skip (generic)')}
+          </Button>
+          <Button variant="primary"
+            onClick={handleSave}
+          >
+            {isLast ? t('rentman.wizard.saveFinish', 'Save & finish') : t('rentman.wizard.saveNext', 'Save & next')}
+          </Button>
+        </DialogActions>}
+    >
 
         <div className="mb-3 grid grid-cols-2 gap-2 text-cp-base">
           <label className="block">
@@ -448,33 +449,6 @@ export const NewRentmanDeviceWizard = ({
           )}
         </div>
 
-        <div className="flex justify-end gap-2 text-cp-base">
-          <button
-            type="button"
-            onClick={handleExclude}
-            className="bg-red-700 px-3 py-1 hover:bg-red-600"
-            title={t('rentman.wizard.excludeTitle', 'Skip this device and do NOT import')}
-          >
-            {t('rentman.wizard.exclude', 'Do not import')}
-          </button>
-          <button
-            type="button"
-            onClick={handleSkip}
-            className="bg-cp-surface-4 px-3 py-1 hover:bg-cp-surface-5"
-            title={t('rentman.wizard.skipTitle', 'Import without creating a library entry (1 generic input + output)')}
-          >
-            {t('rentman.wizard.skip', 'Skip (generic)')}
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            className="bg-cp-ok text-white px-3 py-1 hover:brightness-110"
-          >
-            {isLast ? t('rentman.wizard.saveFinish', 'Save & finish') : t('rentman.wizard.saveNext', 'Save & next')}
-          </button>
-        </div>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

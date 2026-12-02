@@ -43,9 +43,7 @@ import type {
   RentmanProject, RentmanEquipment, DetectedCableRow,
 } from './rentmanImportHelpers'
 import { PanelHint } from '../shared/PanelHint'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
-import { BodyPortal } from '../shared/BodyPortal'
+import { ModalShell } from '../shared/ModalShell'
 
 interface RentmanImportDialogProps {
   open: boolean
@@ -323,22 +321,6 @@ export const RentmanImportDialog = ({ open, onClose }: RentmanImportDialogProps)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, linkedProjectId, projects.length, selectedProjectId])
-
-  // Phase 3 der UI-Pruefung. Escape geht ueber `safeClose` und nicht ueber
-  // `onClose`: dieser Dialog lehnt das Schliessen ab, solange ein Import
-  // laeuft, und eine Taste, die diese Sperre umgeht, waere schlimmer als
-  // keine Taste — sie bricht den Vorgang halb ab.
-  //
-  // Der Haken haengt am AEUSSEREN Kasten, weil dieser Dialog je nach Zustand
-  // eines von fuenf Feldern zeigt; die Fokus-Falle muss sie alle umschliessen.
-  // Deshalb `aria-label` statt `aria-labelledby`: es gibt keine EINE
-  // Ueberschrift, und auf eine von fuenfen zu zeigen waere falsch.
-  const { panelRef, dialogProps } = useDialogA11y(open, safeClose)
-
-  // B-44 — der Hintergrund schliesst, aus derselben Quelle wie ueberall.
-  // `safeClose` und nicht `onClose`: dieser Dialog raeumt beim Schliessen
-  // seinen Assistenten auf, und der Hintergrund darf daran nicht vorbei.
-  const backdrop = useBackdropClose(safeClose)
 
   if (!open) {
     return null
@@ -1054,18 +1036,27 @@ export const RentmanImportDialog = ({ open, onClose }: RentmanImportDialogProps)
   const activeMergeItem = mergeQueue[mergeIndex] ?? null
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      ref={panelRef}
-      aria-label={t('rentman.import.title', 'Import from Rentman')}
-      {...dialogProps}
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
+    <ModalShell
+      open={open}
+      onClose={safeClose}
+      // Ein Rahmen, vier Ansichten: Titel und Breite folgen dem Schritt.
+      title={
+        pendingProjectSwitch
+          ? t('rentman.import.switch.title', 'Switch Rentman project?')
+          : conflictItems
+            ? conflictItems.length === 1
+              ? t('rentman.import.conflict.titleOne', 'Device already in local library')
+              : format(t('rentman.import.conflict.titleMany', '{count} devices already in local library'), { count: conflictItems.length })
+            : categoryAssignments
+              ? t('rentman.import.catMap.title', 'Category mapping before import')
+              : t('rentman.import.title', 'Import from Rentman')
+      }
+      titleIcon={pendingProjectSwitch || conflictItems ? <Icon icon={AlertTriangle} size="md" className="text-cp-warn" /> : undefined}
+      maxWidth={pendingProjectSwitch ? 'md' : conflictItems || categoryAssignments ? '2xl' : '3xl'}
     >
       {/* ── Confirmation: switch linked Rentman project ── */}
       {pendingProjectSwitch && (
-        <div className="max-h-full w-full max-w-md overflow-y-auto border border-amber-600 bg-cp-surface-1 p-5 text-cp-text">
-          <h3 className="mb-2 text-cp-xl font-semibold text-amber-400">{t('rentman.import.switch.title', 'Switch Rentman project?')}</h3>
+        <>
           <p className="mb-1 text-cp-base text-cp-text-secondary">
             {t('rentman.import.switch.alreadyLinkedPre', 'This project is already linked to the Rentman project')}
             {linkedProjectName ? (
@@ -1097,16 +1088,11 @@ export const RentmanImportDialog = ({ open, onClose }: RentmanImportDialogProps)
               {t('rentman.import.switch.confirm', 'Yes, switch project')}
             </button>
           </div>
-        </div>
+        </>
       )}
 
       {!pendingProjectSwitch && conflictItems && (
-        <div className="w-full max-w-2xl border border-amber-600 bg-cp-surface-1 p-5 text-cp-text">
-          <h3 className="mb-2 text-cp-xl font-semibold text-amber-400">
-            {conflictItems.length === 1
-              ? t('rentman.import.conflict.titleOne', 'Device already in local library')
-              : format(t('rentman.import.conflict.titleMany', '{count} devices already in local library'), { count: conflictItems.length })}
-          </h3>
+        <>
           <PanelHint
             className="mb-3 text-cp-base text-cp-text-secondary"
             text={t('rentman.import.conflict.intro', 'The following devices picked from Rentman already exist in your local library. By default the local definition is kept — so your own port configurations are not lost. You can decide per device:')}
@@ -1274,12 +1260,11 @@ export const RentmanImportDialog = ({ open, onClose }: RentmanImportDialogProps)
               {t('rentman.import.next', 'Next')}
             </button>
           </div>
-        </div>
+        </>
       )}
 
       {!pendingProjectSwitch && !conflictItems && categoryAssignments && (
-        <div className="w-full max-w-2xl border border-cyan-700 bg-cp-surface-1 p-5 text-cp-text">
-          <h3 className="mb-2 text-cp-xl font-semibold text-cyan-300">{t('rentman.import.catMap.title', 'Category mapping before import')}</h3>
+        <>
           <PanelHint
             className="mb-3 text-cp-base text-cp-text-secondary"
             text={t(
@@ -1377,20 +1362,12 @@ export const RentmanImportDialog = ({ open, onClose }: RentmanImportDialogProps)
               {t('rentman.import.next', 'Next')}
             </button>
           </div>
-        </div>
+        </>
       )}
 
       {!pendingProjectSwitch && !conflictItems && !categoryAssignments && (
         <>
-      <div className="w-full max-w-3xl border border-cp-border bg-cp-surface-1 p-4 text-cp-text">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-cp-xl font-semibold">
-            {t('rentman.import.title', 'Import from Rentman')}
-          </h3>
-          <button type="button" onClick={onClose} className="bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5">
-            {t('common.close', 'Close')}
-          </button>
-        </div>
+        <>
 
         {selectedProjectId && items.length > 0 && !pickerOpen && (() => {
           const sel = projects.find((p) => p.id === selectedProjectId)
@@ -1901,7 +1878,7 @@ export const RentmanImportDialog = ({ open, onClose }: RentmanImportDialogProps)
             </div>
           </>
         )}
-      </div>
+        </>
       <NewRentmanDeviceWizard
         open={wizardQueue !== null}
         items={wizardQueue ?? []}
@@ -1944,7 +1921,6 @@ export const RentmanImportDialog = ({ open, onClose }: RentmanImportDialogProps)
       />
         </>
       )}
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

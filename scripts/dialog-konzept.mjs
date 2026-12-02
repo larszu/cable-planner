@@ -56,20 +56,6 @@ export const AUSNAHMEN = {
     anzahl: 1,
     grund: 'PDF-Fortschritt: nicht abbrechbare Wartesperre, darf kein X haben',
   },
-  // ── Noch nicht umgestellt (#1387, folgende PRs) — diese Liste schrumpft ──
-  'renderer/components/Atem/AtemAudioRouterDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Atem/AtemMvConfigDialog.tsx': { anzahl: 2, grund: 'offen #1387' },
-  'renderer/components/Atem/MultiviewerLayoutView.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Export/ExportDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Export/GreenGoExportDialog.tsx': { anzahl: 2, grund: 'offen #1387' },
-  'renderer/components/Export/VideohubExportDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Rack/Gebaeude3DDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Rack/RackBuilderDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Rack/RackEditorDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Rack/RackImageCropDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Rack/RackInternalWireOverlay.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Rentman/NewRentmanDeviceWizard.tsx': { anzahl: 1, grund: 'offen #1387' },
-  'renderer/components/Rentman/RentmanImportDialog.tsx': { anzahl: 1, grund: 'offen #1387' },
 }
 
 const OVERLAY_KLASSE = /["'`][^"'`]*\bfixed inset-0\b[^"'`]*["'`]/g

@@ -33,8 +33,7 @@ import {
 } from '../../lib/atemMvLayout'
 import { atemPortSources } from '../../lib/atemPortSources'
 import { PanelHint } from '../shared/PanelHint'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { BodyPortal } from '../shared/BodyPortal'
+import { ModalShell } from '../shared/ModalShell'
 
 /** v7.9.4 — Quadranten-basiertes Render-Helper. Wir rendern NICHT
  *  mehr basierend auf ATEM-Layout-IDs, sondern auf einem direkten
@@ -662,33 +661,14 @@ const AtemMvDevicePicker = () => {
     () => equipment.filter((e) => detectDeviceKind(e) === 'atem' || !!e.atemMvConfig),
     [equipment],
   )
-  // Phase 3 der UI-Pruefung. Beide Felder dieser Datei — Geraete-Picker und
-  // Editor — bekommen ihren eigenen Haken; sie sind zwei Dialoge, die
-  // nacheinander stehen, nicht ineinander.
-  const { panelRef, titleId, dialogProps } = useDialogA11y(true, close)
   return (
-    <BodyPortal>
-    <div className="fixed inset-0 z-50 flex items-center justify-center cp-scrim" onClick={close}>
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex max-h-[80vh] w-[440px] max-w-[95vw] flex-col rounded-cp-card border border-cp-border bg-cp-surface-1"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between border-b border-cp-border px-4 py-2">
-          <h2 id={titleId} className="flex items-center gap-2 text-cp-base font-semibold text-cp-text-bright">
-            <Icon icon={Monitor} size="sm" />
-            {t('atemMv.picker.title', 'ATEM multiviewer — pick device')}
-          </h2>
-          <button
-            onClick={close}
-            className="text-cp-text-muted hover:text-cp-text-bright"
-            aria-label={t('common.close', 'Close')}
-          >
-            ×
-          </button>
-        </div>
+    <ModalShell
+      open
+      onClose={close}
+      title={t('atemMv.picker.title', 'ATEM multiviewer — pick device')}
+      titleIcon={<Icon icon={Monitor} size="sm" />}
+      widthClass="w-[440px] max-w-[95vw]"
+    >
         <div className="overflow-auto p-4 text-cp-base">
           {atemDevices.length === 0 ? (
             <p className="text-cp-text-muted">
@@ -718,9 +698,7 @@ const AtemMvDevicePicker = () => {
             </>
           )}
         </div>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }
 
@@ -875,14 +853,6 @@ export const AtemMvConfigDialog = () => {
         : null,
     [config.multiViewers, live],
   )
-
-  // Phase 3 der UI-Pruefung, zweiter Haken dieser Datei — fuer den Editor.
-  // Vor den bedingten Ausstiegen, weil Haken nicht bedingt laufen duerfen.
-  const {
-    panelRef: editorRef,
-    titleId: editorTitleId,
-    dialogProps: editorDialogProps,
-  } = useDialogA11y(slot.open, close)
 
   if (!slot.open) return null
   // #402 — Ohne vorausgewähltes Gerät (Werkzeuge-Menü) zuerst den Picker.
@@ -1170,30 +1140,14 @@ export const AtemMvConfigDialog = () => {
   }
 
   return (
-    <BodyPortal>
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim"
-      onClick={close}
+    <ModalShell
+      open
+      onClose={close}
+      title={format(t('atem.mv.dialogTitle', 'Multiviewer layout · {name}'), { name: equipment.name })}
+      widthClass="w-[960px] max-w-[95vw]"
+      scrollBody={false}
+      bodyClassName="flex flex-col"
     >
-      <div
-        ref={editorRef}
-        aria-labelledby={editorTitleId}
-        {...editorDialogProps}
-        className="flex max-h-[95vh] w-[960px] max-w-[95vw] flex-col rounded-cp-card border border-cp-border bg-cp-surface-1"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between border-b border-cp-border px-4 py-2">
-          <h2 id={editorTitleId} className="text-cp-base font-semibold text-cp-text">
-            {format(t('atem.mv.dialogTitle', 'Multiviewer layout · {name}'), { name: equipment.name })}
-          </h2>
-          <button
-            type="button"
-            onClick={close}
-            className="bg-cp-surface-2 px-2 py-1 text-cp-xs hover:bg-cp-surface-4"
-          >
-            {t('common.close', 'Close')}
-          </button>
-        </div>
 
         <div className="flex items-center gap-1 border-b border-cp-border-muted px-3 py-2">
           {config.multiViewers.map((mvItem, i) => (
@@ -1416,7 +1370,6 @@ export const AtemMvConfigDialog = () => {
             </button>
           </div>
         </div>
-      </div>
 
       {picker && (
         <SourcePicker
@@ -1437,7 +1390,6 @@ export const AtemMvConfigDialog = () => {
           onClose={() => setPicker(null)}
         />
       )}
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

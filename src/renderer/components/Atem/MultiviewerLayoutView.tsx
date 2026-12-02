@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
-import { RotateCcw, X } from 'lucide-react'
-import { Icon } from '../shared/Icon'
+import { RotateCcw } from 'lucide-react'
 import { cablePlannerApi, type AtemStateSummary, type AtemMultiviewer } from '../../lib/bridge'
 import { useTranslation } from '../../lib/i18n'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { useProjectStore } from '../../store/projectStore'
 import { getEquipmentById } from '../../lib/equipmentSelectors'
 import { withCanvasPortNames } from '../../lib/atemPortSources'
-import { BodyPortal } from '../shared/BodyPortal'
+import { ModalShell } from '../shared/ModalShell'
+import { Button } from '../shared/Button'
 
 interface MultiviewerLayoutViewProps {
   onClose: () => void
@@ -297,54 +295,21 @@ export const MultiviewerLayoutView = ({ onClose, deviceId }: MultiviewerLayoutVi
     [state, equipment],
   )
 
-  const { panelRef, titleId, dialogProps } = useDialogA11y(true, onClose)
-
-  // B-44 — der Hintergrund schliesst, aus derselben Quelle wie ueberall.
-  const backdrop = useBackdropClose(onClose)
-
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
+    <ModalShell
+      open
+      onClose={onClose}
+      title={t('atem.mvLayout.title', 'Multiviewer layout (live)')}
+      subtitle={state ? <>{state.productIdentifier} · {mvs.length} MV{mvs.length === 1 ? '' : 's'}</> : undefined}
+      maxWidth="6xl"
+      scrollBody={false}
+      bodyClassName="flex flex-col"
+      headerActions={
+        <Button onClick={() => void refresh()} leftIcon={RotateCcw}>
+          {t('atem.mvLayout.refresh', 'Refresh')}
+        </Button>
+      }
     >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex max-h-[95vh] w-full max-w-6xl flex-col border border-cp-surface-5 bg-cp-surface-1 text-cp-text"
-      >
-        <header className="flex items-center justify-between border-b border-cp-border px-4 py-2">
-          <div>
-            <h2 id={titleId} className="text-cp-xl font-semibold text-cp-accent">
-              {t('atem.mvLayout.title', 'Multiviewer layout (live)')}
-            </h2>
-            {state && (
-              <p className="text-cp-xs text-cp-text-muted">
-                {state.productIdentifier} · {mvs.length} MV
-                {mvs.length === 1 ? '' : 's'}
-              </p>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void refresh()}
-              className="inline-flex items-center gap-1 bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5"
-            >
-              <Icon icon={RotateCcw} size="xs" />
-              {t('atem.mvLayout.refresh', 'Refresh')}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="inline-flex items-center gap-1 bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5"
-            >
-              <Icon icon={X} size="xs" />
-              {t('atem.mvLayout.close', 'Close')}
-            </button>
-          </div>
-        </header>
 
         <div className="flex-1 overflow-auto p-4">
           {!connected && (
@@ -389,9 +354,7 @@ export const MultiviewerLayoutView = ({ onClose, deviceId }: MultiviewerLayoutVi
           <LegendSwatch label={t('atem.mvLayout.aux', 'AUX')} category="aux" />
           <LegendSwatch label={t('atem.mvLayout.pgmPrv', 'PGM/PRV')} category="pgm" />
         </footer>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }
 

@@ -2,7 +2,6 @@ import { useVisiblePolling } from '../../hooks/useVisiblePolling'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useUiStore } from '../../store/uiStore'
 import { useProjectStore } from '../../store/projectStore'
-import { useDraggablePosition } from '../../hooks/useDraggablePosition'
 import { exportDeviceConfig } from '../../lib/deviceConfigExport'
 import { buildExportFilenameWithSuffix } from '../../lib/exportFilename'
 import { LIMITS } from '../../lib/layoutConstants'
@@ -18,7 +17,6 @@ import {
   serializeAudioConfigXml,
 } from '../../lib/atemAudioMappingXml'
 import { confirmDialog } from '../../lib/confirmDialog'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
 import {
   allDeltas,
   audioMatrixAssignments,
@@ -33,8 +31,7 @@ import { format, useTranslation } from '../../lib/i18n'
 import { Icon } from '../shared/Icon'
 import { getEquipmentById } from '../../lib/equipmentSelectors'
 import { toolsForDevice } from '../../lib/deviceTools'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
-import { BodyPortal } from '../shared/BodyPortal'
+import { ModalShell } from '../shared/ModalShell'
 
 /**
  * Issue #45 — ATEM Audio editor.
@@ -64,10 +61,6 @@ export const AtemAudioRouterDialog = () => {
       : s.project.equipment.find((e) => toolsForDevice(e).includes('atem-audio')),
   )
   const updateEquipment = useProjectStore((s) => s.updateEquipment)
-  const { containerRef, containerStyle, headerProps } = useDraggablePosition(
-    'cable-planner:modal-pos:atem-audio',
-    open,
-  )
 
   const [draft, setDraft] = useState<AtemAudioConfig | null>(null)
   // Initiative 10 — die Beobachtung liegt NEBEN dem Entwurf, nicht darin.
@@ -200,17 +193,6 @@ export const AtemAudioRouterDialog = () => {
     setLive(null)
     setLiveReadAt('')
   }
-
-  // Phase 3 der UI-Pruefung. Der Haken bekommt die vorhandene Container-Ref
-  // mit, damit Fokus-Falle und Zieh-Container denselben Knoten meinen. Er
-  // steht VOR dem bedingten Ausstieg, weil Haken nicht bedingt aufgerufen
-  // werden duerfen.
-  const { panelRef, titleId, dialogProps } = useDialogA11y(open, close, {
-    ref: containerRef,
-  })
-
-  // B-44 — der Hintergrund schliesst, aus derselben Quelle wie ueberall.
-  const backdrop = useBackdropClose(close)
 
   if (!open || !equipment) return null
 
@@ -438,38 +420,17 @@ export const AtemAudioRouterDialog = () => {
   }
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
+    <ModalShell
+      open
+      onClose={close}
+      title={<>{t('atem.audio.title', 'ATEM audio configuration')} — {equipment.name}</>}
+      subtitle={summarise(draft, t)}
+      widthClass="max-w-[95vw]"
+      heightClass="h-[92vh]"
+      draggableKey="cable-planner:modal-pos:atem-audio"
+      scrollBody={false}
+      bodyClassName="flex flex-col"
     >
-      <div
-        ref={panelRef}
-        style={containerStyle}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex h-full max-h-[92vh] w-full max-w-[95vw] flex-col border border-slate-700 bg-slate-900 text-slate-100"
-      >
-        <header
-          {...headerProps}
-          className="flex items-center justify-between border-b border-slate-700 px-4 py-2 select-none"
-        >
-          <div>
-            <h2 id={titleId} className="text-cp-xl font-semibold">
-              {t('atem.audio.title', 'ATEM audio configuration')} — {equipment.name}
-            </h2>
-            <div className="text-cp-xs text-slate-400">
-              {summarise(draft, t)}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={close}
-            className="bg-slate-700 px-3 py-1 text-cp-xs hover:bg-slate-600"
-          >
-            {t('common.close', 'Close')}
-          </button>
-        </header>
 
         <div className="flex flex-wrap items-center gap-2 border-b border-cp-border bg-cp-surface-3/40 px-4 py-2 text-cp-xs">
           <button
@@ -693,9 +654,7 @@ export const AtemAudioRouterDialog = () => {
             {t('atem.audio.action.saveProject', 'Save in project')}
           </button>
         </footer>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }
 

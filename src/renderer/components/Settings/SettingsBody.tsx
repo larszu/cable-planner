@@ -149,11 +149,9 @@ export const SettingsBody = ({ onClose, initialSection, onTitel }: SettingsBodyP
   return (
     <>
       <aside className="flex shrink-0 flex-row gap-1 overflow-x-auto border-b border-cp-border-muted bg-cp-surface-3/40 p-3 sm:w-52 sm:flex-col sm:overflow-x-visible sm:overflow-y-auto sm:border-b-0 sm:border-r">
-        {!onTitel && (
-          <h3 className="mb-2 hidden px-2 text-cp-xs font-semibold text-cp-text-faint sm:block">
-            {t('settings.section', 'Settings')}
-          </h3>
-        )}
+        <h3 className="mb-2 hidden px-2 text-cp-xs font-semibold text-cp-text-faint sm:block">
+          {t('settings.section', 'Settings')}
+        </h3>
         {(Object.keys(TAB_ICONS) as SettingsSection[]).map((id) => navItem(id))}
       </aside>
 

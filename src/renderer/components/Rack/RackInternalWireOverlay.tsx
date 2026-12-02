@@ -5,9 +5,8 @@ import { RackInternalCanvas } from './RackInternalCanvas'
 import type { InternalCableDraft, RackPlacementDraft } from './rackBuilderTypes'
 import { PanelHint } from '../shared/PanelHint'
 import { rackWireFindings } from '../../lib/rackWireChecks'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
-import { BodyPortal } from '../shared/BodyPortal'
+import { DialogActions, ModalShell } from '../shared/ModalShell'
+import { Button } from '../shared/Button'
 
 /** v7.8.5+ — Wire-Dialog-Overlay fuer die Rack-interne Verkabelung.
  *
@@ -44,12 +43,6 @@ export const RackInternalWireOverlay = ({
   onPlacementPortsChanged,
 }: RackInternalWireOverlayProps) => {
   const t = useTranslation()
-  // Phase 3 der UI-Pruefung: Escape, Fokus-Falle und Fokus-Rueckgabe aus dem
-  // Haken. Vor dem bedingten Ausstieg, weil Haken nicht bedingt laufen.
-  const { panelRef, titleId, dialogProps } = useDialogA11y(open, onClose)
-
-  // B-44 — der Hintergrund schliesst, aus derselben Quelle wie ueberall.
-  const backdrop = useBackdropClose(onClose)
 
   if (!open) return null
 
@@ -87,36 +80,30 @@ export const RackInternalWireOverlay = ({
   })()
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-[80] flex items-center justify-center cp-scrim p-2 sm:p-6"
-    >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex h-[92vh] w-[min(1500px,calc(100vw-1rem))] flex-col border border-cp-border bg-cp-surface-1 p-3 text-cp-text"
-      >
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <div>
-            <h3 id={titleId} className="text-cp-xl font-semibold">{t('rack.wire.title', 'Rack cabling')}: {rackName || t('rack.unnamed', '(unnamed)')}</h3>
-            <PanelHint
-              className="mt-1 text-cp-xs text-cp-text-muted"
+    <ModalShell
+      open
+      onClose={onClose}
+      title={<>{t('rack.wire.title', 'Rack cabling')}: {rackName || t('rack.unnamed', '(unnamed)')}</>}
+      subtitle={<PanelHint
+              className="text-cp-xs text-cp-text-muted"
               text={t(
                 'rack.wire.intro',
                 'Drag lines output → input. Right-click cable = menu, double-click = properties, Del = delete. Now uses the real canvas component — toolbar, routing, waypoints, A* routing all like in the main canvas.',
               )}
-            />
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="bg-cp-ok text-white px-3 py-1.5 text-cp-xs hover:brightness-110"
-          >
+            />}
+      widthClass="w-[min(1500px,calc(100vw-1rem))] max-w-none"
+      heightClass="h-[92vh]"
+      zIndex={80}
+      scrollBody={false}
+      bodyClassName="flex flex-col px-3 pb-1"
+      footer={
+        <DialogActions>
+          <Button variant="primary" onClick={onClose}>
             {t('common.done', 'Done')}
-          </button>
-        </div>
+          </Button>
+        </DialogActions>
+      }
+    >
         {befunde.length > 0 && (
           <ul className="mb-2 max-h-28 shrink-0 space-y-0.5 overflow-y-auto border border-cp-border-muted bg-cp-surface-3/40 p-1.5 text-cp-xs">
             {befunde.map((f, i) => (
@@ -176,8 +163,6 @@ export const RackInternalWireOverlay = ({
             onPlacementPortsChanged={onPlacementPortsChanged}
           />
         </div>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

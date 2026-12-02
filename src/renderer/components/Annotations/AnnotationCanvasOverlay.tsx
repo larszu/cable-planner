@@ -81,6 +81,18 @@ export const AnnotationCanvasOverlay = () => {
     dragRef.current = dragState
   })
 
+  // #1387 — Esc schliesst die aufgeklappte Notiz-Karte wie jedes andere
+  // Fenster. Sie ist ein Popover am Notiz-Punkt (kein ModalShell), hatte aber
+  // bisher nur ihren Schliessen-Knopf.
+  useEffect(() => {
+    if (!expandedId) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setExpandedId(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [expandedId])
+
   const positions = useMemo(() => {
     return annotations
       .map((a) => {

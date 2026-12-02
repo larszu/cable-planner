@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useDraggablePosition } from '../../hooks/useDraggablePosition'
 import { format, useTranslation } from '../../lib/i18n'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
-import { BodyPortal } from '../shared/BodyPortal'
+import { DialogActions, ModalShell } from '../shared/ModalShell'
+import { Button } from '../shared/Button'
 
 interface CropRect {
   x: number
@@ -87,10 +85,6 @@ export const RackImageCropDialog = ({
   const overlayRef = useRef<HTMLDivElement | null>(null)
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const dragStartRef = useRef<{ pointerNx: number; pointerNy: number; crop: CropRect } | null>(null)
-  const { containerRef, containerStyle, headerProps } = useDraggablePosition(
-    'cable-planner:modal-pos:rack-crop',
-    open,
-  )
 
   useEffect(() => {
     if (open) {
@@ -268,23 +262,9 @@ export const RackImageCropDialog = ({
     }
   }
 
-  // Phase 3 der UI-Pruefung. Der Haken bekommt die vorhandene Container-Ref
-  // mit, damit Fokus-Falle und Zieh-Container denselben Knoten meinen.
-  //
-  // Sein `onKeyDown` sitzt am INNEREN Kasten, die vorhandene Pfeiltasten-
-  // Steuerung am aeusseren. Das vertraegt sich: der Haken greift nur nach
-  // Escape und Tab, alles andere blubbert weiter nach aussen zur
-  // Zuschnitt-Steuerung. Escape gab es hier vorher gar nicht.
-  const { panelRef, titleId, dialogProps } = useDialogA11y(open, onCancel, {
-    ref: containerRef,
-  })
-
   // B-44 — ein zurechtgezogener Ausschnitt ist Arbeit. Gefragt wird, sobald
   // er nicht mehr der voreingestellte ist.
-  const backdrop = useBackdropClose(onCancel, {
-    schutz: () => zoom !== 1 || activeHandle !== null,
-    frage: t('rackCrop.closeUnsaved', 'Discard image crop?'),
-  })
+  const schutz = () => zoom !== 1 || activeHandle !== null
 
   if (!open || !imageSrc) return null
 
@@ -318,48 +298,38 @@ export const RackImageCropDialog = ({
   }
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-[90] flex items-center justify-center cp-scrim p-4 outline-none"
-      tabIndex={-1}
-      onKeyDown={onKeyDown}
+    <ModalShell
+      open
+      onClose={onCancel}
+      title={format(
+        side === 'front'
+          ? t('rackCrop.titleFront', 'Crop front graphic ({units} RU)')
+          : t('rackCrop.titleRear', 'Crop rear graphic ({units} RU)'),
+        { units: rackUnits },
+      )}
+      subtitle={t(
+        'rackCrop.hint',
+        'Mouse wheel zooms · Drag corners & edges to resize · Shift = keep aspect · Arrow keys nudge · R = reset',
+      )}
+      maxWidth="5xl"
+      zIndex={90}
+      draggableKey="cable-planner:modal-pos:rack-crop"
+      // B-44 — ein zurechtgezogener Ausschnitt ist Arbeit. Gefragt wird,
+      // sobald er nicht mehr der voreingestellte ist.
+      schutz={schutz}
+      frage={t('rackCrop.closeUnsaved', 'Discard image crop?')}
+      footer={<DialogActions>
+          <Button onClick={onCancel}>
+            {t('common.cancel', 'Cancel')}
+          </Button>
+          <Button variant="primary" onClick={finalizeCrop}>
+            {t('rackCrop.confirm', 'Apply crop')}
+          </Button>
+        </DialogActions>}
     >
-      <div
-        ref={panelRef}
-        style={containerStyle}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="max-h-[94vh] w-full max-w-5xl overflow-auto border border-cp-border bg-cp-surface-1 p-4 text-cp-text"
-      >
-        <div
-          {...headerProps}
-          className="mb-3 flex items-start justify-between gap-3 select-none"
-        >
-          <div>
-            <h3 id={titleId} className="text-cp-xl font-semibold">
-              {format(
-                side === 'front'
-                  ? t('rackCrop.titleFront', 'Crop front graphic ({units} RU)')
-                  : t('rackCrop.titleRear', 'Crop rear graphic ({units} RU)'),
-                { units: rackUnits },
-              )}
-            </h3>
-            <p className="mt-0.5 text-cp-xs text-cp-text-muted">
-              {t(
-                'rackCrop.hint',
-                'Mouse wheel zooms · Drag corners & edges to resize · Shift = keep aspect · Arrow keys nudge · R = reset',
-              )}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5"
-          >
-            {t('rackCrop.close', 'Close')}
-          </button>
-        </div>
+      {/* Die Zuschnitt-Tasten (Pfeile, +/-, R) haengen an diesem Kasten; er
+          bekommt beim Oeffnen den Fokus, damit sie sofort greifen. */}
+      <div tabIndex={-1} data-autofocus onKeyDown={onKeyDown} className="outline-none">
 
         <div className="mb-3 grid grid-cols-1 gap-3 lg:grid-cols-[1fr_280px]">
           <div className="border border-cp-border bg-cp-surface-3/40 p-2">
@@ -573,16 +543,7 @@ export const RackImageCropDialog = ({
           </div>
         </div>
 
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onCancel} className="bg-cp-surface-4 px-3 py-1 text-cp-base hover:bg-cp-surface-5">
-            {t('common.cancel', 'Cancel')}
-          </button>
-          <button type="button" onClick={finalizeCrop} className="bg-cp-ok text-white px-3 py-1 text-cp-base hover:brightness-110">
-            {t('rackCrop.confirm', 'Apply crop')}
-          </button>
-        </div>
       </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }
