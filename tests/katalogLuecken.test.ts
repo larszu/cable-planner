@@ -55,7 +55,8 @@ describe('#878 — Katalog-Luecken in den Zielbereichen', () => {
     // Objektive 835. Der Katalog ist also weiterhin schief, nur an einer
     // anderen Stelle, und das gehoert hierher statt in eine Erfolgsmeldung.
     expect(b.groessteKategorie.kategorie).toBe('Lenses')
-    expect(b.groessteKategorie.eintraege).toBe(835)
+    // 835 -> 836 am 2026-12-02: ein Objektiv aus dem multicam-planner nachgezogen.
+    expect(b.groessteKategorie.eintraege).toBe(836)
     expect(b.groessteKategorie.anteil).toBeGreaterThan(1 / 3)
   })
 
@@ -81,7 +82,8 @@ describe('#878 — Katalog-Luecken in den Zielbereichen', () => {
     // 385 -> 381 am 2026-09-28: vier erfundene Kameras sind im
     // multicam-planner bei dessen Datenblatt-Verifikation herausgeflogen.
     // 381 -> 384 am 2026-10-21: Marshall CV355-30X-IP, CV350-10X/-10XB (LANG AG).
-    expect(stand('kameras').eintraege).toBe(384)
+    // 384 -> 385 am 2026-12-02: AVMatrix Eagle P20 aus dem multicam-planner.
+    expect(stand('kameras').eintraege).toBe(385)
     // 2026-09-27 aus #907: +2 Lightware, +1 Decimator (MD-DUCC; MD-QUAD
     // steht unter „Video"), +5 Luminex, +5 NETGEAR, +4 Clear-Com, +4 Brompton.
     expect(stand('konverter').eintraege).toBe(73) // +5 openGear-Karten (#1393); +AJA FS2; +28 Konverter aus PixelHue und LANG AG (2026-10-21); +6 aus #1199 (2026-11-14)
@@ -96,7 +98,7 @@ describe('#878 — Katalog-Luecken in den Zielbereichen', () => {
     // 528 -> 524: dieselben vier Kameras wie oben.
     // 524 -> 530: die sechs neuen Netzwerk-Eintraege (drei Cisco, drei Crestron).
     // 530 -> 531: DM-NVX-E30 (#1067).
-    expect(katalogLuecken().eintraegeInBereichen).toBe(620) // +5 openGear-Karten (#1393); +61 aus den Event-/Verleih-Katalogen (2026-10-21); +23 aus #1199 (2026-11-14)
+    expect(katalogLuecken().eintraegeInBereichen).toBe(621) // +1 Kamera aus multicam-planner (2026-12-02); +5 openGear-Karten (#1393); +61 aus den Event-/Verleih-Katalogen (2026-10-21); +23 aus #1199 (2026-11-14)
 
     // Und die Breite, nicht nur die Menge: Kameras hingen und haengen an
     // EINEM Katalog. Ein Bereich mit einem Hersteller ist kein bestueckter
