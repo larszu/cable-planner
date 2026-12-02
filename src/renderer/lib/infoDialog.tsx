@@ -11,18 +11,13 @@
 // lib/modalRoot. Card-Style hat eigenen Border-Left-Accent, deshalb
 // nicht 100% das MODAL_CARD-Style aus modalRoot.
 
-import { useRef } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { AlertTriangle, Check, Info, XCircle } from 'lucide-react'
 import { useTranslation } from './i18n'
 import { Icon } from '../components/shared/Icon'
-import {
-  MODAL_BACKDROP,
-  MODAL_CARD,
-  backdropMouseDown,
-  mountModal,
-  useModalKeyboard,
-} from './modalRoot'
+import { Button } from '../components/shared/Button'
+import { RueckfrageShell } from '../components/shared/RueckfrageShell'
+import { RUECKFRAGE_TEXT, mountModal, useModalKeyboard } from './modalRoot'
 
 export type InfoDialogTone = 'info' | 'success' | 'warning' | 'error'
 
@@ -34,11 +29,13 @@ export interface InfoDialogOptions {
   tone?: InfoDialogTone
 }
 
-const TONE_ACCENT: Record<InfoDialogTone, { bg: string; border: string; icon: LucideIcon }> = {
-  info: { bg: '#0ea5e9', border: '#0369a1', icon: Info },
-  success: { bg: '#10b981', border: '#059669', icon: Check },
-  warning: { bg: '#f59e0b', border: '#b45309', icon: AlertTriangle },
-  error: { bg: '#dc2626', border: '#991b1b', icon: XCircle },
+// Der Ton steckt im Symbol vor dem Titel — Statusfarbe als Text-Klasse,
+// nicht mehr als Rahmen und Knopffarbe (#1387: ein Knopf, ein Rahmen).
+const TONE: Record<InfoDialogTone, { cls: string; icon: LucideIcon }> = {
+  info: { cls: 'text-cp-accent', icon: Info },
+  success: { cls: 'text-cp-ok', icon: Check },
+  warning: { cls: 'text-cp-warn', icon: AlertTriangle },
+  error: { cls: 'text-cp-danger', icon: XCircle },
 }
 
 export function infoDialog(title: string, options: InfoDialogOptions = {}): Promise<void> {
@@ -54,84 +51,25 @@ interface Props {
 }
 
 const InfoDialog = ({ title, options, onDone }: Props) => {
-  const okRef = useRef<HTMLButtonElement>(null)
   const t = useTranslation()
-  const tone = options.tone ?? 'info'
-  const accent = TONE_ACCENT[tone]
+  const tone = TONE[options.tone ?? 'info']
 
   useModalKeyboard(onDone, onDone)
 
   return (
-    <div style={MODAL_BACKDROP} onMouseDown={backdropMouseDown(onDone)}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        style={{
-          ...MODAL_CARD,
-          border: `1px solid ${accent.border}`,
-          borderLeft: `4px solid ${accent.bg}`,
-          minWidth: 360,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: 10,
-            marginBottom: options.body || options.bodyNode ? 8 : 16,
-          }}
-        >
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 22,
-              height: 22,
-              borderRadius: '50%',
-              background: accent.bg,
-              color: '#0f172a',
-              flexShrink: 0,
-            }}
-          >
-            <Icon icon={accent.icon} size={14} />
-          </span>
-          <div style={{ fontSize: 14, fontWeight: 600, lineHeight: '22px' }}>{title}</div>
-        </div>
-        {(options.body || options.bodyNode) && (
-          <div
-            style={{
-              marginBottom: 16,
-              fontSize: 13,
-              color: 'var(--cp-text-secondary)',
-              whiteSpace: 'pre-wrap',
-              wordBreak: 'break-word',
-            }}
-          >
-            {options.bodyNode ?? options.body}
-          </div>
-        )}
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button
-            ref={okRef}
-            type="button"
-            onClick={onDone}
-            style={{
-              padding: '6px 16px',
-              background: accent.bg,
-              border: 'none',
-              color: '#0f172a',
-              cursor: 'pointer',
-              fontSize: 13,
-              fontWeight: 600,
-            }}
-            autoFocus
-          >
-            {options.okLabel ?? t('common.ok', 'OK')}
-          </button>
-        </div>
-      </div>
-    </div>
+    <RueckfrageShell
+      title={title}
+      titleIcon={<Icon icon={tone.icon} size="md" className={tone.cls} />}
+      onCancel={onDone}
+      actions={
+        <Button variant="primary" onClick={onDone} data-autofocus>
+          {options.okLabel ?? t('common.ok', 'OK')}
+        </Button>
+      }
+    >
+      {(options.body || options.bodyNode) && (
+        <div className={`${RUECKFRAGE_TEXT} break-words`}>{options.bodyNode ?? options.body}</div>
+      )}
+    </RueckfrageShell>
   )
 }

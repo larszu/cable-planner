@@ -85,6 +85,10 @@ jobs:
       # aus demselben Grund wie oben — die Ausgabe nennt Datei und Utility.
       - name: Form (Rundungen/Schatten)
         run: npm run form:check
+      # Ein Dialog-Konzept (#1387): modale Fenster nur ueber ModalShell — Titel
+      # links, X oben rechts, Aktionen unten rechts. Die Ausgabe nennt die Datei.
+      - name: Dialog-Konzept
+        run: npm run dialog:check
       # Jeder Text der Oberflaeche hat eine deutsche Fassung (2026-11-05).
       # Faellt mit Liste der Schluessel; schliessen mit
       # `node scripts/uebersetzer/luecken.mjs --uebersetzen` (lokales Modell).

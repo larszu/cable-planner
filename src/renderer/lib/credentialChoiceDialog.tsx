@@ -1,14 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from './i18n'
-import {
-  MODAL_BACKDROP,
-  MODAL_BUTTON_SECONDARY,
-  MODAL_CARD,
-  backdropMouseDown,
-  modalButtonPrimary,
-  mountModal,
-  useModalKeyboard,
-} from './modalRoot'
+import { Button } from '../components/shared/Button'
+import { RueckfrageShell } from '../components/shared/RueckfrageShell'
+import { RUECKFRAGE_TEXT, mountModal, useModalKeyboard } from './modalRoot'
 
 /**
  * Design-Frage 5, entschieden: bei jedem Ausgang, der die Datei aus der Hand
@@ -58,33 +52,31 @@ const CredentialChoiceDialog = ({ count, destination, onDone }: Props) => {
   useModalKeyboard(() => onDone(null), weiter)
 
   return (
-    <div style={MODAL_BACKDROP} onMouseDown={backdropMouseDown(() => onDone(null))}>
-      <div style={{ ...MODAL_CARD, maxWidth: 520 }} role="dialog" aria-modal="true">
-        <div style={{ marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
-          {t('cred.title', 'Include credentials?')}
-        </div>
-        <div style={{ marginBottom: 12, fontSize: 13, color: '#cbd5e1' }}>
-          {count === 1
-            ? t('cred.body.one', 'One entry carries a device username or password.')
-            : t('cred.body.many', '{n} entries carry a device username or password.').replace(
-                '{n}',
-                String(count),
-              )}{' '}
-          {destination}
-        </div>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, fontSize: 13, cursor: 'pointer' }}>
-          <input type="checkbox" checked={mit} onChange={(e) => setMit(e.target.checked)} />
-          {t('cred.checkbox', 'Include usernames and passwords')}
-        </label>
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-          <button type="button" onClick={() => onDone(null)} style={MODAL_BUTTON_SECONDARY}>
-            {t('common.cancel', 'Cancel')}
-          </button>
-          <button type="button" onClick={weiter} style={modalButtonPrimary('#10b981')}>
+    <RueckfrageShell
+      title={t('cred.title', 'Include credentials?')}
+      onCancel={() => onDone(null)}
+      actions={
+        <>
+          <Button onClick={() => onDone(null)}>{t('common.cancel', 'Cancel')}</Button>
+          <Button variant="primary" onClick={weiter} data-autofocus>
             {mit ? t('cred.include', 'Include') : t('cred.strip', 'Without credentials')}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </>
+      }
+    >
+      <p className={`${RUECKFRAGE_TEXT} mb-3`}>
+        {count === 1
+          ? t('cred.body.one', 'One entry carries a device username or password.')
+          : t('cred.body.many', '{n} entries carry a device username or password.').replace(
+              '{n}',
+              String(count),
+            )}{' '}
+        {destination}
+      </p>
+      <label className="flex cursor-pointer items-center gap-2 text-cp-sm">
+        <input type="checkbox" checked={mit} onChange={(e) => setMit(e.target.checked)} />
+        {t('cred.checkbox', 'Include usernames and passwords')}
+      </label>
+    </RueckfrageShell>
   )
 }

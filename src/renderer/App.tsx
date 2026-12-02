@@ -182,6 +182,8 @@ import { cableTouches } from './lib/portOccupancy'
 import { endenAusKabeltyp } from './lib/kabelEnden'
 import { useLabelFollowSync } from './components/Properties/sections/useLabelFollowSync'
 import { BodyPortal } from './components/shared/BodyPortal'
+import { DialogActions, ModalShell } from './components/shared/ModalShell'
+import { Button } from './components/shared/Button'
 
 // ───────────────────────────────────────────────────────────────────────────
 // ADR-005, Regel 3 — die Beschriftung des Ladeberichts.
@@ -1776,15 +1778,21 @@ export default function App() {
             )
           : undefined
         return (
-          <BodyPortal>
-          <div className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4">
-            <div className="max-h-full w-full max-w-md overflow-y-auto border border-amber-700 bg-cp-surface-1 text-cp-text">
-              <header className="border-b border-cp-border px-4 py-2">
-                <h2 className="text-cp-base font-semibold text-amber-300">
-                  {t('app.portConflict.title', 'Port already in use')}
-                </h2>
-              </header>
-              <div className="px-4 py-3 text-cp-base">
+          <ModalShell
+            open
+            onClose={cancelPortConflict}
+            title={t('app.portConflict.title', 'Port already in use')}
+            titleIcon={<Icon icon={AlertTriangle} size="md" className="text-cp-warn" />}
+            footer={
+              <DialogActions>
+                <Button onClick={cancelPortConflict}>{t('common.cancel', 'Cancel')}</Button>
+                <Button variant="danger" onClick={resolvePortConflictByReplace} data-autofocus>
+                  {t('app.portConflict.okReplace', 'Replace')}
+                </Button>
+              </DialogActions>
+            }
+          >
+              <div className="text-cp-base">
                 <p className="mb-2">
                   {t('app.portConflict.targetPortLabel', 'The target port')}{' '}
                   <span className="font-mono text-amber-200">
@@ -1824,25 +1832,7 @@ export default function App() {
                   )}
                 </p>
               </div>
-              <footer className="flex justify-end gap-2 border-t border-cp-border px-4 py-2">
-                <button
-                  type="button"
-                  onClick={cancelPortConflict}
-                  className="bg-cp-surface-4 px-3 py-1 text-cp-xs hover:bg-cp-surface-5"
-                >
-                  {t('common.cancel', 'Cancel')}
-                </button>
-                <button
-                  type="button"
-                  onClick={resolvePortConflictByReplace}
-                  className="bg-amber-700 px-3 py-1 text-cp-xs font-semibold hover:bg-amber-600"
-                >
-                  {t('app.portConflict.okReplace', 'Replace')}
-                </button>
-              </footer>
-            </div>
-          </div>
-          </BodyPortal>
+          </ModalShell>
         )
       })()}
       {/* ADR-005, Regel 3 — was die Heilung beim Laden verworfen hat, wird
@@ -1983,12 +1973,20 @@ const PdfExportDialog = ({
   onExport,
 }: PdfExportDialogProps) => {
   const t = useTranslation()
-  if (!open) return null
   return (
-    <BodyPortal>
-    <div className="fixed inset-0 z-50 grid place-items-center cp-scrim p-4">
-      <div className="max-h-full w-full max-w-md overflow-y-auto rounded-cp-card border border-cp-border bg-cp-surface-1 p-4">
-        <h2 className="mb-3 text-cp-base font-semibold text-cp-text">{t('pdfExport.title', 'Export plan as PDF')}</h2>
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      title={t('pdfExport.title', 'Export plan as PDF')}
+      footer={
+        <DialogActions>
+          <Button onClick={onClose}>{t('common.cancel', 'Cancel')}</Button>
+          <Button variant="primary" onClick={onExport} data-autofocus>
+            {t('pdfExport.exportBtn', 'Export PDF')}
+          </Button>
+        </DialogActions>
+      }
+    >
         <div className="space-y-3">
           {/* Layer-Sichtbarkeit — uebernimmt die Chip-Komponente aus
               der Canvas-Toolbar. Same store, daher synchronisiert sich
@@ -2076,25 +2074,7 @@ const PdfExportDialog = ({
             </label>
           </fieldset>
         </div>
-        <div className="mt-4 flex items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="border border-cp-border bg-cp-surface-2 px-3 py-1.5 text-cp-xs text-cp-text hover:bg-cp-surface-4"
-          >
-            {t('common.cancel', 'Cancel')}
-          </button>
-          <button
-            type="button"
-            onClick={onExport}
-            className="bg-cp-accent px-3 py-1.5 text-cp-xs font-medium text-cp-accent-text hover:bg-cp-accent-hover"
-          >
-            {t('pdfExport.exportBtn', 'Export PDF')}
-          </button>
-        </div>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }
 
@@ -2274,13 +2254,20 @@ const CableEditDialog = ({ cable, onClose, onSave }: CableEditDialogProps) => {
   )
 
   return (
-    <BodyPortal>
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    <ModalShell
+      open
+      onClose={onClose}
+      title={t('cable.edit.title', 'Edit cable')}
+      maxWidth="lg"
+      footer={
+        <DialogActions>
+          <Button onClick={onClose}>{t('common.cancel', 'Cancel')}</Button>
+          <Button variant="primary" onClick={submit} disabled={!!sameEndpoints}>
+            {t('common.save', 'Save')}
+          </Button>
+        </DialogActions>
+      }
     >
-      <div className="max-h-full w-full max-w-lg overflow-y-auto border border-cp-border bg-cp-surface-1 p-4 text-cp-text">
-        <h3 className="mb-2 text-cp-xl font-semibold">{t('cable.edit.title', 'Edit cable')}</h3>
 
         <div className="space-y-2 text-cp-base">
           <label className="block">
@@ -2553,25 +2540,6 @@ const CableEditDialog = ({ cable, onClose, onSave }: CableEditDialogProps) => {
           </div>
         )}
 
-        <div className="mt-3 flex justify-end gap-2 text-cp-base">
-          <button
-            type="button"
-            onClick={onClose}
-            className="bg-cp-surface-4 px-3 py-1 hover:bg-cp-surface-5"
-          >
-            Abbrechen
-          </button>
-          <button
-            type="button"
-            onClick={submit}
-            disabled={!!sameEndpoints}
-            className="bg-cp-ok text-white px-3 py-1 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Speichern
-          </button>
-        </div>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

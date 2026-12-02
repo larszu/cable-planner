@@ -1,13 +1,7 @@
 import { useTranslation } from './i18n'
-import {
-  MODAL_BACKDROP,
-  MODAL_BUTTON_SECONDARY,
-  MODAL_CARD,
-  backdropMouseDown,
-  modalButtonPrimary,
-  mountModal,
-  useModalKeyboard,
-} from './modalRoot'
+import { Button } from '../components/shared/Button'
+import { RueckfrageShell } from '../components/shared/RueckfrageShell'
+import { RUECKFRAGE_TEXT, mountModal, useModalKeyboard } from './modalRoot'
 import type { TemplateScope } from './templateScope'
 
 /**
@@ -55,35 +49,28 @@ const VenueScopeDialog = ({ count, venue, onDone }: Props) => {
   useModalKeyboard(() => onDone(null))
 
   return (
-    <div style={MODAL_BACKDROP} onMouseDown={backdropMouseDown(() => onDone(null))}>
-      <div style={{ ...MODAL_CARD, maxWidth: 560 }} role="dialog" aria-modal="true">
-        <div style={{ marginBottom: 8, fontSize: 14, fontWeight: 600 }}>
-          {t('tplScope.title', 'Bind this template to the venue?')}
-        </div>
-        <div style={{ marginBottom: 16, fontSize: 13, color: '#cbd5e1' }}>
-          {t(
-            'tplScope.body',
-            '{n} venue-bound entries hang on this project \u2014 the venue IT answers and the address{venue}. A neutral template leaves them out; a venue template takes them along and remembers which venue they apply to.',
-          )
-            .replace('{n}', String(count))
-            .replace('{venue}', venue ? ` (${venue})` : '')}
-        </div>
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-          <button type="button" onClick={() => onDone(null)} style={MODAL_BUTTON_SECONDARY}>
-            {t('common.cancel', 'Cancel')}
-          </button>
-          <button type="button" onClick={() => onDone('venue')} style={MODAL_BUTTON_SECONDARY}>
-            {t('tplScope.venue', 'For this venue')}
-          </button>
-          <button
-            type="button"
-            onClick={() => onDone('neutral')}
-            style={modalButtonPrimary('#10b981')}
-          >
+    <RueckfrageShell
+      title={t('tplScope.title', 'Bind this template to the venue?')}
+      onCancel={() => onDone(null)}
+      maxWidth="lg"
+      actions={
+        <>
+          <Button onClick={() => onDone(null)}>{t('common.cancel', 'Cancel')}</Button>
+          <Button onClick={() => onDone('venue')}>{t('tplScope.venue', 'For this venue')}</Button>
+          <Button variant="primary" onClick={() => onDone('neutral')} data-autofocus>
             {t('tplScope.neutral', 'Neutral (shape only)')}
-          </button>
-        </div>
+          </Button>
+        </>
+      }
+    >
+      <div className={RUECKFRAGE_TEXT}>
+        {t(
+          'tplScope.body',
+          '{n} venue-bound entries hang on this project \u2014 the venue IT answers and the address{venue}. A neutral template leaves them out; a venue template takes them along and remembers which venue they apply to.',
+        )
+          .replace('{n}', String(count))
+          .replace('{venue}', venue ? ` (${venue})` : '')}
       </div>
-    </div>
+    </RueckfrageShell>
   )
 }
