@@ -5,7 +5,7 @@
 // ║  Pruefen:    npm run katalog:check                                    ║
 // ╚═══════════════════════════════════════════════════════════════════════╝
 //
-// 351 Eintraege, davon 348 mit Datenblatt-Link.
+// 352 Eintraege, davon 349 mit Datenblatt-Link.
 //
 // JEDER EINTRAG TRAEGT `portsUnknown: true`. Die Quelle kennt keine
 // Anschluesse, und eine erfundene Belegung saehe im Plan genauso autoritativ
@@ -17,7 +17,7 @@
 // ─── WARUM ZWEI KAMERA-KATALOGE ────────────────────────────────────────────
 //
 // `cameraCatalog.ts` fuehrt 30 Modelle MIT Datenblatt-Ports — von Hand
-// recherchiert, Buchse fuer Buchse. Diese Datei fuehrt die uebrigen 351
+// recherchiert, Buchse fuer Buchse. Diese Datei fuehrt die uebrigen 352
 // Bodies OHNE. Die beiden zusammenzulegen hiesse, den Unterschied zwischen
 // „nachgesehen" und „noch nicht nachgesehen" zu verwischen — und genau der
 // ist die Auskunft, die jemand vor dem Bestellen braucht.
@@ -1951,6 +1951,23 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       category: CAM,
       subtitle: 'ptz',
       notes: '1/2.8" (5.37×4.04) · integrated mount · 4K/HD · Auto-Tracking, 12x',
+      width: 240,
+      height: 160,
+      inputs: [],
+      outputs: [],
+      portsUnknown: true,
+    },
+  },
+  // Quelle: https://lilliputweb.com/eagle-p20-p30/
+  {
+    match: ['avmatrixeaglep20p2012g', 'eaglep20p2012g'],
+    deviceTypeId: 'ac82039f-e872-58b7-830b-78dd8addf51b',
+    template: {
+      manufacturerUrl: 'https://lilliputweb.com/eagle-p20-p30/',
+      name: 'AVMatrix Eagle P20 (P20-12G)',
+      category: CAM,
+      subtitle: 'ptz',
+      notes: '1/1.8" 4K (7.68×4.32) · integrated mount · 4K/HD · 1/1.8" 8.3 MP, 20x optisch, 2× 12G-SDI + HDMI 2.0 + USB 3.0 + IP; NDI-Variante P20-12G-NDI baugleich',
       width: 240,
       height: 160,
       inputs: [],
