@@ -40,6 +40,10 @@ const OEFFNER = {
   drum: `import('/src/renderer/store/uiStore.ts').then((m) => { m.useUiStore.getState().setDrumMicingOpen(true) })`,
   wireless: `import('/src/renderer/store/uiStore.ts').then((m) => { m.useUiStore.getState().setWirelessRigOpen(true) })`,
   reconcile: `import('/src/renderer/store/uiStore.ts').then((m) => { m.useUiStore.getState().setReconcileOpen(true) })`,
+  greengo: `import('/src/renderer/store/uiStore.ts').then((m) => { m.useUiStore.getState().openGreenGoExport() })`,
+  videohub: `import('/src/renderer/store/uiStore.ts').then((m) => { m.useUiStore.getState().openVideohubExport() })`,
+  rentman: `import('/src/renderer/store/uiStore.ts').then((m) => { m.useUiStore.getState().openRentmanImport() })`,
+  mvconfig: `import('/src/renderer/store/uiStore.ts').then((m) => { m.useUiStore.getState().openAtemMvConfig() })`,
 }
 
 const auswahl = namen.length ? namen : Object.keys(OEFFNER)

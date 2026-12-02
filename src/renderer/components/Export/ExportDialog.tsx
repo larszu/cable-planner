@@ -14,7 +14,6 @@ import {
   FileText, Cable as CableIcon, Calculator, Image as ImageIcon, Printer,
   Moon, Sun, Camera, Sparkles, Server, type LucideIcon,
 } from 'lucide-react'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
 import jsPDF from 'jspdf'
 import { useUiStore } from '../../store/uiStore'
 import { PacketSection } from './PacketSection'
@@ -76,7 +75,7 @@ import {
   useTypBestaetigen,
 } from '../../lager'
 import { satzText } from '../../lib/satz'
-import { BodyPortal } from '../shared/BodyPortal'
+import { ModalShell } from '../shared/ModalShell'
 
 export type ExportFormat = 'pdf' | 'png' | 'jpeg' | 'svg' | 'dxf'
 type Section = 'plan' | 'patch' | 'bom' | 'devicebom' | 'rack' | 'tally' | 'packet'
@@ -157,24 +156,18 @@ export const ExportDialog = ({
 }: ExportDialogProps) => {
   const t = useTranslation()
   const [section, setSection] = useState<Section>('plan')
-  const { panelRef, titleId, dialogProps } = useDialogA11y(open, onClose)
-
-  if (!open) return null
 
   return (
-    <BodyPortal>
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
-      }}
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      title={t(`export.section.${section}`, SECTION_LABEL[section])}
+      titleIcon={<Icon icon={SECTION_ICON[section]} size="sm" />}
+      maxWidth="5xl"
+      heightClass="h-[85vh]"
+      scrollBody={false}
+      bodyClassName="flex min-h-0 flex-col sm:flex-row"
     >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex h-[85vh] w-full max-w-5xl flex-col overflow-hidden border border-cp-border bg-cp-surface-1 text-cp-text outline-none sm:flex-row"
-      >
         <aside className="flex shrink-0 flex-row gap-1 overflow-x-auto border-b border-cp-border-muted bg-cp-surface-3/40 p-3 sm:w-52 sm:flex-col sm:overflow-x-visible sm:overflow-y-auto sm:border-b-0 sm:border-r">
           <h3 className="mb-2 hidden px-2 text-cp-xs font-semibold text-cp-text-faint sm:block">
             {t('export.title', 'Export & print')}
@@ -197,19 +190,6 @@ export const ExportDialog = ({
         </aside>
 
         <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <header className="flex shrink-0 items-center justify-between border-b border-cp-border-muted px-4 py-2">
-            <h2 id={titleId} className="flex items-center gap-2 text-cp-2xl font-semibold">
-              <Icon icon={SECTION_ICON[section]} size="sm" />{' '}
-              {t(`export.section.${section}`, SECTION_LABEL[section])}
-            </h2>
-            <button
-              type="button"
-              onClick={onClose}
-              className="bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5"
-            >
-              {t('common.close', 'Close')}
-            </button>
-          </header>
           {/* v7.9.4 — Body als flex-col OHNE eigenes overflow-auto.
               Jede Sektion macht ihr Scrolling intern (innere Tabelle
               bzw. Device-Liste scrollt, Action-Buttons + Footer
@@ -236,9 +216,7 @@ export const ExportDialog = ({
             </div>
           </div>
         </main>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }
 

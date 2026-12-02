@@ -70,6 +70,13 @@ interface ModalShellProps {
   zIndex?: number
   /** Klick-Außen schließt den Dialog. Default true. */
   closeOnBackdrop?: boolean
+  /** Esc schliesst. Default wie `closeOnBackdrop`. Aus, wenn der Dialog Esc
+   *  selbst behandelt (Rack-Builder: nicht, solange ein Unter-Dialog offen ist). */
+  closeOnEscape?: boolean
+  /** Was der Hintergrund-Klick ausloest, wenn es nicht `onClose` sein soll —
+   *  fuer Dialoge, deren X selbst nachfragt und deren Hintergrund schon ueber
+   *  `schutz` fragt (sonst kaeme die Frage zweimal). */
+  beimHintergrund?: () => void
   /** Haelt der Dialog ungesicherte Eingaben? Dann fragt der Hintergrund-Klick
    *  nach (B-44, siehe `useBackdropClose`). */
   schutz?: () => boolean
@@ -94,6 +101,8 @@ export const ModalShell = ({
   scrollBody = true,
   zIndex = 50,
   closeOnBackdrop = true,
+  closeOnEscape,
+  beimHintergrund,
   schutz,
   frage,
   children,
@@ -110,11 +119,11 @@ export const ModalShell = ({
   // Focus-Trap + Fokus-Rückgabe. Die Drag-Container-Ref wird direkt
   // mitgenutzt, damit Focus-Trap und Draggen denselben Knoten teilen.
   const { panelRef, titleId, dialogProps } = useDialogA11y(open, onClose, {
-    closeOnEscape: closeOnBackdrop,
+    closeOnEscape: closeOnEscape ?? closeOnBackdrop,
     ref: draggableKey ? drag.containerRef : undefined,
   })
 
-  const backdrop = useBackdropClose(onClose, { aus: !closeOnBackdrop, schutz, frage })
+  const backdrop = useBackdropClose(beimHintergrund ?? onClose, { aus: !closeOnBackdrop, schutz, frage })
 
   if (!open) return null
 

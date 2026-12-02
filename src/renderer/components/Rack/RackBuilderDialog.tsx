@@ -13,7 +13,6 @@ import { RackAddSplitButton } from './RackAddSplitButton'
 import { NonRackAddDialog } from './NonRackAddDialog'
 import { RackBuilderDialogExportMenu } from './RackBuilderDialogExportMenu'
 import { RackBuilderFooter } from './RackBuilderFooter'
-import { RackBuilderHeader } from './RackBuilderHeader'
 import { RackConflictBadges } from './RackConflictBadges'
 import { RackInternalWireOverlay } from './RackInternalWireOverlay'
 import { RackPlacementProperties } from './RackPlacementProperties'
@@ -31,7 +30,6 @@ import { addBay, applyCaseType, isRackSet, rackSetWidthMm, moveToBay, placementB
 import { RackBayStrip } from './RackBayStrip'
 import { RACK_MOUNT_WIDTH_MM } from './rackBuilderTypes'
 import * as THREE from 'three'
-import { useDraggablePosition } from '../../hooks/useDraggablePosition'
 import { confirmDialog } from '../../lib/confirmDialog'
 import { promptDialog } from '../../lib/promptDialog'
 import { LIMITS } from '../../lib/layoutConstants'
@@ -55,10 +53,8 @@ import {
   DEFAULT_ROW_HEIGHT, DRAFT_KEY, parseUnits, toPlacement, normalizeDraft,
   formatRackUnits, draftFromPreset,
 } from './rackBuilderHelpers'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { NumberInput } from '../shared/NumberInput'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
-import { BodyPortal } from '../shared/BodyPortal'
+import { ModalShell } from '../shared/ModalShell'
 
 export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onSave }: RackBuilderDialogProps) => {
   const t = useTranslation()
@@ -215,10 +211,6 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
     { placementId: string; side: 'front' | 'rear'; src: string } | null
   >(null)
 
-  const { containerRef, containerStyle, headerProps } = useDraggablePosition(
-    'cable-planner:modal-pos:rack-builder',
-    open,
-  )
 
   // Zoom multiplier on top of the auto-fit row height (1 = fit-to-width).
   const [zoom, setZoom] = useState(1)
@@ -692,55 +684,52 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
     onClose()
   }
 
-  // Phase 3 der UI-Pruefung — mit EINER Abweichung: `closeOnEscape: false`.
-  //
-  // Dieser Dialog hat seit v7.9.9 eine eigene Escape-Behandlung, und die kann
-  // der Haken nicht ersetzen: sie fragt bei ungesicherten Aenderungen nach
-  // (`closeWithConfirm`) und schweigt, solange ein Unter-Dialog offen ist.
-  // Ein zweites Escape daneben wuerde genau daran vorbei schliessen — also
-  // nimmt der Haken hier nur Fokus-Falle und Fokus-Rueckgabe, und das
-  // Schliessen bleibt, wo die Ruecksicht steht.
-  // `aria-label` statt `aria-labelledby`: die Ueberschrift lebt in
-  // `RackBuilderHeader`, und ein `aria-labelledby`, das auf nichts zeigt, ist
-  // schlechter als keins — der Screenreader liest dann gar nichts vor.
-  const { panelRef, dialogProps } = useDialogA11y(open, onClose, {
-    closeOnEscape: false,
-    ref: containerRef,
-  })
 
   // B-44 — hier ist der Schutz der ganze Punkt: wer zwanzig Hoeheneinheiten
   // bestueckt hat, darf sie nicht durch einen Fehlklick daneben verlieren.
   // Gefragt wird nur, wenn wirklich etwas im Entwurf steht.
-  const backdrop = useBackdropClose(onClose, {
-    schutz: () => draft.placements.length > 0 || draft.internalCables.length > 0,
-    frage: t('rackBuilder.closeUnsaved', 'Discard rack draft?'),
-  })
+  const schutz = () => draft.placements.length > 0 || draft.internalCables.length > 0
 
   if (!open) return null
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-[70] flex items-center justify-center cp-scrim p-2 sm:p-6"
-    >
-      <div
-        ref={panelRef}
-        style={containerStyle}
-        aria-label={t('rack.newRack', 'New rack')}
-        {...dialogProps}
-        // v7.9.2 — responsive: kein fixes 1400px max-width, sondern
-        // 100vw mit Padding. Verhindert horizontal-Scroll auf Laptops.
-        className="flex max-h-[96vh] w-[min(1400px,calc(100vw-1rem))] flex-col overflow-hidden border border-cp-border bg-cp-surface-1 p-3 text-cp-text sm:p-4"
-      >
-        <RackBuilderHeader
-          editingId={editingId}
-          rackName={draft.rackName}
-          dirty={dirty}
-          headerProps={headerProps}
-          onClose={closeWithConfirm}
-          exportMenuSlot={
-            <RackBuilderDialogExportMenu
+    <ModalShell
+      open={open}
+      // Das X fragt bei ungesicherten Aenderungen selbst nach.
+      onClose={() => void closeWithConfirm()}
+      // B-44 — hier ist der Schutz der ganze Punkt: wer zwanzig Hoeheneinheiten
+      // bestueckt hat, darf sie nicht durch einen Fehlklick daneben verlieren.
+      // Gefragt wird nur, wenn wirklich etwas im Entwurf steht.
+      beimHintergrund={onClose}
+      schutz={schutz}
+      frage={t('rackBuilder.closeUnsaved', 'Discard rack draft?')}
+      // Esc behandelt der Builder selbst (oben): nicht, solange ein
+      // Unter-Dialog offen ist, und mit derselben Rueckfrage wie das X.
+      closeOnEscape={false}
+      title={
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate">
+            {editingId ? draft.rackName || t('rack.unnamedRack', '(unnamed rack)') : t('rack.newRack', 'New rack')}
+          </span>
+          <span className="shrink-0 rounded-cp-s bg-cp-accent-soft px-1.5 py-0.5 text-cp-xs font-semibold text-cp-text-secondary">
+            {editingId ? t('rack.badge.edit', 'Editing') : t('rack.badge.new', 'New')}
+          </span>
+          {dirty && (
+            <span
+              className="shrink-0 rounded-cp-s bg-cp-warn/15 px-1.5 py-0.5 text-cp-xs font-semibold text-cp-warn"
+              title={t('rack.unsavedTitle', 'Unsaved changes')}
+            >
+              {t('rack.unsavedLabel', 'Unsaved')}
+            </span>
+          )}
+        </span>
+      }
+      subtitle={t(
+        'rack.subtitle',
+        '2D rack builder · Add devices from the library, drag for U position, internal cabling',
+      )}
+      headerActions={
+        <RackBuilderDialogExportMenu
               rackName={draft.rackName}
               totalUnits={draft.totalUnits}
               depthMm={draft.depthMm}
@@ -751,8 +740,13 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
               rackCanvasRef={rackCanvasRef}
               canvas3DRefs={canvas3DRefs}
             />
-          }
-        />
+      }
+      widthClass="w-[min(1400px,calc(100vw-1rem))] max-w-none"
+      draggableKey="cable-planner:modal-pos:rack-builder"
+      zIndex={70}
+      scrollBody={false}
+      bodyClassName="flex flex-col px-3 pb-3 sm:px-4 sm:pb-4"
+    >
 
         {/* Layout-Shell — fixer Header (oben) + fixer Footer mit Speichern
             (unten), NUR dieser Body scrollt. Vorher steckte alles in einem
@@ -1769,7 +1763,6 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
           onCancel={closeWithConfirm}
           onSave={saveRack}
         />
-      </div>
 
       <RackInternalWireOverlay
         open={wireDialogOpen}
@@ -1898,8 +1891,7 @@ export const RackBuilderDialog = ({ open, templates, initialPreset, onClose, onS
           }}
         />
       )}
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }
 

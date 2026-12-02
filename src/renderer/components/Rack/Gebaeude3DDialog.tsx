@@ -18,9 +18,6 @@ import { BoxGeometry, CurvePath, DoubleSide, LineCurve3, Plane, Quaternion, SRGB
 import { Edges, Html, Line, OrbitControls } from '@react-three/drei'
 import { useUiStore } from '../../store/uiStore'
 import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
-import { useDraggablePosition } from '../../hooks/useDraggablePosition'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { format, useTranslation } from '../../lib/i18n'
 import { ansicht } from '../../lib/ansicht'
 import { isCableVisibleByLayer } from '../../lib/cableLayers'
@@ -42,7 +39,6 @@ import { cableCatalog } from '../../types/cableSpec'
 import { RaumSichtbarkeit } from '../Canvas/RaumSichtbarkeit'
 import type { Floor, LocationFrame } from '../../types/location'
 import type { Cable } from '../../types/cable'
-import { BodyPortal } from '../shared/BodyPortal'
 import {
   BRUESTUNG_M,
   STURZ_M,
@@ -60,6 +56,7 @@ import { cablePlannerApi, hasDesktopBridge } from '../../lib/bridge'
 import { acceptFuerGeraet } from '../../lib/pickFile'
 import { IfcHuelleSzene } from './IfcHuelle3D'
 import { useIfcHuelle } from './useIfcHuelle'
+import { ModalShell } from '../shared/ModalShell'
 
 const zweistellig = (n: number) => String(n).padStart(2, '0')
 const uhrzeit = (d: Date) => `${zweistellig(d.getHours())}:${zweistellig(d.getMinutes())}`
@@ -688,9 +685,6 @@ export const Gebaeude3DDialog = () => {
   const fensterText = (f: FensterQuelle, name?: string) =>
     f === 'ifc' ? (name ?? t('sonne.side.model', 'from the model')) : seitenText[f]
 
-  const { containerRef, containerStyle, headerProps } = useDraggablePosition('cable-planner:modal-pos:gebaeude-3d', open)
-  const { panelRef, titleId, dialogProps } = useDialogA11y(open, close, { ref: containerRef })
-  const backdrop = useBackdropClose(close)
 
   const szene = useMemo(() => {
     const sicht = ansicht(equipment, cables, locations, { ausgeblendeteRaeume, ausgeblendeteEtagen, signalweg: null })
@@ -786,19 +780,16 @@ export const Gebaeude3DDialog = () => {
     : [szene.mitte.x + abstand, szene.mitte.y + abstand * 0.8, szene.mitte.z + abstand]
 
   return (
-    <BodyPortal>
-    <div {...backdrop} className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4">
-      <div
-        ref={panelRef}
-        style={containerStyle}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex h-[85vh] w-full max-w-6xl flex-col overflow-hidden border border-cp-border bg-cp-surface-1 text-cp-text"
-      >
-        <header {...headerProps} className="flex flex-wrap items-center gap-2 border-b border-cp-border px-4 py-2 select-none">
-          <h2 id={titleId} className="mr-auto text-cp-base font-semibold">
-            {t('gebaeude3d.title', 'Building 3D')}
-          </h2>
+    <ModalShell
+      open
+      onClose={close}
+      title={t('gebaeude3d.title', 'Building 3D')}
+      maxWidth="6xl"
+      heightClass="h-[85vh]"
+      draggableKey="cable-planner:modal-pos:gebaeude-3d"
+      scrollBody={false}
+      bodyClassName="flex flex-col"
+      headerActions={<>
           <div className="flex items-center gap-1 text-cp-xs" role="group" aria-label={t('gebaeude3d.mode', 'Show')}>
             <button
               type="button"
@@ -875,10 +866,21 @@ export const Gebaeude3DDialog = () => {
             }}
           />
           <RaumSichtbarkeit />
-          <button type="button" onClick={close} className="bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5">
-            {t('common.close', 'Close')}
-          </button>
-        </header>
+      </>}
+      footer={
+        <div className="text-cp-xs text-cp-text-muted">
+          {format(
+            t('gebaeude3d.footer', '{rooms} rooms · {devices} devices · {cables} cables · {links} room connections — drag a device or floor box to move it, drag elsewhere to orbit, scroll to zoom'),
+            {
+              rooms: szene.raeume.length,
+              devices: szene.geraete.length,
+              cables: szene.kabel.length,
+              links: szene.verbindungen.length,
+            },
+          )}
+        </div>
+      }
+    >
         {sonneAn && sonnenDaten && (
           <div className="flex flex-col gap-1 border-b border-cp-border px-4 py-2 text-cp-xs">
             <div className="flex flex-wrap items-center gap-3">
@@ -1068,19 +1070,6 @@ export const Gebaeude3DDialog = () => {
             </Canvas>
           )}
         </div>
-        <footer className="border-t border-cp-border px-4 py-1 text-cp-xs text-cp-text-muted">
-          {format(
-            t('gebaeude3d.footer', '{rooms} rooms · {devices} devices · {cables} cables · {links} room connections — drag a device or floor box to move it, drag elsewhere to orbit, scroll to zoom'),
-            {
-              rooms: szene.raeume.length,
-              devices: szene.geraete.length,
-              cables: szene.kabel.length,
-              links: szene.verbindungen.length,
-            },
-          )}
-        </footer>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

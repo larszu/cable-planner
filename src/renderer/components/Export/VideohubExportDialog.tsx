@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react'
-import { X, SlidersHorizontal, List, Link, Wand2, ClipboardList, Search, Lock, Download, Loader2, Upload, Tag, ChevronDown, ChevronRight, RotateCcw, Grid3x3} from 'lucide-react'
+import { SlidersHorizontal, List, Link, Wand2, ClipboardList, Search, Lock, Download, Loader2, Upload, Tag, ChevronDown, ChevronRight, RotateCcw, Grid3x3} from 'lucide-react'
 import { Icon } from '../shared/Icon'
 import { useProjectStore } from '../../store/projectStore'
 import {
@@ -34,7 +34,6 @@ import { cablePlannerApi, hasDesktopBridge, type VideohubState } from '../../lib
 import { portDisplayLabel } from '../../lib/portLabel'
 import { roleLabelsByPort } from '../../lib/labelDerivation'
 import { isWithinDistance } from '../../lib/levenshtein'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { promptDialog } from '../../lib/promptDialog'
 import {
   changeoverTable,
@@ -45,10 +44,10 @@ import {
   type PortLabels,
 } from '../../lib/salvoSheet'
 import { toCsv } from '../../lib/csv'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { NumberInput } from '../shared/NumberInput'
 import { satzText } from '../../lib/satz'
-import { BodyPortal } from '../shared/BodyPortal'
+import { DialogActions, ModalShell } from '../shared/ModalShell'
+import { Button } from '../shared/Button'
 
 // #237 — Stop-Words die im Smart-Routing nicht zum Score beitragen.
 // "out"/"in" matched sonst auf praktisch jeden Port-Namen weil beide
@@ -224,10 +223,6 @@ const ChangeoverSheet = ({
 }
 
 export const VideohubExportDialog = ({ onClose, preselectedDeviceId, initialShowMatrix }: Props) => {
-  // Phase 3 der UI-Pruefung: Escape, Fokus-Falle und Fokus-Rueckgabe kommen
-  // aus dem Haken statt aus eigenem Boilerplate. Der Dialog kennt kein
-  // `open` — er wird bedingt gemountet —, also ist der erste Parameter `true`.
-  const { panelRef, titleId, dialogProps } = useDialogA11y(true, onClose)
   const t = useTranslation()
   const equipment = useProjectStore((s) => s.project.equipment)
   const cables = useProjectStore((s) => s.project.cables)
@@ -954,32 +949,51 @@ export const VideohubExportDialog = ({ onClose, preselectedDeviceId, initialShow
     await sendBlock(block, 'Labels+Routing-Push')
   }
 
-  // B-44 — der Hintergrund schliesst, aus derselben Quelle wie ueberall.
-  const backdrop = useBackdropClose(onClose)
-
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
-    >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex max-h-[95vh] w-full max-w-6xl flex-col overflow-hidden border border-cp-border bg-cp-surface-1 p-4 text-cp-text"
-      >
-        <div className="mb-3 flex items-center justify-between">
-          <h3 id={titleId} className="flex items-center gap-2 text-cp-xl font-semibold"><Icon icon={SlidersHorizontal} size="sm" /> {t('export.dialogTitle', 'Configure Videohub · Labels + Routing')}</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5"
-            aria-label={t('common.close', 'Close')}
+    <ModalShell
+      open
+      onClose={onClose}
+      title={t('export.dialogTitle', 'Configure Videohub · Labels + Routing')}
+      titleIcon={<Icon icon={SlidersHorizontal} size="sm" />}
+      maxWidth="6xl"
+      footer={<DialogActions>
+          <Button
+            onClick={handleCopy}
+            disabled={!device}
           >
-            <Icon icon={X} size="sm" />
-          </button>
-        </div>
+            {t('export.toClipboard', 'To clipboard')}
+          </Button>
+          <Button variant="primary"
+            onClick={handleExport}
+            disabled={!device}
+          >
+            {t('export.saveAsFile', 'Save as file')}
+          </Button>
+          {/* #389 — Labels.txt re-import: liest die Standard-Labels.txt
+              (wie Videohub Setup sie exportiert) und schreibt die Port-
+              Namen zurueck auf das aktuelle Canvas-Geraet. */}
+          {format === 'labels' && device && (
+            <Button variant="primary"
+              onClick={() => void handleImportLabels()}
+              title={t('export.importLabelsTitle', 'Import Labels.txt — write port names from a file (e.g. from Videohub Setup) onto this device.')}
+            >
+              <Icon icon={Upload} size="xs" className="mr-1 inline" />
+              {t('export.importLabels', 'Import Labels.txt')}
+            </Button>
+          )}
+          {/* #502 — Druckbare Beschriftungs-Labels (Smart-Control-Raster) als
+              PDF, gefüllt mit den Quell-/Output-Namen. */}
+          {device && (
+            <Button variant="primary"
+              onClick={handleExportLabelsPdf}
+              title={t('videohub.labelsPdfTitle', 'Generate printable label strips (Smart Control grid) as PDF — to print and cut out.')}
+            >
+              <Icon icon={Tag} size="sm" />
+              {t('videohub.labelsPdf', 'Labels PDF')}
+            </Button>
+          )}
+        </DialogActions>}
+    >
 
         <div className="mb-3 grid grid-cols-2 gap-3 text-cp-base">
           <label className="block">
@@ -1701,54 +1715,7 @@ export const VideohubExportDialog = ({ onClose, preselectedDeviceId, initialShow
           className="flex-1 min-h-[150px] border border-cp-border bg-cp-surface-3 p-2 font-mono text-cp-xs text-cp-text-bright"
         />
 
-        <div className="mt-3 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={handleCopy}
-            disabled={!device}
-            className="bg-cp-surface-4 px-3 py-1 text-cp-base hover:bg-cp-surface-5 disabled:opacity-50"
-          >
-            {t('export.toClipboard', 'To clipboard')}
-          </button>
-          <button
-            type="button"
-            onClick={handleExport}
-            disabled={!device}
-            className="bg-cp-ok text-white px-3 py-1 text-cp-base hover:brightness-110 disabled:opacity-50"
-          >
-            {t('export.saveAsFile', 'Save as file')}
-          </button>
-          {/* #389 — Labels.txt re-import: liest die Standard-Labels.txt
-              (wie Videohub Setup sie exportiert) und schreibt die Port-
-              Namen zurueck auf das aktuelle Canvas-Geraet. */}
-          {format === 'labels' && device && (
-            <button
-              type="button"
-              onClick={() => void handleImportLabels()}
-              className="bg-cp-accent text-cp-accent-text px-3 py-1 text-cp-base hover:bg-cp-accent-hover"
-              title={t('export.importLabelsTitle', 'Import Labels.txt — write port names from a file (e.g. from Videohub Setup) onto this device.')}
-            >
-              <Icon icon={Upload} size="xs" className="mr-1 inline" />
-              {t('export.importLabels', 'Import Labels.txt')}
-            </button>
-          )}
-          {/* #502 — Druckbare Beschriftungs-Labels (Smart-Control-Raster) als
-              PDF, gefüllt mit den Quell-/Output-Namen. */}
-          {device && (
-            <button
-              type="button"
-              onClick={handleExportLabelsPdf}
-              className="inline-flex items-center gap-1 bg-cp-accent text-cp-accent-text px-3 py-1 text-cp-base hover:bg-cp-accent-hover"
-              title={t('videohub.labelsPdfTitle', 'Generate printable label strips (Smart Control grid) as PDF — to print and cut out.')}
-            >
-              <Icon icon={Tag} size="sm" />
-              {t('videohub.labelsPdf', 'Labels PDF')}
-            </button>
-          )}
-        </div>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }
 

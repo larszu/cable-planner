@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 
 // ---------------------------------------------------------------------------
 // Jeder modale Dialog ist mit der Tastatur bedienbar (UI-Pruefung, Phase 3).
@@ -54,8 +54,12 @@ const inhalt = (rel: string): string => readFileSync(join(WURZEL, rel), 'utf8')
 describe('jeder selbstgebaute Dialog ist mit der Tastatur bedienbar', () => {
   it('findet ueberhaupt Dialoge — sonst prueft der Test nichts', () => {
     // Ohne diese Zusicherung waere der Test auch dann gruen, wenn das Muster
-    // nicht mehr passt und die Liste leer zurueckkommt.
-    expect(modale().length).toBeGreaterThan(10)
+    // nicht mehr passt und die Liste leer zurueckkommt. Frueher stand hier
+    // eine Mindestzahl (> 10); seit #1387 gehen die Dialoge ueber ModalShell
+    // und die Zahl SOLL schrumpfen. Der Beweis, dass das Muster greift, ist
+    // die Befehlspalette — sie bleibt bewusst ein Eigenbau (Ausnahme in
+    // scripts/dialog-konzept.mjs).
+    expect(modale().map((rel) => rel.split(sep).join('/'))).toContain('Layout/CommandPalette.tsx')
   })
 
   it('zieht Escape, Fokus-Falle und Fokus-Rueckgabe aus DEM EINEN Haken', () => {

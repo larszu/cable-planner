@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ArrowRight, Download, Upload, X, FileSpreadsheet, CircleDot, Circle} from 'lucide-react'
+import { ArrowRight, Download, Upload, FileSpreadsheet, CircleDot, Circle} from 'lucide-react'
 import { Icon } from '../shared/Icon'
 import { useProjectStore } from '../../store/projectStore'
 import type { GreenGoConfig, GreenGoGroup, GreenGoUser } from '../../types/greengo'
@@ -29,10 +29,9 @@ import { downloadBlob } from '../../lib/downloadBlob'
 import { exportDeviceConfig } from '../../lib/deviceConfigExport'
 import { buildExportFilenameWithSuffix } from '../../lib/exportFilename'
 import { useTranslation, format } from '../../lib/i18n'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { acceptFuerGeraet } from '../../lib/pickFile'
-import { BodyPortal } from '../shared/BodyPortal'
+import { DialogActions, ModalShell } from '../shared/ModalShell'
+import { Button } from '../shared/Button'
 
 interface Props {
   onClose: () => void
@@ -373,58 +372,17 @@ export const GreenGoExportDialog = ({ onClose }: Props) => {
 
   // ── render ────────────────────────────────────────────────────────────────
 
-  // Phase 3 der UI-Pruefung.
-  //
-  // ESCAPE BRICHT DAS INNERSTE AB, NICHT DAS GANZE. Liegt eine Import-
-  // Zuordnung offen, nimmt Escape sie zurueck (`cancelImport`) statt den
-  // Dialog zu schliessen — sonst waere eine Taste, die man reflexhaft
-  // drueckt, der schnellste Weg, eine halb fertige Zuordnung zu verlieren.
-  //
-  // Der Haken haengt am AEUSSEREN Kasten, weil die Zuordnungs-Ueberlagerung
-  // ein Geschwister des Hauptfeldes IN diesem Kasten ist. Damit umschliesst
-  // die Fokus-Falle beide. Dass der Fokus bei offener Ueberlagerung noch
-  // hinter sie greifen kann, bleibt so — eine verschachtelte zweite Falle
-  // waere hier mehr Mechanik als Gewinn, und heute gibt es gar keine.
-  const { panelRef, dialogProps } = useDialogA11y(true, () => {
-    if (importResult) cancelImport()
-    else onClose()
-  })
-
-  // Und der Import-Ueberlagerung: sie haelt ein ZUORDNUNGS-Ergebnis, das
-  // erst beim Uebernehmen wirkt — deshalb mit Rueckfrage.
-  const importBackdrop = useBackdropClose(() => setImportResult(null), {
-    schutz: () => true,
-    frage: t('greengo.importOverlay.close', 'Discard import?'),
-  })
-  // B-44 — der Hintergrund schliesst, aus derselben Quelle wie ueberall.
-  const backdrop = useBackdropClose(onClose)
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      ref={panelRef}
-      aria-label={t('greengo.title', 'GreenGo Intercom planning')}
-      {...dialogProps}
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
+    <ModalShell
+      open
+      onClose={onClose}
+      title={t('greengo.title', 'GreenGo Intercom planning')}
+      subtitle={config.systemName}
+      maxWidth="4xl"
+      scrollBody={false}
+      bodyClassName="flex flex-col"
     >
-      <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden border border-emerald-700 bg-cp-surface-1 text-cp-text">
-
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-cp-border px-4 py-3">
-          <div>
-            <h3 className="text-cp-xl font-semibold text-emerald-300">{t('greengo.title', 'GreenGo Intercom planning')}</h3>
-            <p className="text-cp-xs text-cp-text-muted">{config.systemName}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5"
-            aria-label={t('common.close', 'Close')}
-          >
-            <Icon icon={X} size="sm" />
-          </button>
-        </div>
 
         {/* Tabs */}
         <div className="flex border-b border-cp-border text-cp-xs">
@@ -903,7 +861,6 @@ export const GreenGoExportDialog = ({ onClose }: Props) => {
             </button>
           </div>
         </div>
-      </div>
 
       {/* ══════ XLSX IMPORT TOAST (multi-line) ══════ */}
       {xlsxImportNotice && (
@@ -929,29 +886,36 @@ export const GreenGoExportDialog = ({ onClose }: Props) => {
 
       {/* ══════ IMPORT MAPPING OVERLAY ══════ */}
       {importResult && (
-        <div
-          {...importBackdrop}
-          className="fixed inset-0 z-[60] flex items-center justify-center cp-scrim p-4"
+        <ModalShell
+          open
+          onClose={cancelImport}
+          title={t('greengo.importOverlay.title', 'Import .gg5 — link devices')}
+          subtitle={<>
+            {t('greengo.importOverlay.system', 'System:')} <span className="text-cp-text-bright">{importResult.config.systemName}</span>
+            {importResult.config.multicastAddress && (
+              <span className="ml-2 font-mono text-cp-text-faint">{importResult.config.multicastAddress}</span>
+            )}
+          </>}
+          maxWidth="3xl"
+          zIndex={60}
+          scrollBody={false}
+          bodyClassName="flex flex-col"
+          // Die Ueberlagerung haelt ein Zuordnungs-Ergebnis, das erst beim
+          // Uebernehmen wirkt — der Hintergrund fragt deshalb nach.
+          schutz={() => true}
+          frage={t('greengo.importOverlay.close', 'Discard import?')}
+          footer={<DialogActions start={<span className="text-cp-xs text-cp-text-muted">
+                {t('greengo.importOverlay.linkedCount', '{linked} of {total} stations linked').replace('{linked}', String(importMappings.size)).replace('{total}', String(importResult.config.users.length))}
+              </span>}>
+                <Button onClick={cancelImport}>
+                  {t('greengo.importOverlay.cancel', 'Cancel')}
+                </Button>
+                <Button variant="primary" onClick={applyImport}>
+                  {t('greengo.importOverlay.apply', 'Apply')}
+                  <Icon icon={ArrowRight} size="xs" />
+                </Button>
+              </DialogActions>}
         >
-          <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden border border-emerald-700 bg-cp-surface-1 text-cp-text">
-
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-cp-border px-4 py-3">
-              <div>
-                <h3 className="text-cp-base font-semibold text-emerald-300">
-                  {t('greengo.importOverlay.title', 'Import .gg5 — link devices')}
-                </h3>
-                <p className="text-cp-xs text-cp-text-muted">
-                  {t('greengo.importOverlay.system', 'System:')} <span className="text-cp-text-bright">{importResult.config.systemName}</span>
-                  {importResult.config.multicastAddress && (
-                    <span className="ml-2 font-mono text-cp-text-faint">{importResult.config.multicastAddress}</span>
-                  )}
-                </p>
-              </div>
-              <button type="button" onClick={cancelImport}
-                aria-label={t('common.close', 'Close')}
-                className="bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5"><Icon icon={X} size="sm" /></button>
-            </div>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
 
@@ -1148,27 +1112,8 @@ export const GreenGoExportDialog = ({ onClose }: Props) => {
 
             </div>
 
-            {/* Footer */}
-            <div className="flex items-center justify-between border-t border-cp-border px-4 py-3">
-              <span className="text-cp-xs text-cp-text-muted">
-                {t('greengo.importOverlay.linkedCount', '{linked} of {total} stations linked').replace('{linked}', String(importMappings.size)).replace('{total}', String(importResult.config.users.length))}
-              </span>
-              <div className="flex gap-2">
-                <button type="button" onClick={cancelImport}
-                  className="bg-cp-surface-4 px-3 py-1.5 text-cp-xs hover:bg-cp-surface-5">
-                  {t('greengo.importOverlay.cancel', 'Cancel')}
-                </button>
-                <button type="button" onClick={applyImport}
-                  className="inline-flex items-center gap-1 bg-cp-ok text-white px-3 py-1.5 text-cp-xs font-medium hover:brightness-110">
-                  {t('greengo.importOverlay.apply', 'Apply')}
-                  <Icon icon={ArrowRight} size="xs" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        </ModalShell>
       )}
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

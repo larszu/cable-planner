@@ -28,14 +28,11 @@ import ReactFlow, {
 } from 'reactflow'
 import { useUiStore } from '../../store/uiStore'
 import { useProjectStore } from '../../store/projectStore'
-import { useDraggablePosition } from '../../hooks/useDraggablePosition'
 import { useTranslation } from '../../lib/i18n'
 import { EquipmentNode } from '../Canvas/EquipmentNode'
 import { CableEdge } from '../Canvas/CableEdge'
 import { PanelHint } from '../shared/PanelHint'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
-import { BodyPortal } from '../shared/BodyPortal'
+import { ModalShell } from '../shared/ModalShell'
 
 const nodeTypes = { equipment: EquipmentNode }
 const edgeTypes = { cable: CableEdge }
@@ -212,75 +209,42 @@ export const RackEditorDialog = () => {
   const t = useTranslation()
   const slot = useUiStore((s) => s.rackEditor)
   const close = useUiStore((s) => s.closeRackEditor)
-  const { containerRef, containerStyle, headerProps } = useDraggablePosition(
-    'cable-planner:modal-pos:rack-editor',
-    slot.open,
-  )
-  // Phase 3 der UI-Pruefung. Der Haken bekommt die VORHANDENE Container-Ref
-  // mit (`ref`-Option), damit Fokus-Falle und Zieh-Container denselben Knoten
-  // meinen — dafuer gibt es die Option, und eine zweite Ref daneben waere
-  // genau die Sorte stiller Widerspruch, die spaeter niemand mehr findet.
-  const { panelRef, titleId, dialogProps } = useDialogA11y(slot.open, close, {
-    ref: containerRef,
-  })
-  // B-44 — dieser Dialog konnte es schon; jetzt kann er es aus DERSELBEN
-  // Quelle wie alle anderen. Die Bedingung `e.target === e.currentTarget`
-  // stand hier woertlich noch einmal — zwei Fassungen derselben Regel, von
-  // denen eine spaeter um den Entwurfs-Schutz erweitert worden waere und die
-  // andere nicht. Ohne Schutz: der Rack-Editor schreibt jede Aenderung sofort
-  // in den Store, es gibt keinen Entwurf.
-  const backdrop = useBackdropClose(close)
 
   if (!slot.open || !slot.rackInstanceId) return null
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
-    >
-      <div
-        ref={panelRef}
-        style={containerStyle}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex h-[80vh] w-full max-w-5xl flex-col overflow-hidden border border-cp-border bg-cp-surface-1 text-cp-text"
-      >
-        <header
-          {...headerProps}
-          className="flex items-center justify-between border-b border-cp-border px-4 py-2 select-none"
-        >
-          <div>
-            <h2 id={titleId} className="text-cp-base font-semibold">{t('rackEditor.title', 'Rack editor')}</h2>
-            <PanelHint
+    <ModalShell
+      open
+      onClose={close}
+      title={t('rackEditor.title', 'Rack editor')}
+      subtitle={<PanelHint
               className="text-cp-xs text-cp-text-muted"
               text={t(
                 'rackEditor.intro',
                 'Sub-canvas per rack — devices live in the main project, the editor only shows this rack instance. Vertical dragging snaps to U lines.',
               )}
-            />
-          </div>
-          <button
-            type="button"
-            onClick={close}
-            className="bg-cp-surface-4 px-2 py-1 text-cp-xs hover:bg-cp-surface-5"
-          >
-            {t('common.close', 'Close')}
-          </button>
-        </header>
+            />}
+      maxWidth="5xl"
+      heightClass="h-[80vh]"
+      draggableKey="cable-planner:modal-pos:rack-editor"
+      scrollBody={false}
+      bodyClassName="flex flex-col"
+      // B-44 — ohne Schutz: der Rack-Editor schreibt jede Aenderung sofort in
+      // den Store, es gibt keinen Entwurf.
+      footer={
+        <p className="text-cp-xs text-cp-text-muted">
+          {t(
+            'rackEditor.footer',
+            'Tip: U position is rounded to the next whole U on release. Changes apply to the main canvas instantly.',
+          )}
+        </p>
+      }
+    >
         <div className="flex-1 min-h-0 bg-cp-surface-3">
           <ReactFlowProvider>
             <RackEditorContent rackInstanceId={slot.rackInstanceId} />
           </ReactFlowProvider>
         </div>
-        <footer className="border-t border-cp-border px-4 py-2 text-cp-xs text-cp-text-muted">
-          {t(
-            'rackEditor.footer',
-            'Tip: U position is rounded to the next whole U on release. Changes apply to the main canvas instantly.',
-          )}
-        </footer>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }
