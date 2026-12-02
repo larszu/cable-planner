@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { X, Plus, Trash2, Zap, AlertTriangle, Wrench, Check, Download, Tag } from 'lucide-react'
+import { Plus, Trash2, Zap, AlertTriangle, Wrench, Check, Download, Tag } from 'lucide-react'
 import { Icon } from '../shared/Icon'
 import { useProjectStore } from '../../store/projectStore'
 import { useUiStore } from '../../store/uiStore'
@@ -24,9 +24,7 @@ import { csvFromTable } from '../../lib/documentStamp'
 import { toCsv } from '../../lib/csv'
 import { sanitizeForPdf } from '../../lib/sanitizeForPdf'
 import type { DrumKitPlan, DrumMicPlacement, DrumTechnique, DrumZone } from '../../types/drumKit'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
-import { BodyPortal } from '../shared/BodyPortal'
+import { ModalShell } from '../shared/ModalShell'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // #Drum-Mikrofonierung — visuelles Schlagzeug (SVG-Draufsicht), Mic-Platzierung,
@@ -102,13 +100,6 @@ export const DrumMicingDialog = () => {
       window.setTimeout(() => setCopied(false), 1500)
     })
   }
-
-  // Phase 3 der UI-Pruefung: Escape, Fokus-Falle und Fokus-Rueckgabe aus dem
-  // Haken. Vor dem bedingten Ausstieg, weil Haken nicht bedingt laufen.
-  const { panelRef, titleId, dialogProps } = useDialogA11y(open, () => setOpen(false))
-
-  // B-44 — der Hintergrund schliesst, aus derselben Quelle wie ueberall.
-  const backdrop = useBackdropClose(() => setOpen(false))
 
   if (!open) return null
 
@@ -247,30 +238,15 @@ export const DrumMicingDialog = () => {
   }
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-[200] flex items-center justify-center cp-scrim p-4"
+    <ModalShell
+      open={open}
+      onClose={() => setOpen(false)}
+      title={t('drum.title', 'Drum micing')}
+      maxWidth="5xl"
+      zIndex={200}
+      scrollBody={false}
+      bodyClassName="flex flex-col"
     >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden border border-cp-border bg-cp-bg"
-      >
-        <header className="flex shrink-0 items-center justify-between border-b border-cp-border-muted px-4 py-2.5">
-          <h2 id={titleId} className="text-cp-lg font-semibold">
-            {t('drum.title', 'Drum micing')}
-          </h2>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="px-2 py-1 text-cp-text-muted hover:bg-cp-surface-2 hover:text-cp-text"
-            aria-label={t('common.close', 'Close')}
-          >
-            <X size={18} />
-          </button>
-        </header>
 
         {/* Technik-Presets */}
         <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-cp-border-muted px-4 py-2 text-cp-sm">
@@ -603,8 +579,6 @@ export const DrumMicingDialog = () => {
             </div>
           </div>
         </div>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

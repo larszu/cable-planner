@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { PanelHint } from '../shared/PanelHint'
 import { usePatternStore } from '../../store/patternStore'
 import { usePatternRouting } from '../../hooks/usePattern'
@@ -14,8 +13,8 @@ import {
 } from '../../lib/controlActions'
 import { useTranslation } from '../../lib/i18n'
 import { satzText } from '../../lib/satz'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
-import { BodyPortal } from '../shared/BodyPortal'
+import { DialogActions, ModalShell } from '../shared/ModalShell'
+import { Button } from '../shared/Button'
 
 /**
  * „Diesen Weg schalten" — der Eingriff am Gerät (B-42 Ink. 3 / S-2).
@@ -65,7 +64,6 @@ export function HubSwitchDialog({ onClose }: { onClose: () => void }) {
   const routing = usePatternRouting()
   const quelleId = usePatternStore((s) => s.quelleId)
   const recordHubSwitch = useProjectStore((s) => s.recordHubSwitch)
-  const { panelRef, titleId, dialogProps } = useDialogA11y(true, onClose)
 
   const [zielId, setZielId] = useState<string>('')
   const [verstanden, setVerstanden] = useState(false)
@@ -123,24 +121,28 @@ export function HubSwitchDialog({ onClose }: { onClose: () => void }) {
     setLaeuft(false)
   }
 
-  // B-44 — der Hintergrund schliesst, aus derselben Quelle wie ueberall.
-  const backdrop = useBackdropClose(onClose)
-
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-6"
+    <ModalShell
+      open
+      onClose={onClose}
+      title={t('canvas.hubSwitch.title', 'Switch path')}
+      maxWidth="3xl"
+      footer={<DialogActions>
+          <Button
+            onClick={onClose}
+          >
+            {t('canvas.hubSwitch.close', 'Close')}
+          </Button>
+          <Button variant="danger"
+            disabled={!bereit || laeuft}
+            onClick={schalten}
+          >
+            {laeuft
+              ? t('canvas.hubSwitch.sending', 'sending …')
+              : t('canvas.hubSwitch.send', 'switch now')}
+          </Button>
+        </DialogActions>}
     >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden border border-cp-border bg-cp-surface-1 p-4 text-cp-text"
-      >
-        <h3 id={titleId} className="mb-2 text-cp-lg font-semibold">
-          {t('canvas.hubSwitch.title', 'Switch path')}
-        </h3>
 
         {/*
           S-5 — WELCHE der beiden Warnungen hier steht, haengt am erklaerten
@@ -288,27 +290,6 @@ export function HubSwitchDialog({ onClose }: { onClose: () => void }) {
           </div>
         )}
 
-        <div className="mt-3 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="av-focus border border-cp-border px-3 py-1 text-[12px] hover:bg-cp-surface-3"
-          >
-            {t('canvas.hubSwitch.close', 'Close')}
-          </button>
-          <button
-            type="button"
-            disabled={!bereit || laeuft}
-            onClick={schalten}
-            className="av-focus border border-cp-danger px-3 py-1 text-[12px] text-cp-danger disabled:opacity-40"
-          >
-            {laeuft
-              ? t('canvas.hubSwitch.sending', 'sending …')
-              : t('canvas.hubSwitch.send', 'switch now')}
-          </button>
-        </div>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

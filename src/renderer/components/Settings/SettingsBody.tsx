@@ -3,7 +3,7 @@
  * losgelöst vom Modal-Rahmen. So kann er sowohl im SettingsDialog (Modal)
  * als auch in einem ausgelagerten OS-Fenster (PopoutApp) gerendert werden.
  */
-import { useState, type HTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ClipboardList, Palette, Pencil, Keyboard, Plug, Database, RefreshCw, Settings, Blocks, X, ListPlus, Bot,
   BadgeCheck, Cable, ListChecks, Library,
@@ -117,18 +117,20 @@ interface SettingsBodyProps {
   onClose: () => void
   /** Tab, der initial aktiv ist (z. B. 'sync'). */
   initialSection?: string
-  /** Drag-Handler für die Kopfzeile (nur im Modal genutzt). */
-  headerProps?: HTMLAttributes<HTMLElement>
-  /** a11y-Titel-Id (nur im Modal genutzt). */
-  titleId?: string
-  /** Optionale Aktion links neben dem Schließen-Button (z. B. Auslagern). */
-  headerAction?: ReactNode
+  /** Im Dialog (#1387): Titel und X kommen aus `ModalShell`, der eigene Kopf
+   *  entfaellt; der Titel des Reiters wird nach oben gemeldet. Ohne diesen
+   *  Rueckruf (ausgelagertes Fenster) zeichnet der Body seinen Kopf selbst. */
+  onTitel?: (titel: string) => void
 }
 
-export const SettingsBody = ({ onClose, initialSection, headerProps, titleId, headerAction }: SettingsBodyProps) => {
+export const SettingsBody = ({ onClose, initialSection, onTitel }: SettingsBodyProps) => {
   const [section, setSection] = useState<SettingsSection>(isSection(initialSection) ? initialSection : 'project')
   const t = useTranslation()
   const labels = tabLabels(t)
+  const titel = tabTitles(t)[section]
+  useEffect(() => {
+    onTitel?.(titel)
+  }, [onTitel, titel])
 
   const navItem = (id: SettingsSection) => (
     <button
@@ -147,32 +149,28 @@ export const SettingsBody = ({ onClose, initialSection, headerProps, titleId, he
   return (
     <>
       <aside className="flex shrink-0 flex-row gap-1 overflow-x-auto border-b border-cp-border-muted bg-cp-surface-3/40 p-3 sm:w-52 sm:flex-col sm:overflow-x-visible sm:overflow-y-auto sm:border-b-0 sm:border-r">
-        <h3 className="mb-2 hidden px-2 text-cp-xs font-semibold text-cp-text-faint sm:block">
-          {t('settings.section', 'Settings')}
-        </h3>
+        {!onTitel && (
+          <h3 className="mb-2 hidden px-2 text-cp-xs font-semibold text-cp-text-faint sm:block">
+            {t('settings.section', 'Settings')}
+          </h3>
+        )}
         {(Object.keys(TAB_ICONS) as SettingsSection[]).map((id) => navItem(id))}
       </aside>
 
       <main className="flex min-w-0 min-h-0 flex-1 flex-col">
-        <header
-          {...headerProps}
-          className="flex shrink-0 items-center justify-between border-b border-cp-border-muted px-4 py-2 select-none"
-        >
-          <h2 id={titleId} className="text-cp-xl font-semibold">
-            {tabTitles(t)[section]}
-          </h2>
-          <div className="flex items-center gap-1">
-            {headerAction}
+        {!onTitel && (
+          <header className="cp-panel-head shrink-0 justify-between select-none">
+            <h2 className="min-w-0 flex-1 text-cp-xl font-semibold text-cp-text-bright">{titel}</h2>
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center justify-center px-2 py-1 text-[var(--cp-text-muted)] hover:bg-[var(--cp-surface-2)] hover:text-[var(--cp-text)]"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-cp-full text-cp-text-muted hover:bg-cp-surface-2 hover:text-cp-text"
               aria-label={t('common.close', 'Close')}
             >
               <Icon icon={X} size="md" />
             </button>
-          </div>
-        </header>
+          </header>
+        )}
 
         {/* v7.9.2 — min-h-0 + flex-1 + overflow-y-auto sorgt für
             zuverlässiges Scrollen in JEDEM Tab (z.B. Datenexport

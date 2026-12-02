@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { befundText } from '../../lib/satz'
-import { X, Plus, Trash2, AlertTriangle, Radio, Eye, EyeOff, Download, Cpu, FileText, Route } from 'lucide-react'
+import { Plus, Trash2, AlertTriangle, Radio, Eye, EyeOff, Download, Cpu, FileText, Route } from 'lucide-react'
 import { useProjectStore } from '../../store/projectStore'
 import { useUiStore } from '../../store/uiStore'
 import { useTranslation, format } from '../../lib/i18n'
@@ -68,10 +68,9 @@ import {
   type DeliveryDestination,
 } from '../../types/delivery'
 import { PanelHint } from '../shared/PanelHint'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { NumberInput } from '../shared/NumberInput'
-import { BodyPortal } from '../shared/BodyPortal'
+import { ModalShell } from '../shared/ModalShell'
+import { Button } from '../shared/Button'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Die Ausspielung (Initiative 9). Ein Register der Ziele: Plattform, Ingest,
@@ -172,13 +171,6 @@ export const DeliveryDialog = () => {
   )
   const deviceName = (id?: string): string =>
     id ? (project.equipment.find((e) => e.id === id)?.name ?? id) : ''
-
-  // Phase 3 der UI-Pruefung: Escape, Fokus-Falle und Fokus-Rueckgabe aus dem
-  // Haken. Vor dem bedingten Ausstieg, weil Haken nicht bedingt laufen.
-  const { panelRef, titleId, dialogProps } = useDialogA11y(open, () => setOpen(false))
-
-  // B-44 — der Hintergrund schliesst, aus derselben Quelle wie ueberall.
-  const backdrop = useBackdropClose(() => setOpen(false))
 
   if (!open) return null
 
@@ -488,49 +480,35 @@ export const DeliveryDialog = () => {
   }
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
-    >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex max-h-[88vh] w-full max-w-5xl flex-col overflow-hidden border border-cp-border bg-cp-surface-1"
-      >
-        <div className="flex items-center justify-between border-b border-cp-border px-4 py-2.5">
-          <h2 id={titleId} className="flex items-center gap-2 text-cp-base font-semibold text-cp-text">
-            <Radio size={16} /> {t('delivery.title', 'Delivery')}
-          </h2>
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={exportCsv} className="flex items-center gap-1 border border-cp-border px-2 py-1 text-cp-sm text-cp-text-secondary hover:text-cp-text">
+    <ModalShell
+      open={open}
+      onClose={() => setOpen(false)}
+      title={t('delivery.title', 'Delivery')}
+      titleIcon={<Radio size={16} />}
+      maxWidth="5xl"
+      scrollBody={false}
+      bodyClassName="flex flex-col"
+      headerActions={<>
+            <Button onClick={exportCsv}>
               <Download size={13} /> CSV
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
               onClick={exportRunOfShow}
               title={t('delivery.runOfShowHint', 'One sheet for show day \u2014 stream keys appear on it only as a reference to the keychain')}
-              className="flex items-center gap-1 border border-cp-border px-2 py-1 text-cp-sm text-cp-text-secondary hover:text-cp-text"
             >
               <FileText size={13} /> {t('delivery.runOfShow', 'Run sheet')}
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
               onClick={exportPath}
               title={t(
                 'delivery.path.hint',
                 'The path from the programme feed to the platform — source, encoder, transport, destination',
               )}
-              className="flex items-center gap-1 border border-cp-border px-2 py-1 text-cp-sm text-cp-text-secondary hover:text-cp-text"
             >
               <Route size={13} /> {t('delivery.path.title', 'Delivery path')}
-            </button>
-            <button type="button" onClick={() => setOpen(false)} aria-label={t('common.close', 'Close')} className="text-cp-text-muted hover:text-cp-text">
-              <X size={18} />
-            </button>
-          </div>
-        </div>
+            </Button>
+      </>}
+    >
 
         <div className="flex-1 overflow-y-auto p-4">
           <PanelHint
@@ -1583,8 +1561,6 @@ export const DeliveryDialog = () => {
             {format(t('delivery.summary', '{n} destinations, {i} findings'), { n: list.length, i: report.issues.length })}
           </span>
         </div>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }

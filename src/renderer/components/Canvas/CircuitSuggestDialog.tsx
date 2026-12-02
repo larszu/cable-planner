@@ -23,14 +23,12 @@
 import { useMemo, useState } from 'react'
 import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
 import { useCircuitStore } from '../../store/circuitStore'
-import { useDialogA11y } from '../../hooks/useDialogA11y'
-import { useBackdropClose } from '../../hooks/useBackdropClose'
 import { useTranslation } from '../../lib/i18n'
 import { satzText } from '../../lib/satz'
 import { PanelHint } from '../shared/PanelHint'
 import { planVorschlaege, type PlanVorschlag } from '../../lib/circuitSuggestPlan'
 import type { TafelZeile } from '../../lib/circuitSuggest'
-import { BodyPortal } from '../shared/BodyPortal'
+import { ModalShell } from '../shared/ModalShell'
 
 interface Props {
   open: boolean
@@ -80,8 +78,6 @@ export function CircuitSuggestDialog({ open, onClose }: Props) {
   const [offen, setOffen] = useState<number | null>(null)
   const [meldung, setMeldung] = useState<string>('')
 
-  const { panelRef, titleId, dialogProps } = useDialogA11y(open, onClose)
-  const backdrop = useBackdropClose(onClose)
 
   // Gerechnet wird nur, solange der Dialog offen ist. Die Suche probiert
   // Kombinationen durch; sie bei jedem Zeichenlauf des Canvas mitlaufen zu
@@ -123,29 +119,14 @@ export function CircuitSuggestDialog({ open, onClose }: Props) {
   const { befunde, vorschlaege, annahmen, vollstaendig, grund } = ergebnis
 
   return (
-    <BodyPortal>
-    <div
-      {...backdrop}
-      className="fixed inset-0 z-50 flex items-center justify-center cp-scrim p-4"
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      title={t('canvas.circuit.suggest.title', 'Wiring suggestions')}
+      widthClass="max-w-[720px]"
+      scrollBody={false}
+      bodyClassName="flex flex-col"
     >
-      <div
-        ref={panelRef}
-        aria-labelledby={titleId}
-        {...dialogProps}
-        className="flex max-h-[85vh] w-full max-w-[720px] flex-col border border-cp-border bg-cp-surface-1 text-cp-text"
-      >
-        <header className="flex items-center justify-between border-b border-cp-border px-4 py-2">
-          <h2 id={titleId} className="text-cp-lg font-semibold">
-            {t('canvas.circuit.suggest.title', 'Wiring suggestions')}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="av-focus bg-cp-surface-3 px-3 py-1 text-cp-xs hover:bg-cp-surface-2"
-          >
-            {t('common.close', 'Close')}
-          </button>
-        </header>
 
         <div className="flex-1 overflow-y-auto px-4 py-3 text-cp-sm">
           <PanelHint
@@ -223,8 +204,6 @@ export function CircuitSuggestDialog({ open, onClose }: Props) {
 
           {meldung && <p className="mt-3 text-[12px] text-cp-accent">{meldung}</p>}
         </div>
-      </div>
-    </div>
-    </BodyPortal>
+    </ModalShell>
   )
 }
