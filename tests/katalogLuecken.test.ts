@@ -42,8 +42,9 @@ describe('#878 — Katalog-Luecken in den Zielbereichen', () => {
     // 2160 -> 2163 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
     // 2171 -> 2173 am 2026-12-01: tally-pi, tally-pi I/O-Interface (#1063).
     // 2184 -> 2189: weitere Kartenrahmen (#1393).
+    // 2189 -> 2191: Kamera + Objektiv aus multicam-planner nachgezogen.
     // 2173 -> 2184: openGear-Rahmen und Karten (#1393).
-    expect(b.eintraegeGesamt).toBe(2189)
+    expect(b.eintraegeGesamt).toBe(2191)
     expect(b.eintraegeGesamt).toBe(evidenceReport().entries)
 
     // „ueber ein Drittel Mikrofone" — das stimmt, und zwar deutlich.

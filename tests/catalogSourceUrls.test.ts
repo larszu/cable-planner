@@ -144,8 +144,9 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
     // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
     // 2089 -> 2091 am 2026-12-01: tally-pi, tally-pi I/O-Interface (#1063).
     // 2102 -> 2107 am 2026-12-02: OGX-FR, HPF-9000, 7800FR und zwei Evertz-Karten (#1393).
+    // 2107 -> 2109 am 2026-12-02: Kamera + Objektiv aus multicam-planner nachgezogen.
     // 2091 -> 2102 am 2026-12-01: openGear-Rahmen OG3-FR und neun Karten (#1393).
-    expect(pairs().length).toBe(2107)
+    expect(pairs().length).toBe(2109)
   })
 
   it('deckt die Kataloge ab, die Belege fuehren', () => {
@@ -337,6 +338,6 @@ describe('der Beleg zeigt auf den Hersteller, nicht auf einen Haendler', () => {
     // 2071 -> 2074 am 2026-11-26: For-A HVS-100, HVS-2000, HVS-6000 (#1240)
     // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
     // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
-    expect(pairs().filter((p) => p.field).length).toBe(2107)
+    expect(pairs().filter((p) => p.field).length).toBe(2109)
   })
 })
