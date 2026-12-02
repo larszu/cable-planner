@@ -55,7 +55,7 @@ describe('Geraet anlegen (#1383)', () => {
     expect(dialog.querySelectorAll('input:not([type="file"])').length).toBe(1)
     expect(dialog.querySelectorAll('select').length).toBe(1)
     const klappen = dialog.querySelectorAll('[aria-expanded="false"]')
-    expect(klappen.length).toBe(3)
+    expect(klappen.length).toBe(4)
   })
 
   it('ein Treffer der Suche fuellt die Felder und klappt die Ports auf', () => {
@@ -87,5 +87,24 @@ describe('Geraet anlegen (#1383)', () => {
     const st = useProjectStore.getState()
     expect(st.project.equipment.length).toBe(vorher + 1)
     expect(st.project.equipment.at(-1)!.name).toBe('New device')
+  })
+
+  it('legt einen eigenen Kartenrahmen mit Slots und Leistungsgrenzen an (#1393)', () => {
+    useProjectStore.setState({ customLibrary: [] })
+    const dialog = oeffnen()
+    const klappe = [...dialog.querySelectorAll('button[aria-expanded]')].find((b) =>
+      b.textContent?.includes('Card frame or plug-in card'),
+    ) as HTMLElement
+    act(() => klappe.click())
+    const art = dialog.querySelectorAll<HTMLInputElement>('input[name="kartenArt"]')
+    act(() => art[1].click())
+    const feld = (text: string) =>
+      [...dialog.querySelectorAll('label')].find((l) => l.textContent?.includes(text))!.querySelector('input')!
+    tippen(feld('Slots'), '10')
+    tippen(feld('Power limit per slot'), '15')
+    const knopf = [...dialog.querySelectorAll('button')].find((b) => b.textContent === 'Save + place')!
+    act(() => knopf.click())
+    const neu = useProjectStore.getState().project.equipment.at(-1)!
+    expect(neu.kartenrahmen).toEqual({ slots: 10, slotLeistungW: 15 })
   })
 })

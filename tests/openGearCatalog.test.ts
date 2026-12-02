@@ -40,6 +40,10 @@ describe('openGear-Katalog', () => {
     expect(new Set(OPENGEAR_CATALOG.map((e) => e.deviceTypeId)).size).toBe(OPENGEAR_CATALOG.length)
   })
 
+  it('traegt am OG3-FR die 15 W je Slot aus dem Ross-Blatt', () => {
+    expect(rahmen().kartenrahmen).toMatchObject({ budgetW: 300, slotLeistungW: 15 })
+  })
+
   it('liegt in der eingebauten Bibliothek', () => {
     const namen = new Set(EINGEBAUTER_KATALOG.map((t) => t.name))
     for (const t of openGearTemplates) expect(namen.has(t.name)).toBe(true)
