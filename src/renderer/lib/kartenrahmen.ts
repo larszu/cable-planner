@@ -149,6 +149,8 @@ export interface RahmenBilanz {
   /** Karten ohne Leistungsangabe — die Summe ist dann eine Untergrenze. */
   ohneLeistung: number
   ueberlast: boolean
+  /** Karten, die mehr ziehen als die Slot-Grenze ihrer Slots erlaubt. */
+  ueberSlotGrenze: GesteckteKarte[]
   /** Karten, die ueber den Rahmen hinausragen oder sich Slots teilen. */
   konflikte: GesteckteKarte[]
 }
@@ -171,6 +173,12 @@ export const rahmenBilanz = (rahmen: Kartenrahmen): RahmenBilanz => {
     budgetW: rahmen.budgetW,
     ohneLeistung: karten.filter((k) => k.leistungW === undefined).length,
     ueberlast: rahmen.budgetW !== undefined && leistungW > rahmen.budgetW,
+    ueberSlotGrenze:
+      rahmen.slotLeistungW === undefined
+        ? []
+        : karten.filter(
+            (k) => k.leistungW !== undefined && k.leistungW > rahmen.slotLeistungW! * slotBreiteVon(k.slotBreite),
+          ),
     konflikte,
   }
 }

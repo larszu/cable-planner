@@ -72,7 +72,7 @@ const og3fr = (netzteile: 1 | 2): EquipmentTemplate => ({
   rackUnits: 2,
   depthMm: 450,
   ...(netzteile === 2 ? { weightKg: 9.07 } : {}),
-  kartenrahmen: { slots: 20, raster: 2, budgetW: 300, familie: OG },
+  kartenrahmen: { slots: 20, raster: 2, budgetW: 300, slotLeistungW: 15, familie: OG },
   notes:
     '20 slots for openGear cards, rear modules span 2 slots (full: 1 card, split: 2 cards). ' +
     'Card power 300 W net, max. 15 W per slot. PS-OG3: 100–240 VAC, 47–63 Hz. ' +

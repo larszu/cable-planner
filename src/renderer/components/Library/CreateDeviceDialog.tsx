@@ -22,6 +22,7 @@ import {
 } from '../../lib/aiSuggestions'
 import { ALL_CONNECTOR_TYPES } from '../../types/equipment'
 import type { ConnectorType, EquipmentTemplate, Port } from '../../types/equipment'
+import type { Karte, Kartenrahmen } from '../../types/kartenrahmen'
 import { nextPlacementPosition } from '../../lib/library'
 import { defaultGroup, richtungWechseln, templateFromGroups } from './libraryPanelHelpers'
 import type { PortGroupDraft } from './libraryPanelHelpers'
@@ -119,6 +120,34 @@ const Abschnitt = ({
   </section>
 )
 
+/** Zahlenfeld mit Beschriftung; leer bleibt leer (kein Pflichtfeld). */
+const ZahlFeld = ({
+  label,
+  value,
+  onChange,
+  placeholder,
+  step = 1,
+}: {
+  label: string
+  value: number | ''
+  onChange: (v: number | '') => void
+  placeholder?: string
+  step?: number
+}) => (
+  <label className="flex items-center gap-2">
+    <span className="w-44 text-cp-text-muted">{label}</span>
+    <input
+      type="number"
+      min={0}
+      step={step}
+      value={value}
+      onChange={(event) => onChange(event.target.value ? Number(event.target.value) : '')}
+      placeholder={placeholder}
+      className={`${FELD_KLEIN} w-24 tabular-nums`}
+    />
+  </label>
+)
+
 /**
  * Dialog „Geraet anlegen" (#1383).
  *
@@ -165,6 +194,15 @@ export const CreateDeviceDialog = ({ seed, onClose }: CreateDeviceDialogProps) =
   const [portsOffen, setPortsOffen] = useState(false)
   const [ausfuellenOffen, setAusfuellenOffen] = useState(false)
   const [rackOffen, setRackOffen] = useState(false)
+  // #1393 — eigener Kartenrahmen oder eigene Karte. Leer heisst „kein Wert", nie geraten.
+  const [kartenArt, setKartenArt] = useState<'keine' | 'rahmen' | 'karte'>('keine')
+  const [kartenOffen, setKartenOffen] = useState(false)
+  const [rahmenSlots, setRahmenSlots] = useState<number | ''>('')
+  const [rahmenBudgetW, setRahmenBudgetW] = useState<number | ''>('')
+  const [rahmenSlotW, setRahmenSlotW] = useState<number | ''>('')
+  const [kartenFamilie, setKartenFamilie] = useState('')
+  const [kartenBreite, setKartenBreite] = useState<number | ''>('')
+  const [kartenLeistungW, setKartenLeistungW] = useState<number | ''>('')
   /**
    * Woher die aktuellen Port-Gruppen stammen — und der Beleg dazu. Keiner der
    * Wege (KI, Web, Vorlage, Foto) ist ein Datenblatt; bei einer Vorlage erbt
@@ -220,6 +258,17 @@ export const CreateDeviceDialog = ({ seed, onClose }: CreateDeviceDialogProps) =
     setSuggestInfo('')
     setPortsOffen(true)
     setRackOffen(!!tpl.isRackDevice)
+    // Rahmen oder Karte mit abschreiben; gesteckte Karten bleiben ausserhalb der Vorlage.
+    const r = tpl.kartenrahmen
+    const k = tpl.karte
+    setKartenArt(r ? 'rahmen' : k ? 'karte' : 'keine')
+    setKartenOffen(!!(r || k))
+    setRahmenSlots(r?.slots ?? '')
+    setRahmenBudgetW(r?.budgetW ?? '')
+    setRahmenSlotW(r?.slotLeistungW ?? '')
+    setKartenFamilie(r?.familie ?? k?.familie ?? '')
+    setKartenBreite(k?.slotBreite ?? '')
+    setKartenLeistungW(k?.leistungW ?? '')
   }
 
   /** Die Vorlage wieder loswerden: zurueck zum leeren Entwurf. */
@@ -233,6 +282,13 @@ export const CreateDeviceDialog = ({ seed, onClose }: CreateDeviceDialogProps) =
     setPresetName(null)
     setSuggestError('')
     setSuggestInfo('')
+    setKartenArt('keine')
+    setRahmenSlots('')
+    setRahmenBudgetW('')
+    setRahmenSlotW('')
+    setKartenFamilie('')
+    setKartenBreite('')
+    setKartenLeistungW('')
   }
 
   const hintsToLocalDrafts = (hints: PortGroupHint[]): PortGroupDraft[] =>
@@ -399,8 +455,28 @@ export const CreateDeviceDialog = ({ seed, onClose }: CreateDeviceDialogProps) =
       rackUnits: isRackDeviceDraft ? (rackUnitsDraft === '' ? 1 : rackUnitsDraft) : undefined,
     })
     const { inputs, outputs } = basis
+    const familie = kartenFamilie.trim()
+    const rahmen: Kartenrahmen | undefined =
+      kartenArt === 'rahmen'
+        ? {
+            slots: rahmenSlots === '' ? 1 : Math.max(1, Math.round(rahmenSlots)),
+            ...(rahmenBudgetW !== '' ? { budgetW: rahmenBudgetW } : {}),
+            ...(rahmenSlotW !== '' ? { slotLeistungW: rahmenSlotW } : {}),
+            ...(familie ? { familie } : {}),
+          }
+        : undefined
+    const karteDraft: Karte | undefined =
+      kartenArt === 'karte'
+        ? {
+            ...(familie ? { familie } : {}),
+            ...(kartenBreite !== '' ? { slotBreite: Math.max(1, Math.round(kartenBreite)) } : {}),
+            ...(kartenLeistungW !== '' ? { leistungW: kartenLeistungW } : {}),
+          }
+        : undefined
     return {
       ...basis,
+      ...(rahmen ? { kartenrahmen: rahmen } : {}),
+      ...(karteDraft ? { karte: karteDraft } : {}),
       // Die Herkunft wandert in die Vorlage mit; festgehalten wird die
       // Port-Zahl, damit eine spaetere Aenderung den Beleg als ueberholt zeigt.
       ...(groupsOrigin && (inputs.length > 0 || outputs.length > 0)
@@ -858,6 +934,74 @@ export const CreateDeviceDialog = ({ seed, onClose }: CreateDeviceDialogProps) =
               </label>
             )}
           </div>
+        </Abschnitt>
+
+        <Abschnitt
+          titel={t('library.create.cards', 'Card frame or plug-in card')}
+          zusatz={
+            kartenArt === 'rahmen'
+              ? t('library.create.cards.frame', 'frame')
+              : kartenArt === 'karte'
+                ? t('library.create.cards.card', 'card')
+                : t('library.create.cards.none', 'no')
+          }
+          offen={kartenOffen}
+          onToggle={() => setKartenOffen((v) => !v)}
+        >
+          <div
+            className="flex flex-wrap items-center gap-3"
+            role="radiogroup"
+            aria-label={t('library.create.cards', 'Card frame or plug-in card')}
+          >
+            {(['keine', 'rahmen', 'karte'] as const).map((art) => (
+              <label key={art} className="inline-flex min-h-9 items-center gap-2">
+                <input
+                  type="radio"
+                  name="kartenArt"
+                  className="h-4 w-4"
+                  checked={kartenArt === art}
+                  onChange={() => setKartenArt(art)}
+                />
+                <span>
+                  {art === 'keine'
+                    ? t('library.create.cards.neither', 'Neither')
+                    : art === 'rahmen'
+                      ? t('library.create.cards.isFrame', 'Card frame')
+                      : t('library.create.cards.isCard', 'Plug-in card')}
+                </span>
+              </label>
+            ))}
+          </div>
+          {kartenArt === 'rahmen' && (
+            <div className="space-y-2">
+              <ZahlFeld label={t('library.create.cards.slots', 'Slots')} value={rahmenSlots} onChange={setRahmenSlots} placeholder="20" />
+              <ZahlFeld label={t('library.create.cards.budget', 'Card power, total (W)')} value={rahmenBudgetW} onChange={setRahmenBudgetW} step={0.1} />
+              <ZahlFeld label={t('library.create.cards.slotPower', 'Power limit per slot (W)')} value={rahmenSlotW} onChange={setRahmenSlotW} step={0.1} />
+            </div>
+          )}
+          {kartenArt === 'karte' && (
+            <div className="space-y-2">
+              <ZahlFeld label={t('library.create.cards.width', 'Slots taken')} value={kartenBreite} onChange={setKartenBreite} placeholder="1" />
+              <ZahlFeld label={t('library.create.cards.power', 'Power draw (W)')} value={kartenLeistungW} onChange={setKartenLeistungW} step={0.1} />
+            </div>
+          )}
+          {kartenArt !== 'keine' && (
+            <label className="flex items-center gap-2">
+              <span className="w-44 text-cp-text-muted">{t('library.create.cards.family', 'Card system')}</span>
+              <input
+                value={kartenFamilie}
+                onChange={(event) => setKartenFamilie(event.target.value)}
+                placeholder="openGear"
+                className={`${FELD_KLEIN} w-40`}
+              />
+            </label>
+          )}
+          <p className="text-cp-xs text-cp-text-muted">
+            {t(
+              'library.create.cards.hint',
+              'Only cards of the same card system fit a frame. All fields are optional; leave a value empty if the datasheet does not give it.',
+            )}
+          </p>
         </Abschnitt>
       </div>
     </ModalShell>

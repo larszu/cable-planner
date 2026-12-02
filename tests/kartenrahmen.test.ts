@@ -100,6 +100,23 @@ describe('Bilanz', () => {
     expect(f.find((x) => x.id === 'card-frame-power:frame')?.severity).toBe('error')
   })
 
+  it('warnt, wenn eine Karte die Leistungsgrenze ihrer Slots ueberschreitet', () => {
+    const basis = rahmen(300)
+    basis.kartenrahmen = { ...basis.kartenrahmen!, slotLeistungW: 15 }
+    // 18 W in einem Slot (Grenze 15) — das Gesamtbudget ist weit entfernt.
+    let eq = stecke(basis, karte('Heiss', 18))
+    // Doppelslot-Karte mit 18 W: Grenze 2 x 15 = 30 W, also in Ordnung.
+    eq = stecke(eq, karte('Doppel', 18, 2))
+    const b = rahmenBilanz(eq.kartenrahmen!)
+    expect(b.ueberSlotGrenze.map((k) => k.name)).toEqual(['Heiss'])
+    expect(b.ueberlast).toBe(false)
+    const f = runDrawingChecks({ equipment: [eq], cables: [] }).findings
+    expect(f.find((x) => x.id === 'card-frame-slot-power:frame')?.severity).toBe('warning')
+    // Ohne Grenze am Rahmen: kein Hinweis (nichts geraten).
+    const ohne = { ...eq, kartenrahmen: { ...eq.kartenrahmen!, slotLeistungW: undefined } }
+    expect(rahmenBilanz(ohne.kartenrahmen!).ueberSlotGrenze).toEqual([])
+  })
+
   it('erkennt eine Karte, die nach dem Verkleinern des Rahmens uebersteht', () => {
     const eq = stecke(rahmen(), karte('B', 5, 2), 3)
     const kleiner = { ...eq.kartenrahmen!, slots: 3 }

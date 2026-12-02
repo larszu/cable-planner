@@ -1787,6 +1787,22 @@ export const runDrawingChecks = (
         equipmentId: e.id,
       })
     }
+    if (b.ueberSlotGrenze.length > 0) {
+      findings.push({
+        id: `card-frame-slot-power:${e.id}`,
+        severity: 'warning',
+        category: 'Card frame',
+        message: format(
+          tr('check.cardFrameSlotPower', '{name}: more than {w} W per slot: {cards}'),
+          {
+            name: e.name,
+            w: e.kartenrahmen.slotLeistungW ?? 0,
+            cards: b.ueberSlotGrenze.map((k) => `${k.name} (${k.leistungW} W)`).join(', '),
+          },
+        ),
+        equipmentId: e.id,
+      })
+    }
     if (b.konflikte.length > 0) {
       findings.push({
         id: `card-frame-slots:${e.id}`,

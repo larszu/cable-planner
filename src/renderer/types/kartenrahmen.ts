@@ -35,6 +35,9 @@ export interface Kartenrahmen {
   slots: number
   /** Leistung, die das Netzteil den Karten bereitstellt (Datenblatt). */
   budgetW?: number
+  /** Leistungsgrenze je Slot (Datenblatt; openGear: 15 W). Eine Karte, die
+   *  `slotLeistungW` x Slotbreite ueberschreitet, gibt der Plan-Check als Hinweis aus. */
+  slotLeistungW?: number
   /** Rear-Modul-Raster in Slots: breite Karten beginnen auf einem Vielfachen
    *  davon (+1). OG3-FR: 2 — ein volles Rear-Modul deckt zwei Slots ab,
    *  eine Doppelkarte faengt also nie in einem geraden Slot an. */
