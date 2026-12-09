@@ -15,3 +15,9 @@
 - [Manual (English, PDF)](https://github.com/larszu/cable-planner/blob/main/docs/manual/LZ-Cable-Planner-Manual-EN.pdf)
 - [Handbuch (Deutsch, PDF)](https://github.com/larszu/cable-planner/blob/main/docs/manual/LZ-Cable-Planner-Handbuch-DE.pdf)
 - [Licence](https://github.com/larszu/cable-planner/blob/main/LICENSE)
+
+## Related
+
+- [LZ Scopes](https://larszu.github.io/lz-scopes/about.html): software waveform monitor and vectorscope, by the same author
+- [LZ Multicam Planner](https://larszu.github.io/lz-multicam-planner/about.html): camera and lens planning for multicam productions, by the same author
+- [Lars Zumpe Medienproduktion](https://zumpelars.de): publisher
