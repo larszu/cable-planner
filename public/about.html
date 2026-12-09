@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LZ Cable Planner - broadcast and AV cable planning software</title>
+<meta name="description" content="LZ Cable Planner plans broadcast and AV cabling in signal flow: real cable lengths, patch lists, BOM, QR labels, ATEM multiviewer and Videohub routing." />
+<meta name="author" content="Lars Zumpe" />
+<link rel="canonical" href="https://larszu.github.io/cable-planner/about.html" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="LZ Cable Planner" />
+<meta property="og:title" content="LZ Cable Planner - broadcast and AV cable planning" />
+<meta property="og:description" content="Draw the signal flow, get real cable lengths, and hand over every list the build day needs." />
+<meta property="og:url" content="https://larszu.github.io/cable-planner/about.html" />
+<meta property="og:image" content="https://larszu.github.io/cable-planner/og-image.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "LZ Cable Planner",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "macOS, Windows, Linux, Web",
+  "description": "LZ Cable Planner is a broadcast and AV cable planning app: draw the signal flow, get real cable lengths, patch lists, BOM and QR labels, ATEM multiviewer and Blackmagic Videohub routing. Offline-first.",
+  "url": "https://larszu.github.io/cable-planner/",
+  "downloadUrl": "https://github.com/larszu/cable-planner/releases/latest",
+  "screenshot": "https://larszu.github.io/cable-planner/og-image.jpg",
+  "featureList": [
+   "Signal-flow planning with a 2,000+ device catalogue and datasheet links",
+   "Real cable lengths from a calibrated floor plan",
+   "Pull list, patch list, BOM, patch sheets and QR cable labels",
+   "ATEM multiviewer editor and Blackmagic Videohub routing",
+   "Offline-first, one JSON file per project",
+   "User manual as PDF in English and German"
+  ],
+  "offers": {
+   "@type": "Offer",
+   "price": "0",
+   "priceCurrency": "EUR"
+  },
+  "author": {
+   "@type": "Person",
+   "name": "Lars Zumpe"
+  },
+  "publisher": {
+   "@type": "Organization",
+   "name": "Lars Zumpe Medienproduktion",
+   "url": "https://zumpelars.de"
+  },
+  "sameAs": [
+   "https://github.com/larszu/cable-planner"
+  ]
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+   {
+    "@type": "Question",
+    "name": "Is LZ Cable Planner free?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Using the officially published builds is free, including for commercial work such as planning your own productions. The licence is proprietary: redistribution and derived works are not permitted, and the source code is public to read but not open source."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "How is it different from drawing in Visio or CAD?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "LZ Cable Planner plans in signal flow instead of drawings: devices carry real ports from a catalogue, cables run from output to input with real lengths, and patch lists, BOM and labels are generated from the same plan. It also controls ATEM multiviewers and Blackmagic Videohub routing, which general drawing tools do not."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Which devices are in the catalogue?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "The catalogue has 2,000+ entries with real ports, each linked to its manufacturer datasheet. It includes projectors (Barco, Christie, Panasonic, Epson, Fujifilm), PixelHue and PIXERA media servers, openGear cards and the rental inventory of LANG AG."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Can I export a patch list or cable labels?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Yes. Pull list, patch list, termination list, BOM, patch sheets, faceplates, acceptance record and QR labels come from one report editor. Lists export as CSV, as a PDF with bookmarks and as an Excel workbook; patch panel labels can be exported for Brother P-touch or Dymo."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Does it work offline?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Yes. The app is offline-first: each project is one JSON file on your machine and secrets are kept in the OS keychain. A web edition is also available in the browser."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Which platforms are supported?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "macOS, Windows and Linux as a desktop app, plus a web edition and a phone viewer for the build day. Downloads are on the GitHub releases page."
+    }
+   }
+  ]
+ }
+]
+</script>
+<style>
+body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:#f7f6f2;color:#132040}
+header{background:#132040;color:#f7f6f2;padding:2.5rem 1.25rem}
+header div,main{max-width:48rem;margin:0 auto}
+header p{color:#d5dae6;margin:.5rem 0 0}
+main{padding:1.5rem 1.25rem 3rem}
+h1{margin:0;font-size:2rem} h2{margin-top:2.2rem;color:#1D324F} h3{margin-bottom:.2rem}
+a{color:#1D324F} header a{color:#f7f6f2}
+li{margin:.3rem 0} img{max-width:100%;height:auto;border-radius:10px}
+nav a{margin-right:1rem}
+</style>
+</head>
+<body>
+<header><div>
+<h1>LZ Cable Planner</h1>
+<p>LZ Cable Planner is a broadcast and AV cable planning app for macOS, Windows, Linux and the web: you draw the signal flow, it calculates real cable lengths and produces the lists the build day needs.</p>
+<nav style="margin-top:1rem"><a href="./">Open web app</a><a href="https://github.com/larszu/cable-planner/releases/latest">Download</a><a href="https://github.com/larszu/cable-planner">GitHub</a></nav>
+</div></header>
+<main>
+<img src="og-image.jpg" alt="LZ Cable Planner: node-based canvas with devices, ports and routed cables" width="1200" height="630" />
+<h2>Features</h2>
+<ul>
+<li><b>Signal flow instead of drawings.</b> Devices with real ports from a catalogue of 2,000+ entries, each linked to its manufacturer datasheet.</li>
+<li><b>Real cable lengths.</b> Put the floor plan under the canvas, calibrate it, and lengths follow the drawn route, split into the stock lengths you own.</li>
+<li><b>Every list for the build day.</b> Pull list, patch list, termination list, BOM (bill of materials), patch sheets, faceplates, acceptance record and QR cable labels from one report editor; export as CSV, PDF and Excel.</li>
+<li><b>Control at the device.</b> ATEM multiviewer layout editor and Blackmagic Videohub routing, plus PTZ cameras through the LZ Camera Bridge.</li>
+<li><b>Offline-first.</b> One JSON file per project; secrets stay in the OS keychain.</li>
+<li><b>On site.</b> Phones join by QR code, tick off work and send photos back into the plan.</li>
+<li><b>Manual.</b> User manual as PDF in English and German.</li>
+</ul>
+<h2>Who it is for</h2>
+<p>Teams that plan and build broadcast and AV installations: broadcast, live events and AV integration, including building installations (floors, rooms, house runs, distribution boards).</p>
+<h2>Platforms and download</h2>
+<p>Desktop app for macOS, Windows and Linux, a web edition at <a href="./">https://larszu.github.io/cable-planner/</a> and a phone viewer. Installers are on the <a href="https://github.com/larszu/cable-planner/releases/latest">GitHub releases page</a>.</p>
+<h2>FAQ</h2>
+<h3>Is LZ Cable Planner free?</h3><p>Using the officially published builds is free, including for commercial work such as planning your own productions. The licence is proprietary: redistribution and derived works are not permitted, and the source code is public to read but not open source.</p>
+<h3>How is it different from drawing in Visio or CAD?</h3><p>LZ Cable Planner plans in signal flow instead of drawings: devices carry real ports from a catalogue, cables run from output to input with real lengths, and patch lists, BOM and labels are generated from the same plan. It also controls ATEM multiviewers and Blackmagic Videohub routing, which general drawing tools do not.</p>
+<h3>Which devices are in the catalogue?</h3><p>The catalogue has 2,000+ entries with real ports, each linked to its manufacturer datasheet. It includes projectors (Barco, Christie, Panasonic, Epson, Fujifilm), PixelHue and PIXERA media servers, openGear cards and the rental inventory of LANG AG.</p>
+<h3>Can I export a patch list or cable labels?</h3><p>Yes. Pull list, patch list, termination list, BOM, patch sheets, faceplates, acceptance record and QR labels come from one report editor. Lists export as CSV, as a PDF with bookmarks and as an Excel workbook; patch panel labels can be exported for Brother P-touch or Dymo.</p>
+<h3>Does it work offline?</h3><p>Yes. The app is offline-first: each project is one JSON file on your machine and secrets are kept in the OS keychain. A web edition is also available in the browser.</p>
+<h3>Which platforms are supported?</h3><p>macOS, Windows and Linux as a desktop app, plus a web edition and a phone viewer for the build day. Downloads are on the GitHub releases page.</p>
+
+<h2>Auf Deutsch</h2>
+<p>LZ Cable Planner ist eine Planungs-App für Broadcast- und AV-Verkabelung für macOS, Windows, Linux und den Browser. Man zeichnet den Signalfluss, bekommt echte Kabellängen und erzeugt Patchlisten, Stückliste (BOM) und QR-Kabeletiketten. Die App arbeitet offline und steuert ATEM-Multiviewer sowie Blackmagic Videohub. Die Nutzung der veröffentlichten Versionen ist kostenlos. Das <a href="https://github.com/larszu/cable-planner/blob/main/docs/manual/LZ-Cable-Planner-Handbuch-DE.pdf">deutsche Handbuch (PDF)</a> liegt auf GitHub.</p>
+<h2>Links</h2>
+<ul>
+<li><a href="./">Web app</a></li>
+<li><a href="https://github.com/larszu/cable-planner/releases/latest">Download (latest release)</a></li>
+<li><a href="https://github.com/larszu/cable-planner">GitHub repository</a></li>
+<li><a href="https://github.com/larszu/cable-planner/blob/main/docs/manual/LZ-Cable-Planner-Manual-EN.pdf">Manual (English, PDF)</a> · <a href="https://github.com/larszu/cable-planner/blob/main/docs/manual/LZ-Cable-Planner-Handbuch-DE.pdf">Handbuch (Deutsch, PDF)</a></li>
+<li>Made by Lars Zumpe, <a href="https://zumpelars.de">Lars Zumpe Medienproduktion</a></li>
+</ul>
+</main>
+</body>
+</html>

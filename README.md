@@ -521,6 +521,23 @@ If the planner saves you time on your next show:
 [PayPal](https://paypal.me/larszumpe). Donations are optional; the app stays
 free to use.
 
+## FAQ
+
+**Is LZ Cable Planner free?**  
+Using the officially published builds is free, including for commercial work such as planning your own productions. The licence is proprietary: redistribution and derived works are not permitted, and the source code is public to read but not open source.
+
+**How is it different from drawing in Visio or CAD?**  
+LZ Cable Planner plans in signal flow instead of drawings: devices carry real ports from a catalogue, cables run from output to input with real lengths, and patch lists, BOM and labels are generated from the same plan. It also controls ATEM multiviewers and Blackmagic Videohub routing, which general drawing tools do not.
+
+**Which devices are in the catalogue?**  
+The catalogue has 2,000+ entries with real ports, each linked to its manufacturer datasheet. It includes projectors (Barco, Christie, Panasonic, Epson, Fujifilm), PixelHue and PIXERA media servers, openGear cards and the rental inventory of LANG AG.
+
+**Can I export a patch list or cable labels?**  
+Yes. Pull list, patch list, termination list, BOM, patch sheets, faceplates, acceptance record and QR labels come from one report editor. Lists export as CSV, as a PDF with bookmarks and as an Excel workbook; patch panel labels can be exported for Brother P-touch or Dymo.
+
+**Does it work offline?**  
+Yes. The app is offline-first: each project is one JSON file on your machine and secrets are kept in the OS keychain. A web edition is also available in the browser.
+
 ## License
 
 Proprietär — © 2026 Lars Zumpe, alle Rechte vorbehalten. Nutzung der veröffentlichten Builds ist kostenlos; Weiterverbreitung und abgeleitete Werke sind es nicht. Siehe [LICENSE](LICENSE). Not open source: the code is public to read.
