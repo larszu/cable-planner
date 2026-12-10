@@ -7,6 +7,11 @@
 
 <h1 align="center">LZ Cable Planner</h1>
 
+
+[![Release asset downloads (total)](https://img.shields.io/github/downloads/larszu/cable-planner/total?label=Release%20downloads&color=1D324F)](https://github.com/larszu/cable-planner/releases)
+
+<sub>All GitHub release assets, including update and auxiliary files; not unique users.</sub>
+
 <p align="center">
   <b>Broadcast and AV cable planning for macOS and Windows.</b><br />
   Draw the signal flow, get real cable lengths, and hand over every list the build day needs.
@@ -540,7 +545,7 @@ Yes. The app is offline-first: each project is one JSON file on your machine and
 
 ## License
 
-Proprietär — © 2026 Lars Zumpe, alle Rechte vorbehalten. Nutzung der veröffentlichten Builds ist kostenlos; Weiterverbreitung und abgeleitete Werke sind es nicht. Siehe [LICENSE](LICENSE). Not open source: the code is public to read.
+Proprietär — © 2026 Lars Zumpe, alle Rechte vorbehalten. Nutzung der veröffentlichten Builds ist kostenlos; Weiterverbreitung und abgeleitete Werke sind es nicht. Siehe [LICENSE](LICENSE). The source code is publicly viewable.
 
 Die gebündelten Fremdpakete behalten ihre eigenen Lizenzen; deren Texte und
 Copyright-Hinweise stehen vollständig in
