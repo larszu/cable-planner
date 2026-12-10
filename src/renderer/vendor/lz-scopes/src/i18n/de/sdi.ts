@@ -1,0 +1,40 @@
+// @ts-nocheck -- vendort aus larszu/lz-scopes, dort geprueft (scripts/lz-scopes-vendor.mjs)
+// Deutsche Übersetzung zu en/sdi.ts.
+import type en from '../en/sdi';
+import type { Translation } from '../types';
+
+export default {
+  'sdi.yes': 'ja',
+  'sdi.no': 'nein',
+  'sdi.waiting': 'Noch keine Zusatzdaten vom DeckLink-/AJA-Eingang',
+  'sdi.noVanc': 'Keine SDI-Zusatzdaten – nur DeckLink- und AJA-Eingänge liefern VANC',
+  'sdi.no352': 'Keine ST-352-Payload-ID im Signal',
+  'sdi.unknownPayload': 'Payload-Code {code}h (nicht in der Tabelle)',
+  'sdi.format': '{rate} {scan} · {sampling} · {bits} Bit',
+  'sdi.colour': 'Übertragung {transfer} · {colorimetry} · {aspect}',
+  'sdi.warnTransfer': 'Signal meldet {sig}, Scopes lesen {scope} – umschalten in ⚙',
+  'sdi.warnColorimetry': 'Signal meldet {sig}, Scopes rechnen mit Matrix {scope} – umschalten in ⚙',
+  'sdi.mdcv': 'Mastering-Display {max}/{min} cd/m² · R x {rx} · G y {gy}',
+  'sdi.cll': 'MaxCLL {cll} cd/m² · MaxFALL {fall} cd/m²',
+  'sdi.dynamic': 'Dynamische Metadaten Typ {types}',
+  'sdi.afd': 'AFD {code} · Bildformat {frame}',
+  'sdi.presence': 'CEA-708 {c708} · CEA-608 {c608} · Audiogruppen {audio} · Steuerung {ctrl}',
+  'sdi.packets': '{n} Pakettypen (Zeile, DID/SDID, Anzahl, Daten)',
+  'sdi.follow': 'Werte des Signals übernehmen',
+  'sdi.followTitle': 'Übertragung und Matrix dieser Quelle auf die ST-352-Werte setzen',
+  'sdi.agree': 'Übertragung und Matrix stimmen mit ST 352 überein.',
+  'sdi.hint': 'Aus den SDI-Zusatzdaten eines DeckLink-Eingangs gelesen (ST 352, ST 2108-1, ST 12-2, ST 2016-3, SCTE 104, CEA-708 CDP, OP-47, ST 2031, EDH). Noch nicht mit einer Karte getestet (#116).',
+  'sdi.scte104': 'SCTE-104-Nachricht {n} · AS {as} · Zeit {ts}',
+  'sdi.truncated': 'geht im nächsten Paket weiter',
+  'sdi.splice': 'Splice {type} · Ereignis {id} · Vorlauf {pre} ms · Pause {dur} s · automatische Rückkehr {ret}',
+  'sdi.segmentation': 'Segmentierung Ereignis {id} · Typ {type} · {dur} s · Segment {seg}/{of}',
+  'sdi.cancel': 'abgebrochen',
+  'sdi.cdp': 'CDP {rate} B/s · {n} cc · 608 Halbbild 1 {f1} · Halbbild 2 {f2} · 708 {dtv} · Folge {seq}',
+  'sdi.cdpBad': 'CDP-Kennung oder Prüfsumme falsch',
+  'sdi.fieldSwap': '608-Steuercodes im falschen Halbbild – Halbbilder vertauscht?',
+  'sdi.op47': 'OP-47-Videotext · Zeilen {lines} · Folge {seq}',
+  'sdi.op47Bad': 'OP-47-Paket beschädigt (Kennung, Prüfsumme, Einlauf oder Adresse)',
+  'sdi.st2031': 'ST 2031 {unit} · Halbbild {field} · Zeilenversatz {line}',
+  'sdi.teletext': 'Videotext Seite {page} · Paritätsfehler {parity} · Hamming-Fehler {hamming}',
+  'sdi.edh': 'EDH-Fehlerbits: Bild {ap} · Halbbild {ff} · Zusatzdaten {anc}',
+} satisfies Translation<typeof en>;
