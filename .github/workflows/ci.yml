@@ -1,0 +1,307 @@
+name: CI
+
+# Der Merge-Gate. Die Standing Directive erlaubt Selbst-Merge nur bei gruenem
+# CI — bis hierher gab es auf Pull Requests aber gar keinen Lauf, der gruen
+# oder rot werden konnte. Dieser Workflow prueft genau das, was in CLAUDE.md
+# als Pflicht vor jedem Push steht:
+#
+#   npx tsc -p tsconfig.app.json --noEmit   MUSS 0 Errors zeigen
+#   npm run lint                            0 Errors (Warnungen sind geduldet)
+#   npm test                                vitest
+#   npm run build                           main + preload + renderer
+#
+# Dazu die beiden headless Node-Checks fuer die Live-Kollaboration:
+#
+#   npm run test:crdt        CRDT-Konvergenz (reine Rechnung, ~0,4 s)
+#   npm run test:signaling   Signaling-Relay gegen den echten Server (~2,6 s)
+#
+# Die standen bis 2026-09-04 nicht hier, mit der Begruendung, sie "erwarten
+# einen laufenden Renderer bzw. Netzwerk". Nachgemessen stimmt das fuer diese
+# beiden nicht: `test:crdt` ist ein reines Node-Skript ohne jedes IO, und
+# `signaling-relay-check.mjs` startet den echten Server selbst und traegt im
+# eigenen Kopf "Exit 0 = alle Asserts gruen, Exit 1 = Fehler (CI-tauglich)".
+# Kollaboration war damit die am schlechtesten abgesicherte Funktion des
+# groessten Repos -- nicht mangels Pruefung, sondern weil die vorhandene nie
+# lief.
+#
+# Seit 2026-09-05 zusaetzlich als eigener Job: `ui:smoke` (siehe unten).
+#
+# Bewusst NICHT hier: electron-builder (`npm run dist`) — das gehoert zu
+# release.yml und braucht Signatur-Material. Ebenso `test:drag`: der braucht
+# wirklich einen laufenden Renderer (`dev:renderer`).
+#
+# Korrektur an derselben Begruendung: sie zaehlte `ui:smoke` mit auf, und das
+# war falsch. `ui:smoke` startet die GEBAUTE App (`electron .` gegen `dist/`),
+# nicht den Dev-Server. Nachgemessen 2026-09-05: unter `xvfb-run` mit
+# installiertem `libsecret-1-0` laeuft er durch. Eine Begruendung, die zwei
+# Laeufe zusammenfasst, von denen nur einer sie traegt, haelt den anderen
+# jahrelang aus der CI heraus.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Ein zweiter Push auf denselben Branch bricht den vorigen Lauf ab.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+      # keytar (native) braucht beim Kompilieren libsecret; Prebuilds decken
+      # nicht jede Node-ABI ab. Gleiche Absicherung wie in pages.yml.
+      - run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev
+      - run: npm ci
+      - name: Type-Check (Renderer)
+        run: npx tsc -p tsconfig.app.json --noEmit
+      - name: Lint
+        run: npm run lint
+      # Quellsprache (E-28): dieses Repo ist ENGLISCH-quellig, und das steht
+      # nicht nur da, es wird gemessen. Laeuft eigenstaendig neben `npm test`,
+      # weil die Ausgabe die abweichenden Zeilen NAMENTLICH nennt — in einem
+      # roten Vitest-Lauf ginge das unter.
+      #
+      # Hier stand bis 2026-09-11 „E-17/E-20: deutsch-quellig". Beides ist seit
+      # E-28 (2026-09-09) aufgehoben; die Zeile war also nicht bloss veraltet,
+      # sie sagte das GEGENTEIL der geltenden Regel — und ein Kommentar im
+      # Workflow ist genau die Stelle, an der jemand nachsieht, bevor er einen
+      # deutschen Fallback eintraegt.
+      - name: Quellsprache
+        run: npm run lang:check
+      # Die FORM der Oberflaeche (Design-Vertrag 2026-10, ADR-007 geaendert am
+      # 2026-10-13): Rundungen und Schatten nur ueber Tokens. Eigener Schritt
+      # aus demselben Grund wie oben — die Ausgabe nennt Datei und Utility.
+      - name: Form (Rundungen/Schatten)
+        run: npm run form:check
+      # Ein Dialog-Konzept (#1387): modale Fenster nur ueber ModalShell — Titel
+      # links, X oben rechts, Aktionen unten rechts. Die Ausgabe nennt die Datei.
+      - name: Dialog-Konzept
+        run: npm run dialog:check
+      # Jeder Text der Oberflaeche hat eine deutsche Fassung (2026-11-05).
+      # Faellt mit Liste der Schluessel; schliessen mit
+      # `node scripts/uebersetzer/luecken.mjs --uebersetzen` (lokales Modell).
+      - name: Uebersetzung vollstaendig
+        run: npm run uebersetzung:check
+      - name: Tests
+        run: npm test
+      - name: CRDT-Konvergenz
+        run: npm run test:crdt
+      - name: Signaling-Relay
+        run: npm run test:signaling
+      - name: Build
+        run: npm run build
+      # Fragt die action.yml jedes Pins nach ihrer Node-Version, statt sie in
+      # einem Kommentar zu behaupten. Am 2026-09-05 liefen fuenf Actions auf
+      # node20 -- und die Kommentare im Workflow gaben dazu einen Stand von Mai
+      # wieder, der laengst nicht mehr galt. Der Lauf folgt eine Ebene in
+      # Composite-Actions hinein: upload-pages-artifact@v3 hatte node20 nur im
+      # Inneren, von aussen sah der Pin sauber aus.
+      - name: Actions laufen auf einer unterstuetzten Node-Version
+        run: npm run actions:check
+
+  # ---------------------------------------------------------------------------
+  # UI-Smoke: startet die gebaute Electron-App headless, oeffnet jedes Top-Menu
+  # und meldet ein Menu ohne Eintraege. Mit genau diesem Harness wurde #549
+  # gefunden -- und danach lief er bei keinem Merge mehr, weil er in der
+  # CI-Begruendung faelschlich mit `test:drag` in einen Topf geworfen war.
+  #
+  # Eigener Job, weil er `npm run build` und einen X-Server braucht: so
+  # verlaengert er den Merge-Gate nicht, sondern laeuft daneben.
+  #
+  # Warum `libsecret-1-0` (Laufzeit) UND `libsecret-1-dev` (Kompilieren):
+  # gemessen bricht der Main-Prozess sonst beim `require('keytar')` mit
+  # "libsecret-1.so.0: cannot open shared object file" ab, bevor ein Fenster
+  # entsteht -- der Smoke-Lauf meldete dann nur einen 30-Sekunden-Timeout ohne
+  # Ursache.
+  ui-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev libsecret-1-0 xvfb
+      - run: npm ci
+      - name: Build
+        run: npm run build
+      - name: UI-Smoke (headless)
+        run: xvfb-run -a npm run ui:smoke
+      # Im SELBEN Job wie der Smoke-Lauf, weil beide dasselbe teuer Gebaute
+      # brauchen: `npm ci`, `npm run build` und ein X-Server. Ein eigener Job
+      # haette das dreimal bezahlt, um dieselbe App zweimal zu starten.
+      #
+      # Was er findet, findet sonst niemand: `vitest` rendert nicht und kennt
+      # keine Schriftbreiten, der Smoke-Lauf prueft nur, dass Menues aufgehen.
+      # Ein Register, das aus seinem Panel faellt, war damit unsichtbar --
+      # gemeldet hat es am 2026-09-07 ein Mensch, nicht die Pruefung.
+      - name: Nichts abgeschnitten, nichts verdeckt
+        run: xvfb-run -a npm run ui:overflow
+      # Dritter Lauf im selben Job, aus demselben Grund: dieselbe gebaute App.
+      # Er zaehlt, was der Nutzer am 2026-09-07 beschrieben hat -- „man erkennt
+      # nicht auf den ersten Blick, was jedes Element verursacht": Knoepfe ohne
+      # Namen (heute null) und Knoepfe, die nur ein Symbol tragen (heute neun,
+      # vorher 32). Die Zahl ist gedeckelt, damit sie nicht still zurueckwaechst.
+      # Wer sie aendert, aendert sie in `scripts/ui-labels.mjs` -- dort steht
+      # die Begruendung je Knopf, und diese Zeile hier ist nur die Abschrift.
+      - name: Jedes Bedienelement hat einen Namen
+        run: xvfb-run -a npm run ui:labels
+      # Vierter Lauf im selben Job, wieder aus demselben Grund: dieselbe
+      # gebaute App und derselbe X-Server. Er beantwortet die Frage, die
+      # B-44 Teil 2 ausdruecklich OFFEN gelassen hat -- „wie viele
+      # Bedienelemente liegen unter der 44-px-Marke?" -- und zwar am
+      # gerenderten Element statt an Klassennamen. Die Zahl ist gedeckelt, damit
+      # sie nicht still weiterwaechst.
+      #
+      # HIER STEHT SIE ABSICHTLICH NICHT MEHR. Bis 2026-09-28 stand „93 von 98",
+      # gemessen waren es 108 von 112 (Maus) und 143 von 147 (Finger) -- die
+      # Abschrift war um 50 Flaechen daneben. Derselbe Satz hat es schon einmal
+      # selbst zugegeben („Abschriften veralten, diese tat es") und wurde dann
+      # wieder mit einer Zahl gefuellt. Der Deckel und seine Begruendung leben in
+      # `scripts/ui-targets.mjs`; dort und nur dort steht die Zahl.
+      #
+      # Der Lauf misst ZWEIMAL: einmal mit Maus, einmal mit nachgebildetem
+      # Finger (`pointer: coarse`). Nur der zweite sieht die Griffe, die es
+      # allein fuer den groben Zeiger gibt.
+      - name: Trefferflaechen sind gross genug fuer einen Finger
+        run: xvfb-run -a npm run ui:targets
+      # Fuenfter Lauf im selben Job, wieder aus demselben Grund: dieselbe
+      # gebaute Seite (`dist/renderer`). Er braucht KEINEN X-Server -- er
+      # startet ein eigenes Chromium headless in einem 390x844 grossen
+      # Fenster mit Fingerbedienung und misst, was ein Mensch am 2026-09-10
+      # gemeldet hat: „Man kann das gesamte Fenster aus Versehen
+      # verschieben." Die Elektron-Laeufe darueber sehen das nicht, weil sie
+      # im Schreibtisch-Format messen; genau dort war der Fehler unsichtbar.
+      #
+      # Gerufen wird der npm-Lauf und nicht das Skript direkt: er baut den
+      # Renderer vorher noch einmal. Das kostet drei Sekunden und macht den
+      # Schritt hier identisch mit dem, was ein Mensch am eigenen Rechner
+      # tippt -- ein Lauf, der in CI anders heisst als daheim, wird daheim
+      # nicht gefahren.
+      # Sechster Lauf im selben Job, aus demselben Grund: dieselbe gebaute
+      # App, derselbe X-Server. Er beantwortet die Nutzer-Meldung vom
+      # 2026-09-12 -- „Es hat sich ein zweites Kabel verschoben, wenn ich ein
+      # anderes bearbeitet habe" -- und zwar an der Stelle, an der sie
+      # entsteht: die unsichtbare Greif-Zone eines Kabels lag ueber der Linie
+      # eines anderen, und gezogen wurde, was obenauf lag.
+      #
+      # Gemessen vorher: an 30 von 312 abgetasteten Stellen lag auf der
+      # eigenen Linie eines Kabels der Griff eines fremden. `vitest` kann das
+      # nicht sehen -- es rendert kein SVG und kennt keine Stapelreihenfolge.
+      - name: Der Griff gehoert dem Kabel, auf das man zeigt
+        run: xvfb-run -a npm run greifzonen:check
+      - name: Die App bleibt auf dem Telefon im Fenster
+        run: npm run mobil:check
+      # Der Waechter ueber den Waechtern: jeder `*:check` aus package.json wird
+      # auch wirklich gefahren — als eigener Schritt hier oder angehaengt an
+      # `test`/`lint`. Ohne ihn ist diese Liste der Kenntnisstand dessen, der
+      # sie zuletzt angefasst hat. Im `multicam-planner` ist genau das am
+      # 2026-09-19 aufgefallen: `slider:check` stand seit sieben Tagen in
+      # package.json, war gruen und lief bei keinem Merge.
+      - name: Jeder Pruef-Lauf wird auch gefahren
+        run: npm run ci:complete
+
+      - name: Screenshots bei Fehlschlag
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ui-smoke-screenshots
+          path: /tmp/cable-planner-ui-shots
+          if-no-files-found: ignore
+
+  # Statische Sicherheitspruefung (2026-11-05). Gemergt wird nach gruenen
+  # Tests ohne menschliches Review — diese Pruefung uebernimmt den Teil des
+  # Reviews, den eine Maschine zuverlaessig kann (Muster aus Hahn 2026, TH
+  # Koeln: Semgrep als festes Pipeline-Gate fuer KI-erzeugten Code). Nur
+  # Schwere ERROR faellt; Stand bei Einfuehrung: 0 Treffer, 2 Warnungen,
+  # beide Fehlalarme. Version gepinnt, damit neue Regeln keinen Lauf ueber
+  # Nacht rot machen.
+  sicherheit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # Python fest auf 3.12: unter dem 3.14 des Runners bricht protobuf in
+      # Semgrep beim Import ab („Metaclasses with custom tp_new"). setuptools
+      # unter 81, weil opentelemetry in Semgrep noch `pkg_resources` importiert.
+      - run: pipx install uv && uv tool install --python 3.12 --with 'setuptools<81' semgrep==1.136.0
+      - name: Semgrep (Schwere ERROR)
+        run: npm run sicherheit:check
+
+  # ---------------------------------------------------------------------------
+  # lz-scopes (larszu/lz-scopes#15) ist unter `src/renderer/vendor/lz-scopes/`
+  # vendort, mit dokumentierten Patches (`scripts/lz-scopes-vendor.mjs`).
+  # Dieser Lauf vergleicht gegen den in VENDOR.md GEPINNTEN Commit, nicht gegen
+  # upstream `main` — gegen `main` war er am ersten Tag zweimal rot, weil
+  # lz-scopes weiterlief (Begruendung im Skriptkopf). Er faengt Handarbeit an
+  # der Kopie und einen Pin, der nicht zur Kopie passt; wie weit upstream voraus
+  # ist, steht als Hinweis im Log; nachziehen tut der taegliche Lauf
+  # `scopes-sync.yml` (Branch + Issue). `fetch-depth: 0`, weil das Skript per
+  # `git show <pin>:…` liest. Kein `npm ci` — das Skript nutzt nur Node.
+  scopes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: larszu/lz-scopes
+          path: fremd/lz-scopes
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: lz-scopes-Vendor entspricht dem Pin in VENDOR.md
+        run: npm run scopes:check -- --upstream fremd/lz-scopes
+
+  # ---------------------------------------------------------------------------
+  # Kataloge gegen die Schwester-Planner. `cameraBodyCatalog.ts`,
+  # `lensCatalog.ts`, `rigCatalog.ts` und `fixtureCatalog.ts` sind ERZEUGT — aus
+  # `multicam-planner/src/data/*` und `light-planner/src/core/fixtureLibrary.ts`.
+  # Erzeugte Dateien, die eingecheckt sind, veralten leise: wer im
+  # multicam-planner eine Kamera ergaenzt, merkt hier nichts davon.
+  #
+  # EIGENER JOB, WEIL ER ZWEI FREMDE REPOS BRAUCHT. Damit haengt dieser Lauf an
+  # deren Verfuegbarkeit, und das ist kein Nebeneffekt, sondern der Zweck: eine
+  # Aenderung dort SOLL hier rot werden. Die Kehrseite gehoert dazu — dieser Job
+  # kann rot stehen, ohne dass der Pull Request etwas damit zu tun hat. Dann ist
+  # die Antwort `npm run katalog:uebernahme`, nicht dieser Job.
+  #
+  # Nicht im `verify`-Job, damit der Merge-Gate nicht an einem fremden Repo
+  # haengt — dieselbe Trennung wie bei `ui-smoke`.
+  katalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # Der light-planner kommt NICHT per Checkout: lz-planner-suite ist privat,
+      # und der GITHUB_TOKEN darf es nicht lesen (seit 10/2026 dauerhaft rot).
+      # Sein Stand liegt vendort in `scripts/katalog-quellen/`; die Drift meldet
+      # der Gegenlauf `katalog-stand.yml` in lz-planner-suite.
+      - uses: actions/checkout@v5
+        with:
+          repository: larszu/lz-multicam-planner
+          path: fremd/multicam-planner
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev
+      - run: npm ci
+      # Die Pfade stehen hier ausgeschrieben, weil die Vorgabewerte im Skript
+      # die Arbeitsplatz-Ordner sind (`../../dev/multicam-planner`) — im Runner
+      # gibt es die nicht.
+      - name: Kataloge sind auf dem Stand der Schwester-Planner
+        run: >-
+          npm run katalog:check --
+          --multicam fremd/multicam-planner
+

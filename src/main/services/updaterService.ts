@@ -1,0 +1,157 @@
+import electronUpdater from 'electron-updater'
+import { app, ipcMain, shell, type BrowserWindow } from 'electron'
+import { spawnSync } from 'node:child_process'
+import path from 'node:path'
+import { isNewerVersion } from '../util/versionCompare.js'
+import { decideInstallMode, releasePageUrl, type UpdateInstallMode } from '../util/updateInstallMode.js'
+
+const { autoUpdater } = electronUpdater
+
+/**
+ * #pre-sale — In-App-Auto-Update via electron-updater.
+ *
+ * Liest die beim Build eingebettete `app-update.yml` (publish: github in
+ * electron-builder.js) und prüft die GitHub-Releases auf neue Versionen.
+ *
+ * Zwei Wege (#1378, siehe util/updateInstallMode):
+ *  - auto: lädt herunter, installiert beim Quit oder per "Jetzt neu starten".
+ *  - manuell (macOS ohne Developer-ID, Windows portable): kein Download; die
+ *    App meldet die neue Version und öffnet auf Wunsch die Release-Seite.
+ *    Ein "Neu starten", das nichts installiert, gibt es dort nicht mehr.
+ *
+ * Alle Events werden als 'updater:status' an den Renderer gespiegelt
+ * (checking · available · not-available · downloading · downloaded · error ·
+ * manual-available), damit das UI Fortschritt, Resultat UND Fehler zeigt.
+ */
+let eventsWired = false
+let activeWin: BrowserWindow | null = null
+let mode: UpdateInstallMode | null = null
+/** Seit dem letzten "Jetzt neu starten" schon ein Fehler gemeldet? Dann schweigt der Wächter. */
+let errorSinceQuit = false
+
+/** Wie lange nach "Jetzt neu starten" die App spätestens beendet sein muss. */
+const QUIT_WATCHDOG_MS = 20_000
+
+const send = (state: string, version?: string, extra?: Record<string, unknown>) => {
+  if (activeWin && !activeWin.isDestroyed()) {
+    activeWin.webContents.send('updater:status', { state, version, ...extra })
+  }
+}
+
+const readCodesign = (): string | null => {
+  // …/LZ Cable Planner.app/Contents/MacOS/LZ Cable Planner → …/LZ Cable Planner.app
+  const bundle = path.resolve(app.getPath('exe'), '..', '..', '..')
+  const r = spawnSync('codesign', ['-dv', '--verbose=2', bundle], { encoding: 'utf8', timeout: 5000 })
+  if (r.error) return null
+  return `${r.stdout ?? ''}${r.stderr ?? ''}`
+}
+
+const installMode = (): UpdateInstallMode => {
+  mode ??= decideInstallMode({
+    platform: process.platform,
+    portable: !!process.env.PORTABLE_EXECUTABLE_FILE,
+    codesignOutput: process.platform === 'darwin' ? readCodesign() : null,
+  })
+  return mode
+}
+
+const configure = () => {
+  const auto = installMode().auto
+  autoUpdater.autoDownload = auto
+  autoUpdater.autoInstallOnAppQuit = auto
+}
+
+const wireEvents = (win: BrowserWindow): void => {
+  activeWin = win
+  if (eventsWired) return
+  eventsWired = true
+  autoUpdater.on('checking-for-update', () => send('checking'))
+  autoUpdater.on('update-available', (info: { version: string }) => send('available', info.version))
+  autoUpdater.on('update-not-available', (info: { version: string }) => send('not-available', info.version))
+  autoUpdater.on('download-progress', (p: { percent: number }) => send('downloading', undefined, { percent: Math.round(p.percent) }))
+  autoUpdater.on('update-downloaded', (info: { version: string }) => send('downloaded', info.version))
+  autoUpdater.on('error', (err: Error) => {
+    errorSinceQuit = true
+    send('error', undefined, { message: err?.message ?? String(err) })
+  })
+}
+
+export function initAutoUpdater(win: BrowserWindow): void {
+  configure()
+  wireEvents(win)
+  const m = installMode()
+  if (m.auto) {
+    autoUpdater.checkForUpdatesAndNotify().catch((err: Error) => {
+      console.error('[updater] auto-check failed:', err?.message ?? err)
+    })
+    return
+  }
+  autoUpdater
+    .checkForUpdates()
+    .then((result) => {
+      const latest = result?.updateInfo?.version
+      if (latest && isNewerVersion(latest, app.getVersion())) {
+        send('manual-available', latest, { reason: m.reason })
+      }
+    })
+    .catch((err: Error) => {
+      console.error('[updater] auto-check failed:', err?.message ?? err)
+    })
+}
+
+export function registerUpdaterIpc(getWin: () => BrowserWindow | null): void {
+  ipcMain.handle('updater:check', async () => {
+    const current = app.getVersion()
+    try {
+      const win = getWin()
+      if (win) wireEvents(win)
+      configure()
+      const m = installMode()
+      const result = await autoUpdater.checkForUpdates()
+      const latest = result?.updateInfo?.version
+      // electron-updater meldet nur die neueste Release-Version. Update nur, wenn
+      // sie ECHT neuer ist (SemVer) — nicht bei bloßer Abweichung (kein Downgrade,
+      // korrekt bei 8.10 > 8.9). Siehe util/versionCompare.
+      const available = !!latest && isNewerVersion(latest, current)
+      return {
+        ok: true,
+        current,
+        latest: latest ?? current,
+        available,
+        manual: m.auto ? undefined : m.reason,
+      }
+    } catch (err) {
+      // Dev/unpackaged (keine app-update.yml), offline, kein Release → sauber melden.
+      return { ok: false, current, message: (err as Error)?.message ?? String(err) }
+    }
+  })
+
+  ipcMain.handle('updater:open-download', async (_e, version?: unknown) => {
+    await shell.openExternal(releasePageUrl(typeof version === 'string' ? version : undefined))
+    return true
+  })
+
+  ipcMain.handle('updater:quit-and-install', () => {
+    // Nach dem Renderer-Return ausführen, damit das IPC sauber zurückkehrt.
+    errorSinceQuit = false
+    setImmediate(() => {
+      try {
+        autoUpdater.quitAndInstall()
+      } catch (err) {
+        send('error', undefined, { message: (err as Error)?.message ?? String(err) })
+        return
+      }
+      // Läuft die App danach noch, hat der Installer still aufgegeben (#1378:
+      // auf dem Mac wartete quitAndInstall ewig auf Squirrel). Dann sagen,
+      // statt den Nutzer vor einem Knopf ohne Wirkung stehen zu lassen.
+      setTimeout(() => {
+        if (errorSinceQuit) return
+        send('error', undefined, {
+          message: 'The app is still running, so the update was not installed.',
+          stuck: true,
+        })
+      }, QUIT_WATCHDOG_MS).unref()
+    })
+    return true
+  })
+}

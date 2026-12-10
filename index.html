@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- `data-cp-shell="app"`: NUR dieser Einstieg ist die Vollbild-Anwendung.
+     Sie fuellt das Fenster genau aus und scrollt nicht — die Sperre dagegen
+     steht in `src/renderer/index.css` und haengt an dieser Marke.
+     `mobile.html` und `viewer.html` teilen sich dasselbe Stilblatt, sind aber
+     scrollende SEITEN; ohne die Marke waere ihre Liste nach dem ersten Bild
+     zu Ende, und zwar lautlos. -->
+<html lang="en" data-cp-shell="app">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f172a" />
+    <!-- PWA (#877: „Web-Build als installierbare PWA auf iPad nutzbar").
+         EIGENE Manifest-Datei und nicht die des Handy-Viewers: die beschreibt
+         eine ANDERE App (anderer Name, anderer Einstieg, `mobile.html`). Ein
+         Manifest fuer zwei Anwendungen installierte die falsche — wer den
+         Editor auf den Homescreen legt, bekaeme den Viewer. -->
+    <link rel="manifest" href="editor.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="LZ Cable Planner" />
+    <meta name="description" content="Broadcast and AV cable planning for macOS, Windows and web: draw the signal flow, get real cable lengths, patch lists, BOM, QR labels, ATEM and Videohub." />
+    <meta name="author" content="Lars Zumpe" />
+    <link rel="canonical" href="https://larszu.github.io/cable-planner/" />
+    <!-- Open Graph / Twitter: absolute URL fuer das Bild, sonst zeigt keine Vorschau es. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LZ Cable Planner" />
+    <meta property="og:title" content="LZ Cable Planner - broadcast and AV cable planning" />
+    <meta property="og:description" content="Draw the signal flow, get real cable lengths, and hand over every list the build day needs." />
+    <meta property="og:url" content="https://larszu.github.io/cable-planner/" />
+    <meta property="og:image" content="https://larszu.github.io/cable-planner/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="LZ Cable Planner" />
+    <meta name="twitter:description" content="Broadcast and AV cable planning: signal flow, real cable lengths, patch lists, BOM, QR labels." />
+    <meta name="twitter:image" content="https://larszu.github.io/cable-planner/og-image.jpg" />
+    <!-- Strukturierte Daten fuer Suchmaschinen und KI-Antwortdienste: die App
+         selbst ist eine leere Huelle, ohne diesen Block gaebe es nichts zu lesen. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "LZ Cable Planner",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "macOS, Windows, Linux, Web",
+      "description": "Broadcast and AV cable planning app: draw the signal flow, get real cable lengths, patch lists, BOM and QR labels, ATEM multiviewer and Blackmagic Videohub routing. Offline-first.",
+      "url": "https://larszu.github.io/cable-planner/",
+      "downloadUrl": "https://github.com/larszu/cable-planner/releases/latest",
+      "screenshot": "https://larszu.github.io/cable-planner/og-image.jpg",
+      "featureList": ["Signal-flow planning with a 2,000+ device catalogue and datasheet links", "Real cable lengths from a calibrated floor plan", "Pull list, patch list, BOM, patch sheets and QR cable labels", "ATEM multiviewer editor and Blackmagic Videohub routing", "Offline-first, one JSON file per project", "User manual as PDF in English and German"],
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+      "author": {"@type": "Person", "name": "Lars Zumpe"},
+      "publisher": {"@type": "Organization", "@id": "https://zumpelars.de/#organization", "name": "Lars Zumpe Medienproduktion", "url": "https://zumpelars.de"},
+      "sameAs": ["https://github.com/larszu/cable-planner"]
+    }
+    </script>
+    <title>LZ Cable Planner</title>
+  </head>
+  <body>
+    <noscript>
+      <p>LZ Cable Planner is a broadcast and AV cable planning app for macOS, Windows, Linux and the web. It needs JavaScript to run in the browser.</p>
+      <p><a href="about.html">About LZ Cable Planner</a> - features, FAQ and downloads.</p>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/renderer/main.tsx"></script>
+    <script>
+      // Derselbe Service-Worker wie fuer Viewer und Handy-Ansicht: er cacht
+      // zur Laufzeit, was geholt wurde, und faellt bei einer Navigation auf
+      // die gecachte Einstiegsseite zurueck. Ein zweiter waere ein zweiter
+      // Cache ueber dieselben Dateien.
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>

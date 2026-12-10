@@ -1,0 +1,131 @@
+{
+  "sprache": "de",
+  "dateien": {
+    "nach-speichern": [
+      "beispiel.graphml",
+      "beispielplan.cableplan",
+      "beispielplan.cableplan.bak",
+      "kaputt.graphml"
+    ],
+    "nach-speichern-unter": [
+      "beispiel.graphml",
+      "beispielplan-kopie.cableplan",
+      "beispielplan.cableplan",
+      "beispielplan.cableplan.bak",
+      "kaputt.graphml"
+    ],
+    "beispielplan.avplan": 26020,
+    "beispielplan.avsourcemap": 667
+  },
+  "gelesen": {
+    "menueDatei": [
+      "Neues Projekt",
+      "Strg+N",
+      "Neu aus Vorlage…",
+      "Öffnen…",
+      "Strg+O",
+      "Speichern",
+      "Strg+S",
+      "Speichern unter…",
+      "Strg+Umsch+S",
+      "yEd / GraphML importieren…",
+      "MultiCam-Kameras importieren…",
+      "Equipment aus CSV importieren…",
+      "Rentman-Import…",
+      "NetBox-Import…",
+      "Gesamtprojekt exportieren (.avplan)…",
+      "Gesamtprojekt importieren (.avplan)…",
+      "Identitäts-Karte exportieren (.avsourcemap)…",
+      "Identitäts-Karte importieren (.avsourcemap)…",
+      "Patch-Liste…",
+      "Wer hängt an welchem Ein- und Ausgang",
+      "Festinstallation: Doku & Übergabe…",
+      "Stage-Plot (SVG)…",
+      "Bühnenaufsicht als Ein-Seiten-Blatt, hell oder dunkel wie der Canvas",
+      "Stage-Plot hell (SVG)…",
+      "Weißer Hintergrund, für Druck und E-Mail",
+      "Exportieren & Drucken…",
+      "Cloud & Lese-Link…",
+      "Als Viewer-Datei exportieren…",
+      "Anmerkungen aus Viewer-Datei importieren…",
+      "Plan-Stände vergleichen…",
+      "Ausgegebene Dokumente…",
+      "Plan an Rentman anhängen (kein Projekt verknüpft)",
+      "Kabel an Rentman senden (kein Projekt verknüpft)"
+    ],
+    "projektSchluessel": [
+      "metadata",
+      "equipment",
+      "cables",
+      "locations",
+      "canvasState",
+      "floors",
+      "revisions",
+      "changelog",
+      "sourceIdentities",
+      "tallyPositions",
+      "patternChecks",
+      "hubSwitches",
+      "cableStock",
+      "ledPanelTypes",
+      "ledWalls",
+      "fotos",
+      "farbnormen",
+      "berichtsvorlagen",
+      "mcpLog",
+      "polaritaetsnormen",
+      "oscLauscher",
+      "anschlussListe",
+      "networkSegments",
+      "addressLayers",
+      "deliveryDestinations"
+    ],
+    "metadata": {
+      "name": "beispielplan",
+      "description": "Demo plan: 2 cameras → vision mixer → multiviewer & control room monitor. Made to be poked at — click or delete any device or cable.",
+      "createdAt": "2026-10-22T09:05:17.245Z",
+      "updatedAt": "2026-10-22T09:05:31.263Z",
+      "defaultVideoFormat": "1080p50",
+      "defaultPowerStandard": "eu-230-1ph",
+      "defaultLightingControl": "dmx512",
+      "projectId": "cf241d1b-f59d-4569-8492-dd8371bb0353"
+    },
+    "ladebericht": "",
+    "avplanSchluessel": [
+      "kind",
+      "formatVersion",
+      "app",
+      "appVersion",
+      "exportedAt",
+      "venue",
+      "domains"
+    ],
+    "avplanDomains": [
+      "cabling"
+    ],
+    "avplanDateiname": "beispielplan.avplan",
+    "avplanMetaKeys": {
+      "kind": "avplan",
+      "formatVersion": 1,
+      "app": "cable-planner"
+    },
+    "karteSchluessel": [
+      "kind",
+      "formatVersion",
+      "app",
+      "appVersion",
+      "exportedAt",
+      "sources",
+      "unresolved"
+    ],
+    "karteName": "beispielplan.avsourcemap",
+    "karteQuellen": [
+      "Kamera 1",
+      "Kamera 2"
+    ],
+    "badgeText": "beispielplan\n|\n14 Geräte\n8 Kabel\n1 Rahmen\n0/14 gepackt\nKlein\n1\nNetz 5\nRentman: Standalone\nZoom: 38%\nv9.11.0-27-gd0fa0196",
+    "autosaveKey": [
+      "cable-planner:projectAutosave"
+    ]
+  }
+}
