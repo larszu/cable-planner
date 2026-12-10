@@ -1,0 +1,160 @@
+name: Deploy Web (GitHub Pages)
+
+# Veröffentlicht den Renderer-Build als statische Web-App auf GitHub Pages:
+#   index.html  = voller Editor (Web-Variante)
+#   viewer.html = Zero-Install-Reviewer für .cpviewer-Dateien
+#   mobile.html = Build-Day-Mobile-Viewer
+# Damit gibt es eine echte URL für externe Reviewer + funktionierende
+# Kollaborations-Einladungslinks. Desktop-only Features (Datei-IPC, ATEM/LAN,
+# Auto-Update, Keychain) fallen im Browser sauber auf den Web-Fallback
+# (src/renderer/lib/bridge.ts) zurück.
+#
+# ─── WARUM DIESER WORKFLOW EINEN HALBEN TAG LANG NICHT AUF PUSH LIEF ───────
+#
+# Pages war in diesem Repo nicht aktiviert. `actions/configure-pages` brach
+# deshalb mit 404 ab ("repository has Pages enabled?"), und weil der Workflow
+# auf `push: [main]` stand, war JEDER Push auf main rot — ueber Wochen, ohne
+# dass sich daran aus dem Repo heraus etwas aendern liess: der `GITHUB_TOKEN`
+# darf keine Pages-Site anlegen ("Resource not accessible by integration"),
+# das kann nur ein Mensch in den Repo-Einstellungen.
+#
+# Ein Lauf, der immer rot ist und immer rot bleiben MUSS, ist schlimmer als
+# keiner: er gewoehnt einem das Hinsehen ab, und der naechste echte Fehler auf
+# main faellt dann in derselben roten Spalte nicht mehr auf. Deshalb stand hier
+# am 2026-09-07 fuer einen halben Tag `workflow_dispatch` allein.
+#
+# Am selben Tag hat der Eigentuemer Pages auf "GitHub Actions" gestellt. Der
+# Push-Trigger ist damit wieder da, und zwar erst NACHDEM ein Lauf von Hand
+# gruen durchging (Run 181 auf main) — die Reihenfolge ist der Punkt: erst
+# nachsehen, dann automatisieren. Die drei Schritte, die hier als Anleitung
+# standen, sind abgearbeitet und stehen deshalb nicht mehr da; was bleibt, ist
+# der Grund, warum sie noetig waren.
+#
+# HIER STAND: „Wird Pages je wieder abgeschaltet, faellt dieser Workflow in
+# denselben Dauer-Rotzustand zurueck. Dann gehoert er wieder auf
+# `workflow_dispatch` allein." Das war eine Anleitung an einen Menschen, die
+# ein Mensch im Ernstfall nicht liest — er sieht nur eine rote Spalte und
+# weiss nicht, warum. Inzwischen erledigt der Lauf es selbst: er FRAGT die
+# Pages-API, bevor er `configure-pages` aufruft. Ist keine Site da, wird
+# trotzdem gebaut (das ist eine echte Pruefung), das Veroeffentlichen
+# entfaellt mit einer Warnung und einer Anleitung in der
+# Lauf-Zusammenfassung. Der Push-Trigger kann deshalb stehenbleiben, egal
+# wie die Einstellung gerade steht.
+#
+# Dieselbe Form tragen seit dem 2026-09-09 alle neun Pages-Workflows der
+# Suite; dieser war der letzte mit der alten.
+#
+# Geloescht wird er auch dann nicht: die Einladungs-Links der Kollaboration
+# (`collabInvite.ts` haengt `#join=…` an die Adresse, unter der die App
+# laeuft) brauchen eine gehostete Seite, sonst zeigen sie ins Leere.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Kein FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 mehr. Hier stand, die Pages-Actions
+# haetten "noch keine v-Bump-Releases" — am 2026-09-05 hatten sie alle welche:
+# configure-pages v6, deploy-pages v5, upload-pages-artifact v5, alle node24.
+# Der letzte war der interessante Fall: er ist selbst ein Composite und zog
+# ueber `actions/upload-artifact@v4` node20 herein, ohne dass man das der
+# gepinnten Zeile ansieht. `npm run actions:check` sieht genau da nach.
+
+# Immer nur ein Deploy gleichzeitig; laufende abbrechen wenn ein neuer kommt.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      seite-aktiv: ${{ steps.pages-status.outputs.aktiv }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+      # keytar (native) braucht beim Kompilieren libsecret; Prebuilds decken
+      # nicht jede Node-ABI ab. Insurance, damit `npm ci` nicht an keytar
+      # scheitert — der Renderer-Build selbst nutzt keytar nicht.
+      - run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev
+      - run: npm ci
+      - run: npm run build:renderer
+      - name: Ist Pages in diesem Repo aktiviert?
+        id: pages-status
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -u
+          # 200 = Site existiert. 404 = nicht aktiviert (die Freigabe ist
+          # seit dem 2026-09-07 gesetzt; ein 404 hiesse also, jemand hat sie
+          # zurueckgenommen). 000 = die Frage kam gar nicht durch; das ist
+          # KEIN "nicht aktiviert", und die Ausgabe sagt es getrennt.
+          #
+          # Der Fehlschlag wird am EXIT-CODE abgefangen, nicht mit `|| echo`:
+          # curl schreibt bei einem Verbindungsfehler selbst schon "000" nach
+          # stdout, ein angehaengtes zweites machte daraus "000000".
+          code="$(curl -sS -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages")" || code=000
+          echo "GET /repos/$GITHUB_REPOSITORY/pages -> HTTP $code"
+          if [ "$code" = "200" ]; then
+            echo "aktiv=true" >> "$GITHUB_OUTPUT"
+            echo "Pages ist aktiviert — es wird veroeffentlicht."
+            exit 0
+          fi
+          echo "aktiv=false" >> "$GITHUB_OUTPUT"
+          if [ "$code" = "000" ]; then
+            grund="Die Pages-API war nicht erreichbar (HTTP 000). Ob die Site existiert, ist damit UNBEKANNT — nicht widerlegt."
+          else
+            grund="Fuer dieses Repo ist keine Pages-Site angelegt (HTTP $code). Sie war es seit dem 2026-09-07 — jemand hat die Freigabe also zurueckgenommen."
+          fi
+          echo "::warning title=Nicht veroeffentlicht::$grund Der Build ist durchgelaufen, das Deploy wurde uebersprungen."
+          {
+            echo "## Nicht veroeffentlicht"
+            echo
+            echo "$grund"
+            echo
+            echo "Der Build ist durchgelaufen — es fehlt nur die Freigabe, und die kann"
+            echo "kein Workflow erteilen: der \`GITHUB_TOKEN\` darf keine Pages-Site anlegen"
+            echo "(\"Resource not accessible by integration\")."
+            echo
+            echo "**So wird die Seite wieder live:** Repo-Einstellungen -> Pages -> *Source*"
+            echo "auf **GitHub Actions** stellen. Ab dann veroeffentlicht jeder Push auf main"
+            echo "von selbst — an dieser Datei ist nichts zu aendern."
+            echo
+            echo "Solange sie fehlt, zeigen die Einladungs-Links der Kollaboration"
+            echo "(\`collabInvite.ts\`) ins Leere."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Ohne `enablement: true`, und das bleibt so: der GITHUB_TOKEN darf
+      # keine Pages-Site anlegen ("Resource not accessible by integration").
+      - name: Pages konfigurieren
+        if: steps.pages-status.outputs.aktiv == 'true'
+        uses: actions/configure-pages@v6
+      - name: Seite hochladen
+        if: steps.pages-status.outputs.aktiv == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/renderer
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.seite-aktiv == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

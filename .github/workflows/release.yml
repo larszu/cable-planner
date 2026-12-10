@@ -1,0 +1,266 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Kein FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 mehr. Hier stand, drei Actions
+# haetten "as of May 2026" noch kein Node-24-Release — das galt am 2026-09-05
+# fuer keine einzige mehr: upload-artifact ist bei v6/v7, download-artifact bei
+# v7/v8, action-gh-release bei v3, alle node24. Der Satz war nicht bloss
+# veraltet, er war die Begruendung dafuer, nicht nachzusehen.
+# `npm run actions:check` fragt jetzt die action.yml jedes Pins statt zu
+# behaupten, was es gibt.
+
+# Centralised Node version for the build matrix. Node 24 LTS is the
+# active LTS as of October 2025 — bump here if you move to a newer LTS.
+# Electron 42 ships with Node 22 internally; the build host itself can
+# run on any modern Node (≥22). 24 LTS gives us long-term coverage.
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+            build_args: --win
+          - os: macos-latest
+            name: macos
+            build_args: --mac --universal
+          # glibc 2.35 (Ubuntu 22.04) like lz-scopes: Raspberry Pi OS 12, Debian 12, Ubuntu 22.04+
+          - os: ubuntu-22.04
+            name: linux-x64
+            build_args: --linux --x64
+          - os: ubuntu-22.04-arm
+            name: linux-arm64
+            build_args: --linux --arm64
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          # Node 24 LTS (active LTS since October 2025) — Node 22 still
+          # supported as Maintenance LTS until April 2027 but 24 is the
+          # current default for new projects. electron-builder 26 + vite 8
+          # + electron 42 all support 24.
+          node-version: '24'
+          cache: 'npm'
+
+      - name: libsecret (Linux, keytar is compiled against it)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync package.json version to tag
+        # Tag und package.json.version driften sonst auseinander, weil
+        # Tags von der Auto-Merge-Automation gesetzt werden während
+        # package.json.version manuell in PRs läuft. electron-builder
+        # liest package.json.version → Filename "LZ-Cable-Planner-X.Y.Z-x64.exe"
+        # MUSS dem Tag entsprechen. `npm version --no-git-tag-version`
+        # rewriting package.json + package-lock.json ohne Commit/Tag.
+        # workflow_dispatch (kein Tag-Push) wird übersprungen.
+        shell: bash
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -eu
+          TAG_VERSION="${GITHUB_REF#refs/tags/v}"
+          echo "Tag-Version: $TAG_VERSION"
+          npm version "$TAG_VERSION" --no-git-tag-version --allow-same-version
+          node -e "console.log('package.json after sync:', require('./package.json').version)"
+
+      - name: Build renderer + main
+        run: npm run build
+
+      - name: Package with electron-builder
+        # Force bash on every OS. The default Windows shell is pwsh, which in
+        # v0.2.35 swallowed electron-builder's output and exit code: the step
+        # finished in 1.5s with zero stdout/stderr, was reported as success,
+        # and the job then failed at upload-artifact because release/*.exe
+        # didn't exist. Git Bash is preinstalled on windows-latest, matches
+        # what macos-latest uses by default, and propagates non-zero exits
+        # via -eo pipefail. Keep --config explicit so we never depend on
+        # electron-builder's auto-discovery rules for the config filename.
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # No paid signing certificate available. The macOS config
+          # requests an ad-hoc signature ("identity: '-'") so Apple
+          # Silicon Gatekeeper accepts the binary instead of the
+          # "Cable Planner is damaged and can't be opened" rejection.
+          # We deliberately do NOT set CSC_IDENTITY_AUTO_DISCOVERY=false
+          # because in some electron-builder versions that flag
+          # short-circuits the explicit ad-hoc identity and the build
+          # falls back to a fully-unsigned binary again.
+        run: |
+          set -x
+          node --version
+          ls -la node_modules/electron-builder/cli.js
+          # Invoke cli.js directly via node. Going through `npx electron-builder`
+          # on Windows hit the .cmd shim (and pwsh swallowed both stdout and the
+          # exit code), so the step finished in 1.5s with no output and was
+          # incorrectly marked successful. Direct node invocation bypasses the
+          # shim and lets bash -eo pipefail surface real failures.
+          node node_modules/electron-builder/cli.js --config electron-builder.js ${{ matrix.build_args }} --publish never
+
+      - name: List release/ contents
+        # Make it obvious in the log when electron-builder produces no
+        # artifacts (silent failure mode that bit us on Windows in v0.2.34).
+        shell: bash
+        run: ls -lh release/ || true
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: cable-planner-${{ matrix.name }}
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.zip
+            release/*.AppImage
+            release/*.deb
+            release/*.blockmap
+            release/latest*.yml
+          # Fail the job loudly if no artifacts were produced. Previously
+          # 'ignore' caused the Windows job to silently succeed with an
+          # empty artifact, which then yielded a release with only the
+          # macOS DMGs (issue surfaced in v0.2.34).
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v7
+        with:
+          path: artifacts
+
+      - name: Release-Vollstaendigkeit pruefen
+        # v8.3.3 hat NULL Assets. Der macOS-Job brach beim Universal-Merge ab,
+        # `release` haengt an `needs: build`, also wurde auch die fertige
+        # Windows-.exe nie angehaengt — und die Release-Seite sah dabei aus wie
+        # jede andere. Fuenf Wochen lang hat das niemand bemerkt.
+        #
+        # Dieser Schritt macht den Teil-Ausfall laut. Er prueft nicht, dass
+        # IRGENDWAS da ist (das tut `if-no-files-found: error` schon je Job),
+        # sondern dass JEDE Gattung da ist: beide Installer und die drei
+        # Dateien, die der eingebaute Auto-Updater braucht. Faellt eine weg,
+        # bricht der Lauf ab, statt ein halbes Release zu veroeffentlichen.
+        shell: bash
+        run: |
+          set -eu
+          echo "--- heruntergeladene Artefakte ---"
+          find artifacts -type f | sort
+          echo "----------------------------------"
+          fehlt=0
+          pruefe() {
+            anzahl="$(find artifacts -type f -name "$1" | wc -l | tr -d ' ')"
+            if [ "$anzahl" -ge 1 ]; then
+              echo "ok   $1 ($anzahl)"
+            else
+              echo "FEHLT $1 -- $2"
+              fehlt=1
+            fi
+          }
+          pruefe '*.exe'          'Windows-Installer/Portable (windows-Job)'
+          pruefe '*.dmg'          'macOS-Download (macos-Job)'
+          pruefe '*.zip'          'macOS-Auto-Update: Squirrel.Mac spielt nur aus einem zip ein'
+          pruefe 'latest.yml'     'Update-Manifest Windows'
+          pruefe 'latest-mac.yml' 'Update-Manifest macOS'
+          pruefe '*-x86_64.AppImage' 'Linux x64 (linux-x64-Job)'
+          pruefe '*-arm64.AppImage' 'Linux arm64 (linux-arm64-Job)'
+          pruefe '*.deb'            'Linux-Paket'
+          pruefe 'latest-linux.yml' 'Update-Manifest Linux x64'
+          pruefe 'latest-linux-arm64.yml' 'Update-Manifest Linux arm64'
+          if [ "$fehlt" -ne 0 ]; then
+            echo
+            echo "Ein halbes Release ist schlimmer als keines: es sieht auf der"
+            echo "Release-Seite vollstaendig aus. Erst den fehlenden Build-Job"
+            echo "reparieren, dann den Tag neu setzen."
+            exit 1
+          fi
+
+      - name: Create GitHub Release
+        # Nicht nur die Installer: die App bringt einen Auto-Updater mit
+        # (`services/updaterService.ts` ruft `checkForUpdatesAndNotify()`), und
+        # electron-updater sucht seine Manifeste als RELEASE-ASSETS --
+        # `latest.yml` (Windows) und `latest-mac.yml` (macOS). Die wurden zwar
+        # gebaut und als Workflow-Artefakt hochgeladen, aber nie ans Release
+        # gehaengt: der Updater lief damit in jedem ausgelieferten Build ins
+        # Leere. Das mac-`.zip` gehoert dazu, weil `latest-mac.yml` darauf
+        # zeigt (Squirrel.Mac aktualisiert nicht aus einem DMG), die
+        # `.blockmap`s ermoeglichen den differenziellen Download.
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            artifacts/**/*.exe
+            artifacts/**/*.dmg
+            artifacts/**/*.zip
+            artifacts/**/*.AppImage
+            artifacts/**/*.deb
+            artifacts/**/*.blockmap
+            artifacts/**/latest*.yml
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Option A (#569): nach dem Release die Tag-Version zurück nach main schreiben,
+  # damit package.json.version nicht hinter den Tags zurückbleibt. Genau diese
+  # Drift (package.json 8.0.10 während v8.2.0 schon released) war die Ursache der
+  # Doku-Sync-Korrekturen in #568. Der Build-Job synct die Version nur im Runner
+  # (für den Installer-Dateinamen) — hier wird sie persistiert.
+  #
+  # Läuft einmalig (kein Matrix), nur bei Tag-Pushes, nach erfolgreichem Release.
+  # Hinweis: Pushes mit GITHUB_TOKEN lösen bewusst KEINE weiteren Workflows aus
+  # (kein Loop). Setzt voraus, dass main direkte Bot-Pushes erlaubt (Branch-
+  # Protection ggf. eine Ausnahme für github-actions[bot] geben).
+  sync-version-to-main:
+    needs: release
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: package.json auf Tag-Version setzen und nach main committen
+        shell: bash
+        run: |
+          set -eu
+          TAG_VERSION="${GITHUB_REF#refs/tags/v}"
+          echo "Tag-Version: $TAG_VERSION"
+          npm version "$TAG_VERSION" --no-git-tag-version --allow-same-version
+          if git diff --quiet -- package.json package-lock.json; then
+            echo "package.json ist bereits auf $TAG_VERSION — nichts zu committen."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "chore(release): package.json auf v$TAG_VERSION (Tag-Sync)"
+          git pull --rebase origin main
+          git push origin HEAD:main

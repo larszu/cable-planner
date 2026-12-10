@@ -1,0 +1,509 @@
+/* ───────────────────────────────────────────────────────────────────────────
+ * Die Sichten des Gebaeudes (#1374) — uebernommen aus dem lz-facility-planner.
+ *
+ * Die Klassen stehen unter `.cp-haus` und greifen nirgends sonst: die Sichten
+ * sind portiert, nicht neu gebaut, und bringen ihre Tabellen, Formulare und
+ * Karten mit. Farben, Rundungen und Schatten kommen aus den `--cp-*`-Tokens.
+ * ─────────────────────────────────────────────────────────────────────────── */
+.cp-haus {
+  --ziel: 32px;
+  --steg-1: 4px;
+  --steg-2: 8px;
+  --steg-3: 12px;
+  --steg-4: 16px;
+  --steg-5: 24px;
+  --steg-6: 32px;
+  --warn-text: var(--cp-warn-text, var(--cp-warn));
+  --warn-weich: color-mix(in oklab, var(--cp-warn) 14%, transparent);
+  --zustand: var(--cp-text-bright);
+  --schein-1: color-mix(in oklab, var(--cp-accent) 12%, transparent);
+  --schein-2: color-mix(in oklab, var(--cp-warn) 10%, transparent);
+  color: var(--cp-text);
+
+  @media (pointer: coarse) {
+    --ziel: 44px;
+  }
+
+  /* ── Reiter ──────────────────────────────────────────────────────────────
+   *
+   * Die Leiste SCROLLT waagerecht, statt aus dem Fenster zu laufen (gemessen
+   * auf 390 px: drei Reiter jenseits des Randes). `flex: none` an den Knoepfen:
+   * sonst schrumpfen sie und „Connection points" bricht zweizeilig. */
+  .reiter-leiste {
+    display: flex;
+    gap: var(--steg-1);
+    padding: var(--steg-2) var(--steg-3);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    flex: none;
+  }
+
+  .reiter {
+    background: none;
+    border: none;
+    border-radius: var(--cp-r-full);
+    color: var(--cp-text-muted);
+    padding: 0 var(--steg-3);
+    min-height: var(--ziel);
+    white-space: nowrap;
+    flex: none;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 550;
+    transition: background-color var(--cp-dur-1) var(--cp-ease), color var(--cp-dur-1) var(--cp-ease);
+  }
+
+  .reiter:hover:not(:disabled) { color: var(--cp-text-bright); background: var(--cp-surface-2); }
+
+  /* „Hier bin ich" ist Fläche + Akzent, nicht nur Farbe. */
+  .reiter.aktiv,
+  .reiter.aktiv:hover {
+    background: var(--cp-accent-soft);
+    color: var(--cp-text-bright);
+    font-weight: 650;
+  }
+
+  /* Die Frage des Reiters ist die Ueberschrift der Ansicht. */
+  .frage {
+    color: var(--cp-text-bright);
+    margin: var(--steg-1) 0 var(--steg-4);
+    font-size: 1.15rem;
+    font-weight: 650;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  /* ── Bedienpunkte ────────────────────────────────────────────────────────
+   *
+   * EINE Regel fuer alle vier Arten, und sie traegt `--ziel`. */
+  input,
+  select,
+  button,
+  textarea {
+    background: var(--cp-surface-2);
+    border: 1px solid transparent;
+    border-radius: var(--cp-r-m);
+    color: var(--cp-text-bright);
+    padding: 0 var(--steg-3);
+    min-height: var(--ziel);
+    font: inherit;
+    max-width: 100%;
+    transition: border-color var(--cp-dur-1) var(--cp-ease), background-color var(--cp-dur-1) var(--cp-ease);
+  }
+
+  input:hover:not(:disabled),
+  select:hover:not(:disabled),
+  textarea:hover:not(:disabled) { border-color: var(--cp-border-strong); }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    min-height: 0;
+    padding: 0;
+    accent-color: var(--cp-accent);
+  }
+
+  textarea {
+    padding: var(--steg-2) var(--steg-3);
+    line-height: 1.45;
+  }
+
+  button {
+    padding: 0 var(--steg-4);
+    font-weight: 550;
+    cursor: pointer;
+  }
+
+  button:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--zustand) 10%, var(--cp-surface-2));
+  }
+
+  button:active:not(:disabled) { scale: 0.97; }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  button.still {
+    background: none;
+    color: var(--cp-text-muted);
+  }
+
+  button.still:hover:not(:disabled) { background: var(--cp-surface-2); color: var(--cp-text-bright); }
+
+  /* Die eine Hauptaktion: Pill im Akzent mit weichem Schein. */
+  .knopf-primaer {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--steg-2);
+    background: var(--cp-accent);
+    color: var(--cp-accent-text);
+    border-radius: var(--cp-r-full);
+    padding: 0 var(--steg-5);
+    font-weight: 650;
+    box-shadow: var(--cp-shadow-1);
+    transition: translate var(--cp-dur-1) var(--cp-ease), background-color var(--cp-dur-1) var(--cp-ease);
+  }
+
+  .knopf-primaer:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--cp-accent), var(--cp-bg) 12%);
+    translate: 0 -1px;
+  }
+
+  .knopf-primaer:disabled { box-shadow: none; }
+
+  /* Fokus: 2-px-Ring in Tally-Rot auf jedem Bedienpunkt. */
+  :where(input, select, button, textarea, a, summary):focus-visible {
+    outline: 2px solid var(--cp-signal);
+    outline-offset: 2px;
+  }
+
+  a { color: var(--cp-accent); }
+
+  /* ── Block: die Karte ────────────────────────────────────────────────────
+   *
+   * Haarlinie + Schatten 1 + Radius l. Der Kopf ist ein normaler Titel in
+   * Satzschreibung — die Kopflinie (Versalien-Kicker + Linie) entfällt seit
+   * 2026-10-13. */
+  .block {
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-r-l);
+    background: var(--cp-surface-1);
+    box-shadow: var(--cp-shadow-1);
+    padding: var(--steg-4) var(--steg-5) var(--steg-5);
+    margin: 0 0 var(--steg-4);
+  }
+
+  .block > h2,
+  .block > h3 {
+    margin: 0 0 var(--steg-3);
+    font-size: 1rem;
+    font-weight: 650;
+    color: var(--cp-text-bright);
+  }
+
+  /* Ein aufklappbarer Block — „Neu anlegen" steht nicht jedem im Weg. */
+  .block > summary {
+    cursor: pointer;
+    list-style: none;
+    margin: calc(-1 * var(--steg-2)) 0;
+    font-size: 1rem;
+    font-weight: 650;
+    color: var(--cp-text-bright);
+    min-height: var(--ziel);
+    border-radius: var(--cp-r-m);
+    display: flex;
+    align-items: center;
+    gap: var(--steg-2);
+  }
+
+  .block > summary::-webkit-details-marker { display: none; }
+
+  .block > summary::before {
+    content: '+';
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--cp-r-full);
+    background: var(--cp-accent-soft);
+    color: var(--cp-accent);
+    font-size: 1rem;
+    line-height: 1;
+    flex: none;
+  }
+
+  .block[open] > summary { margin-bottom: var(--steg-3); }
+  .block[open] > summary::before { content: '\2212'; }
+
+  /* ── Feldzeile und Beschriftung ──────────────────────────────────────────
+   *
+   * JEDES Feld traegt seine Beschriftung UEBER sich und nicht im Platzhalter.
+   * `min-width: 0` an `.feld`: sonst sprengt die Zeile auf dem Telefon den Rand. */
+  .zeile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--steg-3);
+    align-items: flex-end;
+  }
+
+  .zeile > button { flex: none; }
+
+  .feld,
+  .zeile label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--steg-1);
+    color: var(--cp-text-bright);
+    font-size: 0.85rem;
+    font-weight: 550;
+    min-width: 0;
+    flex: 1 1 12rem;
+  }
+
+  .feld > input,
+  .feld > select,
+  .zeile label > input,
+  .zeile label > select {
+    color: var(--cp-text-bright);
+    font-weight: 400;
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* `.zeile .schmal`: die Regel darueber hat zwei Gewichte gegen eines. */
+  .zeile .schmal,
+  .zeile .feld.schmal { flex: 0 0 7rem; }
+  .schmal > input,
+  input.schmal,
+  select.schmal { width: 100%; }
+
+  /* Ein Datei-Feld sieht nirgends aus wie ein Knopf: das Label IST der Knopf. */
+  .datei-knopf {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--steg-2);
+    padding: 0 var(--steg-4);
+    min-height: var(--ziel);
+    border-radius: var(--cp-r-full);
+    background: var(--cp-accent-soft);
+    color: var(--cp-text-bright);
+    font-weight: 550;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .datei-knopf:hover { background: color-mix(in oklab, var(--cp-accent) 18%, transparent); }
+  .datei-knopf input[type='file'] { display: none; }
+
+  /* ── Spalten und Kacheln ───────────────────────────────────────────────── */
+  .spalten {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+    gap: var(--steg-5);
+    margin: 0 0 var(--steg-4);
+  }
+
+  .kennzahlen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+    gap: var(--steg-3);
+    margin: 0 0 var(--steg-4);
+  }
+
+  .kachel {
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-r-l);
+    background: var(--cp-surface-1);
+    box-shadow: var(--cp-shadow-1);
+    padding: var(--steg-3) var(--steg-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--steg-1);
+    min-width: 0;
+  }
+
+  .kachel strong {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--cp-text-bright);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .kachel span {
+    color: var(--cp-text-muted);
+    font-size: 0.85rem;
+  }
+
+  /* Nur was zu tun ist, traegt Farbe. */
+  .kachel.achtung { border-color: var(--cp-warn); background: var(--warn-weich); }
+  .kachel.achtung strong { color: var(--warn-text); }
+
+  /* ── Werkzeugleiste ueber einer Liste ──────────────────────────────────── */
+  .leiste {
+    display: flex;
+    gap: var(--steg-2);
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: var(--steg-3);
+  }
+
+  .leiste > input[type='search'],
+  .leiste > input:not(.schmal) { flex: 1 1 16rem; min-width: 0; border-radius: var(--cp-r-full); padding-inline: var(--steg-4); }
+  .leiste .zaehler { margin-left: auto; }
+
+  /* ── Tabellen ────────────────────────────────────────────────────────────
+   *
+   * Der Kopf KLEBT; der Rahmen scrollt in sich (B-44 Teil 3). */
+  .tabelle-rahmen {
+    overflow: auto;
+    max-height: min(70vh, 46rem);
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-r-l);
+    background: var(--cp-surface-1);
+    box-shadow: var(--cp-shadow-1);
+    margin-bottom: var(--steg-4);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  caption {
+    text-align: left;
+    padding: var(--steg-3) var(--steg-4) var(--steg-2);
+    color: var(--cp-text-muted);
+  }
+
+  th,
+  td {
+    text-align: left;
+    padding: var(--steg-2) var(--steg-3);
+    border-bottom: 1px solid var(--cp-border);
+    vertical-align: middle;
+  }
+
+  th:first-child,
+  td:first-child { padding-left: var(--steg-4); }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--cp-surface-1);
+    color: var(--cp-text-muted);
+    font-weight: 600;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    border-bottom-color: var(--cp-border-strong);
+  }
+
+  tbody tr:hover td { background: color-mix(in oklab, var(--zustand) 4%, transparent); }
+
+  .rechts { text-align: right; }
+  .warnung td { color: var(--warn-text); }
+
+  /* Ein Feld IN einer Zelle fuellt die Spalte nicht aus — `ch`, nicht `px`. */
+  td input.schmal,
+  td select.schmal { width: 7ch; }
+
+  td input[type='number'] { width: calc(6ch + 2 * var(--steg-3)); text-align: right; }
+  td select { max-width: 100%; }
+
+  /* ── Liste als Karten unter 700 px ───────────────────────────────────────
+   * Das Markup bleibt eine Tabelle, die Darstellung nicht; jede Zelle traegt
+   * ihren Spaltennamen aus `data-spalte` vor sich. */
+  @media (max-width: 700px) {
+    .tabelle-rahmen { max-height: none; border: none; background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+    .tabelle-rahmen thead { display: none; }
+    .tabelle-rahmen table,
+    .tabelle-rahmen tbody,
+    .tabelle-rahmen tr,
+    .tabelle-rahmen td { display: block; width: auto; }
+
+    .tabelle-rahmen tr {
+      border: 1px solid var(--cp-border);
+      border-radius: var(--cp-r-l);
+      background: var(--cp-surface-1);
+      box-shadow: var(--cp-shadow-1);
+      margin-bottom: var(--steg-2);
+      padding: var(--steg-3) var(--steg-4);
+    }
+
+    .tabelle-rahmen td,
+    .tabelle-rahmen td:first-child {
+      border: none;
+      padding: var(--steg-1) 0;
+      display: flex;
+      gap: var(--steg-3);
+      align-items: center;
+      text-align: left;
+    }
+
+    .tabelle-rahmen td::before {
+      content: attr(data-spalte);
+      flex: 0 0 40%;
+      color: var(--cp-text-muted);
+      font-size: 0.8rem;
+    }
+
+    .tabelle-rahmen td:empty { display: none; }
+    .tabelle-rahmen td input,
+    .tabelle-rahmen td select { width: 100%; text-align: left; }
+    .tabelle-rahmen tbody tr:hover td { background: none; }
+  }
+
+  /* ── Text ──────────────────────────────────────────────────────────────── */
+  .leer,
+  .hinweis,
+  p.warnung {
+    max-width: 60ch;
+    line-height: 1.55;
+    margin: var(--steg-2) 0;
+  }
+
+  .leer,
+  .hinweis { color: var(--cp-text-muted); }
+  p.warnung { color: var(--warn-text); }
+
+  .leise { color: var(--cp-text-muted); margin: 2px 0; }
+  .zaehler { color: var(--cp-text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* Leerzustand: eigene Fläche mit dem weichen Schein — die einzige Stelle mit
+     Hintergrundschein (nie hinter Plan oder Tabelle). */
+  .leer-flaeche {
+    border: 1px solid var(--cp-border);
+    border-radius: var(--cp-r-l);
+    padding: var(--steg-6) var(--steg-4);
+    margin-bottom: var(--steg-4);
+    text-align: center;
+    background:
+      radial-gradient(28rem 14rem at 15% 0%, var(--schein-1), transparent 70%),
+      radial-gradient(22rem 12rem at 95% 100%, var(--schein-2), transparent 70%),
+      var(--cp-surface-1);
+  }
+
+  .leer-flaeche .leer { margin-inline: auto; }
+
+
+  /* ═══════════════════════════════════════════════════════════════════════════
+   * WAS EINE ANSICHT WIRKLICH NUR FUER SICH BRAUCHT
+   * ═══════════════════════════════════════════════════════════════════════ */
+
+  /* Ein gescheiterter Schreibvorgang steht oben und faellt auf. */
+  .fehler {
+    border: 1px solid var(--cp-warn);
+    border-radius: var(--cp-r-m);
+    background: var(--warn-weich);
+    padding: var(--steg-2) var(--steg-3);
+    color: var(--warn-text);
+    max-width: 60ch;
+    margin: 0 0 var(--steg-3);
+  }
+
+  /* Stand eines Verteilers (#1364): ein Punkt VOR dem Wort, nie statt ihm. */
+  .verteiler-status {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: var(--steg-2);
+    background: var(--cp-border-strong);
+  }
+  .status-zelle { display: flex; align-items: center; }
+  .status-zelle .verteiler-status { flex: none; }
+  .verteiler-status.aufgebaut { background: var(--cp-accent); }
+  .verteiler-status.keinAufbau { background: var(--cp-danger); }
+  .verteiler-status.eigenmessung { background: var(--cp-ok); }
+
+  .schmal-zahl { width: 4.5rem; }
+  .hinweis-block { margin-bottom: var(--steg-3); }
+
+  .lage-felder { display: flex; gap: var(--steg-1); align-items: center; flex-wrap: wrap; }
+}

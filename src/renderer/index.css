@@ -1,0 +1,1698 @@
+@import 'tailwindcss';
+
+/* ── Phase 2: Typo-Skala als Tailwind-Theme-Tokens ──────────────────────────
+ * Erzeugt die Utilities text-cp-xs / -sm / -base / -lg. Kleinster Wert
+ * 12px = absolute Mindestgröße für Fließtext (ersetzt die bisherigen
+ * Ad-hoc text-[10px]/text-[11px]). Theme-unabhängig (Schriftgröße ändert
+ * sich nicht zwischen Dark/Light). */
+@theme {
+  --text-cp-xs: 0.75rem; /* 12px */
+  --text-cp-xs--line-height: 1.1rem;
+  --text-cp-sm: 0.8125rem; /* 13px */
+  --text-cp-sm--line-height: 1.2rem;
+  --text-cp-base: 0.875rem; /* 14px */
+  --text-cp-base--line-height: 1.3rem;
+  --text-cp-lg: 1rem; /* 16px */
+  --text-cp-lg--line-height: 1.5rem;
+  /* Heading / display steps (UX audit #27/#30) — gives titles a consistent
+   * hierarchy above body text instead of ad-hoc text-lg/xl/2xl. */
+  --text-cp-xl: 1.125rem; /* 18px — section / panel headings */
+  --text-cp-xl--line-height: 1.6rem;
+  --text-cp-2xl: 1.375rem; /* 22px — dialog / view titles */
+  --text-cp-2xl--line-height: 1.85rem;
+  --text-cp-3xl: 1.75rem; /* 28px — display / welcome */
+  --text-cp-3xl--line-height: 2.15rem;
+
+  /* ── Border-Radius-Skala (UX audit #52) ──────────────────────────────────
+   * Vorher: rounded×1031 vs rounded-lg/-md/-sm wild gemischt, kein System.
+   * Drei semantische Stufen erzeugen die Utilities rounded-cp-control /
+   * -card / -modal. Konvention:
+   *   - control: Buttons, Inputs, Chips, Toolbar-Icons (kleinflächig)
+   *   - card:    Sub-Karten, Panels, Listeneinträge
+   *   - modal:   Dialoge/Shells (ModalShell, FloatingPanelShell)
+   * Neue Komponenten nutzen diese statt bare `rounded`. */
+  /* Design-Vertrag 2026-10 (ADR-007 geaendert am 2026-10-13): weiche
+   * Rundungen, aber NUR ueber diese Namen — `form:check` laesst keine
+   * Tailwind-Standard-`rounded-*` und keine rohen px-Werte durch.
+   *   s 6 · control 10 · card 20 · modal 24 · full (Pills, Schalter) */
+  --radius-cp-s: 6px;
+  --radius-cp-control: 10px;
+  --radius-cp-card: 20px;
+  --radius-cp-modal: 24px;
+  --radius-cp-full: 999px;
+
+  /* Die Slate-Leiter von Tailwind auf neutrales Anthrazit/Fast-Weiss
+   * umgelegt. Rund 120 rohe `slate-*`-Klassen leben noch im Canvas und in
+   * Druckansichten; ueber Tailwinds eigene Leiter kippen sie in einem Zug
+   * von Blaugrau auf die neutralen Flaechen des Vertrags. */
+  --color-slate-50: #FAFAF8;
+  --color-slate-100: #F4F4F1;
+  --color-slate-200: #E8E8E4;
+  --color-slate-300: #D3D4D2;
+  --color-slate-400: #A9ACB4;
+  --color-slate-500: #80848C;
+  --color-slate-600: #5A5D64;
+  --color-slate-700: #45464C;
+  --color-slate-800: #33343A;
+  --color-slate-900: #28292E;
+  --color-slate-950: #1E1F23;
+
+  /* ── Spacing-Rhythmus (UX audit #53/#466) ────────────────────────────────
+   * Die :root-Variablen --cp-space-x waren als Referenz gedacht, aber nicht
+   * als Tailwind-Utilities nutzbar (und damit ungenutzt). Hier als echte
+   * @theme-Spacing-Tokens definiert, was die Utilities p-cp-N, px-cp-N,
+   * gap-cp-N, m-cp-N erzeugt. Rhythmus: 1=4 · 2=8 · 3=12 · 4=16 · 6=24 px
+   * (4er-Raster, KEINE Halb-Schritte wie py-0.5). Shells nutzen sie als
+   * Referenz-Implementierung. */
+  --spacing-cp-1: 0.25rem;
+  --spacing-cp-2: 0.5rem;
+  --spacing-cp-3: 0.75rem;
+  --spacing-cp-4: 1rem;
+  --spacing-cp-6: 1.5rem;
+}
+
+/* ── Semantische Farb-Tokens (UX audit #449 — token-first theming) ───────────
+ * Erzeugen Utilities bg-cp-* / text-cp-* / border-cp-* / ring-cp-*, die direkt
+ * an die --cp-* Variablen gebunden sind. Da die --cp-* im
+ * [data-theme="light"]-Block weiter unten kippen, flippen diese Utilities
+ * AUTOMATISCH mit dem Theme. Neue Komponenten sind damit per Default
+ * theme-korrekt — statt roher slate-*-Klassen, die nur hell werden, wenn sie
+ * im 340-Zeilen-Remap manuell nachgezogen sind. `inline` sorgt dafür, dass die
+ * Utilities var(--cp-*) direkt referenzieren (Laufzeit-Flip, kein Build-Wert).
+ *
+ * Konvention: Flächen → bg-cp-surface-1/2/3 + bg-cp-bg; Rahmen → border-cp-
+ * border(-muted); Text → text-cp-text / -secondary / -muted / -faint; Status →
+ * (bg|text|border)-cp-accent / -warn / -danger. Bestehende slate-* werden
+ * schrittweise migriert; der Remap bleibt bis dahin als Sicherheitsnetz. */
+@theme inline {
+  --color-cp-bg: var(--cp-bg);
+  --color-cp-surface-1: var(--cp-surface-1);
+  --color-cp-surface-2: var(--cp-surface-2);
+  --color-cp-surface-3: var(--cp-surface-3);
+  --color-cp-surface-4: var(--cp-surface-4);
+  --color-cp-surface-5: var(--cp-surface-5);
+  --color-cp-border: var(--cp-border);
+  --color-cp-border-muted: var(--cp-border-muted);
+  --color-cp-text: var(--cp-text);
+  --color-cp-text-bright: var(--cp-text-bright);
+  --color-cp-text-dim: var(--cp-text-dim);
+  --color-cp-text-dimmer: var(--cp-text-dimmer);
+  --color-cp-text-secondary: var(--cp-text-secondary);
+  --color-cp-text-muted: var(--cp-text-muted);
+  --color-cp-text-faint: var(--cp-text-faint);
+  --color-cp-accent: var(--cp-accent);
+  --color-cp-accent-text: var(--cp-accent-text);
+  --color-cp-signal: var(--cp-signal);
+  --color-cp-surface-raised: var(--cp-surface-raised);
+  --color-cp-border-strong: var(--cp-border-strong);
+  --color-cp-accent-hover: var(--cp-accent-hover);
+  --color-cp-accent-soft: var(--cp-accent-soft);
+  --color-cp-ok: var(--cp-ok);
+  --color-cp-logo: var(--cp-logo);
+  --shadow-cp-1: var(--cp-shadow-1);
+  --shadow-cp-2: var(--cp-shadow-2);
+  --shadow-cp-3: var(--cp-shadow-3);
+  --color-cp-warn: var(--cp-warn);
+  --color-cp-danger: var(--cp-danger);
+}
+
+:root {
+  color-scheme: dark;
+  font-family: 'Public Sans Variable', 'Public Sans', Inter, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+
+  /* ── Token-Schicht, Design-Vertrag 2026-10 (ADR-007 in lz-planner-suite,
+   * geaendert am 2026-10-13) ───────────────────────────────────────────────
+   *
+   * Dunkel ist der Ausgangswert, `[data-theme="light"]` weiter unten kippt
+   * dieselben Namen. Die Utilities (`bg-cp-surface-1`, `text-cp-muted`, …)
+   * bleiben unveraendert — genau dafuer wurde die Schicht in #449 angelegt:
+   * die Umstellung einer ganzen App ist diese eine Stelle.
+   *
+   * WAS SICH GEGENUEBER DER FASSUNG VOM SEPTEMBER AENDERT: Flaechen sind
+   * NEUTRAL (Anthrazit dunkel, warmes Fast-Weiss hell), nicht mehr Navy.
+   * Markenblau ist nur noch Akzent — Hauptaktion, Auswahl, Fortschritt,
+   * Links, hoechstens ein Zehntel der Flaeche. Die Palette selbst ist
+   * unveraendert und steht als `--cp-brand-*` hier, damit `markenTokens`
+   * sie pruefen kann.
+   *
+   * Rollen der Flaechen (Vertrag):
+   *   bg         Grund                       #1E1F23 | #FAFAF8
+   *   surface-1  Panels, Karten, Dialoge     #28292E | #FFFFFF
+   *   surface-2  Felder, Toolbars, Hover     #33343A | #F1F1EE
+   *   surface-3  versenkt: Leisten, Rail     #19191D | #F4F4F1
+   *   surface-4  Knopf-/Chip-Flaeche         #3B3C42 | #F1F1EE
+   *   surface-5  surface-4-Hover             abgeleitet
+   *   raised     Menues, Popover, Dialog     #3B3C42 | #FFFFFF */
+  --cp-brand-deep-navy: #132040;
+  --cp-brand-navy: #1D324F;
+  --cp-brand-off-white: #F6F5F0;
+  --cp-brand-eisblau: #E1ECEF;
+  --cp-brand-stahlblau: #8C9CB3;
+
+  --cp-bg: #1E1F23;
+  --cp-surface-1: #28292E;
+  --cp-surface-2: #33343A;
+  --cp-surface-3: #19191D;
+  --cp-surface-4: #3B3C42;
+  --cp-surface-5: #46474E; /* abgeleitet — surface-4-Hover */
+  --cp-surface-raised: #3B3C42;
+  --cp-border: rgba(246, 245, 240, 0.09);
+  --cp-border-strong: rgba(246, 245, 240, 0.2);
+  --cp-border-muted: rgba(246, 245, 240, 0.05);
+  --cp-text-bright: #F6F5F0; /* Text stark */
+  --cp-text: #E6E6E3;
+  --cp-text-secondary: #C9CACB; /* abgeleitet — zwischen Text und gedaempft */
+  --cp-text-muted: #A9ACB4; /* gedaempft */
+  --cp-text-faint: #8E9199; /* abgeleitet */
+  --cp-text-dim: #74777F; /* abgeleitet */
+  --cp-text-dimmer: #5A5D64; /* abgeleitet */
+  /* Akzent: helles Markenblau auf Anthrazit, Navy-Text darauf. */
+  --cp-accent: #B9C7D8;
+  --cp-accent-text: #132040;
+  --cp-accent-hover: #CAD5E2; /* abgeleitet */
+  --cp-accent-soft: rgba(185, 199, 216, 0.12);
+  /* Logo nur in Kit-Farben — nie an --cp-accent koppeln. */
+  --cp-logo: #F6F5F0;
+  --cp-ok: #2F7D5C;
+  --cp-warn: #C8892B;
+  --cp-danger: #B04A3F;
+  /* Das Aufnahmelicht: Fokusring, Live/REC/Tally, Claim-Punkt,
+   * Erfolgsmomente. Nie Flaeche, nie Text, nie Rahmen. Fehlerrot ist
+   * `--cp-danger` und ein anderer Ton. Steht genau einmal in dieser Datei. */
+  --cp-signal: #D6402E;
+  --cp-glow-1: rgba(185, 199, 216, 0.16);
+  --cp-glow-2: rgba(200, 137, 43, 0.1);
+  --cp-glass: rgba(30, 31, 35, 0.72);
+  --cp-scrim: rgba(10, 10, 12, 0.5);
+
+  /* Form und Tiefe. Rundung und Schatten NUR ueber diese Namen
+   * (`form:check`). Logo, Tally-Punkt und Hardware-Zeichnungen bleiben eckig. */
+  --cp-r-s: 6px;
+  --cp-r-m: 10px;
+  --cp-r-l: 20px;
+  --cp-r-xl: 24px;
+  --cp-r-full: 999px;
+  --cp-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --cp-shadow-2: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --cp-shadow-3: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --cp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --cp-dur-1: 120ms;
+  --cp-dur-2: 220ms;
+  --cp-dur-3: 360ms;
+
+  /* Spacing-Skala (Referenz; schrittweise Migration der Shells) */
+  --cp-space-1: 0.25rem;
+  --cp-space-2: 0.5rem;
+  --cp-space-3: 0.75rem;
+  --cp-space-4: 1rem;
+  --cp-space-6: 1.5rem;
+
+  /* z-index scale — single source of truth for stacking order. Replaces the
+   * scattered z-[60]/z-[200]/zIndex:9999 ad-hoc values (UX audit #51). Use as
+   * z-[var(--cp-z-modal)] etc. Higher layer = on top. */
+  --cp-z-canvas-overlay: 100;
+  --cp-z-panel: 200;
+  --cp-z-modal: 1000;
+  --cp-z-menu: 1100;
+  --cp-z-popover: 1200;
+  --cp-z-toast: 1300;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+ * Das Fenster selbst ist kein Scrollbereich (Nutzer-Meldung 2026-09-10:
+ * „Man kann das gesamte Fenster aus Versehen verschieben", zum Schirmbild
+ * der GitHub-Seite auf einem iPhone).
+ *
+ * Hier stand bis dahin NUR `height: 100%; margin: 0`. Auf dem Schreibtisch
+ * faellt das nicht auf: dort gibt es kein Gummiband und keine Kneif-Geste.
+ * Auf dem Telefon schon — und dann verschiebt sich die ganze Seite, waehrend
+ * die Anwendung selbst gar nichts davon mitbekommt. Zwei Dinge halten sie
+ * fest:
+ *
+ *  · `overflow: hidden` — die Anwendung ist so gross wie das Fenster, ein
+ *    Rest zum Scrollen darf gar nicht erst entstehen. Ohne das genuegt EIN
+ *    Pixel Ueberhang irgendwo, damit die Seite waagerecht wandert; genau so
+ *    sah das Schirmbild aus (Inhalt nach links geschoben, rechts schwarz).
+ *  · `overscroll-behavior: none` — nimmt das Gummiband weg. Ein Zug, den
+ *    kein Scrollbereich aufnimmt, endet damit im Nichts statt in einer
+ *    Verschiebung der ganzen Seite.
+ *
+ * WAS DAS NICHT LEISTET: die Kneif-Vergroesserung. Die haengt nicht am
+ * Ueberlauf, sondern an `touch-action` — siehe `.react-flow__renderer`
+ * weiter unten. Beide Haelften zusammen misst `npm run mobil:check`.
+ * ═══════════════════════════════════════════════════════════════════════ */
+/* Das Gummiband gilt fuer ALLE drei Einstiege: es nimmt nur das Ueberziehen
+ * am Ende weg (und das versehentliche Neuladen per Zug von oben), nicht das
+ * Scrollen selbst. Ein Rundgang, der seine Haken gesetzt hat, verliert sie
+ * damit nicht mehr an eine Handbewegung. */
+html,
+body {
+  overscroll-behavior: none;
+}
+
+/* Die Sperre selbst haengt an der Marke aus `index.html` — sie gilt NUR fuer
+ * die Vollbild-Anwendung. `mobile.html` und `viewer.html` laden dasselbe
+ * Stilblatt und sind scrollende Seiten; GEMESSEN am 2026-09-10: ohne diese
+ * Einschraenkung blieb die Mobil-Liste bei 3000 Pixel Inhalt auf
+ * `scrollY = 0` stehen — die Seite war nach dem ersten Bild zu Ende, ohne
+ * dass irgendetwas es gesagt haette. */
+html[data-cp-shell='app'],
+html[data-cp-shell='app'] body {
+  overflow: hidden;
+}
+
+/* Auf dem Telefon ist die sichtbare Hoehe nicht `100vh`: die Adressleiste
+ * faehrt ein und aus. `100vh` ist die GROSSE Fassung (Leiste weg) — mit ihr
+ * ragt die Fusszeile unter die eingeblendete Leiste, und genau das war auf
+ * dem Schirmbild die abgeschnittene Statuszeile. `100dvh` ist die jeweils
+ * geltende. Auf dem Schreibtisch sind beide dasselbe. */
+html[data-cp-shell='app'] #root {
+  height: 100dvh;
+}
+
+/* Safety net: ensure React Flow viewport has a concrete size so nodes are visible */
+.react-flow,
+.react-flow__renderer,
+.react-flow__viewport {
+  width: 100%;
+  height: 100%;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+ * Die Kneif-Geste gehoert dem Plan, nicht dem Browser.
+ *
+ * GEMESSEN am 2026-09-10 (390x844, Fingerbedienung, `mobil:check`): ein
+ * Kneifen mitten auf dem Plan vergroesserte die SEITE — `visualViewport`
+ * ging von 1.0 auf 2.0, der sichtbare Ausschnitt sprang um 98/250 Pixel
+ * zur Seite. Der Plan blieb, wie er war. Das ist die Nutzer-Meldung „man
+ * kann das gesamte Fenster aus Versehen verschieben", und sie hat nichts
+ * mit dem Scrollen zu tun: eine einmal vergroesserte Seite laesst sich
+ * danach mit einem Finger beliebig herumschieben.
+ *
+ * ReactFlow bringt fuer `zoomOnPinch` seinen eigenen Zeiger-Handler mit,
+ * aber sein Stilblatt setzt KEIN `touch-action`. Ohne das nimmt der
+ * Browser die Zwei-Finger-Geste vorweg — der Handler kommt gar nicht erst
+ * dran. Dieselbe Lehre steht im light-planner an `.plan-canvas`.
+ *
+ * WARUM `.react-flow__renderer` UND NICHT `.react-flow`: `touch-action`
+ * schneidet sich ueber die Vorfahren; ein Nachfahre kann nicht wieder
+ * aufmachen, was ein Vorfahre zugemacht hat. An `.react-flow` laegen
+ * Minimap und Steuerkreuz mit darunter (sie sind Geschwister des
+ * Renderers), und die brauchen ihre eigenen Gesten. Der Renderer traegt
+ * genau die Flaeche des Plans: Pane, Hintergrund, Knoten, Kanten.
+ * ═══════════════════════════════════════════════════════════════════════ */
+.react-flow__renderer {
+  touch-action: none;
+}
+
+/* v7.7.1 — Gradient lives on the canvas container itself, NOT on
+ * `.react-flow__pane`. The pane sits on top of `.react-flow__background`
+ * (the SVG that draws the dots/lines pattern), so making the pane opaque
+ * obscures the user-configurable Background component entirely. The
+ * pane must stay transparent for the pattern to be visible. */
+#cable-planner-canvas {
+  /* Design-Vertrag 2026-10: der Canvas-Grund ist der neutrale Grund der
+   * Anwendung — kein Schein, kein Verlauf dahinter. Hell liegt er eine
+   * Stufe tiefer (versenkt), damit die weissen Geraetekacheln abstehen. */
+  background: var(--cp-bg);
+}
+
+#cable-planner-canvas .react-flow__pane {
+  background: transparent;
+}
+
+#cable-planner-canvas.canvas-theme-light {
+  background: var(--cp-surface-3);
+}
+
+#cable-planner-canvas.canvas-theme-light .react-flow__pane {
+  background: transparent;
+}
+
+/* Zoom-Steuerung als schwebende Karte in beiden Modi. */
+#cable-planner-canvas .react-flow__controls {
+  overflow: hidden;
+  background: var(--cp-surface-raised);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-m);
+  box-shadow: var(--cp-shadow-2);
+}
+
+#cable-planner-canvas .react-flow__controls button {
+  background: transparent;
+  color: var(--cp-text);
+  fill: currentColor;
+  border-bottom: 1px solid var(--cp-border);
+}
+
+#cable-planner-canvas .react-flow__controls button:hover {
+  background: var(--cp-surface-2);
+}
+
+#cable-planner-canvas .react-flow__minimap {
+  overflow: hidden;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-m);
+  box-shadow: var(--cp-shadow-2);
+}
+
+/* Rotes Aufblitzen an einem Knoten, dessen Zug wegen Ueberlappung abgelehnt
+ * wurde.
+ *
+ * DER RING BLEIBT, DER SCHLAGSCHATTEN GEHT (ADR-007 Abschnitt 3: „keine
+ * Schatten"). Beides stand hier in einer Zeile, und beides ist nicht
+ * dasselbe: der Ring ist die MELDUNG — er sagt, welcher Knoten gemeint ist —,
+ * der weiche Schlagschatten dahinter war Dekor. `outline` statt `box-shadow`
+ * geht hier nicht: die Animation soll die Staerke des Rings aendern, und ein
+ * `outline-width` laesst sich nicht so weich staffeln.
+ *
+ * Und der Ton ist jetzt das Signal der Marke statt eines eigenen Rot.
+ * `#ef4444` stammte aus der Zeit vor ADR-007; zwei Rottoene in einer
+ * Oberflaeche heissen, dass einer davon nichts bedeutet. */
+@keyframes overlap-flash {
+  0%   { box-shadow: 0 0 0 2px var(--cp-signal); }
+  50%  { box-shadow: 0 0 0 4px var(--cp-signal); }
+  100% { box-shadow: 0 0 0 2px var(--cp-signal); }
+}
+.react-flow__node.overlap-flash {
+  animation: overlap-flash 0.5s ease-in-out;
+}
+
+/* ── Signalfluss auf den Kanten (Eigentümer-Entscheidung 2026-09-08) ───────
+ *
+ * Ein zweiter Pfad ÜBER der Kante, gestrichelt, dessen Strichversatz läuft.
+ * Bewusst nicht die Kante selbst animiert: die trägt Farbe (Layer-Legende),
+ * Breite, Auswahl-Schatten und Beschriftung, und ein `stroke-dasharray`
+ * darauf würde mit `cable.dashed` (Funkstrecken) kollidieren.
+ *
+ * `pointer-events: none` ist Pflicht: der Overlay-Pfad liegt genau über der
+ * klickbaren Kante, und ohne die Zeile ließe sich kein Kabel mehr auswählen.
+ *
+ * Die Bewegung wird NICHT hier per Media-Query unterdrückt, sondern in
+ * `useCanvasMotion` — sonst liefe die Klasse weiter und der Code glaubte, es
+ * bewege sich etwas, während es das nicht tut. Ein System, das über seinen
+ * eigenen Zustand irrt, ist schlimmer als eines, das sich bewegt. */
+@keyframes cp-flow {
+  from { stroke-dashoffset: 24; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes cp-flow-reverse {
+  from { stroke-dashoffset: 0; }
+  to   { stroke-dashoffset: 24; }
+}
+.cp-flow {
+  pointer-events: none;
+  fill: none;
+  stroke-dasharray: 8 16;
+  stroke-linecap: round;
+  animation: cp-flow 1.1s linear infinite;
+}
+.cp-flow--reverse {
+  animation-name: cp-flow-reverse;
+}
+/* Niemand sieht hin (Fenster verborgen/ohne Fokus) oder die Striche sind
+ * zu klein: anhalten statt jeden Frame 500 Pfade neu zu malen
+ * (`useFlowPause`). */
+.cp-flow-pausiert .cp-flow,
+.cp-flow-weit .cp-flow {
+  animation-play-state: paused;
+}
+
+/* ── Light theme: remap dark Tailwind slate classes ────────────────────────
+ *
+ * GLOBAL THEMING SYSTEM
+ * ───────────────────────────────────────────────────────────
+ * #449 — Token-first ist jetzt das PRIMÄRE Modell: neue Komponenten nutzen
+ * die semantischen `*-cp-*`-Utilities (bg-cp-surface-1/2/3/4/5, text-cp-*,
+ * border-cp-*), die über @theme inline an die `--cp-*`-Tokens gebunden sind
+ * und automatisch pro Theme kippen — ohne jeden Remap-Eintrag.
+ *
+ * Der slate-Remap unten ist auf ein LEGACY-Sicherheitsnetz geschrumpft
+ * (~30 statt vormals ~70 Regeln): er deckt nur noch die rohen slate-Klassen
+ * ab, die in den isLight-Canvas-/Print-Komponenten (EquipmentNode,
+ * Rack3DView, CableContextMenu, AtemAudioRouterDialog …) verbleiben, welche
+ * pro Theme MANUELL unterschiedliche slate-Shades wählen und sich daher
+ * nicht auf einen einzelnen auto-kippenden Token abbilden lassen. Tote
+ * Regeln für inzwischen vollständig migrierte Klassen wurden entfernt.
+ *
+ * The data-theme attribute is set on <html> from App.tsx based on the
+ * `canvasTheme` setting in the UI store.
+ *
+ * Components with inline styles must read `useUiStore(s => s.canvasTheme)`
+ * directly and branch (see CableEdge / CanvasToolbar / EquipmentNode).
+ * Use CSS variables (var(--cp-bg) / var(--cp-text)) where possible to
+ * avoid that.
+ * ─────────────────────────────────────────────────────────── */
+[data-theme="light"] {
+  /* Design-Vertrag 2026-10 — dieselben Namen, helle Werte. Neutral, das
+   * Navy der Marke ist Akzent und Logo, keine Flaeche. */
+  --cp-bg: #FAFAF8;
+  --cp-surface-1: #FFFFFF;
+  --cp-surface-2: #F1F1EE;
+  --cp-surface-3: #F4F4F1;
+  --cp-surface-4: #F1F1EE;
+  --cp-surface-5: #E7E7E3; /* abgeleitet */
+  --cp-surface-raised: #FFFFFF;
+  --cp-border: rgba(22, 24, 29, 0.08);
+  --cp-border-strong: rgba(22, 24, 29, 0.18);
+  --cp-border-muted: rgba(22, 24, 29, 0.05);
+  --cp-text-bright: #16181D;
+  --cp-text: #2B2E35;
+  --cp-text-secondary: #464A52; /* abgeleitet */
+  --cp-text-muted: #6A6E77;
+  --cp-text-faint: #7C8089; /* abgeleitet */
+  --cp-text-dim: #9A9DA4; /* abgeleitet */
+  --cp-text-dimmer: #B8BAC0; /* abgeleitet */
+  --cp-accent: #1D324F;
+  --cp-accent-text: #F6F5F0;
+  --cp-accent-hover: #2C4566; /* abgeleitet */
+  --cp-accent-soft: rgba(29, 50, 79, 0.1);
+  --cp-logo: #1D324F;
+  --cp-glow-1: rgba(29, 50, 79, 0.1);
+  --cp-glass: rgba(250, 250, 248, 0.72);
+  --cp-scrim: rgba(22, 24, 29, 0.32);
+  --cp-shadow-1: 0 1px 2px rgba(22, 24, 29, 0.06);
+  --cp-shadow-2: 0 4px 16px rgba(22, 24, 29, 0.08);
+  --cp-shadow-3: 0 16px 48px rgba(22, 24, 29, 0.14);
+  /* Render native form elements (selects, checkboxes, inputs) in light mode */
+  color-scheme: light;
+}
+
+/* ── Slate ramp: dark variants invert to light, light variants slightly darken ── */
+[data-theme="light"] .bg-slate-100      { background-color: #FAFAF8; }
+[data-theme="light"] .bg-slate-200      { background-color: #F4F4F1; }
+[data-theme="light"] .bg-slate-300      { background-color: #E8E8E4; }
+[data-theme="light"] .bg-slate-500      { background-color: #C9CAC8; }
+[data-theme="light"] .bg-slate-900      { background-color: #F1F1EE; }
+[data-theme="light"] .bg-slate-800      { background-color: #E8E8E4; }
+[data-theme="light"] .bg-slate-700      { background-color: #D3D4D2; }
+[data-theme="light"] .bg-slate-600      { background-color: #C9CAC8; }
+
+/* v7.9.81 — Opacity-modified slate-Backgrounds (z.B. bg-slate-900/98,
+ * bg-slate-950/50, bg-black/60) wurden vom obigen Mapping NICHT erfasst,
+ * weil Tailwind sie als eigene Klassen mit rgb()-Werten generiert. Hier
+ * explizit für die häufigsten Opacity-Varianten überschreiben damit die
+ * Context-Menüs, Modal-Overlays und Sub-Karten im Light-Mode nicht
+ * dunkel bleiben.
+ *
+ * DIE VIER `bg-slate-950/NN` STANDEN BIS 2026-09-10 ZWEIMAL HIER — einmal
+ * an dieser Stelle und einmal weiter unten unter „Opacity variants", mit
+ * ANDEREN Werten (0,7/0,7/0,75/0,8 gegen 0,3/0,4/0,5/0,6). Gleiche
+ * Spezifitaet, also gewann die spaetere; der Minifier hat die fruehere aus
+ * dem Build sogar ganz entfernt. Gemessen im Fenster: `bg-slate-950/50`
+ * rendert `rgba(240,244,248,0.5)`.
+ *
+ * Das war die schlimmere Haelfte des Defekts, nicht der Wert: die tote
+ * Fassung stand genau unter DIESER Begruendung. Wer den Light-Mode einer
+ * Glasflaeche nachjustieren wollte, las hier warum es die Regeln gibt,
+ * aenderte die Zeile darunter — und sah nichts passieren.
+ *
+ * Die Regeln standen zuletzt an einer Stelle, und zwar hier: bei ihrer
+ * Begruendung.
+ *
+ * UND SIND SEIT 2026-09-10 GANZ WEG. Die fuenf Glasflaechen, die sie
+ * deckten, tragen jetzt `bg-cp-surface-*/NN` — Tailwind rechnet daraus
+ * selbst ein `color-mix` auf den Token, und der Token kippt pro Theme. Ein
+ * Remap-Eintrag hat damit niemanden mehr, und der Waechter
+ * (`tests/themeRemapEindeutig.test.ts`) hat genau das gemeldet, als die
+ * letzte Nutzung wegfiel. So soll er sich verhalten: die Liste schrumpft
+ * mit der Migration mit, statt Karteileichen anzusammeln. */
+/* Modal-Backdrop: im Light-Mode statt schwarz ein helles Grau mit
+ * Transparenz, damit Modals "weiches Glas" auf hellem Hintergrund sind. */
+[data-theme="light"] .bg-black\/40       { background-color: rgba(22,24,29,0.15); }
+[data-theme="light"] .bg-black\/50       { background-color: rgba(22,24,29,0.20); }
+[data-theme="light"] .bg-black\/70       { background-color: rgba(22,24,29,0.30); }
+
+[data-theme="light"] .border-slate-300  { border-color: #A9ACB4; }
+[data-theme="light"] .border-slate-400  { border-color: #80848C; }
+[data-theme="light"] .border-slate-500  { border-color: #5A5D64; }
+[data-theme="light"] .border-slate-700  { border-color: #A9ACB4; }
+
+[data-theme="light"] .text-slate-100    { color: #16181D; }
+[data-theme="light"] .text-slate-200    { color: #2B2E35; }
+[data-theme="light"] .text-slate-300    { color: #2B2E35; }
+[data-theme="light"] .text-slate-400    { color: #45464C; }
+[data-theme="light"] .text-slate-500    { color: #5A5D64; }
+[data-theme="light"] .text-slate-600    { color: #45464C; }
+[data-theme="light"] .text-slate-700    { color: #A9ACB4; }
+[data-theme="light"] .text-slate-900    { color: #D3D4D2; }
+
+/* ── Light theme: colored accent remapping ──────────────────────────────── */
+
+/* Light-on-dark text → dark-on-light */
+[data-theme="light"] .text-emerald-300  { color: #15803d; }
+[data-theme="light"] .text-emerald-400  { color: #16a34a; }
+[data-theme="light"] .text-emerald-700  { color: #15803d; }
+[data-theme="light"] .text-amber-300    { color: #b45309; }
+[data-theme="light"] .text-amber-400    { color: #d97706; }
+[data-theme="light"] .text-amber-500    { color: #92400e; }
+[data-theme="light"] .text-cyan-300     { color: #0e7490; }
+[data-theme="light"] .text-sky-100      { color: #075985; }
+[data-theme="light"] .text-orange-200   { color: #c2410c; }
+[data-theme="light"] .text-orange-300   { color: #c2410c; }
+[data-theme="light"] .text-orange-300\/80 { color: rgba(194,65,12,0.8); }
+[data-theme="light"] .text-orange-100\/80 { color: rgba(194,65,12,0.8); }
+[data-theme="light"] .text-purple-200   { color: #6d28d9; }
+[data-theme="light"] .text-purple-300   { color: #7e22ce; }
+[data-theme="light"] .text-red-400      { color: #dc2626; }
+[data-theme="light"] .text-red-500      { color: #b91c1c; }
+/* UX audit #14 — teal + pink had no light remap (Videohub teal accents,
+ * AtemDialog text-pink-400) → were light-on-light / dark-on-dark. */
+[data-theme="light"] .text-teal-300     { color: #0f766e; }
+[data-theme="light"] .text-pink-400     { color: #be185d; }
+[data-theme="light"] .bg-teal-600       { background-color: #0d9488; }
+[data-theme="light"] .bg-teal-700       { background-color: #0f766e; }
+[data-theme="light"] .bg-teal-950\/30   { background-color: rgba(204,251,241,0.6); }
+[data-theme="light"] .border-teal-500   { border-color: #0d9488; }
+[data-theme="light"] .border-teal-800   { border-color: #5eead4; }
+
+/* ── Active / accent button backgrounds (sky/emerald/amber/red etc. 5xx-7xx) ──
+ * These stay vivid for active states, contrast against the light theme is
+ * preserved — white text on saturated mid-tone is readable.
+ */
+[data-theme="light"] .bg-sky-400        { background-color: #38bdf8; }
+[data-theme="light"] .bg-sky-600        { background-color: #0284c7; }
+[data-theme="light"] .bg-sky-700        { background-color: #0369a1; }
+[data-theme="light"] .bg-emerald-400    { background-color: #34d399; }
+[data-theme="light"] .bg-emerald-500    { background-color: #10b981; }
+[data-theme="light"] .bg-emerald-600    { background-color: #059669; }
+[data-theme="light"] .bg-emerald-700    { background-color: #047857; }
+[data-theme="light"] .bg-amber-600      { background-color: #d97706; }
+[data-theme="light"] .bg-amber-700      { background-color: #b45309; }
+[data-theme="light"] .bg-orange-500     { background-color: #f97316; }
+[data-theme="light"] .bg-orange-600     { background-color: #ea580c; }
+[data-theme="light"] .bg-orange-700     { background-color: #c2410c; }
+[data-theme="light"] .bg-red-600        { background-color: #dc2626; }
+[data-theme="light"] .bg-red-700        { background-color: #b91c1c; }
+[data-theme="light"] .bg-cyan-700       { background-color: #0e7490; }
+[data-theme="light"] .bg-purple-700     { background-color: #7e22ce; }
+[data-theme="light"] .bg-purple-800     { background-color: #6b21a8; }
+[data-theme="light"] .bg-green-700      { background-color: #15803d; }
+
+/* Dark colored bg fills → light tints */
+[data-theme="light"] .bg-emerald-950        { background-color: #ecfdf5; }
+[data-theme="light"] .bg-emerald-900\/30    { background-color: rgba(209,250,229,0.6); }
+[data-theme="light"] .bg-emerald-900\/40    { background-color: rgba(209,250,229,0.7); }
+[data-theme="light"] .bg-emerald-900\/50    { background-color: rgba(209,250,229,0.8); }
+[data-theme="light"] .bg-emerald-900\/60    { background-color: rgba(209,250,229,0.9); }
+[data-theme="light"] .bg-emerald-800\/60    { background-color: rgba(167,243,208,0.7); }
+[data-theme="light"] .bg-amber-950          { background-color: #fffbeb; }
+[data-theme="light"] .bg-amber-950\/30      { background-color: rgba(255,251,235,0.7); }
+[data-theme="light"] .bg-amber-900\/40      { background-color: rgba(254,243,199,0.7); }
+[data-theme="light"] .bg-amber-900\/50      { background-color: rgba(254,243,199,0.8); }
+[data-theme="light"] .bg-red-950            { background-color: #fff1f2; }
+[data-theme="light"] .bg-red-950\/30        { background-color: rgba(255,241,242,0.7); }
+[data-theme="light"] .bg-red-950\/50        { background-color: rgba(255,241,242,0.9); }
+[data-theme="light"] .bg-red-900\/50        { background-color: rgba(254,226,226,0.8); }
+[data-theme="light"] .bg-red-900\/60        { background-color: rgba(254,226,226,0.9); }
+[data-theme="light"] .bg-orange-950\/50     { background-color: rgba(255,247,237,0.9); }
+[data-theme="light"] .bg-orange-700\/60     { background-color: rgba(234,88,12,0.6); }
+[data-theme="light"] .bg-sky-900            { background-color: #e0f2fe; }
+[data-theme="light"] .bg-sky-800\/80        { background-color: rgba(224,242,254,0.8); }
+
+/* Dark colored borders → mid-tone */
+[data-theme="light"] .border-emerald-700     { border-color: #34d399; }
+[data-theme="light"] .border-emerald-700\/40 { border-color: rgba(52,211,153,0.5); }
+[data-theme="light"] .border-emerald-700\/50 { border-color: rgba(52,211,153,0.6); }
+[data-theme="light"] .border-emerald-800     { border-color: #34d399; }
+[data-theme="light"] .border-amber-700       { border-color: #fbbf24; }
+[data-theme="light"] .border-amber-700\/30   { border-color: rgba(251,191,36,0.4); }
+[data-theme="light"] .border-amber-700\/40   { border-color: rgba(251,191,36,0.5); }
+[data-theme="light"] .border-amber-700\/50   { border-color: rgba(251,191,36,0.6); }
+[data-theme="light"] .border-amber-800       { border-color: #fbbf24; }
+[data-theme="light"] .border-red-700         { border-color: #f87171; }
+[data-theme="light"] .border-red-700\/50     { border-color: rgba(248,113,113,0.6); }
+[data-theme="light"] .border-red-700\/60     { border-color: rgba(248,113,113,0.7); }
+[data-theme="light"] .border-orange-600\/60  { border-color: rgba(234,88,12,0.6); }
+[data-theme="light"] .border-orange-700\/50  { border-color: rgba(234,88,12,0.6); }
+[data-theme="light"] .border-orange-800\/60  { border-color: rgba(194,65,12,0.6); }
+[data-theme="light"] .border-orange-900\/40  { border-color: rgba(154,52,18,0.4); }
+[data-theme="light"] .border-sky-700         { border-color: #38bdf8; }
+[data-theme="light"] .border-sky-900\/60     { border-color: rgba(56,189,248,0.6); }
+[data-theme="light"] .border-purple-700      { border-color: #c084fc; }
+[data-theme="light"] .border-cyan-700        { border-color: #22d3ee; }
+
+/* Minimap in light theme */
+#cable-planner-canvas.canvas-theme-light .react-flow__minimap {
+  background: var(--cp-surface-1);
+}
+#cable-planner-canvas.canvas-theme-light .react-flow__minimap-mask {
+  fill: rgba(232, 232, 228, 0.6);
+}
+
+/* Hover variants */
+[data-theme="light"] .hover\:text-white:hover          { color: #16181D; }
+[data-theme="light"] .hover\:bg-slate-800:hover     { background-color: #E8E8E4; }
+[data-theme="light"] .hover\:bg-slate-700:hover     { background-color: #D3D4D2; }
+[data-theme="light"] .hover\:bg-slate-600:hover     { background-color: #C9CAC8; }
+
+/* Focus variants */
+
+/* Opacity variants — die `bg-slate-950/NN` stehen oben bei ihrer
+ * Begruendung; sie standen bis 2026-09-10 zusaetzlich hier und haben die
+ * dortigen Werte still ueberschrieben. */
+
+/* Opacity border variants */
+
+/* ── v7.7.0 — Light-mode audit fill-in ──────────────────────────────────────
+ * Comprehensive coverage of color classes still missing from the light
+ * theme mapping. Generated by diffing component usage against the
+ * existing mappings. Keep alphabetical-ish for easy maintenance. */
+
+/* Slate opacity fills missing above */
+
+/* Amber — alert / warning surfaces */
+[data-theme="light"] .bg-amber-500       { background-color: #f59e0b; }
+[data-theme="light"] .bg-amber-700\/80   { background-color: rgba(180,83,9,0.8); }
+[data-theme="light"] .bg-amber-800\/60   { background-color: rgba(254,243,199,0.7); }
+[data-theme="light"] .bg-amber-900\/10   { background-color: rgba(254,243,199,0.35); }
+[data-theme="light"] .bg-amber-900\/20   { background-color: rgba(254,243,199,0.5); }
+[data-theme="light"] .bg-amber-900\/30   { background-color: rgba(254,243,199,0.6); }
+[data-theme="light"] .bg-amber-950\/20   { background-color: rgba(255,251,235,0.6); }
+[data-theme="light"] .bg-amber-950\/40   { background-color: rgba(255,251,235,0.8); }
+[data-theme="light"] .text-amber-50      { color: #78350f; }
+[data-theme="light"] .text-amber-100     { color: #78350f; }
+[data-theme="light"] .text-amber-200     { color: #92400e; }
+[data-theme="light"] .text-amber-200\/70 { color: rgba(146,64,14,0.85); }
+[data-theme="light"] .border-amber-600   { border-color: #d97706; }
+[data-theme="light"] .border-amber-700\/60 { border-color: rgba(180,83,9,0.6); }
+[data-theme="light"] .border-amber-900\/60 { border-color: rgba(146,64,14,0.6); }
+
+/* Cyan */
+[data-theme="light"] .bg-cyan-300        { background-color: #67e8f9; }
+[data-theme="light"] .bg-cyan-400        { background-color: #22d3ee; }
+[data-theme="light"] .bg-cyan-600        { background-color: #0891b2; }
+[data-theme="light"] .bg-cyan-600\/90    { background-color: rgba(8,145,178,0.9); }
+[data-theme="light"] .bg-cyan-800        { background-color: #cffafe; }
+[data-theme="light"] .bg-cyan-950        { background-color: #ecfeff; }
+[data-theme="light"] .bg-cyan-950\/20    { background-color: rgba(236,254,255,0.6); }
+[data-theme="light"] .bg-cyan-950\/30    { background-color: rgba(236,254,255,0.75); }
+[data-theme="light"] .text-cyan-100      { color: #155e75; }
+[data-theme="light"] .border-cyan-200    { border-color: #67e8f9; }
+
+/* Emerald */
+[data-theme="light"] .bg-emerald-700\/40 { background-color: rgba(167,243,208,0.6); }
+[data-theme="light"] .bg-emerald-900\/10 { background-color: rgba(209,250,229,0.35); }
+[data-theme="light"] .bg-emerald-900\/20 { background-color: rgba(209,250,229,0.5); }
+[data-theme="light"] .bg-emerald-950\/30 { background-color: rgba(236,253,245,0.7); }
+[data-theme="light"] .bg-emerald-950\/40 { background-color: rgba(236,253,245,0.8); }
+[data-theme="light"] .text-emerald-50    { color: #064e3b; }
+[data-theme="light"] .text-emerald-100   { color: #065f46; }
+[data-theme="light"] .text-emerald-200   { color: #047857; }
+[data-theme="light"] .text-emerald-200\/70 { color: rgba(4,120,87,0.85); }
+[data-theme="light"] .text-emerald-300\/60 { color: rgba(21,128,61,0.85); }
+[data-theme="light"] .text-emerald-400\/60 { color: rgba(22,163,74,0.85); }
+[data-theme="light"] .text-emerald-400\/70 { color: rgba(22,163,74,0.9); }
+[data-theme="light"] .text-emerald-400\/80 { color: rgba(22,163,74,0.95); }
+[data-theme="light"] .border-emerald-400 { border-color: #34d399; }
+[data-theme="light"] .border-emerald-500 { border-color: #10b981; }
+[data-theme="light"] .border-emerald-900\/40 { border-color: rgba(4,120,87,0.4); }
+
+/* Fuchsia / Indigo / Green / Pink — primary surfaces */
+[data-theme="light"] .bg-green-600       { background-color: #16a34a; }
+
+/* Orange */
+[data-theme="light"] .bg-orange-900\/10  { background-color: rgba(255,237,213,0.4); }
+[data-theme="light"] .bg-orange-900\/20  { background-color: rgba(255,237,213,0.55); }
+[data-theme="light"] .bg-orange-950\/20  { background-color: rgba(255,247,237,0.6); }
+[data-theme="light"] .text-orange-100    { color: #9a3412; }
+
+/* Purple / Violet */
+[data-theme="light"] .bg-purple-900\/30  { background-color: rgba(243,232,255,0.7); }
+[data-theme="light"] .bg-purple-950\/40  { background-color: rgba(250,245,255,0.85); }
+[data-theme="light"] .text-purple-100    { color: #581c87; }
+[data-theme="light"] .bg-violet-700      { background-color: #6d28d9; }
+[data-theme="light"] .bg-violet-950\/30  { background-color: rgba(245,243,255,0.75); }
+[data-theme="light"] .text-violet-200    { color: #6d28d9; }
+[data-theme="light"] .text-violet-300    { color: #7c3aed; }
+[data-theme="light"] .border-violet-800\/60 { border-color: rgba(91,33,182,0.6); }
+
+/* Red */
+[data-theme="light"] .bg-red-500         { background-color: #ef4444; }
+[data-theme="light"] .bg-red-800         { background-color: #fecaca; }
+[data-theme="light"] .bg-red-900\/20     { background-color: rgba(254,226,226,0.55); }
+[data-theme="light"] .bg-red-900\/30     { background-color: rgba(254,226,226,0.65); }
+[data-theme="light"] .bg-red-900\/40     { background-color: rgba(254,226,226,0.75); }
+[data-theme="light"] .text-red-100       { color: #7f1d1d; }
+[data-theme="light"] .text-red-200       { color: #991b1b; }
+[data-theme="light"] .text-red-300       { color: #b91c1c; }
+
+/* Sky */
+[data-theme="light"] .bg-sky-500         { background-color: #0ea5e9; }
+[data-theme="light"] .bg-sky-500\/10     { background-color: rgba(14,165,233,0.1); }
+[data-theme="light"] .bg-sky-500\/15     { background-color: rgba(14,165,233,0.18); }
+[data-theme="light"] .bg-sky-700\/30     { background-color: rgba(3,105,161,0.18); }
+[data-theme="light"] .bg-sky-800         { background-color: #e0f2fe; }
+[data-theme="light"] .bg-sky-800\/60     { background-color: rgba(224,242,254,0.6); }
+[data-theme="light"] .bg-sky-900\/30     { background-color: rgba(224,242,254,0.45); }
+[data-theme="light"] .bg-sky-900\/40     { background-color: rgba(224,242,254,0.6); }
+[data-theme="light"] .bg-sky-950\/20     { background-color: rgba(240,249,255,0.55); }
+[data-theme="light"] .bg-sky-950\/30     { background-color: rgba(240,249,255,0.7); }
+[data-theme="light"] .bg-sky-950\/60     { background-color: rgba(240,249,255,0.9); }
+[data-theme="light"] .text-sky-200       { color: #075985; }
+[data-theme="light"] .border-sky-500     { border-color: #0ea5e9; }
+[data-theme="light"] .border-sky-600     { border-color: #0284c7; }
+[data-theme="light"] .border-sky-600\/70 { border-color: rgba(2,132,199,0.7); }
+
+/* Yellow */
+[data-theme="light"] .bg-yellow-900\/40  { background-color: rgba(254,249,195,0.7); }
+[data-theme="light"] .text-yellow-200    { color: #854d0e; }
+[data-theme="light"] .border-yellow-600  { border-color: #ca8a04; }
+
+
+/* #587 — Native <select> auf macOS hat per Default `min-width: auto`
+   (= min-content der laengsten Option) und laesst sich in Flex-/Grid-
+   Containern nicht schmaler ziehen → die Dropdowns in den Geraete-
+   Eigenschaften laufen ueber die Panel-Breite. `min-width: 0` erlaubt das
+   Schrumpfen (Text wird bei Bedarf abgeschnitten), `max-width: 100%`
+   verhindert Ueberlauf auch bei breitenlosen Selects. Betrifft nur
+   eingeschraenkte Container; frei stehende Selects behalten ihre Auto-
+   Breite. */
+select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* v7.3.0 — Global focus-visible rings so keyboard navigation works on
+   every button/link/input without per-component edits. Per-component
+   focus styles still override via more-specific selectors. */
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+[role="menuitem"]:focus-visible,
+[role="checkbox"]:focus-visible,
+[role="tab"]:focus-visible {
+  /* ADR-007 — der Fokusring ist Tally-Rot, 2 px, 3 px Abstand. Das ist der
+   * eine Ort, an dem das Signal ohne Zutun erscheint: wer mit der Tastatur
+   * arbeitet, soll sehen, wo er ist. */
+  outline: 2px solid var(--cp-signal);
+  outline-offset: 3px;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--cp-signal);
+  outline-offset: -1px;
+}
+[data-theme="light"] button:focus-visible,
+[data-theme="light"] a:focus-visible,
+[data-theme="light"] input:focus-visible,
+[data-theme="light"] select:focus-visible,
+[data-theme="light"] textarea:focus-visible {
+  outline-color: var(--cp-signal);
+}
+
+/* ── Consistent disabled affordance (UX audit #45/#464) ─────────────────────
+ * Many buttons fade via disabled:opacity-* but only some also set the cursor.
+ * This guarantees every disabled control shows not-allowed, app-wide.
+ *
+ * #464 — zusätzlich ein einheitlicher *visueller* Default: Buttons ohne
+ * eigene `disabled:opacity-*`-Klasse bekommen hier 0.5 Opazität. Tailwinds
+ * `.disabled\:opacity-40:disabled` (Spezifität 0,2,0) gewinnt gegen diese
+ * Element-Regel (0,1,1), d. h. explizit gesetzte Werte bleiben unberührt —
+ * es füllt nur die ~78 Stellen ohne eigenen Disabled-Stil auf. */
+button:disabled,
+[role="button"][aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* ── Schieberegler: 24 px Trefferflaeche (WCAG 2.2 SC 2.5.8) ────────────────
+ *
+ * Nutzer-Meldung 2026-09-09: „Passe auch die Ui von allen slidern an sodass
+ * man sie gut bedienen kann."
+ *
+ * GEMESSEN VORHER: fuer `input[type="range"]` stand in diesem Stilblatt
+ * NICHTS. Die fuenf Regler der App (Strichstaerke, Beschriftungs-Position,
+ * Port-Schriftgroesse, Hintergrund-Deckkraft, Bild-Zoom im Rack-Zuschnitt)
+ * trugen das Standardaussehen des Browsers — in WebKit rund 16 px hoch, mit
+ * einem Griff, der auf einem Trackpad kaum zu fassen ist. WCAG 2.2,
+ * Erfolgskriterium 2.5.8 („Target Size (Minimum)", Stufe AA), nennt 24 px als
+ * Mindestmass fuer eine Trefferflaeche.
+ *
+ * WAS SICH AENDERT, und warum in dieser Reihenfolge:
+ *
+ *  1. Das ELEMENT wird 24 px hoch — nicht die Bahn. Die Bahn bleibt schmal
+ *     (6 px) und wird in die Mitte gezeichnet; die restlichen 18 px sind
+ *     unsichtbare Trefferflaeche. Ein dicker Balken waere die naheliegende
+ *     und falsche Loesung: die Regler sitzen hier in `flex items-center`-
+ *     Zeilen neben Beschriftungen, und ein 24 px hoher Balken sprengt jede
+ *     davon.
+ *  2. Der Griff wird 18 px und bleibt ECKIG. ADR-007 legt „keine Rundungen"
+ *     fest; ein runder Griff waere in dieser Oberflaeche ein Fremdkoerper.
+ *  3. `touch-action: manipulation` nimmt die 300-ms-Wartezeit auf Doppeltipp
+ *     weg. Ohne sie fuehlt sich jeder Regler auf einem Tablet traege an, und
+ *     zwar unabhaengig von seiner Groesse.
+ *  4. Ein eigener Fokusring mit 3 px Abstand. Die allgemeine Input-Regel
+ *     weiter oben zeichnet ihn mit `outline-offset: -1px`, also INNEN — an
+ *     einem Element, dessen sichtbarer Teil nur 6 px hoch ist, verschwindet
+ *     er unter der Bahn.
+ *
+ * Die Farben kommen aus den `--cp-*`-Tokens, kippen also im Light-Theme von
+ * selbst mit. Firefox braucht seine eigenen Pseudo-Elemente; ohne sie bliebe
+ * es dort beim Standardaussehen, und die Messung staende nur fuer einen
+ * Browser. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 24px;            /* Trefferflaeche, nicht Bahnhoehe */
+  background: transparent; /* die Bahn zeichnen die Pseudo-Elemente */
+  cursor: pointer;
+  touch-action: manipulation;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  background: var(--cp-surface-2);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-full);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: var(--cp-accent);
+  border: 2px solid var(--cp-surface-1);
+  border-radius: 50%;
+  box-shadow: var(--cp-shadow-1);
+  /* Der Griff sitzt auf der Bahn, nicht daneben: (6 px Bahn - 18 px Griff)
+     / 2 = -6 px, plus 1 px Rahmen der Bahn. */
+  margin-top: -7px;
+  cursor: pointer;
+}
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  background: var(--cp-surface-2);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-full);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: var(--cp-accent);
+  border: 2px solid var(--cp-surface-1);
+  border-radius: 50%;
+  cursor: pointer;
+}
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--cp-signal);
+  outline-offset: 3px;
+}
+input[type="range"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* ── Themed scrollbars (UX audit #54) ───────────────────────────────────────
+ * Previously the app shipped default OS scrollbars, which look out of place on
+ * the dark canvas and differ per platform. These are theme-aware via the
+ * --cp-* tokens, so they also adapt in light mode. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cp-border) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--cp-border);
+  border-radius: var(--cp-r-full);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--cp-text-faint);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ── Breakpoint-Strategie (UX audit #1/#443) ────────────────────────────────
+ * Vorher: 0 @media-Queries im ganzen Projekt — die App war faktisch
+ * Desktop-only. Hier die *einzige* zentrale Definition der Breakpoints
+ * (deckungsgleich mit hooks/useBreakpoint.ts und Tailwinds Defaults), plus
+ * konkrete responsive Regeln für die Shells.
+ *
+ *   sm 640 · md 768 · lg 1024 · xl 1280 · 2xl 1536
+ *
+ * Die JS-Seite (useBreakpoint) übernimmt, was Inline-/Grid-Layout betrifft
+ * (z. B. Auto-Einklappen der Panels in App.tsx, #444). Reine
+ * Darstellungsanpassungen leben hier als @media-Regeln. */
+:root {
+  --cp-bp-sm: 640px;
+  --cp-bp-md: 768px;
+  --cp-bp-lg: 1024px;
+  --cp-bp-xl: 1280px;
+}
+
+/* Modal-/Panel-Shells: auf schmalen/kurzen Viewports den Rand-Abstand
+ * verkleinern und mehr Höhe zulassen, damit Dialoge nicht an einem dicken
+ * p-4-Rahmen ersticken. .cp-modal-backdrop sitzt auf dem ModalShell-Backdrop,
+ * .cp-modal-panel auf dem Panel selbst. */
+@media (max-width: 640px) {
+  .cp-modal-backdrop {
+    padding: 0.5rem;
+  }
+  .cp-modal-panel {
+    max-height: 95vh;
+    max-width: none;
+  }
+}
+
+/* Sehr niedrige (Querformat-)Viewports: Panels dürfen die volle Höhe nutzen. */
+@media (max-height: 560px) {
+  .cp-modal-panel {
+    max-height: 98vh;
+  }
+}
+
+/* ── Respect prefers-reduced-motion (UX audit #46) ──────────────────────────
+ * Motion-sensitive users get animations/transitions effectively disabled
+ * (incl. the overlap-flash keyframe and any spinners). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── ADR-007 Abschnitt 6: der Rahmen ────────────────────────────────────────
+ *
+ * „Damit alle acht Werkzeuge gleich zu bedienen sind, steht der Rahmen fest."
+ * Die Suite hat dafuer `.av-topbar` (40 px), `.av-statusbar` (24 px) und
+ * `.av-panel-head` in `@avplan/ui`. Der Cable-Planner laeuft auch ALLEIN als
+ * Electron-App und kann das Paket nicht laden; deshalb stehen die drei
+ * Klassen hier mit denselben Zahlen.
+ *
+ * ALS KLASSE UND NICHT ALS UTILITY AM ELEMENT, und das ist der Punkt: `h-10`
+ * an der Kopfzeile waere dieselbe Zahl, aber keine Regel — sie stuende an
+ * einer Stelle im Markup und liesse sich beim naechsten Umbau still auf
+ * `py-1.5` zuruecksetzen (genau so stand sie vorher hier). Als benannte
+ * Klasse ist sie eine Zusage, die `tests/rahmenMasse.test.ts` messen kann.
+ *
+ * WAS HIER FEHLT: die Modul-Rail (56 px). Sie ordnet die MODULE der Suite —
+ * Kabel, Licht, Kameras — und gehoert deshalb in die Shell. Eine Rail im
+ * Cable-Planner haette genau einen Eintrag und waere 56 px verschenkte
+ * Breite, die nichts ordnet. */
+
+.cp-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  flex: none;
+  padding: 0 12px;
+  /* Glas-Kopfzeile (Design-Vertrag 2026-10): Grund zu 72 %. OHNE
+   * `backdrop-filter`, gemessen 2026-10-14: er macht die Leiste zum
+   * Stapelkontext, und ihre Menues lagen dann unter der Geraetesuche des
+   * Canvas. Hinter dieser Leiste scrollt nichts — die Weichzeichnung haette
+   * nichts zu zeigen, sie kostete nur die Menues. */
+  background: var(--cp-glass);
+  border-bottom: 1px solid var(--cp-border);
+}
+
+.lzm-logo {
+  display: inline-flex;
+  flex: none;
+}
+.lzm-logo img {
+  display: block;
+  height: auto;
+}
+.lzm-logo--signet svg {
+  display: block;
+  height: 32px;
+  width: auto;
+}
+/* Schutzraum des Signets: 0,5 × Höhe, zusammen mit gap und padding der Kopfzeile. */
+.cp-topbar > div > .lzm-logo--signet {
+  margin: 0 8px 0 4px;
+}
+/* Unter 32 px Höhe darf das Signet nicht stehen, und auf dem Telefon schöbe
+ * es die Menüs aus dem Bild (mobil:check) — dort entfällt es. */
+@media (max-width: 639px) {
+  .cp-topbar > div > .lzm-logo--signet {
+    display: none;
+  }
+}
+.lzm-logo__navy,
+[data-theme="light"] .lzm-logo__offwhite {
+  display: none !important;
+}
+[data-theme="light"] .lzm-logo__navy {
+  display: block !important;
+}
+
+.cp-statusbar {
+  display: flex;
+  align-items: center;
+  /* `viewport-fit=cover` in der index.html laesst die Seite bis unter den
+   * Rundungs-/Griffbereich des Telefons laufen. Die Statuszeile ist das
+   * unterste Element — ohne die sichere Zone liegt ihre Schrift unter dem
+   * Home-Balken. Auf dem Schreibtisch ist `env(...)` schlicht 0. */
+  height: calc(24px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  flex: none;
+  padding-left: 12px;
+  padding-right: 12px;
+  background: var(--cp-bg);
+  border-top: 1px solid var(--cp-border);
+  font-size: 12px;
+  color: var(--cp-text-muted);
+}
+
+/* Kopf eines Dialogs/Panels. Bis 2026-10-13 trug er die Kopflinie in
+ * Akzentfarbe (ADR-007 alt); der Design-Vertrag 2026-10 hat sie gestrichen.
+ * Der Kopf ist jetzt ein normaler Titel — 600–700, Satzschreibung — und
+ * trennt sich durch Abstand vom Inhalt, nicht durch eine Linie. */
+.cp-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px 8px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+ * B-44 — Bedienelemente, die erst beim Darueberfahren erscheinen.
+ *
+ * Rueckmeldung des Eigentuemers, 2026-09-08: „Die ganze Anwendung ist auch
+ * noch nicht touch optimiert."
+ *
+ * GEMESSEN: drei Bedienreihen (Bibliotheks-Eintrag, Rack-Karte, Gruppen-Karte)
+ * stehen auf `opacity-0` und werden erst durch `group-hover` sichtbar. Auf
+ * einem Zeigegeraet ohne Hover gibt es kein Darueberfahren — dort sind
+ * „Bearbeiten" und „Loeschen" schlicht NICHT VORHANDEN. Das ist keine
+ * Geschmacksfrage: eine Funktion ohne Zugang ist keine Funktion.
+ *
+ * Die Regel steht hier und nicht in den drei Dateien, weil sie eine Regel ist
+ * und keine Gestaltung: `@media (pointer: coarse)` beantwortet genau die
+ * Frage, um die es geht — kann dieses Geraet ueberhaupt schweben?
+ *
+ * `:focus-within` bleibt drin, weil die Reihe auch per Tastatur erreichbar
+ * sein muss: wer sich mit Tab hineinbewegt, sieht sonst nichts.
+ * ═══════════════════════════════════════════════════════════════════════ */
+.cp-hover-actions {
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.group:hover .cp-hover-actions,
+.group:focus-within .cp-hover-actions,
+.cp-hover-actions:focus-within {
+  opacity: 1;
+}
+
+/* B-44 Teil 3 — ein Bedienelement, das es NUR auf einem groben Zeiger gibt.
+   Gegenstueck zu `.cp-hover-actions`: dort wird etwas Verstecktes sichtbar,
+   hier kommt etwas hinzu, das die Maus nicht braucht.
+
+   Der Fall, fuer den es gebaut ist: am Kabel-Wegpunkt sitzt das Loeschen auf
+   dem Rechtsklick, und auf demselben `pointerdown` sitzt das ZIEHEN. Ein
+   langer Druck waere dort der falsche Weg — wer den Punkt anfasst und einen
+   Moment zoegert, haette ihn geloescht. Also ein sichtbarer kleiner Griff
+   daneben, und nur dort, wo es keinen Rechtsklick gibt. */
+.cp-coarse-only { display: none; }
+@media (pointer: coarse) {
+  .cp-coarse-only { display: inline; }
+}
+
+@media (pointer: coarse) {
+  /* Kein Hover moeglich — also immer sichtbar. */
+  .cp-hover-actions {
+    opacity: 1;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * #877 — EIN PORT IST MIT DEM FINGER ZU TREFFEN, OHNE GROESSER ZU WERDEN.
+ *
+ * „Verbinden per Stift oder Finger-Ziehen, ausreichend grosse
+ * Port-Trefferflaechen."
+ *
+ * Ein Port-Punkt ist 10 x 10 px. Das ist mit der Maus genau richtig und mit
+ * dem Finger zu klein — aber ihn zu VERGROESSERN ginge nicht: seine Groesse
+ * gehoert dem Raster (siehe die Ruecknahme der 32-px-Regel weiter unten), und
+ * ein fetter Punkt verdeckte die Zeichnung, auf die es ankommt.
+ *
+ * Also waechst die TREFFERFLAECHE und nicht die Zeichnung — und zwar NACH
+ * AUSSEN. Das ist die eigentliche Entscheidung hier:
+ *
+ *   NACH OBEN UND UNTEN nur 2 px. Dort sitzen die NACHBARPORTS. Ihr Abstand
+ *   ist `Kartenhoehe / Anzahl` und wird bei einem Geraet mit vielen Ports
+ *   schmal; eine Flaeche, die 8 px nach oben griffe, laege ueber dem Port
+ *   darueber. Der falsche Port getroffen ist schlimmer als der Port
+ *   verfehlt: das Verfehlen merkt man sofort, das falsche Kabel erst beim
+ *   Durchgang.
+ *
+ *   NACH AUSSEN 14 px. Dort ist nichts — links vom linken Rand und rechts
+ *   vom rechten liegt leere Leinwand, und von dort kommt der Finger auch.
+ *
+ * Nur bei `pointer: coarse`: an der Maus gibt es das Problem nicht, und eine
+ * unsichtbar vergroesserte Flaeche waere dort eine Stelle, an der der Zeiger
+ * etwas anfasst, was er nicht beruehrt.
+ * ═══════════════════════════════════════════════════════════════════════ */
+/* #1031 — DASSELBE NACH AUSSEN-PRINZIP AUCH BEI KLEINEM ZOOM, fuer jeden
+ * Zeiger. Bei 40 % ist der Griff 6 px gross und die Kabellinie liegt direkt
+ * daneben; wer knapp vorbeizielt, waehlt das Kabel. `GriffZoom` in
+ * CanvasArea rechnet aus dem Zoom, wie weit die Flaeche ueber den Griff
+ * hinausreichen muss (`lib/griffFlaeche.ts`), und setzt die beiden
+ * Variablen. Ab etwa 75 % Zoom sind sie 0 — an der Maus aendert sich bei
+ * normaler Groesse also nichts. Der Finger behaelt seine festen 14 / 2 px
+ * als Untergrenze (`--cp-griff-*-min`). */
+.react-flow__handle {
+  --cp-griff-x: max(var(--cp-griff-aussen, 0px), var(--cp-griff-aussen-min, 0px));
+  --cp-griff-y: max(var(--cp-griff-vertikal, 0px), var(--cp-griff-vertikal-min, 0px));
+}
+
+.react-flow__handle::after {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--cp-griff-y));
+  bottom: calc(-1 * var(--cp-griff-y));
+  left: 0;
+  right: 0;
+}
+
+.react-flow__handle-left::after {
+  left: calc(-1 * var(--cp-griff-x));
+}
+
+.react-flow__handle-right::after {
+  right: calc(-1 * var(--cp-griff-x));
+}
+
+.react-flow__handle-top::after {
+  top: calc(-1 * var(--cp-griff-x));
+  left: calc(-1 * var(--cp-griff-y));
+  right: calc(-1 * var(--cp-griff-y));
+}
+
+.react-flow__handle-bottom::after {
+  bottom: calc(-1 * var(--cp-griff-x));
+  left: calc(-1 * var(--cp-griff-y));
+  right: calc(-1 * var(--cp-griff-y));
+}
+
+@media (pointer: coarse) {
+  .react-flow__handle {
+    --cp-griff-aussen-min: 14px;
+    --cp-griff-vertikal-min: 2px;
+  }
+}
+
+/* #1031 — Waehrend ein Kabel gezogen oder per Klick gezeichnet wird, sind
+ * Kabel und ihre Beschriftungen fuer den Zeiger Luft: Ziel ist ein Griff,
+ * und eine Linie oder ein Label daneben soll ihn nicht abfangen (die Labels
+ * tragen `pointer-events: all` inline, daher `!important`). */
+.cp-verbindet .react-flow__edge,
+.cp-verbindet .react-flow__edgelabel-renderer * {
+  pointer-events: none !important;
+}
+
+/* #1029 — Eingang auf Eingang / Ausgang auf Ausgang: ReactFlow markiert die
+ * Linie als `invalid`, der Griff bekommt kein `valid`. */
+.react-flow__connection.invalid .react-flow__connection-path {
+  stroke: var(--cp-danger);
+  stroke-dasharray: 4 3;
+}
+
+.react-flow__handle.connecting:not(.valid) {
+  cursor: not-allowed;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * B-77 — EIN BEDIENPUNKT IST 32 PX HOCH UND 32 PX BREIT.
+ *
+ * DER ANLASS. `bedienbar:check` in der Suite misst seit B-77 vier Planer im
+ * echten Browser. Dieser hier stand nicht in der Liste, weil sein `dist/`
+ * das Electron-Layout traegt (`renderer/index.html` statt einer
+ * Wurzel-Datei) — eine Eigenschaft des LAUFS, keine Auskunft ueber die App.
+ * Als der Ordner `dist/renderer` einmal bedient wurde, kam heraus
+ * (2026-09-13, 390/768/1440 px):
+ *
+ *   Menueknoepfe (File · Edit · Tools · View · Help)        26 px hoch
+ *   Projektname in der Kopfzeile                            22 px
+ *   Undo / Redo                                        30 x 22 px
+ *   Einstellungen                                           22 px
+ *   Spalten-Griffe (‹ ›)                               28 x 28 px
+ *   Reiter der Seitenleiste (Equipment · Cables · …)        26 px
+ *   Suchfeld der Bibliothek                                 28 px
+ *   die Kategoriezeilen der Bibliothek                      18 px
+ *   Kategorie-Chips (Video · Audio · Control · …)           24 px
+ *   Schematic / Circuit                                     24 px
+ *   die vier ReactFlow-Regler                          26 x 27 px
+ *   das Stil-Feld am Kabel                             49 x 17 px
+ *
+ * 62 Stueck bei 1440 px, 33 bei 390 px. Achtzehn Pixel ist eine Zeile, die
+ * man mit der Maus trifft und mit dem Finger nicht; die Bibliothek ist die
+ * Flaeche, auf der in dieser App am meisten geklickt wird.
+ *
+ * WAS SCHON GUT WAR: nichts ragt aus dem Fenster, in keiner der drei
+ * Breiten. Das ist die Arbeit aus B-44 Teil 3 und `mobil:check`. Aber
+ * `mobil:check` misst UEBERLAUF und keine Zielgroessen — er war auf allen
+ * 62 Punkten gruen. Zwei Laeufe, zwei Fragen.
+ *
+ * WARUM 32. WCAG 2.2 zieht die Untergrenze bei 24 px (SC 2.5.8) und
+ * empfiehlt 44 px (SC 2.5.5). 32 liegt auf dem 8-px-Raster aus ADR-007, ist
+ * die Breite einer eingeklappten Spalte, und dieselbe Zahl fuehren
+ * `inventory-planner`, `larszu-facility-planner`, `multicam-planner` und
+ * `light-planner` als `--ziel`. Eine sechste Zahl waere eine sechste
+ * Wahrheit.
+ *
+ * WARUM EINE GLOBALE REGEL. Die Hoehen entstehen aus Tailwind-Polsterung
+ * (`py-1`, `px-2`, `text-[11px]`) und nicht aus einer Hoehen-Angabe. Sie
+ * einzeln nachzuziehen hiesse, dieselbe Entscheidung an 62 Stellen zu
+ * wiederholen — und die 63., die morgen jemand schreibt, faellt wieder
+ * durch. `min-height` gewinnt ausserdem gegen `height`, deshalb greift die
+ * Regel auch bei den ReactFlow-Reglern, deren Groesse aus dem Paket kommt
+ * und nicht aus diesem Stilblatt.
+ *
+ * WAS AUSGENOMMEN IST, und warum:
+ *
+ *   * Kontrollkaestchen, Auswahlknoepfe, Schieberegler — ein 32-px-Kaestchen
+ *     ist kein besseres Kaestchen, und der Regler wird ueber seinen Griff
+ *     bedient.
+ *   * ALLES AUF DEM CANVAS (`.react-flow__node`, `.react-flow__handle` und
+ *     was darin steht). Eine Buchse am Geraet ist kein Knopf in einer
+ *     Leiste: ihre Groesse kommt aus dem Raster des Geraets (B-48,
+ *     `gridSize`), und sie auf 32 px zu heben verschoebe jeden Port und
+ *     damit jedes Kabel. Der Canvas hat seine eigene Bedienung — Zoom — und
+ *     seine eigene Messung.
+ * ─────────────────────────────────────────────────────────────────────────── */
+:root {
+  --ziel: 32px;
+}
+
+button,
+summary,
+[role='button'],
+select,
+textarea,
+input:not([type='checkbox']):not([type='radio']):not([type='range']) {
+  min-height: var(--ziel);
+}
+
+/* Die Breite nur dort, wo ein Knopf zum Quadrat schrumpfen kann — ein
+ * Eingabefeld ist nie zu schmal, ein Sinnbild-Knopf ohne Beschriftung schon
+ * (die Spalten-Griffe massen 28 px). */
+button,
+summary,
+[role='button'] {
+  min-width: var(--ziel);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * B-77 — DIE MENUE-GRUPPE ROLLT, DIE KOPFZEILE NICHT.
+ *
+ * WARUM SIE JETZT NOETIG IST. Die 32-px-Regel oben hat die kleinen Knoepfe
+ * der Kopfzeile breiter gemacht (Rueckgaengig, Wiederholen und der
+ * Einstellungen-Knopf massen 30 px), und die Zeile hatte keinen Spielraum
+ * mehr. Gemessen mit `mobil:check` auf 390 x 844 in DEUTSCH: der Projektname
+ * endete bei 410 px, die rechte Gruppe bei 438 px. Auf Englisch passte es —
+ * genau deshalb misst dieser Lauf jede ausgelieferte Sprache.
+ *
+ * WARUM DIE GRUPPE UND NICHT DIE ZEILE: rollte die Kopfzeile, rollte der
+ * Einstellungen-Knopf rechts mit aus dem Bild. Das ist die Lage, die B-66
+ * beschreibt und gegen die dort die Polsterung verkleinert wurde — dieses
+ * Mittel ist ausgereizt. Die Gruppe traegt nur die fuenf Menues; Marke links
+ * und Einstellungen rechts bleiben stehen.
+ *
+ * DASS SIE ROLLEN DARF, ist keine Selbstverstaendlichkeit: ein Rollbereich
+ * schneidet ab, was nicht hineinpasst, und die Klappen WAREN Kinder dieser
+ * Zeile. Sie haengen seit B-77 am Fenster (`MenuBar.tsx`, `position: fixed`)
+ * — im `light-planner` ist genau diese Kombination schiefgegangen, dort war
+ * jede Klappe monatelang 0 px hoch sichtbar.
+ *
+ * Dieselbe Bauart wie `.bc-menubar` im `multicam-planner` und `.tb-menubar`
+ * im `light-planner`. Drei Apps, ein Mechanismus.
+ * ─────────────────────────────────────────────────────────────────────────── */
+.cp-menubar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.cp-menubar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Der Canvas nimmt die Regel zurueck: siehe oben, die Groesse eines Ports
+ * gehoert dem Raster und nicht dieser Zeile. */
+.react-flow__node button,
+.react-flow__node select,
+.react-flow__node input,
+.react-flow__handle,
+.react-flow__edge button,
+.react-flow__edge select {
+  min-height: 0;
+  min-width: 0;
+}
+
+/* larszu/lz-scopes#15 — die Rahmen der vendorten Scopes (`vendor/lz-scopes/embed.ts`
+ * spritzt sie zur Laufzeit ein) folgen der Form der App: Token-Rundung, Kopf und
+ * Auswahl in den Flaechen der Palette. Die Messflaeche selbst bleibt dunkel — sie
+ * ist Inhalt wie ein Bild, keine Oberflaeche. `.lzs-root` davor, weil das
+ * eingespritzte Stilblatt spaeter kommt und bei gleicher Spezifitaet gewaenne. */
+.lzs-root .lzs-panel {
+  border-radius: var(--cp-r-l);
+  overflow: hidden;
+}
+.lzs-root .lzs-head select {
+  border-radius: var(--cp-r-s);
+}
+.lzs-root .lzs-panel {
+  border-color: var(--cp-border);
+}
+.lzs-root .lzs-head {
+  background: var(--cp-surface-3);
+  border-bottom-color: var(--cp-border);
+}
+.lzs-root .lzs-head select {
+  background: var(--cp-surface-1);
+  border-color: var(--cp-border);
+  color: var(--cp-text);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * #989 — EIN Auf-/Zuklapp-Zeichen fuer jedes <details>.
+ *
+ * Vorher hatte jede Stelle ihr eigenes: manche ein Lucide-Chevron (rechts
+ * zu, unten offen), manche das native Dreieck, manche — alle mit
+ * `display: flex` auf dem <summary> — gar keins, weil ein Flex-Summary seinen
+ * Marker verliert. Das Ergebnis las sich, als klappten einige nach oben und
+ * andere nach unten auf.
+ *
+ * Jetzt: das native Zeichen ist aus, und jedes <summary> bekommt dasselbe
+ * Chevron vorangestellt — nach rechts, solange zu; nach unten, sobald offen.
+ * Der Inhalt klappt immer UNTER der Kopfzeile auf.
+ * ─────────────────────────────────────────────────────────────────────────── */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details > summary::before {
+  content: '';
+  flex: none;
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin-right: 0.5em;
+  margin-left: 0.15em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  opacity: 0.7;
+  transform: rotate(-45deg);
+  vertical-align: 0.1em;
+}
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+ * Design-Vertrag 2026-10 — Komponenten-Grundform.
+ *
+ * WARUM ALS ELEMENT-REGEL IN `@layer base`: die App hat rund 1800
+ * Bedienelemente, gebaut aus rohen Utilities. Sie einzeln umzuschreiben
+ * hiesse 1800 Stellen, an denen die naechste Aenderung wieder vergessen
+ * wird. Die Grundform steht deshalb EINMAL hier, mit `:where()` ohne
+ * Spezifitaet und in der Base-Schicht — jede Utility am Element (etwa
+ * `rounded-none` an einer Segment-Gruppe) gewinnt weiterhin.
+ *
+ * Der Canvas ist ausgenommen: Ports, Griffe und Geraetezeichnungen zeigen
+ * Hardware und bleiben in ihrer eigenen Form.
+ * ═══════════════════════════════════════════════════════════════════════ */
+@layer base {
+  /* `:is()` statt `:where()` vorne: Tailwinds Preflight setzt `button {
+   * border-radius: 0 }` in derselben Schicht — die Element-Spezifitaet muss
+   * mindestens gleichziehen, damit diese spaetere Regel gewinnt. */
+  :is(button, select, textarea, [role="button"],
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])):where(:not(.react-flow *)) {
+    border-radius: var(--cp-r-m);
+  }
+  :where(button, [role="button"], [role="menuitem"], [role="tab"]):where(:not(.react-flow *)) {
+    transition:
+      background-color var(--cp-dur-1) var(--cp-ease),
+      color var(--cp-dur-1) var(--cp-ease),
+      border-color var(--cp-dur-1) var(--cp-ease),
+      box-shadow var(--cp-dur-1) var(--cp-ease),
+      scale var(--cp-dur-1) var(--cp-ease);
+  }
+  :where(button:not(:disabled)):where(:not(.react-flow *)):active {
+    scale: 0.97;
+  }
+  :where(input[type="checkbox"], input[type="radio"]) {
+    accent-color: var(--cp-accent);
+  }
+  /* Dialoge sind schwebende Karten: Radius xl, Schatten 3. */
+  :where([role="dialog"], [role="alertdialog"]):where(:not(.react-flow *)) {
+    border-radius: var(--cp-r-xl);
+    box-shadow: var(--cp-shadow-3);
+  }
+  /* Menues, Listen-Popover, Tooltips: Radius l, Schatten 3, erhobene Flaeche. */
+  :where([role="menu"], [role="listbox"]):where(:not(.react-flow *)) {
+    border-radius: var(--cp-r-l);
+    box-shadow: var(--cp-shadow-3);
+    padding: 6px;
+  }
+  :where([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]) {
+    border-radius: var(--cp-r-s);
+  }
+  :where([role="tooltip"]) {
+    border-radius: var(--cp-r-s);
+    box-shadow: var(--cp-shadow-2);
+  }
+  ::selection {
+    background: var(--cp-accent-soft);
+  }
+  /* Tiefere Dialoge und Seitenleisten (2026-10-14): rund 900 Kaesten tragen
+   * `border border-cp-border` ohne Rundung — Abschnitte, Hinweise, Karten in
+   * Dialogen. Statt sie einzeln umzuschreiben, bekommen gerahmte BLOCK-
+   * Kaesten dort die Knopf-Rundung. Tabellen und Zeilen bleiben aussen vor:
+   * eine gerundete Tabellenzelle waere ein Fehler, keine Gestaltung. Eine
+   * Utility am Element (`rounded-none`) gewinnt weiterhin. */
+  :is([role="dialog"], aside, [data-cp-panel])
+    :where(div, section, fieldset, details, label, ul, ol, pre):where(.border):where(:not(.react-flow *)) {
+    border-radius: var(--cp-r-m);
+  }
+}
+
+/* Scrim hinter Dialogen: neutral abgedunkelt und weichgezeichnet, statt
+ * eines schwarzen Vorhangs. Ersetzt die rohen `bg-black/60` der Backdrops. */
+.cp-scrim,
+.cp-modal-backdrop {
+  background-color: var(--cp-scrim);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Weicher Hintergrundschein — nur auf Start- und Leerflaechen, nie hinter
+ * dem Canvas (Design-Vertrag). */
+.cp-glow {
+  background:
+    radial-gradient(56rem 36rem at 8% -12%, var(--cp-glow-1), transparent 62%),
+    radial-gradient(44rem 30rem at 105% 4%, var(--cp-glow-2), transparent 60%),
+    var(--cp-bg);
+}
+
+/* Segment-Steuerung mit gleitender heller Auswahl (Theme-Umschalter u. a.). */
+.cp-segment {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--cp-r-full);
+  background: var(--cp-surface-2);
+}
+.cp-segment > button {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--cp-r-full);
+  background: transparent;
+  color: var(--cp-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.cp-segment > button:hover {
+  color: var(--cp-text-bright);
+}
+.cp-segment > button[aria-pressed="true"] {
+  background: var(--cp-surface-raised);
+  color: var(--cp-text-bright);
+  box-shadow: var(--cp-shadow-1);
+}
+[data-theme="light"] .cp-segment > button[aria-pressed="true"] {
+  color: var(--cp-accent);
+}
+
+/* Pill-Hauptknopf mit weichem Akzentschein — eine Hauptaktion pro Ansicht. */
+.cp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--cp-r-full);
+  background: var(--cp-accent);
+  color: var(--cp-accent-text);
+  font-weight: 600;
+  box-shadow: var(--cp-shadow-1);
+}
+.cp-btn-primary:hover:not(:disabled) {
+  background: var(--cp-accent-hover);
+  box-shadow: var(--cp-shadow-2);
+  translate: 0 -1px;
+}
+
+/* Status-Chips: die drei Statusfarben des Vertrags, in beiden Modi gleich,
+ * mit der Schrift, die darauf AA erreicht (weiss auf ok/danger, dunkel auf
+ * warn — weiss auf dem Gold laege unter 3:1). */
+.cp-chip-ok {
+  background: var(--cp-ok);
+  color: #FFFFFF;
+}
+.cp-chip-warn {
+  background: var(--cp-warn);
+  color: #16181D;
+}
+.cp-chip-danger {
+  background: var(--cp-danger);
+  color: #FFFFFF;
+}
+
+/* Ruhige Chips (Ebenen, Leistenschalter): neutral, aktiv im Akzent-weich,
+ * Signalart nur als Farbpunkt. `aria-pressed` traegt den Zustand — dieselbe
+ * Aussage fuer Screenreader und fuer das Auge. */
+.cp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-full);
+  background: transparent;
+  color: var(--cp-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cp-chip:hover {
+  background: var(--cp-surface-2);
+  color: var(--cp-text-bright);
+}
+.cp-chip[aria-pressed="true"] {
+  background: var(--cp-accent-soft);
+  border-color: transparent;
+  color: var(--cp-text-bright);
+}
+.cp-chip__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.cp-chip[aria-pressed="false"] .cp-chip__dot {
+  background: transparent;
+  border: 1.5px solid currentColor;
+}
+.cp-chip__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-text-muted);
+}
+.cp-chip--plain {
+  border-color: transparent;
+}
+
+/* „Mehr"-Klappe der Werkzeugleiste: schwebende Karte, die selteneren
+ * Schalter als ruhige Zeilen. */
+.cp-mehr-klappe {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-r-l);
+  background: var(--cp-surface-raised);
+  color: var(--cp-text);
+  box-shadow: var(--cp-shadow-3);
+}
+.cp-mehr-reihe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+}
+.cp-mehr-trenner {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--cp-border);
+}
+.cp-mehr-eintrag {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--cp-r-m);
+  background: transparent;
+  color: var(--cp-text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.cp-mehr-eintrag:hover:not(:disabled) {
+  background: var(--cp-surface-2);
+}
+.cp-mehr-eintrag[aria-pressed="true"] {
+  background: var(--cp-accent-soft);
+  color: var(--cp-text-bright);
+  font-weight: 600;
+}
+
+/* Auf dem Telefon gehoert die Flaeche dem Plan: die Minikarte waere dort
+ * ein Drittel des sichtbaren Canvas. Zoom und Einpassen bleiben. */
+@media (max-width: 639px) {
+  #cable-planner-canvas .react-flow__minimap {
+    display: none;
+  }
+}
+.cp-segment--dicht > button {
+  min-width: 0;
+  padding: 0 8px;
+}
