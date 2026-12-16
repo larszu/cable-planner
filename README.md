@@ -467,9 +467,25 @@
 
 Full comparison: [`docs/comparison.html`](docs/comparison.html).
 
+## System requirements
+
+| | |
+| --- | --- |
+| macOS | 12 Monterey or later, Apple Silicon and Intel (universal app, `.dmg`) |
+| Windows | 10 or later, x64 (installer or portable `.exe`) |
+| Linux | x64 and arm64, `.AppImage` or `.deb` (needs `libsecret-1-0`). Built on Ubuntu 22.04; Electron lists Ubuntu 18.04, Debian 10 and Fedora 32 or later |
+| CPU, memory, graphics | no defined minimum, not tested. On Windows hardware acceleration is off (software rendering); the 3D views use WebGL |
+| Additional hardware | none. ATEM, Videohub, cameras and intercom are reached over the network, only for control |
+
+The macOS and Windows minimums follow from the bundled Electron version (42).
+
 ## Updates
 
 *Help → Check for updates…* On Windows (installer) and Linux the app downloads the update and installs it on restart. On macOS and in the portable Windows edition it cannot replace itself (the Mac build is not signed with an Apple Developer ID), so it names the new version and opens the release page instead.
+
+Updates come from the GitHub releases of this repository (`publish` in `electron-builder.js`, `electron-updater`).
+
+**If something crashes.** When the renderer process dies, the app asks *Reload* or *Quit* instead of leaving an empty window; *Reload* restores the last autosave. Errors caught inside the interface show an error page with recovery. Both are written to `renderer-error.log` in the app's user data folder.
 
 ## Build from source
 
@@ -550,5 +566,9 @@ Proprietär — © 2026 Lars Zumpe, alle Rechte vorbehalten. Nutzung der veröff
 
 Die gebündelten Fremdpakete behalten ihre eigenen Lizenzen; deren Texte und
 Copyright-Hinweise stehen vollständig in
-[THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md) (erzeugt von
-`scripts/generate-notices.mjs` aus dem Produktions-Dependency-Baum).
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (erzeugt von
+`scripts/generate-notices.mjs` aus dem Produktions-Dependency-Baum, `npm run notices`).
+Jedes Installationspaket enthält diese Datei und `LICENSE.txt` im Ordner `resources/`.
+Das Windows-Installationsprogramm zeigt eine Lizenzseite mit
+[`build/LICENSE-ENTWURF.txt`](build/LICENSE-ENTWURF.txt) — ein Entwurf, nicht die
+geltende Fassung; maßgeblich ist [LICENSE](LICENSE).

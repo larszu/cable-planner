@@ -1,0 +1,158 @@
+﻿ENTWURF / DRAFT – NICHT FINAL / NOT FINAL
+==========================================
+Dieser Lizenztext ist ein Entwurf (Lizenzbedingungen Fassung 0.1 aus larszu/lz-lizenz,
+Prüfstand: Rechtsentwurf Fassung 002 vom 16.12.2026, "06 Software-/SaaS-Lizenzbedingungen",
+anwaltliche Prüfung ausstehend). Verbindlich wird erst die veröffentlichte Endfassung.
+This licence text is a draft pending legal review. Only the published final version is binding.
+Lizenzanfragen / licensing: lizenz@zumpelars.de
+
+
+------------------------------------------------------------
+ENTWURF – vor Veröffentlichung anwaltlich prüfen lassen
+
+Lizenzbedingungen für LZ-Software – kostenlose Edition und Freeware (EULA Free)
+
+Stand: 16.12.2026 · Fassung 0.1 (Entwurf)
+
+Lizenzgeber: Lars Zumpe Medienproduktion, Inhaber Lars Zumpe, Turmstraße 37, 51645 Gummersbach, Deutschland, info@zumpelars.de („ich“).
+
+Diese Bedingungen gelten für
+- die kostenlose Edition der Verkaufsprodukte (LZ Scopes, LZ Cable Planner, LZ Fotobox, LZ Loops, LZ Media Station, LZ Streamer, LZ Camera Bridge) und
+- die Freeware LZ Multicam Planner, LZ Transition Designer, LZ DisplayCam, LZ Pixera Cue Buttons, LZ Spotlight, LZ Legacy TLS und LZ Multicam Sync
+
+(„Software“).
+
+1. Nutzung
+
+1. Du darfst die Software kostenlos, zeitlich unbegrenzt und auf beliebig vielen eigenen Geräten nutzen, privat und gewerblich.
+2. Du darfst die unveränderten Installationsdateien weitergeben, wenn du dafür kein Geld verlangst und auf die offizielle Download-Seite verweist.
+3. Nicht erlaubt: die Software verändert weitergeben, als eigene ausgeben, verkaufen, die Lizenzprüfung der Verkaufsprodukte umgehen oder die Software dekompilieren, soweit das nicht nach §§ 69d, 69e UrhG zwingend erlaubt ist.
+
+2. Fremde Bestandteile
+
+Für enthaltene Open-Source-Komponenten gelten deren eigene Lizenzen (siehe „Über“ bzw. `THIRD_PARTY`).
+
+3. Kein Anspruch auf Weiterentwicklung
+
+Die kostenlose Software wird ohne Anspruch auf Updates, Support oder bestimmte Funktionen überlassen. Updates biete ich nach eigenem Ermessen an.
+
+4. Gewährleistung und Haftung
+
+Da die Überlassung unentgeltlich ist, hafte ich für Mängel nur, wenn ich sie arglistig verschwiegen habe, und im Übrigen nur für Vorsatz und grobe Fahrlässigkeit (§§ 521, 524 BGB entsprechend). Die Haftung bei Verletzung von Leben, Körper oder Gesundheit und nach dem Produkthaftungsgesetz bleibt unberührt.
+
+5. Schluss
+
+Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Zwingende Verbraucherschutzvorschriften deines Aufenthaltsstaats bleiben unberührt.
+
+------------------------------------------------------------
+ENTWURF – vor Veröffentlichung anwaltlich prüfen lassen
+
+Lizenzbedingungen für LZ-Software – Pro (EULA)
+
+Stand: 16.12.2026 · Fassung 0.1 (Entwurf)
+
+Anbieter und Lizenzgeber: Lars Zumpe Medienproduktion, Inhaber Lars Zumpe, Turmstraße 37, 51645 Gummersbach, Deutschland, info@zumpelars.de, +49 151 2070 3235 („ich“). Diese Bedingungen gelten für die Pro-Edition der Programme LZ Scopes, LZ Cable Planner, LZ Fotobox, LZ Loops, LZ Media Station, LZ Streamer und LZ Camera Bridge („Software“) zwischen mir und dir als Lizenznehmer („du“).
+
+1. Was du bekommst
+
+1. Mit der Zahlung erhältst du eine Lizenzdatei (`.lzlizenz`). Sie schaltet die Pro-Funktionen der genannten Software frei.
+2. Du darfst die Software zeitlich unbegrenzt nutzen, privat und gewerblich.
+3. Updates: Alle Versionen, die innerhalb von 12 Monaten ab Kauf erscheinen (Datum „Updates bis“ in der Lizenzdatei), bleiben mit dieser Lizenz dauerhaft Pro. Für später erscheinende Versionen kannst du die Updates verlängern; ohne Verlängerung läuft die neuere Version in der kostenlosen Edition, deine bisherige Version bleibt Pro.
+4. Gesetzlich geschuldete Aktualisierungen für Verbraucher (§ 327f BGB, insbesondere Sicherheitsupdates) bleiben von Ziffer 3 unberührt.
+
+2. Umfang der Nutzung
+
+1. Eine Lizenz gilt für eine Person (bei Firmen: einen Arbeitsplatz) und darf auf allen Rechnern dieser Person installiert werden, die sie selbst nutzt.
+2. Abweichend gilt: LZ Media Station je Standort für bis zu 5 Bildschirme; LZ Fotobox je Fotobox (ein Gerät, auf dem die Fotobox-Software läuft); LZ Camera Bridge je Steuerrechner einer Produktion.
+3. Die Lizenz ist nicht an Hardware gebunden und wird nicht online überprüft. Ich verzichte bewusst auf Kopierschutz. Bitte gib die Lizenzdatei deshalb nicht an Dritte weiter und veröffentliche sie nicht.
+4. Du darfst die Lizenz als Ganzes an eine andere Person übertragen, wenn du die Software danach selbst nicht mehr nutzt und alle Kopien der Lizenzdatei löschst. Teile mir die Übertragung bitte formlos mit.
+
+3. Was nicht erlaubt ist
+
+1. Die Lizenzdatei verändern, nachbauen oder die Lizenzprüfung umgehen.
+2. Die Software vermieten oder als Dienst für Dritte bereitstellen. Ausgenommen ist der Einsatz bei deinen eigenen Aufträgen, z. B. die Fotobox bei Vermietung an deine Kunden oder Planungen, die du für Kunden erstellst.
+3. Die Software dekompilieren oder zurückentwickeln, soweit das nicht nach §§ 69d, 69e UrhG zwingend erlaubt ist.
+
+4. Fremde Bestandteile
+
+Die Software enthält Open-Source-Komponenten. Für sie gelten deren eigene Lizenzen, die in der Software unter „Über“ bzw. in `THIRD_PARTY` aufgeführt sind. Diese Bedingungen schränken die Rechte aus diesen Lizenzen nicht ein.
+
+5. Gewährleistung
+
+Für Verbraucher gelten die gesetzlichen Vorschriften über digitale Produkte (§§ 327 ff. BGB). Für Unternehmer gilt: Die Software wird in dem Zustand überlassen, den die Produktbeschreibung zur Zeit des Kaufs beschreibt; Mängelansprüche verjähren in 12 Monaten ab Bereitstellung.
+
+6. Haftung
+
+1. Ich hafte unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit, nach dem Produkthaftungsgesetz und bei übernommenen Garantien.
+2. Bei leichter Fahrlässigkeit hafte ich nur für die Verletzung wesentlicher Vertragspflichten, deren Erfüllung die ordnungsgemäße Durchführung des Vertrags erst ermöglicht und auf deren Einhaltung du regelmäßig vertrauen darfst, und nur in Höhe des vorhersehbaren, vertragstypischen Schadens.
+3. Die Software ist ein Werkzeug für Planung, Messung, Steuerung und Wiedergabe. Ergebnisse (z. B. Messwerte, Kabelpläne, Steuerbefehle an Geräte) prüfst du vor dem Einsatz in einer laufenden Anlage selbst. Für Datenverlust hafte ich nur, soweit er bei üblicher Datensicherung nicht eingetreten wäre.
+
+7. Kauf über Paddle
+
+Kaufst du über den Checkout von Paddle, ist Paddle.com Market Ltd Verkäufer (Merchant of Record); für Kauf, Zahlung, Rechnung und Widerruf gelten dann die Käuferbedingungen von Paddle. Für die Nutzung der Software gelten diese Lizenzbedingungen.
+
+8. Schluss
+
+1. Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts. Bist du Verbraucher, bleiben zwingende Schutzvorschriften deines Aufenthaltsstaats unberührt.
+2. Bist du Kaufmann, ist Gerichtsstand Gummersbach.
+3. Sollte eine Bestimmung unwirksam sein, bleiben die übrigen wirksam.
+
+------------------------------------------------------------
+DRAFT – have this reviewed by a lawyer before publication (ENTWURF – vor Veröffentlichung anwaltlich prüfen lassen)
+
+Licence Terms for LZ Software – Free Edition and Freeware (EULA Free)
+
+As of 16 Dec 2026 · version 0.1 (draft). The German version prevails in case of doubt.
+
+Licensor: Lars Zumpe Medienproduktion, owner Lars Zumpe, Turmstraße 37, 51645 Gummersbach, Germany, info@zumpelars.de.
+
+Applies to the free edition of LZ Scopes, LZ Cable Planner, LZ Photo Booth, LZ Loops, LZ Media Station, LZ Streamer and LZ Camera Bridge, and to the freeware LZ Multicam Planner, LZ Transition Designer, LZ DisplayCam, LZ Pixera Cue Buttons, LZ Spotlight, LZ Legacy TLS and LZ Multicam Sync.
+
+1. Use: free of charge, perpetual, on any number of your devices, private and commercial. You may pass on unmodified installers free of charge with a reference to the official download page. Not permitted: distributing modified versions, selling, circumventing the licence check of paid products, decompiling except where §§ 69d, 69e UrhG allow it.
+2. Third-party components: subject to their own licences.
+3. No entitlement to updates, support or particular features.
+4. Warranty and liability: as the Software is provided free of charge, I am liable for defects only if fraudulently concealed and otherwise only for intent and gross negligence (§§ 521, 524 BGB by analogy). Liability for injury to life, body or health and under the Product Liability Act remains unaffected.
+5. German law applies, excluding the UN Sales Convention; mandatory consumer protection of your country of residence remains unaffected.
+
+------------------------------------------------------------
+DRAFT – have this reviewed by a lawyer before publication (ENTWURF – vor Veröffentlichung anwaltlich prüfen lassen)
+
+Licence Terms for LZ Software – Pro (EULA)
+
+As of 16 Dec 2026 · version 0.1 (draft). The German version prevails in case of doubt.
+
+Licensor: Lars Zumpe Medienproduktion, owner Lars Zumpe, Turmstraße 37, 51645 Gummersbach, Germany, info@zumpelars.de, +49 151 2070 3235 ("I"). These terms govern the Pro edition of LZ Scopes, LZ Cable Planner, LZ Photo Booth, LZ Loops, LZ Media Station, LZ Streamer and LZ Camera Bridge ("Software") between me and you ("you").
+
+1. What you get
+1. After payment you receive a licence file (`.lzlizenz`) that unlocks the Pro features.
+2. You may use the Software perpetually, privately and commercially.
+3. Updates: every version released within 12 months of purchase ("updates until" in the licence file) stays Pro forever with this licence. For later versions you can renew updates; without renewal a newer version runs as the free edition while your previous version stays Pro.
+4. Statutory update obligations towards consumers (§ 327f BGB, in particular security updates) remain unaffected.
+
+2. Scope of use
+1. One licence covers one person (for companies: one workstation) and may be installed on all computers this person uses.
+2. Exceptions: LZ Media Station per site for up to 5 screens; LZ Photo Booth per booth device; LZ Camera Bridge per control computer of a production.
+3. The licence is not bound to hardware and is not checked online; there is no copy protection. Do not share or publish your licence file.
+4. You may transfer the licence as a whole if you stop using the Software and delete all copies of the licence file. Please let me know informally.
+
+3. Not permitted
+1. Modifying or forging the licence file or circumventing the licence check.
+2. Renting the Software or offering it as a service to third parties, except use in your own jobs (e.g. renting out your photo booth, plans you create for clients).
+3. Decompiling except where mandatory law (§§ 69d, 69e UrhG) allows it.
+
+4. Third-party components
+Open-source components are subject to their own licences (see "About" / `THIRD_PARTY`). These terms do not restrict those rights.
+
+5. Warranty
+Consumers: statutory rules on digital products (§§ 327 et seq. BGB). Businesses: the Software is provided as described at the time of purchase; claims expire 12 months after provision.
+
+6. Liability
+1. Unlimited for intent and gross negligence, injury to life, body or health, under the Product Liability Act and for guarantees.
+2. For slight negligence only for breach of essential obligations and limited to foreseeable, typical damage.
+3. Check results (measurements, cable plans, device commands) yourself before using them on a live system. Liability for data loss only to the extent it would have occurred despite customary backups.
+
+7. Purchases via Paddle
+If you buy through the Paddle checkout, Paddle.com Market Ltd is the seller (Merchant of Record) and Paddle's buyer terms govern purchase, payment, invoice and withdrawal. These licence terms govern use of the Software.
+
+8. Final provisions
+German law applies, excluding the UN Sales Convention; mandatory consumer protection of your country of residence remains unaffected. Place of jurisdiction for merchants: Gummersbach.
