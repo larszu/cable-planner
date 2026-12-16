@@ -5,7 +5,8 @@
 // der Field-Tech kann „As-Built" festschreiben, der Planer später vergleichen.
 
 import { useState } from 'react'
-import { History, RotateCcw, Trash2, Camera } from 'lucide-react'
+import { History, RotateCcw, Trash2, Camera, FileCheck } from 'lucide-react'
+import { AbnahmeDialog } from './AbnahmeDialog'
 import { useUiStore } from '../../store/uiStore'
 import { useProjectStore } from '../../store/projectStore'
 import { ModalShell } from '../shared/ModalShell'
@@ -37,6 +38,7 @@ export const RevisionsDialog = () => {
   const [label, setLabel] = useState('')
   const [note, setNote] = useState('')
   const [asBuilt, setAsBuilt] = useState(false)
+  const [abnahmeRevId, setAbnahmeRevId] = useState<string | null>(null)
 
   if (!open) return null
 
@@ -160,6 +162,14 @@ export const RevisionsDialog = () => {
                 <>
                 <button
                   type="button"
+                  onClick={() => setAbnahmeRevId(rev.id)}
+                  title={t('freigabe.open', 'Acceptance')}
+                  className="inline-flex items-center gap-1 bg-cp-surface-4 px-2 py-1 hover:bg-cp-surface-3"
+                >
+                  <Icon icon={FileCheck} size="xs" />
+                </button>
+                <button
+                  type="button"
                   onClick={() => void restore(rev.id, rev.label)}
                   title={t('revisions.restore', 'Restore')}
                   className="inline-flex items-center gap-1 bg-cp-accent text-cp-accent-text px-2 py-1 hover:bg-cp-accent-hover"
@@ -187,6 +197,7 @@ export const RevisionsDialog = () => {
           )}
         </p>
       </div>
+      <AbnahmeDialog revisionId={abnahmeRevId} onClose={() => setAbnahmeRevId(null)} />
     </ModalShell>
   )
 }

@@ -894,6 +894,8 @@ export interface ProjectState {
   commitRevision: (label: string, note: string, asBuilt: boolean) => void
   restoreRevision: (id: string) => void
   deleteRevision: (id: string) => void
+  /** #1464 — Abnahme anlegen oder fortschreiben (nach Id). */
+  saveAbnahme: (abnahme: import('../lib/abnahmeFreigabe').Abnahme) => void
   /** #1382 — Soll-Stand anlegen (ganzer Plan oder ein Raum). */
   startUmbau: (locationId?: string) => void
   /** #1382 — Ist oder Soll öffnen. */
