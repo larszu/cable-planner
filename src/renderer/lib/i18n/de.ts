@@ -5400,6 +5400,8 @@ export const de: Dict = {
   'rackCrop.titleRear': 'Rear Grafik zuschneiden ({units} HE)',
   'rackCrop.width': 'Breite',
   'rackCrop.zoom': 'Zoom',
+  'rackEditor.heat': 'Leistung / Wärme',
+  'rackEditor.exportBilanz': 'Alle Racks exportieren (CSV)',
   'rackEditor.footer':
     'Tipp: HU-Position wird beim Loslassen automatisch auf die nächste ganze HU gerundet. Änderungen wirken sofort auf die Haupt-Canvas.',
   'rackEditor.intro':

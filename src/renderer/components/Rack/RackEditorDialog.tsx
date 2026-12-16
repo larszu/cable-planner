@@ -33,6 +33,7 @@ import { EquipmentNode } from '../Canvas/EquipmentNode'
 import { CableEdge } from '../Canvas/CableEdge'
 import { PanelHint } from '../shared/PanelHint'
 import { ModalShell } from '../shared/ModalShell'
+import { RackWaermeFooter } from './RackWaermeFooter'
 
 const nodeTypes = { equipment: EquipmentNode }
 const edgeTypes = { cable: CableEdge }
@@ -232,12 +233,15 @@ export const RackEditorDialog = () => {
       // B-44 — ohne Schutz: der Rack-Editor schreibt jede Aenderung sofort in
       // den Store, es gibt keinen Entwurf.
       footer={
+        <div className="flex flex-col gap-1">
+        <RackWaermeFooter rackInstanceId={slot.rackInstanceId} />
         <p className="text-cp-xs text-cp-text-muted">
           {t(
             'rackEditor.footer',
             'Tip: U position is rounded to the next whole U on release. Changes apply to the main canvas instantly.',
           )}
         </p>
+        </div>
       }
     >
         <div className="flex-1 min-h-0 bg-cp-surface-3">
