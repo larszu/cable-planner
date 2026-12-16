@@ -6,10 +6,16 @@ import type { LocationFrame } from '../types/location'
 import { useProjectStore } from '../store/projectStore'
 import { useUiStore } from '../store/uiStore'
 import { exportCanvasToImage } from './exportImage'
+import { stampForPlan } from './documentStamp'
+import { recordEmission } from './documentLog'
 import { exportCanvasToPdf } from './exportPdf'
 import { zonenInhalt, zonenPatchZeilen } from './zoneAusrichtung'
 
 export type ZonenFormat = 'png' | 'jpeg' | 'pdf'
+
+const recordPlanEmission = (): void => {
+  void recordEmission(useProjectStore.getState().project, 'plan', useProjectStore.getState().filePath)
+}
 
 export const exportZone = async (zone: LocationFrame, format: ZonenFormat): Promise<void> => {
   const { project } = useProjectStore.getState()
@@ -28,8 +34,10 @@ export const exportZone = async (zone: LocationFrame, format: ZonenFormat): Prom
     await exportCanvasToPdf(name, project.metadata, 0.85, {
       ...hintergrund,
       bereich,
+      stamp: stampForPlan(project, new Date()),
       patchZeilen: zonenPatchZeilen(inhalt, project.cables, project.equipment),
     })
+    recordPlanEmission()
     return
   }
   await exportCanvasToImage(name, format, { ...hintergrund, metadata: project.metadata, bereich })
