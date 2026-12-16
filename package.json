@@ -60,7 +60,7 @@
     "build:preload": "tsc -p tsconfig.preload.json",
     "build:renderer": "vite build",
     "lint": "eslint .",
-    "lang:check": "node scripts/quellsprache.mjs src/renderer en && node scripts/quellsprache.mjs src/mobile en && node scripts/quellsprache.mjs src/viewer en",
+    "lang:check": "node scripts/quellsprache.mjs src/renderer en && node scripts/quellsprache.mjs src/mobile en && node scripts/quellsprache.mjs src/viewer en && node scripts/quellsprache.mjs src/strom en",
     "preview": "vite preview",
     "test": "vitest run && npm run form:check",
     "form:check": "node scripts/marken-form-check.mjs",

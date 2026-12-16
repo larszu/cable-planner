@@ -21,6 +21,7 @@ import { wattsWithSource, type WattsSource } from '../../lib/equipmentSelectors'
 import { buildExportFilenameWithSuffix } from '../../lib/exportFilename'
 import { kabelLastMbps, linkCapacityMbpsForStandard } from '../../types/cableSpec'
 import { powerStandardById, POWER_SUPPLY_PRESETS } from '../../types/powerStandard'
+import { balancePhases, type PhaseDevice } from '../../lib/anschlussRechner'
 import jsPDF from 'jspdf'
 import { sanitizeForPdf } from '../../lib/sanitizeForPdf'
 import { PanelHint } from '../shared/PanelHint'
@@ -343,15 +344,6 @@ const PHASE_COLORS = {
 } as const
 const PHASE_KEYS = ['L1', 'L2', 'L3'] as const
 
-interface DeviceAssignment {
-  id?: string
-  name: string
-  watts: number
-  phase: number // 1-indexed; 0 = no phase yet
-  /** true wenn der User die Phase fest zugeordnet hat (nicht auto-balanciert). */
-  pinned?: boolean
-}
-
 // E-8 — die Herkunft der Leistungszahl, als Tabelle statt als Kette.
 // `satisfies Record<WattsSource, …>` macht eine neue Quelle ohne Beschriftung
 // zum Typfehler; eine Kette mit Default haette sie stumm als „geplant"
@@ -368,50 +360,6 @@ const wattsQuelleLabel = (
   t: (key: string, fallback?: string) => string,
   source: WattsSource | undefined,
 ): string => (source ? t(...WATTS_QUELLE[source]) : '')
-
-interface PhaseDevice {
-  id?: string
-  name: string
-  watts: number
-  /** Feste Phase (1..n) oder undefined = automatisch verteilen. */
-  pinnedPhase?: number
-  /** E-8 — woher die Zahl kommt. Eine Summe aus zwei Quellen ohne Herkunft
-   *  ist genau die Zahl, an der jemand eine Verteilung zusagt. */
-  source?: WattsSource
-}
-
-/** Greedy bin-packing across N phases. Devices sorted by W desc;
- *  each device drops on the currently-lightest phase. Best-fit-
- *  decreasing is provably within 11/9 of optimal for this load-
- *  balancing problem — good enough for stage power planning,
- *  where the user can hand-tweak the result anyway. */
-const balancePhases = (
-  devices: PhaseDevice[],
-  phases: number,
-): { perPhaseWatts: number[]; assignments: DeviceAssignment[] } => {
-  const perPhaseWatts = Array.from({ length: phases }, () => 0)
-  const assignments: DeviceAssignment[] = []
-  // 1) Fest zugeordnete Geräte zuerst auf ihre Phase legen.
-  const pinned = devices.filter(
-    (d) => d.pinnedPhase && d.pinnedPhase >= 1 && d.pinnedPhase <= phases,
-  )
-  for (const d of pinned) {
-    const idx = (d.pinnedPhase as number) - 1
-    perPhaseWatts[idx] += d.watts
-    assignments.push({ id: d.id, name: d.name, watts: d.watts, phase: idx + 1, pinned: true })
-  }
-  // 2) Rest greedy (Best-Fit-Decreasing) auf die jeweils schwächste Phase.
-  const rest = devices.filter((d) => !pinned.includes(d)).sort((a, b) => b.watts - a.watts)
-  for (const d of rest) {
-    let lightest = 0
-    for (let i = 1; i < phases; i++) {
-      if (perPhaseWatts[i] < perPhaseWatts[lightest]) lightest = i
-    }
-    perPhaseWatts[lightest] += d.watts
-    assignments.push({ id: d.id, name: d.name, watts: d.watts, phase: lightest + 1 })
-  }
-  return { perPhaseWatts, assignments }
-}
 
 // v7.6.0 — EU phase code (DIN VDE 0293-308): L1=brown, L2=black, L3=grey.
 // Use the PHASE_COLORS map directly via PHASE_KEYS[idx].
