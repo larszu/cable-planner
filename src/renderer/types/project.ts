@@ -310,6 +310,8 @@ export interface CablePlannerProject {
    *  hält einen vollständigen Snapshot des Plans, sodass ein früherer Stand
    *  wiederhergestellt werden kann. Optional → alte Projekte laden sauber. */
   revisions?: ProjectRevision[]
+  /** #1464 — Abnahmen für feste Revisionen (Crew-Bestätigung, Kundenfreigabe). */
+  abnahmen?: import('../lib/abnahmeFreigabe').Abnahme[]
   /** #1382 — Laufender Umbau: welche zwei Revisionen Ist und Soll halten und
    *  welcher Stand gerade offen ist. Fehlt, wenn kein Umbau läuft. Siehe
    *  docs/konzept-ist-soll-umbau.md. */

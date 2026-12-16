@@ -25,6 +25,7 @@ export type RevisionSlice = Pick<
   | 'commitRevision'
   | 'restoreRevision'
   | 'deleteRevision'
+  | 'saveAbnahme'
   | 'startUmbau'
   | 'switchUmbau'
   | 'acceptUmbau'
@@ -72,6 +73,19 @@ export const createRevisionSlice: StateCreator<ProjectState, [], [], RevisionSli
       scheduleProjectAutosave(updated)
       return { project: updated }
     }),
+  saveAbnahme: (abnahme) =>
+    set((state) => {
+      const liste = state.project.abnahmen ?? []
+      const alt = liste.find((a) => a.id === abnahme.id)
+      // Eine freigegebene Abnahme bleibt, wie sie ist.
+      if (alt?.kunde) return {}
+      const updated = {
+        ...state.project,
+        abnahmen: alt ? liste.map((a) => (a.id === abnahme.id ? abnahme : a)) : [...liste, abnahme],
+      }
+      scheduleProjectAutosave(updated)
+      return { project: updated }
+    }),
   restoreRevision: (id) =>
     set((state) => {
       const revision = (state.project.revisions ?? []).find((r) => r.id === id)
@@ -82,6 +96,7 @@ export const createRevisionSlice: StateCreator<ProjectState, [], [], RevisionSli
       const updated: CablePlannerProject = {
         ...revision.snapshot,
         revisions: state.project.revisions ?? [],
+        ...(state.project.abnahmen ? { abnahmen: state.project.abnahmen } : {}),
         metadata: { ...revision.snapshot.metadata, revision: stamp },
       }
       scheduleProjectAutosave(updated)

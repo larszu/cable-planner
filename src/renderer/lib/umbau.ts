@@ -34,9 +34,10 @@ import { kanonisch, spalten } from './kanonisch'
 
 /** Der Plan ohne Revisionen und ohne Umbau-Zeiger — das, was ein Stand ist. */
 export const standOhneVerwaltung = (project: CablePlannerProject): RevisionSnapshot => {
-  const { revisions: _r, umbau: _u, ...rest } = project
+  const { revisions: _r, umbau: _u, abnahmen: _a, ...rest } = project
   void _r
   void _u
+  void _a
   return rest
 }
 
