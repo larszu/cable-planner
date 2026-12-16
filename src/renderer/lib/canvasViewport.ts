@@ -144,6 +144,19 @@ export const triggerCanvasSelectAll = () => {
   }
 }
 
+// #1469 — auf einen Ausschnitt (Zone) zoomen. CanvasArea bindet fitBounds.
+let fitRectHandler: ((r: { x: number; y: number; width: number; height: number }) => void) | null = null
+export const setCanvasFitRectHandler = (fn: typeof fitRectHandler) => {
+  fitRectHandler = fn
+}
+export const triggerCanvasFitRect = (r: { x: number; y: number; width: number; height: number }) => {
+  try {
+    fitRectHandler?.(r)
+  } catch {
+    /* no-op */
+  }
+}
+
 // #341 — Zoom rein/raus/100% aus dem Ansicht-Menü (Einpassen nutzt
 // triggerCanvasFitView). CanvasArea bindet ReactFlows zoomIn/Out/zoomTo.
 let zoomHandlers: { zoomIn: () => void; zoomOut: () => void; resetZoom: () => void } | null = null

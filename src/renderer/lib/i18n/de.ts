@@ -1959,6 +1959,12 @@ export const de: Dict = {
   'canvas.nodeMenu.confirmDeleteEquipment': 'Gerät "{name}" löschen?',
   'canvas.nodeMenu.confirmDeleteEquipmentBody':
     'Das Gerät und alle daran angeschlossenen Kabel werden gelöscht.',
+  'canvas.nodeMenu.zoneZoom': 'Auf Zoneninhalt zoomen',
+  'canvas.nodeMenu.zoneAlign': 'Links nach rechts ausrichten',
+  'canvas.nodeMenu.zonePng': 'Zone als PNG ausgeben',
+  'canvas.nodeMenu.zoneJpg': 'Zone als JPG ausgeben',
+  'canvas.nodeMenu.zonePdf': 'Zone als PDF ausgeben (mit Patchliste)',
+  'canvas.nodeMenu.zoneExportFailed': 'Zonenausgabe fehlgeschlagen',
   'canvas.nodeMenu.confirmDeleteLocation': 'Rahmen "{name}" löschen?',
   'canvas.nodeMenu.confirmDeleteLocationBody':
     'Nur der Rahmen wird gelöscht. Die enthaltenen Geräte bleiben auf dem Canvas.',
