@@ -115,6 +115,39 @@ export const PowerConsumptionSection = ({ equipment }: { equipment: EquipmentIte
           />
         </label>
       </div>
+      {/* #1459 — Powerstation/Akku als Stromquelle: alles optional. */}
+      <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2 text-cp-xs">
+        {(
+          [
+            ['energyWh', 'power.station.energy', 'Station energy (Wh)'],
+            ['continuousW', 'power.station.continuous', 'Continuous power (W)'],
+            ['peakW', 'power.station.peak', 'Peak power (W)'],
+          ] as const
+        ).map(([key, tk, fallback]) => (
+          <label key={key} className="block">
+            <span className="mb-1 block text-cp-text-muted">{t(tk, fallback)}</span>
+            <input
+              type="number"
+              min={0}
+              step={1}
+              value={equipment.powerStation?.[key] ?? ''}
+              placeholder={t('common.optional', 'optional')}
+              onChange={(e) => {
+                const val = e.target.value ? Math.max(0, Number(e.target.value)) : undefined
+                const next = {
+                  energyWh: 0,
+                  continuousW: 0,
+                  ...equipment.powerStation,
+                  [key]: val,
+                }
+                const leer = !next.energyWh && !next.continuousW && !next.peakW
+                updateEquipment(equipment.id, { powerStation: leer ? undefined : next })
+              }}
+              className="w-full border border-cp-border bg-cp-surface-1 p-2 font-mono"
+            />
+          </label>
+        ))}
+      </div>
       <PanelHint
         className="mt-2 text-cp-xs text-cp-text-muted"
         text={t(

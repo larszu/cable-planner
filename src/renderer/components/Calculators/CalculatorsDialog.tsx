@@ -16,6 +16,7 @@ import { AlertTriangle, Download, Calculator, BatteryCharging, Pin} from 'lucide
 import { useTranslation } from '../../lib/i18n'
 import { Icon } from '../shared/Icon'
 import { downloadBlob } from '../../lib/downloadBlob'
+import { powerStationReading, formatRuntime, POWER_STATION_HINWEIS } from '../../lib/powerStation'
 import { wattsWithSource, type WattsSource } from '../../lib/equipmentSelectors'
 import { buildExportFilenameWithSuffix } from '../../lib/exportFilename'
 import { kabelLastMbps, linkCapacityMbpsForStandard } from '../../types/cableSpec'
@@ -470,6 +471,17 @@ const PowerTab = () => {
   }, [equipment])
 
   const totalWithMargin = totals.totalW * (1 + marginPercent / 100)
+  const stationen = equipment
+    .filter((e) => e.powerStation && (e.powerStation.energyWh > 0 || e.powerStation.continuousW > 0))
+    .map((e) => ({
+      id: e.id,
+      name: e.name,
+      // Die Station selbst zaehlt nicht als Last auf sich.
+      reading: powerStationReading(
+        e.powerStation!,
+        totals.totalW - (wattsWithSource(e).watts || 0),
+      ),
+    }))
   const ampsSinglePhase = totalWithMargin / supply.voltage
   // For 3-phase symmetric load: I = P / (V·√3) ≈ P / 398 V.
   const ampsThreePhase = totalWithMargin / (supply.voltage * Math.sqrt(3))
@@ -725,6 +737,33 @@ const PowerTab = () => {
           </dd>
         </dl>
       </div>
+
+      {/* #1459 — Powerstationen als Stromquelle: Laufzeit + Ampel an der Dauerleistung. */}
+      {stationen.length > 0 && (
+        <div className="space-y-1.5 border border-cp-border p-3 text-cp-xs">
+          <div className="font-semibold text-cp-text-secondary">
+            {t('calc.station.title', 'Power stations')}
+          </div>
+          {stationen.map(({ id, name, reading }) => (
+            <div key={id} className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-block h-2 w-2 ${
+                  reading.ampel === 'red' ? 'bg-red-500' : reading.ampel === 'yellow' ? 'bg-amber-500' : 'bg-emerald-500'
+                }`}
+              />
+              <span className="font-semibold">{name}</span>
+              <span className="font-mono text-cp-text-bright">
+                {reading.runtimeMin !== undefined ? formatRuntime(reading.runtimeMin) : '–'}
+              </span>
+              <span className="font-mono text-cp-text-muted">
+                {Math.round(reading.loadW)} W · {Math.round(reading.fraction * 100)}%{' '}
+                {t('calc.station.ofContinuous', 'of continuous power')}
+              </span>
+            </div>
+          ))}
+          <p className="text-cp-text-muted">{t('calc.station.hint', POWER_STATION_HINWEIS)}</p>
+        </div>
+      )}
 
       {/* Distro-Vergleich: welcher Anschluss trägt die Last? */}
       {totals.totalW > 0 && (

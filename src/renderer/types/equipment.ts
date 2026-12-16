@@ -1158,6 +1158,9 @@ export interface EquipmentItem {
    *  The Properties panel can auto-derive this from `voltage` × `currentAmps`
    *  when both are supplied — but the user can also enter W directly. */
   powerConsumptionWatts?: number
+  /** #1459 — Gerät ist eine Powerstation/Akku als Stromquelle (optional).
+   *  Energie (Wh), Dauer- und Spitzenleistung (W) aus dem Datenblatt. */
+  powerStation?: { energyWh: number; continuousW: number; peakW?: number }
   /** Nominal supply voltage in volts. Optional. When both this and
    *  `currentAmps` are present, `powerConsumptionWatts` is auto-
    *  computed (V × A) so the BOM stays accurate without manual maths. */
