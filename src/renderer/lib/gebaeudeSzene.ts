@@ -196,7 +196,7 @@ export interface SzenenOptionen {
 export const STANDARD_GESCHOSSHOEHE_M = 4
 
 /** Sichtbare Raumhoehe: etwas unter der Geschosshoehe, damit die Etagen getrennt bleiben. */
-const raumHoehe = (geschoss: number) => Math.max(1, geschoss * 0.75)
+export const raumHoehe = (geschoss: number) => Math.max(1, geschoss * 0.75)
 
 /**
  * Hoehe jeder Etage. Eine angegebene gilt. Eine fehlende wird von der
