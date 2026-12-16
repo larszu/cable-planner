@@ -177,6 +177,84 @@ export function pixelMap(panel: LedPanelType, columns: number, rows: number): Ma
   return kacheln
 }
 
+/** Ein Ausgang der Sending Card und das Rechteck, das er trägt. */
+export interface AusgangsFeld {
+  /** 1-basiert. */
+  ausgang: number
+  /** Erste Spalte/Reihe (1-basiert) und Ausdehnung in Kacheln. */
+  column: number
+  row: number
+  columns: number
+  rows: number
+  /** Ursprung und Mass in Pixeln. */
+  x: number
+  y: number
+  w: number
+  h: number
+  pixel: number
+}
+
+function teile(n: number, k: number): number[] {
+  const basis = Math.floor(n / k)
+  const rest = n - basis * k
+  return Array.from({ length: k }, (_, i) => basis + (i < rest ? 1 : 0))
+}
+
+/**
+ * Gleichmässige Aufteilung der Wand in zusammenhängende Rechtecke je Ausgang
+ * (#1427): 4 Ausgänge ergeben 4 Quadranten. Abgeleitet, nicht zugeordnet — die
+ * echte Verkabelungsreihenfolge entscheidet weiter der Aufbau. Gewählt wird
+ * die Teilung gx×gy = Ausgänge, deren Felder der Wandform am nächsten kommen.
+ */
+export function ausgangsFelder(panel: LedPanelType, columns: number, rows: number, ausgaenge: number): AusgangsFeld[] {
+  const c = Math.max(0, Math.floor(columns))
+  const r = Math.max(0, Math.floor(rows))
+  const n = Math.min(Math.max(0, Math.floor(ausgaenge)), c * r)
+  if (n < 1) return []
+  let best: { gx: number; gy: number; mass: number } | undefined
+  for (let gx = 1; gx <= n; gx += 1) {
+    if (n % gx !== 0) continue
+    const gy = n / gx
+    if (gx > c || gy > r) continue
+    // Seitenverhältnis eines Feldes (in Pixeln) möglichst nah an 1.
+    const fw = (c / gx) * panel.pixels.x
+    const fh = (r / gy) * panel.pixels.y
+    const mass = Math.abs(Math.log(fw / fh))
+    if (!best || mass < best.mass) best = { gx, gy, mass }
+  }
+  if (!best) return []
+  const breiten = teile(c, best.gx)
+  const hoehen = teile(r, best.gy)
+  const felder: AusgangsFeld[] = []
+  let ausgang = 1
+  let y0 = 0
+  for (const h of hoehen) {
+    let x0 = 0
+    for (const b of breiten) {
+      const w = b * panel.pixels.x
+      const ph = h * panel.pixels.y
+      felder.push({
+        ausgang,
+        column: x0 + 1,
+        row: y0 + 1,
+        columns: b,
+        rows: h,
+        x: x0 * panel.pixels.x,
+        y: y0 * panel.pixels.y,
+        w,
+        h: ph,
+        pixel: w * ph,
+      })
+      ausgang += 1
+      x0 += b
+    }
+    y0 += h
+  }
+  return felder
+}
+
+const AUSGANGSFARBEN = ['#2E6BE6', '#2FA36B', '#D98A1F', '#B04AC9', '#D6455D', '#2AA7B8', '#8A8F2A', '#7A63D1']
+
 /**
  * Die Pixelmap als SVG — dieselbe Geometrie, gezeichnet.
  *
@@ -185,7 +263,7 @@ export function pixelMap(panel: LedPanelType, columns: number, rows: number): Ma
  * ein PNG erzeugt, bräuchte eine Zeichenfläche — und damit die Umgebung, die
  * dieses Modul ausdrücklich nicht hat.
  */
-export function pixelMapSvg(panel: LedPanelType, columns: number, rows: number): string {
+export function pixelMapSvg(panel: LedPanelType, columns: number, rows: number, felder: AusgangsFeld[] = []): string {
   const summe = wandSumme(panel, columns, rows)
   const kacheln = pixelMap(panel, columns, rows)
   const grad = Math.max(8, Math.round(Math.min(panel.pixels.x, panel.pixels.y) * 0.25))
@@ -196,10 +274,20 @@ export function pixelMapSvg(panel: LedPanelType, columns: number, rows: number):
         `<text x="${k.x + k.w / 2}" y="${k.y + k.h / 2}" text-anchor="middle" dominant-baseline="central" font-size="${grad}" fill="#8C9CB3">${k.nummer}</text>`,
     )
     .join('')
+  const farbe = (f: AusgangsFeld) => AUSGANGSFARBEN[(f.ausgang - 1) % AUSGANGSFARBEN.length]
+  const tint = felder
+    .map((f) => `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${farbe(f)}" fill-opacity="0.35"/>`)
+    .join('')
+  const etiketten = felder
+    .map(
+      (f) =>
+        `<text x="${f.x + 8}" y="${f.y + 8 + grad * 2}" font-size="${grad * 2}" font-weight="bold" fill="#FFFFFF">OUT ${f.ausgang}</text>`,
+    )
+    .join('')
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${summe.pixels.x}" height="${summe.pixels.y}" ` +
     `viewBox="0 0 ${summe.pixels.x} ${summe.pixels.y}">` +
-    `<rect width="${summe.pixels.x}" height="${summe.pixels.y}" fill="#132040"/>${rahmen}</svg>`
+    `<rect width="${summe.pixels.x}" height="${summe.pixels.y}" fill="#132040"/>${tint}${rahmen}${etiketten}</svg>`
   )
 }
 
@@ -220,19 +308,21 @@ export interface Zuschnitt {
   skalierung: number
 }
 
-export function zuschnitt(
-  wandB: number,
-  wandH: number,
-  quelleB: number,
-  quelleH: number,
-): Zuschnitt | undefined {
+export function zuschnitt(wandB: number, wandH: number, quelleB: number, quelleH: number): Zuschnitt | undefined {
   if (![wandB, wandH, quelleB, quelleH].every((n) => Number.isFinite(n) && n > 0)) return undefined
   // Kreuzprodukt statt Quotient: bei ganzen Zahlen exakt, 16:9 gegen 1920×1080
   // faellt sonst durch eine Rundung in „beschneide 0 px".
   const quelle = quelleB * wandH
   const wand = wandB * quelleH
   if (quelle === wand) {
-    return { achse: 'keine', x: 0, breite: quelleB, y: 0, hoehe: quelleH, skalierung: wandB / quelleB }
+    return {
+      achse: 'keine',
+      x: 0,
+      breite: quelleB,
+      y: 0,
+      hoehe: quelleH,
+      skalierung: wandB / quelleB,
+    }
   }
   if (quelle > wand) {
     const breite = Math.min(quelleB, Math.round((quelleH * wandB) / wandH))

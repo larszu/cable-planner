@@ -35,7 +35,7 @@ import { useUiStore } from '../../store/uiStore'
 import { format, useTranslation } from '../../lib/i18n'
 import { downloadBlob } from '../../lib/downloadBlob'
 import { buildExportFilenameWithSuffix } from '../../lib/exportFilename'
-import { pixelMapSvg, portUrteil, rasterFuer, wandSumme, zuschnitt } from '../../lib/ledWall'
+import { ausgangsFelder, pixelMapSvg, portUrteil, rasterFuer, wandSumme, zuschnitt } from '../../lib/ledWall'
 import type { LedPanelType, LedWall } from '../../types/ledWall'
 
 const neueId = (prefix: string): string =>
@@ -100,9 +100,7 @@ const QuellZuschnitt = ({ wandB, wandH }: { wandB: number; wandH: number }) => {
   }
   return (
     <div className="mt-3">
-      <h4 className="mb-2 font-semibold text-cp-text-secondary">
-        {t('led.crop.title', 'Source crop')}
-      </h4>
+      <h4 className="mb-2 font-semibold text-cp-text-secondary">{t('led.crop.title', 'Source crop')}</h4>
       <div className="grid grid-cols-2 items-end gap-2">
         <Zahl
           label={t('led.crop.sourceW', 'Source width (px)')}
@@ -151,9 +149,7 @@ const QuellZuschnitt = ({ wandB, wandH }: { wandB: number; wandH: number }) => {
           </p>
         </>
       ) : (
-        <p className="mt-2 text-cp-text-muted">
-          {t('led.crop.none', 'The wall needs a resolution first.')}
-        </p>
+        <p className="mt-2 text-cp-text-muted">{t('led.crop.none', 'The wall needs a resolution first.')}</p>
       )}
     </div>
   )
@@ -176,11 +172,15 @@ export const LedWallDialog = () => {
   const wand = waende.find((w) => w.id === gewaehlt) ?? waende[0]
   const typ = wand ? typen.find((x) => x.id === wand.panelTypeId) : undefined
 
-  const summe = useMemo(
-    () => (wand && typ ? wandSumme(typ, wand.columns, wand.rows) : null),
-    [wand, typ],
-  )
+  const summe = useMemo(() => (wand && typ ? wandSumme(typ, wand.columns, wand.rows) : null), [wand, typ])
   const ports = useMemo(() => (summe && wand ? portUrteil(summe, wand) : null), [summe, wand])
+  const felder = useMemo(
+    () =>
+      typ && wand && wand.ausspielung && wand.ausspielung.ports > 1
+        ? ausgangsFelder(typ, wand.columns, wand.rows, wand.ausspielung.ports)
+        : [],
+    [typ, wand],
+  )
 
   const typAendern = (id: string, patch: Partial<LedPanelType>) =>
     setLedPanelTypes(typen.map((x) => (x.id === id ? { ...x, ...patch } : x)))
@@ -207,7 +207,13 @@ export const LedWallDialog = () => {
     const id = neueId('wall')
     setLedWalls([
       ...waende,
-      { id, name: t('led.wall.new', 'New wall'), panelTypeId: ersterTyp.id, columns: 4, rows: 3 },
+      {
+        id,
+        name: t('led.wall.new', 'New wall'),
+        panelTypeId: ersterTyp.id,
+        columns: 4,
+        rows: 3,
+      },
     ])
     setGewaehlt(id)
   }
@@ -236,7 +242,7 @@ export const LedWallDialog = () => {
    */
   const pixelmapLaden = () => {
     if (!wand || !typ || !summe || summe.panels === 0) return
-    const svg = pixelMapSvg(typ, wand.columns, wand.rows)
+    const svg = pixelMapSvg(typ, wand.columns, wand.rows, felder)
     const bild = new Image()
     bild.onload = () => {
       const flaeche = document.createElement('canvas')
@@ -260,12 +266,7 @@ export const LedWallDialog = () => {
   if (!open) return null
 
   return (
-    <ModalShell
-      open={open}
-      onClose={() => setOpen(false)}
-      title={t('led.title', 'LED wall')}
-      maxWidth="4xl"
-    >
+    <ModalShell open={open} onClose={() => setOpen(false)} title={t('led.title', 'LED wall')} maxWidth="4xl">
       <div className="space-y-4 p-4 text-cp-xs text-cp-text-bright">
         <PanelHint
           text={t(
@@ -276,9 +277,7 @@ export const LedWallDialog = () => {
 
         {/* ── Panel-Typen ──────────────────────────────────────────────── */}
         <section>
-          <h3 className="mb-2 font-semibold text-cp-text-secondary">
-            {t('led.types', 'Panel types')}
-          </h3>
+          <h3 className="mb-2 font-semibold text-cp-text-secondary">{t('led.types', 'Panel types')}</h3>
           {typen.length === 0 && (
             <p className="text-cp-text-muted">
               {t(
@@ -350,12 +349,14 @@ export const LedWallDialog = () => {
                 />
               </div>
               <label className="mt-2 block">
-                <span className="mb-1 block text-cp-text-muted">
-                  {t('led.panel.source', 'Datasheet (URL)')}
-                </span>
+                <span className="mb-1 block text-cp-text-muted">{t('led.panel.source', 'Datasheet (URL)')}</span>
                 <input
                   value={x.manufacturerUrl ?? ''}
-                  onChange={(e) => typAendern(x.id, { manufacturerUrl: e.target.value || undefined })}
+                  onChange={(e) =>
+                    typAendern(x.id, {
+                      manufacturerUrl: e.target.value || undefined,
+                    })
+                  }
                   className="w-full border border-cp-border bg-cp-surface-3 p-1.5"
                 />
               </label>
@@ -372,9 +373,7 @@ export const LedWallDialog = () => {
 
         {/* ── Wände ───────────────────────────────────────────────────── */}
         <section>
-          <h3 className="mb-2 font-semibold text-cp-text-secondary">
-            {t('led.walls', 'Walls')}
-          </h3>
+          <h3 className="mb-2 font-semibold text-cp-text-secondary">{t('led.walls', 'Walls')}</h3>
           {waende.length === 0 ? (
             <p className="text-cp-text-muted">
               {typen.length === 0
@@ -389,9 +388,7 @@ export const LedWallDialog = () => {
                   type="button"
                   onClick={() => setGewaehlt(w.id)}
                   className={`border px-2 py-1 ${
-                    w.id === wand?.id
-                      ? 'border-cp-accent bg-sky-900/40'
-                      : 'border-cp-border hover:bg-cp-surface-3'
+                    w.id === wand?.id ? 'border-cp-accent bg-sky-900/40' : 'border-cp-border hover:bg-cp-surface-3'
                   }`}
                 >
                   {w.name}
@@ -450,9 +447,7 @@ export const LedWallDialog = () => {
             {/* Aus der Öffnung rechnen. */}
             <div className="mt-3 flex items-end gap-2">
               <label className="block">
-                <span className="mb-1 block text-cp-text-muted">
-                  {t('led.opening.w', 'Opening width (mm)')}
-                </span>
+                <span className="mb-1 block text-cp-text-muted">{t('led.opening.w', 'Opening width (mm)')}</span>
                 <input
                   type="number"
                   value={oeffnung.b}
@@ -461,9 +456,7 @@ export const LedWallDialog = () => {
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-cp-text-muted">
-                  {t('led.opening.h', 'Opening height (mm)')}
-                </span>
+                <span className="mb-1 block text-cp-text-muted">{t('led.opening.h', 'Opening height (mm)')}</span>
                 <input
                   type="number"
                   value={oeffnung.h}
@@ -481,10 +474,12 @@ export const LedWallDialog = () => {
               </button>
               {raster && (
                 <span className="text-cp-text-muted">
-                  {format(
-                    t('led.opening.result', '{c} × {r} tiles, {bw} mm across and {bh} mm up left over'),
-                    { c: raster.columns, r: raster.rows, bw: raster.restBreiteMm, bh: raster.restHoeheMm },
-                  )}
+                  {format(t('led.opening.result', '{c} × {r} tiles, {bw} mm across and {bh} mm up left over'), {
+                    c: raster.columns,
+                    r: raster.rows,
+                    bw: raster.restBreiteMm,
+                    bh: raster.restHoeheMm,
+                  })}
                 </span>
               )}
             </div>
@@ -551,7 +546,10 @@ export const LedWallDialog = () => {
                     ausspielung:
                       n === undefined
                         ? undefined
-                        : { ports: n, pixelProPort: wand.ausspielung?.pixelProPort ?? 0 },
+                        : {
+                            ports: n,
+                            pixelProPort: wand.ausspielung?.pixelProPort ?? 0,
+                          },
                   })
                 }
               />
@@ -563,7 +561,10 @@ export const LedWallDialog = () => {
                     ausspielung:
                       n === undefined
                         ? undefined
-                        : { ports: wand.ausspielung?.ports ?? 0, pixelProPort: n },
+                        : {
+                            ports: wand.ausspielung?.ports ?? 0,
+                            pixelProPort: n,
+                          },
                   })
                 }
               />
@@ -583,6 +584,30 @@ export const LedWallDialog = () => {
                   </span>
                 )}
               </div>
+              {felder.length > 0 && (
+                <ul className="mt-1 space-y-0.5 text-cp-text-secondary" data-testid="led-ausgangsfelder">
+                  {felder.map((f) => {
+                    const grenze = wand.ausspielung?.pixelProPort ?? 0
+                    const zuviel = grenze > 0 && f.pixel > grenze
+                    return (
+                      <li key={f.ausgang} className={zuviel ? 'text-amber-300' : undefined}>
+                        {format(
+                          t('led.ports.field', 'Output {n}: columns {c}, rows {r} ({cols}×{rws} tiles), {px} px'),
+                          {
+                            n: f.ausgang,
+                            c: `${f.column}-${f.column + f.columns - 1}`,
+                            r: `${f.row}-${f.row + f.rows - 1}`,
+                            cols: f.columns,
+                            rws: f.rows,
+                            px: f.pixel.toLocaleString(),
+                          },
+                        )}
+                        {zuviel ? ` - ${t('led.ports.fieldOver', 'over the port limit')}` : ''}
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
             </div>
 
             {/* #881, letztes Kriterium — der Anschlusspunkt des Hauses. Die
@@ -597,7 +622,11 @@ export const LedWallDialog = () => {
                 </span>
                 <select
                   value={wand.hausPunktId ?? ''}
-                  onChange={(e) => wandAendern(wand.id, { hausPunktId: e.target.value || undefined })}
+                  onChange={(e) =>
+                    wandAendern(wand.id, {
+                      hausPunktId: e.target.value || undefined,
+                    })
+                  }
                   className="w-full border border-cp-border bg-cp-surface-1 px-2 py-1 text-cp-text"
                   title={t(
                     'led.outletTitle',

@@ -11,13 +11,26 @@
 // ab und weist den Rest aus, statt ihn verschwinden zu lassen.
 // ───────────────────────────────────────────────────────────────────────────
 import { describe, expect, it } from 'vitest'
-import { pixelMap, pixelMapSvg, portUrteil, rasterFuer, wandSumme, zuschnitt } from '../src/renderer/lib/ledWall'
+import {
+  ausgangsFelder,
+  pixelMap,
+  pixelMapSvg,
+  portUrteil,
+  rasterFuer,
+  wandSumme,
+  zuschnitt,
+} from '../src/renderer/lib/ledWall'
 
 describe('zuschnitt (#1000)', () => {
   it('beschneidet eine breitere Quelle seitlich und mittig', () => {
     // 1920×1080 auf 832×1248: sichtbar 1080·832/1248 = 720 breit, X = 600
     expect(zuschnitt(832, 1248, 1920, 1080)).toEqual({
-      achse: 'x', x: 600, breite: 720, y: 0, hoehe: 1080, skalierung: 1248 / 1080,
+      achse: 'x',
+      x: 600,
+      breite: 720,
+      y: 0,
+      hoehe: 1080,
+      skalierung: 1248 / 1080,
     })
   })
   it('beschneidet bei 5:3 die Seiten', () => {
@@ -29,7 +42,12 @@ describe('zuschnitt (#1000)', () => {
   })
   it('laesst gleiches Seitenverhaeltnis unbeschnitten', () => {
     expect(zuschnitt(960, 540, 1920, 1080)).toEqual({
-      achse: 'keine', x: 0, breite: 1920, y: 0, hoehe: 1080, skalierung: 0.5,
+      achse: 'keine',
+      x: 0,
+      breite: 1920,
+      y: 0,
+      hoehe: 1080,
+      skalierung: 0.5,
     })
   })
   it('bleibt bei krummen Werten in der Quelle', () => {
@@ -171,5 +189,31 @@ describe('die Pixelmap', () => {
     const svg = pixelMapSvg(panel(), 3, 2)
     // Ein Hintergrund-Rechteck plus sechs Kacheln.
     expect(svg.split('<rect').length - 1).toBe(7)
+  })
+})
+
+describe('Ausgangsfelder (#1427)', () => {
+  it('teilt 10x10 mit 4 Ausgaengen in vier Quadranten', () => {
+    const f = ausgangsFelder(panel(), 10, 10, 4)
+    expect(f).toHaveLength(4)
+    expect(f.map((k) => [k.column, k.row, k.columns, k.rows])).toEqual([
+      [1, 1, 5, 5],
+      [6, 1, 5, 5],
+      [1, 6, 5, 5],
+      [6, 6, 5, 5],
+    ])
+    expect(f[0].pixel).toBe(640 * 640)
+  })
+  it('deckt die Wand lueckenlos ab, auch bei ungeraden Massen', () => {
+    const f = ausgangsFelder(panel(), 7, 5, 6)
+    expect(f.reduce((s, k) => s + k.columns * k.rows, 0)).toBe(35)
+  })
+  it('liefert nichts ohne Ausgaenge und nie mehr Felder als Kacheln', () => {
+    expect(ausgangsFelder(panel(), 4, 4, 0)).toEqual([])
+    expect(ausgangsFelder(panel(), 1, 2, 8)).toHaveLength(2)
+  })
+  it('faerbt die Pixelmap und beschriftet die Ausgaenge', () => {
+    const svg = pixelMapSvg(panel(), 2, 2, ausgangsFelder(panel(), 2, 2, 4))
+    expect(svg).toContain('OUT 4')
   })
 })
