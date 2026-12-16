@@ -7956,6 +7956,8 @@ export const de: Dict = {
     'Die Sicherung wird nach der Spitze gewählt und nicht nach dem Mittel. Eine LED-Wand zieht im Weissbild ein Vielfaches ihres Mittels, und eine Sicherung nach dem Mittel fällt beim ersten Weissblitz.',
   'led.ports.count': 'Ports der Sending Card',
   'led.ports.capacity': 'Pixel je Port',
+  'led.ports.field': 'Ausgang {n}: Spalten {c}, Reihen {r} ({cols}×{rws} Kacheln), {px} px',
+  'led.ports.fieldOver': 'über der Portgrenze',
   'led.ports.ok': '{need} von {have} Ports tragen sie',
   'led.ports.short': 'Reicht nicht — {need} Ports nötig, {have} vorhanden',
   'led.ports.unknown':
