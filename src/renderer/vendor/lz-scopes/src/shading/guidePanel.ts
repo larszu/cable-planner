@@ -11,7 +11,8 @@ import { FIELDS } from './model';
 import { GUIDE_STEPS, cameraDataRows, evaluateStep, frameStats, progress, type FrameStats, type GuideStep, type Means } from './guide';
 import { cameraDataLabels, liveCamera } from './live';
 
-export interface GuideState { step?: GuideStep; done?: string[]; closed?: Means }
+/** `auto`: when the auto black / auto white of the auto setup step was sent, or why not (#211). */
+export interface GuideState { step?: GuideStep; done?: string[]; closed?: Means; auto?: { abb?: number; awb?: number; failed?: boolean } }
 
 const cache = new Map<string, { key: string; area: FrameStats | null; frame: FrameStats | null }>();
 
@@ -39,7 +40,7 @@ const sgn = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toFixed(1
 
 /** Text lines of the panel. */
 export function guideLines(src: Source, g: GuideState): string[] {
-  const step = g.step ?? 'black', done = g.done ?? [];
+  const step = g.step ?? GUIDE_STEPS[0], done = g.done ?? [];
   const lines: string[] = [];
   const cam = liveCamera();
   if (cam) {
@@ -50,11 +51,21 @@ export function guideLines(src: Source, g: GuideState): string[] {
   lines.push('', t('shguide.progress', { done: pr.done, total: pr.total }));
   GUIDE_STEPS.forEach((s, i) => lines.push(`${done.includes(s) ? '✓' : s === step ? '▸' : ' '} ${i + 1} ${t(`shguide.step.${s}` as Key)}`));
   lines.push('', t(`shguide.do.${step}` as Key));
+  if (step === 'autoSetup') {
+    const time = (ms: number) => new Date(ms).toLocaleTimeString();
+    if (g.auto?.abb) lines.push(t('shguide.autoSent', { what: 'ABB', time: time(g.auto.abb) }));
+    if (g.auto?.awb) lines.push(t('shguide.autoSent', { what: 'AWB', time: time(g.auto.awb) }));
+    if (g.auto?.failed) lines.push(t('shguide.autoFailed'));
+  }
   const m = guideMeasure(src);
-  const r = evaluateStep(step, m?.area ?? null, m?.frame ?? null, g.closed);
+  const r = evaluateStep(step, m?.area ?? null, m?.frame ?? null, g.closed, LUMA[baseOf(src).colorspace]);
   const v = r.values;
   if (step === 'knee' && v.max !== undefined) lines.push(t('shguide.kneeValues', { max: pct(v.max), clip: (v.clip * 100).toFixed(2) }));
-  else if (v.y !== undefined) lines.push(t('shguide.values', { y: pct(v.y), dr: sgn(v.dr), db: sgn(v.db) }));
+  else if (v.y !== undefined) {
+    lines.push(t('shguide.values', { y: pct(v.y), dr: sgn(v.dr), db: sgn(v.db) }));
+    // the same offset on the axes of a Y′CbCr parade (manual line-up, #211): Cb and Cr on 0
+    lines.push(t('shguide.cbcrValues', { cb: sgn(v.cb), cr: sgn(v.cr) }));
+  }
   if (step === 'flare' && v.dy !== undefined) lines.push(t('shguide.flareValues', { dy: sgn(v.dy), c: (v.chroma * 100).toFixed(2), a: Math.round(v.angle) }));
   if (step === 'flare' && !g.closed) lines.push(t('shguide.needClosed'));
   lines.push(t(`shguide.state.${r.state}` as Key));

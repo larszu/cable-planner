@@ -93,7 +93,14 @@ export default {
   'bridge.ndi.dropping': 'NDI: {lost} pictures lost in the last second (network {ndi}, helper {helper})',
   'bridge.ndi.recovered': 'NDI: no losses again ({fps} fps)',
   'bridge.ndi.format': 'NDI format {fourcc} not supported',
+  'bridge.wincap.noHelper': 'Screen capture helper not built (Windows only: npm run build:helpers)',
+  'bridge.wincap.unavailable': 'HDR screen capture not available – helper not built (Windows only, npm run build:helpers)',
+  'bridge.wincap.windowsOnly': 'HDR screen capture through DXGI works on Windows only',
+  'bridge.wincap.open': 'Screen capture cannot start: {why}',
+  'bridge.wincap.reopen': 'Display mode changed – reopening the capture',
+  'bridge.wincap.lost': 'Desktop duplication stopped',
   'bridge.st2110.noInput': 'No network input {id}',
+  'bridge.st2110.noJpegxsDecoder': 'JPEG XS received, but the decoder is not in this ffmpeg build (libsvtjpegxs, optional)',
   'bridge.st2110.noSdp': 'Network input not connected – no SDP active',
   'bridge.st2110.badSdp': 'SDP not usable: {reason}',
   'bridge.st2110.socket': 'Network: {reason}',
@@ -164,6 +171,8 @@ export default {
   'bridge.st2110.busy': 'A snapshot is already running',
   'bridge.st2110.ringOff': 'Rolling capture is off',
   'bridge.st2110.captureDenied': 'Capture only from this computer or with the control token',
+  'bridge.st2110.nothingYet': 'Nothing captured yet: no packets arrived since the rolling capture was switched on',
+  'bridge.st2110.noSnapshot': 'A video input has the rolling capture only (switch it on, then save)',
 
   // iOS app: Bonjour search for the bridge (ios/App/App/LzNative.swift)
   'bridge.ios.localNetworkDenied': 'Access to the local network denied (Settings → Privacy & Security → Local Network)',
@@ -178,4 +187,7 @@ export default {
   'bridge.ios.decoderFailed': 'VideoToolbox: decoder not available ({status})',
   'bridge.ios.decodeFailed': 'VideoToolbox: frame not decoded ({status})',
   'bridge.ios.frameServer': 'RTSP direct: local frame server did not start',
+  'bridge.dolbye.badUrl': "Invalid dolbye: source (dolbye:<pair>:<16|20|24>)",
+  'bridge.dolbye.noStream': "No Dolby E stream in this pair (ffmpeg s337m found nothing to decode)",
+  'bridge.dolbye.ended': "Dolby E decoder ended ({code})",
 } as const satisfies Messages;

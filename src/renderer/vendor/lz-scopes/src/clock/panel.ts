@@ -266,7 +266,7 @@ function drawPtp(ctx: CanvasRenderingContext2D, st: PtpStatus | null, x: number,
   const gms = st.grandmasters ?? [];
   if (gms.length > 1 || gms.some((l) => l.domain !== st.domain)) {
     for (const l of gms.slice(0, 6)) {
-      rows.push([`${l.selected ? '● ' : '○ '}D${l.domain}`, `${l.identity}${l.oui ? ` · OUI ${l.oui}` : ''} · ${t('clock.ptp.gmClass', { c: l.clockClass, p1: l.priority1 })}${l.selected ? '' : l.deltaNs != null ? ` · Δ ${fmtNs(l.deltaNs)}` : ''}`, l.selected ? C.fg : C.warn]);
+      rows.push([`${l.selected ? '● ' : '○ '}D${l.domain}`, `${l.identity}${l.oui ? ` · OUI ${l.oui}${l.vendor ? ` (${l.vendor})` : ''}` : ''} · ${t('clock.ptp.gmClass', { c: l.clockClass, p1: l.priority1 })}${l.selected ? '' : l.deltaNs != null ? ` · Δ ${fmtNs(l.deltaNs)}` : ''}`, l.selected ? C.fg : C.warn]);
     }
   }
   const ev = st.events?.filter((e) => e.from !== null).at(-1);

@@ -1,6 +1,6 @@
 // @ts-nocheck -- vendort aus larszu/lz-scopes, dort geprueft (scripts/lz-scopes-vendor.mjs)
 // Spectra from real spectrometers (ArgyllCMS spotread, files) and the filter channels of the
-// Opple meters, for the wavelength monitor (#11).
+// light meters, for the wavelength monitor (#11).
 //
 // - XYZ from a spectrum: X = k·Σ S(λ)·x̄(λ)·Δλ (Y likewise), k = 683 lm/W for absolute
 //   (ir)radiance – CIE 1931 2°, table in cmf.ts. With S in W/(m²·nm) Y is the illuminance in lx;
@@ -10,8 +10,6 @@
 // - Argyll .sp files (CGATS, written by spotread -O): keywords SPECTRAL_BANDS, SPECTRAL_START_NM,
 //   SPECTRAL_END_NM, SPECTRAL_NORM, MEAS_TYPE, values in the data block; value = stored / norm
 //   (xspect.c of ArgyllCMS 3.5.0, read as a fact).
-// - AS7341 (Light Master 4, according to sunday-light-meter): centre wavelengths and FWHM from the
-//   ams-OSRAM datasheet DS000504 v3-00 (2020), Figure 7. The LM3's filter widths are not published.
 
 import { CMF, CMF_START, CMF_STEP } from './cmf';
 
@@ -87,17 +85,4 @@ export function parseSpectrumCsv(text: string, unit: SpectrumUnit = 'relativ'): 
   const step = pts[1][0] - pts[0][0];
   if (!(step > 0) || pts.some(([w], i) => Math.abs(w - (pts[0][0] + i * step)) > step * 0.01)) return null;
   return { start: pts[0][0], end: pts[pts.length - 1][0], values: pts.map(([, v]) => v), unit };
-}
-
-// ---------------------------------------------------------------- filter channels
-
-export interface FilterBand { nm: number; fwhm: number | null }
-/** AS7341 F1–F8 (DS000504, Figure 7, typical). */
-export const AS7341_BANDS: FilterBand[] = [
-  { nm: 415, fwhm: 26 }, { nm: 445, fwhm: 30 }, { nm: 480, fwhm: 36 }, { nm: 515, fwhm: 39 },
-  { nm: 555, fwhm: 39 }, { nm: 590, fwhm: 40 }, { nm: 630, fwhm: 50 }, { nm: 680, fwhm: 52 },
-];
-/** Filter description of a reading's channels: LM4 = AS7341, LM3 = centre only (widths unknown). */
-export function filterBands(model: 'lm3' | 'lm4', wavelengths: number[]): FilterBand[] {
-  return model === 'lm4' ? AS7341_BANDS : wavelengths.map((nm) => ({ nm, fwhm: null }));
 }

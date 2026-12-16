@@ -12,8 +12,10 @@ import { IdentDetector, type IdentReport } from './dsp/ident';
 import { AvSyncMeter } from './dsp/avsync';
 import { SplMeter } from './dsp/spl';
 import { S337Detector } from './dsp/s337';
+import type { SadmSummary } from '../../server/sadm.mjs';
 import { toDb } from './dsp/truepeak';
 import { Envelope } from './dsp/envelope';
+import { BallisticBank, type Ballistic } from './dsp/ballistics';
 import { t } from '../i18n';
 
 const RING = 32768;
@@ -38,6 +40,8 @@ export class AudioAnalysis {
   readonly env: Envelope;
   /** ST 337 bursts (Dolby E, AC-3, E-AC-3 …) in the channel pairs (#234) */
   readonly s337 = new S337Detector();
+  /** S-ADM from 2110-41 Fast Metadata of the same service (bridge message, #234) */
+  sadm: SadmSummary | null = null;
   /** latest samples per channel; `frames` counts everything ever pushed */
   private ring: Float32Array[];
   frames = 0;
@@ -63,6 +67,8 @@ export class AudioAnalysis {
   ltcAt = 0;
   /** sound level meters per channel, created by the first panel that asks (#187) */
   private spls = new Map<number, SplMeter>();
+  /** VU / PPM banks per mode, created by the first panel that asks (#183); dropped when nobody reads for 10 s */
+  private banks = new Map<string, { bank: BallisticBank; read: number }>();
 
   constructor(fs: number, channels: number, layout = '') {
     this.fs = fs; this.channels = Math.max(1, channels); this.layout = layout;
@@ -108,6 +114,16 @@ export class AudioAnalysis {
     this.env.push(planar, n, this.lastPush);
     if (this.ltc) { this.ltc.process(planar[Math.min(this.ltcChannel, this.channels - 1)], n); this.ltcAt = this.lastPush; }
     for (const [c, m] of this.spls) m.process(planar[c], n);
+    for (const [k, b] of this.banks) { if (this.lastPush - b.read > 10_000) this.banks.delete(k); else b.bank.process(planar, n); }
+  }
+
+  /** VU / PPM meters of all channels (IEC 60268-17 / -10); start measuring when first asked for. */
+  ballistic(kind: Exclude<Ballistic, 'peak'>): BallisticBank {
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    let b = this.banks.get(kind);
+    if (!b) { b = { bank: new BallisticBank(kind, this.fs, this.channels), read: now }; this.banks.set(kind, b); }
+    b.read = now;
+    return b.bank;
   }
 
   /** Sound level meter on channel ch; starts measuring when first asked for. */

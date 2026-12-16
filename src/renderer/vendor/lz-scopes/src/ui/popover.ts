@@ -142,3 +142,22 @@ export function popover(o: PopoverOpts): PopoverEl {
   });
   return wrap;
 }
+
+/**
+ * Dropdown menu: a full-width button that opens a list of actions (the "+ Quelle" groups). The
+ * items stay in the DOM; a choice closes the menu. `data` goes on the trigger (feature hook).
+ */
+export function dropMenu(o: { id: string; label: string; items: HTMLElement[]; cls?: string; data?: Record<string, string> }): HTMLElement {
+  const pid = `drop-${o.id}`;
+  const trigger = h('button', { type: 'button', class: 'drop-trigger', popovertarget: pid, 'aria-haspopup': 'menu', 'aria-expanded': 'false', ...(o.data ?? {}) },
+    h('span', { class: 'drop-label' }, o.label), h('span', { class: 'drop-caret', 'aria-hidden': 'true' }, '▾'));
+  const panel = h('div', { class: ['popover', 'drop-menu', o.cls], id: pid, popover: 'auto', role: 'menu', 'aria-label': o.label }, h('div', { class: 'popover-body' }, ...o.items));
+  panel.addEventListener('toggle', (e) => {
+    const open = (e as ToggleEvent).newState === 'open';
+    trigger.setAttribute('aria-expanded', String(open));
+    if (open) placePopover(panel, trigger.getBoundingClientRect());
+  });
+  panel.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
+  panel.addEventListener('click', (e) => { if ((e.target as Element).closest('button') && panel.matches(':popover-open')) panel.hidePopover(); });
+  return h('div', { class: 'drop' }, trigger, panel);
+}

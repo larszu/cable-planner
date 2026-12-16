@@ -74,7 +74,7 @@ export function huelle(lies) {
       let ziel = (m[1] ?? m[2] ?? m[3]).split('?')[0]
       let pfad = posix.normalize(posix.join(posix.dirname(rel), ziel))
       // `./i18n` kann `i18n.ts` oder `i18n/index.ts` sein (upstream seit 10/2026 ein Ordner).
-      if (!/\.(ts|mts|mjs|js|css)$/.test(ziel)) pfad = lies(`${pfad}.ts`) === null && lies(`${pfad}/index.ts`) !== null ? `${pfad}/index.ts` : `${pfad}.ts`
+      if (!/\.(ts|mts|mjs|js|css|json)$/.test(ziel)) pfad = lies(`${pfad}.ts`) === null && lies(`${pfad}/index.ts`) !== null ? `${pfad}/index.ts` : `${pfad}.ts`
       offen.push(pfad)
     }
   }

@@ -170,7 +170,7 @@ export class GeneratorEngine {
       const epochNow = performance.timeOrigin + ts.performanceTime;
       const next = Math.ceil(epochNow / 1000) * 1000;
       const ctxAt = ts.contextTime + (next - epochNow) / 1000;
-      node.port.postMessage({ av: { frame0: Math.round(ctxAt * ctx.sampleRate), period: ctx.sampleRate } });
+      node.port.postMessage({ av: { frame0: Math.round(ctxAt * ctx.sampleRate), period: ctx.sampleRate, second: next / 1000 } });
     };
     tick();
     this.avTimer = window.setInterval(tick, 1000);

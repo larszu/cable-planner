@@ -60,15 +60,20 @@ const get = async <T>(url: string): Promise<T | null> => {
 
 /**
  * Polls the bridge; `onChange` gets the full list whenever it changed. NDI discovery and the ffmpeg
- * device list (starts an ffmpeg process on the bridge's machine) are asked less often.
+ * device list (starts an ffmpeg process on the bridge's machine) are asked less often. NDI uses the long
+ * search: late senders (unicast, discovery server) are missed by the short one.
  */
 export function watchDevices(http: () => string, existing: () => readonly string[], onChange: (f: Found[]) => void, everyMs = 5000): () => void {
-  let last = '', n = 0, ndi: NdiList | null = null, capture: CaptureList[] | null = null, stopped = false, timer: ReturnType<typeof setTimeout> | null = null;
+  let last = '', n = 0, ndi: NdiList | null = null, capture: CaptureList[] | null = null, stopped = false, ndiBusy = false, timer: ReturnType<typeof setTimeout> | null = null;
   const tick = async () => {
     if (stopped) return;
     const b = http();
     const [dl, aja, net] = await Promise.all([get<DevList>(`${b}/api/decklink`), get<DevList>(`${b}/api/aja`), get<NetList>(`${b}/api/st2110`)]);
-    if (n++ % 3 === 0) [ndi, capture] = await Promise.all([get<NdiList>(`${b}/api/ndi`), get<CaptureList[]>(`${b}/api/devices`)]);
+    if (n++ % 3 === 0) {
+      // the long NDI search takes 10 s: it runs beside the poll and its answer counts from the next tick
+      if (!ndiBusy) { ndiBusy = true; void get<NdiList>(`${b}/api/ndi?scan=extended`).then((r) => { ndi = r; ndiBusy = false; }); }
+      capture = await get<CaptureList[]>(`${b}/api/devices`);
+    }
     const list = foundDevices(dl, aja, ndi, existing(), Array.isArray(capture) ? capture : null, net);
     const sig = JSON.stringify(list);
     if (sig !== last) { last = sig; onChange(list); }
