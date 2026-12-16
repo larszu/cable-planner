@@ -234,6 +234,11 @@ export interface Verteilung {
   hinweis?: string
   /** Adapter an diesem Verteiler, Freitext, mehrere mit Komma („63 → 32 A"). */
   adapter?: string
+  /**
+   * Wo der Verteiler im Raum (oder auf dem Lageplan) steht, in Metern vom
+   * Bezugspunkt des Grundrisses. Fehlt er, ist er nicht eingezeichnet (#1374).
+   */
+  lage?: Lage
 }
 
 /**
