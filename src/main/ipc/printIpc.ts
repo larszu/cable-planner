@@ -87,12 +87,19 @@ export const registerPrintIpc = (): void => {
         // hat) — preferCSSPageSize: true, landscape-Flag basierend auf
         // pageSize-Dimensionen. Kein scale-Param (Vektoriz. via CSS zoom
         // im HTML). Diese Konfig hatte v7.9.109 falsch geaendert.
+        //
+        // printToPDF erwartet pageSize und margins in Zoll (PrintToPDFOptions),
+        // nicht in Mikrometern wie webContents.print. `marginType` gibt es hier
+        // nicht – Electron ignorierte es und ab 42.11 lehnen die Typen es ab.
+        // Die Blätter bringen ihre @page-Größe und -Ränder selbst mit
+        // (preferCSSPageSize); diese Werte sind nur der Rückfall.
         const isLandscape = widthMicrons > heightMicrons
-        const printOptions = {
-          pageSize: { width: widthMicrons, height: heightMicrons },
+        const MICRONS_PER_INCH = 25_400
+        const printOptions: Electron.PrintToPDFOptions = {
+          pageSize: { width: widthMicrons / MICRONS_PER_INCH, height: heightMicrons / MICRONS_PER_INCH },
           printBackground: true,
           preferCSSPageSize: true,
-          margins: { marginType: 'none' as const },
+          margins: { top: 0, bottom: 0, left: 0, right: 0 },
           displayHeaderFooter: false,
           landscape: isLandscape,
         }
