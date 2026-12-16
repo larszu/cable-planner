@@ -39,7 +39,7 @@ export const de: Dict = {
   'panelLabels.view': 'Streifen-Ansicht',
   'panelLabels.view.front': 'Ansicht: vorne',
   'panelLabels.view.back': 'Ansicht: hinten (gespiegelt)',
-  'panelLabels.issue.conflict': '{device}: Buchse {detail} traegt mehr als ein Kabel.',
+  'panelLabels.issue.conflict': '{device}: Buchse {detail} trägt mehr als ein Kabel.',
   'panelLabels.template': 'Streifen-Vorlage',
   'panelLabels.template.auto': 'Vorlage: automatisch',
   'panelLabels.template.rj45-24': 'RJ45, 24 Ports (15,9 mm)',
