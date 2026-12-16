@@ -1,8 +1,8 @@
 import type { EquipmentTemplate } from '../types/equipment'
 
 // ───────────────────────────────────────────────────────────────────────────
-// LANG-AG-Mietkatalog, Welle 3d — Broadcast- und IT-Geräte, die in
-// `langBroadcastCatalog.ts` mangels Quelle übersprungen wurden. Jetzt auch
+// Verleih-Mietbestand, Welle 3d — Broadcast- und IT-Geräte, die in
+// `broadcastEventCatalog.ts` mangels Quelle übersprungen wurden. Jetzt auch
 // aus Hersteller-Datenblättern und -Handbüchern, die auf Händler- oder
 // Verleiherseiten liegen (Rückansicht-Abschnitte zählen). Recherche
 // 2026-10-21. Steckertyp, den die Quelle nicht nennt, steht als 'Generic'.

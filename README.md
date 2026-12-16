@@ -49,7 +49,7 @@
 - **Plan in signal flow, not in drawings.** Devices with real ports from 2,000+
   catalogue entries, each linked to its manufacturer datasheet — including
   projectors (Barco, Christie, Panasonic, Epson, Fujifilm), PixelHue and
-  PIXERA media servers, and the rental inventory of LANG AG.
+  PIXERA media servers, and typical rental inventory.
   "Controlled via" in the properties panel lists the documented control
   protocols (serial with pinout, baud and network-bridge setup, or IP with
   port); values the manufacturer does not publish are marked as such.
@@ -535,7 +535,7 @@ Using the officially published builds is free, including for commercial work suc
 LZ Cable Planner plans in signal flow instead of drawings: devices carry real ports from a catalogue, cables run from output to input with real lengths, and patch lists, BOM and labels are generated from the same plan. It also controls ATEM multiviewers and Blackmagic Videohub routing, which general drawing tools do not.
 
 **Which devices are in the catalogue?**  
-The catalogue has 2,000+ entries with real ports, each linked to its manufacturer datasheet. It includes projectors (Barco, Christie, Panasonic, Epson, Fujifilm), PixelHue and PIXERA media servers, openGear cards and the rental inventory of LANG AG.
+The catalogue has 2,000+ entries with real ports, each linked to its manufacturer datasheet. It includes projectors (Barco, Christie, Panasonic, Epson, Fujifilm), PixelHue and PIXERA media servers, openGear cards and typical rental inventory.
 
 **Can I export a patch list or cable labels?**  
 Yes. Pull list, patch list, termination list, BOM, patch sheets, faceplates, acceptance record and QR labels come from one report editor. Lists export as CSV, as a PDF with bookmarks and as an Excel workbook; patch panel labels can be exported for Brother P-touch or Dymo.

@@ -131,7 +131,7 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
     // unter dem zweiten Namen belegt waren, zaehlen damit mit.
     // 1737 -> 1738 am 2026-10-08: ATEM 2 M/E Constellation HD (#1032), Techspecs W-APS-20.
     // 1738 -> 1743 am 2026-10-20: fuenf Crestron-Geraete (#1067).
-    // 1743 -> 1968 -> 2015 am 2026-10-21: PixelHue, Barco, PIXERA, Christie, Panasonic, Epson und LANG-AG-Bestand.
+    // 1743 -> 1968 -> 2015 am 2026-10-21: PixelHue, Barco, PIXERA, Christie, Panasonic, Epson und Verleihbestand.
     // 2015 -> 2041 am 2026-11-14: Kramer, Blackmagic 2110/DeckLink/Teranex/HyperDeck, Magewell, Sony (#1199).
     // 2041 -> 2046 am 2026-11-15: fuenf Atomos-Monitor-Recorder.
     // 2046 -> 2049 am 2026-11-16: NEC MultiSync P402, P461, X461S.
@@ -157,6 +157,7 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
       'avNetworkCatalog.ts',
       'barcoCatalog.ts',
       'blackmagicCatalog.ts',
+      'broadcastEventCatalog.ts',
       'broadcastNachtragBCatalog.ts',
       'broadcastNachtragCatalog.ts',
       'broadcastToolsCatalog.ts',
@@ -164,7 +165,7 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
       // Uebernahme aus dem multicam-planner (2026-09-24, erzeugt).
       'cameraBodyCatalog.ts',
       'cameraCatalog.ts',
-      'christieLangCatalog.ts',
+      'christieEventCatalog.ts',
       'ciscoCatalog.ts',
       'clearcomCatalog.ts',
       'crestronCatalog.ts',
@@ -174,10 +175,8 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
       'fixtureCatalog.ts',
       'geraeteNachtrag1199Catalog.ts',
       'greengoCatalog.ts',
-      'langBroadcastCatalog.ts',
-      'langImageCatalog.ts',
-      'langLedCatalog.ts',
-      'langProjDisplayCatalog.ts',
+      'imageEventCatalog.ts',
+      'ledEventCatalog.ts',
       'ledNachtragCatalog.ts',
       'ledProcessorCatalog.ts',
       // Uebernahme aus dem multicam-planner (2026-09-24, erzeugt).
@@ -193,6 +192,7 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
       'openGearCatalog.ts',
       'pixelhueCatalog.ts',
       'pixeraCatalog.ts',
+      'projDisplayEventCatalog.ts',
       'projectorCatalog.ts',
       'projektionNachtragCatalog.ts',
       'rossCatalog.ts',
@@ -327,7 +327,7 @@ describe('der Beleg zeigt auf den Hersteller, nicht auf einen Haendler', () => {
   it('prueft alle Belege, nicht nur die mit Feld', () => {
     // Ohne diese Zusicherung waere der Haendler-Test auch dann gruen, wenn
     // `pairs()` nichts mehr faende.
-    // 1743 -> 1968 -> 2015 am 2026-10-21: PixelHue, Barco, PIXERA, Christie, Panasonic, Epson und LANG-AG-Bestand.
+    // 1743 -> 1968 -> 2015 am 2026-10-21: PixelHue, Barco, PIXERA, Christie, Panasonic, Epson und Verleihbestand.
     // 2015 -> 2041 am 2026-11-14 (#1199).
     // 2041 -> 2046 am 2026-11-15: fuenf Atomos-Monitor-Recorder.
     // 2046 -> 2049 am 2026-11-16: NEC MultiSync P402, P461, X461S.

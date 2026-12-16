@@ -1,7 +1,7 @@
 import type { EquipmentTemplate, Port } from '../types/equipment'
 
 // ───────────────────────────────────────────────────────────────────────────
-// LANG-Katalog, Abschnitte „Projektion" und „Displays".
+// Verleih-Katalog, Abschnitte „Projektion" und „Displays".
 //
 // Panasonic und Epson fehlen absichtlich (projectorCatalog.ts). Barco UDX-4K40
 // steht schon in barcoCatalog.ts.
@@ -19,13 +19,13 @@ const port = (name: string, connectorType: Port['connectorType'], type: string):
   connectorType,
 })
 
-interface LangProjDisplayEntry {
+interface ProjDisplayEventEntry {
   deviceTypeId: string
   match: string[]
   template: EquipmentTemplate
 }
 
-export const LANG_PROJ_DISPLAY_CATALOG: LangProjDisplayEntry[] = [
+export const PROJ_DISPLAY_EVENT_CATALOG: ProjDisplayEventEntry[] = [
   // Quelle: https://www.fujifilm.com/sg/en/business/optical-devices/projector/fp-z8000/specifications
   {
     match: ['fujifilmfp-z8000', 'fp-z8000', 'fpz8000'],

@@ -53,10 +53,10 @@ import { BROMPTON_CATALOG } from './bromptonCatalog'
 import { PIXELHUE_CATALOG } from './pixelhueCatalog'
 import { BARCO_CATALOG } from './barcoCatalog'
 import { PIXERA_CATALOG } from './pixeraCatalog'
-import { CHRISTIE_LANG_CATALOG } from './christieLangCatalog'
+import { CHRISTIE_EVENT_CATALOG } from './christieEventCatalog'
 import { PROJECTOR_CATALOG } from './projectorCatalog'
-import { LANG_IMAGE_CATALOG } from './langImageCatalog'
-import { LANG_LED_CATALOG } from './langLedCatalog'
+import { IMAGE_EVENT_CATALOG } from './imageEventCatalog'
+import { LED_EVENT_CATALOG } from './ledEventCatalog'
 import { EVENT_NACHTRAG_CATALOG } from './eventNachtragCatalog'
 import { SIGNAL_NACHTRAG_CATALOG } from './signalNachtragCatalog'
 import { BROADCAST_NACHTRAG_CATALOG } from './broadcastNachtragCatalog'
@@ -66,8 +66,8 @@ import { ROUTING_NACHTRAG_CATALOG } from './routingNachtragCatalog'
 import { BROADCAST_NACHTRAG_B_CATALOG } from './broadcastNachtragBCatalog'
 import { GERAETE_NACHTRAG_1199_CATALOG } from './geraeteNachtrag1199Catalog'
 import { TALLY_PI_CATALOG } from './tallyPiCatalog'
-import { LANG_PROJ_DISPLAY_CATALOG } from './langProjDisplayCatalog'
-import { LANG_BROADCAST_CATALOG } from './langBroadcastCatalog'
+import { PROJ_DISPLAY_EVENT_CATALOG } from './projDisplayEventCatalog'
+import { BROADCAST_EVENT_CATALOG } from './broadcastEventCatalog'
 import { CLEARCOM_CATALOG } from './clearcomCatalog'
 import { LUMINEX_CATALOG } from './luminexCatalog'
 import { NETGEAR_AV_CATALOG } from './netgearAvCatalog'
@@ -129,10 +129,10 @@ export const CATALOGUES: ReadonlyArray<{ name: string; entries: readonly Evidenc
   { name: 'pixelhue', entries: PIXELHUE_CATALOG },
   { name: 'barco', entries: BARCO_CATALOG },
   { name: 'pixera', entries: PIXERA_CATALOG },
-  { name: 'christieLang', entries: CHRISTIE_LANG_CATALOG },
+  { name: 'christieEvent', entries: CHRISTIE_EVENT_CATALOG },
   { name: 'projector', entries: PROJECTOR_CATALOG },
-  { name: 'langImage', entries: LANG_IMAGE_CATALOG },
-  { name: 'langLed', entries: LANG_LED_CATALOG },
+  { name: 'imageEvent', entries: IMAGE_EVENT_CATALOG },
+  { name: 'ledEvent', entries: LED_EVENT_CATALOG },
   { name: 'eventNachtrag', entries: EVENT_NACHTRAG_CATALOG },
   { name: 'signalNachtrag', entries: SIGNAL_NACHTRAG_CATALOG },
   { name: 'broadcastNachtrag', entries: BROADCAST_NACHTRAG_CATALOG },
@@ -142,8 +142,8 @@ export const CATALOGUES: ReadonlyArray<{ name: string; entries: readonly Evidenc
   { name: 'broadcastNachtragB', entries: BROADCAST_NACHTRAG_B_CATALOG },
   { name: 'geraeteNachtrag1199', entries: GERAETE_NACHTRAG_1199_CATALOG },
   { name: 'tallyPi', entries: TALLY_PI_CATALOG },
-  { name: 'langProjDisplay', entries: LANG_PROJ_DISPLAY_CATALOG },
-  { name: 'langBroadcast', entries: LANG_BROADCAST_CATALOG },
+  { name: 'projDisplayEvent', entries: PROJ_DISPLAY_EVENT_CATALOG },
+  { name: 'broadcastEvent', entries: BROADCAST_EVENT_CATALOG },
   { name: 'clearcom', entries: CLEARCOM_CATALOG },
   { name: 'lightware', entries: LIGHTWARE_CATALOG },
   { name: 'openGear', entries: OPENGEAR_CATALOG },

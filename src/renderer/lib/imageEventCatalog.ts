@@ -1,7 +1,7 @@
 import type { EquipmentTemplate, Port } from '../types/equipment'
 
 // ───────────────────────────────────────────────────────────────────────────
-// Lang-Mietliste, Abschnitt „Image Processing" — Bildverarbeitung, Matrizen,
+// Verleih-Mietliste, Abschnitt „Image Processing" — Bildverarbeitung, Matrizen,
 // Verteiler, Wandcontroller.
 //
 // Ohne gelesene Herstellerquelle uebersprungen:
@@ -28,13 +28,13 @@ const sdi = (name: string) => port(name, 'BNC', 'SDI')
 const eth = (name: string) => port(name, 'Ethernet/RJ45', 'Ethernet')
 const n = <T,>(count: number, f: (i: number) => T) => Array.from({ length: count }, (_, i) => f(i + 1))
 
-interface LangImageEntry {
+interface ImageEventEntry {
   deviceTypeId: string
   match: string[]
   template: EquipmentTemplate
 }
 
-export const LANG_IMAGE_CATALOG: LangImageEntry[] = [
+export const IMAGE_EVENT_CATALOG: ImageEventEntry[] = [
   // Quelle: https://www.analogway.com/products/zenith-200
   {
     match: ['analogwayzenith200', 'zenith200'],

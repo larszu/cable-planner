@@ -1,7 +1,7 @@
 import type { EquipmentTemplate, Port } from '../types/equipment'
 
 // ───────────────────────────────────────────────────────────────────────────
-// LANG-Liste, Abschnitt „LED" — NovaStar-Prozessoren mit Hersteller-Blatt.
+// Verleih-Liste, Abschnitt „LED" — NovaStar-Prozessoren mit Hersteller-Blatt.
 //
 // Ausgaenge zu den Kacheln stehen wie im Brompton-Katalog als Signaltyp
 // `NovaStar` (Empfangskarten-Protokoll, kein Netzwerk) auf `Ethernet/RJ45`
@@ -14,7 +14,7 @@ import type { EquipmentTemplate, Port } from '../types/equipment'
 // offen); Colorlight A100, A200; ROE Evision Z6, Evision HD102; Analog Way
 // Vio 4K; ROE BM4 (Blatt ohne Steckerangaben), ROE V8T; INFiLED AR3.9 plus
 // (alle Varianten), AR10, DB3.4 LE, ER10pro, LUGH; Muxwave Poster M3;
-// QSTECH CRIUS LE; fLED Screen 108"/136"; Lang-Eigennamen ohne Hersteller
+// QSTECH CRIUS LE; fLED Screen 108"/136"; Verleih-Eigennamen ohne Hersteller
 // (AURA, LIAM, ENKI, ARUNA, LUCY, LUNA, JUPITER, VENUS, AVORA, MERI,
 // FOLDSTER, LEDgend).
 // ───────────────────────────────────────────────────────────────────────────
@@ -33,13 +33,13 @@ const mains = () => port('Mains In (100–240 V)', 'IEC 230V', 'Power')
 
 const LED = 'LED Processing'
 
-interface LangLedEntry {
+interface LedEventEntry {
   deviceTypeId: string
   match: string[]
   template: EquipmentTemplate
 }
 
-export const LANG_LED_CATALOG: LangLedEntry[] = [
+export const LED_EVENT_CATALOG: LedEventEntry[] = [
   // Quelle: https://www.rentex.com/wp-content/uploads/2018/02/Novastar-Controller-MCTRL660-Specifications-V1.3.1.pdf
   {
     match: ['novastarmctrl660', 'mctrl660'],

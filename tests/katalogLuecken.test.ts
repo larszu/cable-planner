@@ -33,7 +33,7 @@ describe('#878 — Katalog-Luecken in den Zielbereichen', () => {
     // 498: +8 Nachzuegler am 2026-09-28.
     // 1837: +1 ATEM 2 M/E Constellation HD (#1032).
     // 1842: +5 Crestron (#1067).
-    // 1842 -> 2067 -> 2114 am 2026-10-21: Event-/Verleih-Kataloge (PixelHue, Barco, PIXERA, Projektoren, LANG AG).
+    // 1842 -> 2067 -> 2114 am 2026-10-21: Event-/Verleih-Kataloge (PixelHue, Barco, PIXERA, Projektoren, Verleihbestand).
     // 2114 -> 2140 am 2026-11-14: #1199.
     // 2145 -> 2151 am 2026-11-26: Sony XVS/MVS (#1240).
     // 2151 -> 2153 am 2026-11-26: Panasonic AV-HS410, AV-HS6000 (#1240)
@@ -81,17 +81,17 @@ describe('#878 — Katalog-Luecken in den Zielbereichen', () => {
     // nach. Ein Ziel, das niemand nachrechnet, ist ein Vorsatz.
     // 385 -> 381 am 2026-09-28: vier erfundene Kameras sind im
     // multicam-planner bei dessen Datenblatt-Verifikation herausgeflogen.
-    // 381 -> 384 am 2026-10-21: Marshall CV355-30X-IP, CV350-10X/-10XB (LANG AG).
+    // 381 -> 384 am 2026-10-21: Marshall CV355-30X-IP, CV350-10X/-10XB (Verleihbestand).
     // 384 -> 385 am 2026-12-02: AVMatrix Eagle P20 aus dem multicam-planner.
     expect(stand('kameras').eintraege).toBe(385)
     // 2026-09-27 aus #907: +2 Lightware, +1 Decimator (MD-DUCC; MD-QUAD
     // steht unter „Video"), +5 Luminex, +5 NETGEAR, +4 Clear-Com, +4 Brompton.
-    expect(stand('konverter').eintraege).toBe(73) // +5 openGear-Karten (#1393); +AJA FS2; +28 Konverter aus PixelHue und LANG AG (2026-10-21); +6 aus #1199 (2026-11-14)
+    expect(stand('konverter').eintraege).toBe(73) // +5 openGear-Karten (#1393); +AJA FS2; +28 Konverter aus PixelHue und Verleihbestand (2026-10-21); +6 aus #1199 (2026-11-14)
     // 90 -> 96 am 2026-09-28: drei Cisco-Switches (C9300-24U, C9300X-48HXN,
     // Nexus 93108TC-EX) und drei Crestron-Streamer, die unter „Networking"
     // laufen (DM-NVX-350/-351/-D30).
     // 96 -> 97 am 2026-10-20: Crestron DM-NVX-E30 (#1067).
-    expect(stand('netzwerk').eintraege).toBe(133) // +19 aus LANG AG (2026-10-21); +17 IP/NDI aus #1199 (2026-11-14)
+    expect(stand('netzwerk').eintraege).toBe(133) // +19 aus Verleihbestand (2026-10-21); +17 IP/NDI aus #1199 (2026-11-14)
     expect(stand('intercom').eintraege).toBe(14) // +FreeSpeak II Base; +Clear-Com Arcadia (2026-10-21)
     // 6 -> 16 am 2026-10-21: PixelHue, NovaStar, ROE Evision.
     expect(stand('led-prozessoren').eintraege).toBe(16)
@@ -103,9 +103,9 @@ describe('#878 — Katalog-Luecken in den Zielbereichen', () => {
     // Und die Breite, nicht nur die Menge: Kameras hingen und haengen an
     // EINEM Katalog. Ein Bereich mit einem Hersteller ist kein bestueckter
     // Bereich, sondern ein bestuecktes Haus.
-    expect(stand('kameras').kataloge).toEqual(['broadcastNachtragB', 'camera', 'cameraBody', 'langBroadcast'])
+    expect(stand('kameras').kataloge).toEqual(['broadcastEvent', 'broadcastNachtragB', 'camera', 'cameraBody'])
     // Intercom haengt seit 2026-09-27 an zwei Haeusern (Clear-Com Encore).
-    expect(stand('intercom').kataloge).toEqual(['clearcom', 'greengo', 'langBroadcast'])
+    expect(stand('intercom').kataloge).toEqual(['broadcastEvent', 'clearcom', 'greengo'])
     expect(stand('konverter').kataloge.length).toBeGreaterThan(2)
 
     // Was dazukommt, kommt mit Datenblatt (#878: „Lieber

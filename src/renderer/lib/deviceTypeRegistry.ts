@@ -24,10 +24,10 @@ import { BROMPTON_CATALOG } from './bromptonCatalog'
 import { PIXELHUE_CATALOG } from './pixelhueCatalog'
 import { BARCO_CATALOG } from './barcoCatalog'
 import { PIXERA_CATALOG } from './pixeraCatalog'
-import { CHRISTIE_LANG_CATALOG } from './christieLangCatalog'
+import { CHRISTIE_EVENT_CATALOG } from './christieEventCatalog'
 import { PROJECTOR_CATALOG } from './projectorCatalog'
-import { LANG_IMAGE_CATALOG } from './langImageCatalog'
-import { LANG_LED_CATALOG } from './langLedCatalog'
+import { IMAGE_EVENT_CATALOG } from './imageEventCatalog'
+import { LED_EVENT_CATALOG } from './ledEventCatalog'
 import { EVENT_NACHTRAG_CATALOG } from './eventNachtragCatalog'
 import { SIGNAL_NACHTRAG_CATALOG } from './signalNachtragCatalog'
 import { BROADCAST_NACHTRAG_CATALOG } from './broadcastNachtragCatalog'
@@ -37,8 +37,8 @@ import { ROUTING_NACHTRAG_CATALOG } from './routingNachtragCatalog'
 import { BROADCAST_NACHTRAG_B_CATALOG } from './broadcastNachtragBCatalog'
 import { GERAETE_NACHTRAG_1199_CATALOG } from './geraeteNachtrag1199Catalog'
 import { TALLY_PI_CATALOG } from './tallyPiCatalog'
-import { LANG_PROJ_DISPLAY_CATALOG } from './langProjDisplayCatalog'
-import { LANG_BROADCAST_CATALOG } from './langBroadcastCatalog'
+import { PROJ_DISPLAY_EVENT_CATALOG } from './projDisplayEventCatalog'
+import { BROADCAST_EVENT_CATALOG } from './broadcastEventCatalog'
 import { CLEARCOM_CATALOG } from './clearcomCatalog'
 import { LUMINEX_CATALOG } from './luminexCatalog'
 import { NETGEAR_AV_CATALOG } from './netgearAvCatalog'
@@ -130,10 +130,10 @@ const buildRegistry = (): Map<string, DeviceTypeInfo> => {
     PIXELHUE_CATALOG,
     BARCO_CATALOG,
     PIXERA_CATALOG,
-    CHRISTIE_LANG_CATALOG,
+    CHRISTIE_EVENT_CATALOG,
     PROJECTOR_CATALOG,
-    LANG_IMAGE_CATALOG,
-    LANG_LED_CATALOG,
+    IMAGE_EVENT_CATALOG,
+    LED_EVENT_CATALOG,
     EVENT_NACHTRAG_CATALOG,
     SIGNAL_NACHTRAG_CATALOG,
     BROADCAST_NACHTRAG_CATALOG,
@@ -143,8 +143,8 @@ const buildRegistry = (): Map<string, DeviceTypeInfo> => {
     BROADCAST_NACHTRAG_B_CATALOG,
     GERAETE_NACHTRAG_1199_CATALOG,
     TALLY_PI_CATALOG,
-    LANG_PROJ_DISPLAY_CATALOG,
-    LANG_BROADCAST_CATALOG,
+    PROJ_DISPLAY_EVENT_CATALOG,
+    BROADCAST_EVENT_CATALOG,
   ]) {
     for (const e of c) {
       put(e.deviceTypeId, { template: { ...e.template, deviceTypeId: e.deviceTypeId } })
@@ -274,10 +274,10 @@ const buildRegistry = (): Map<string, DeviceTypeInfo> => {
     PIXELHUE_CATALOG,
     BARCO_CATALOG,
     PIXERA_CATALOG,
-    CHRISTIE_LANG_CATALOG,
+    CHRISTIE_EVENT_CATALOG,
     PROJECTOR_CATALOG,
-    LANG_IMAGE_CATALOG,
-    LANG_LED_CATALOG,
+    IMAGE_EVENT_CATALOG,
+    LED_EVENT_CATALOG,
     EVENT_NACHTRAG_CATALOG,
     SIGNAL_NACHTRAG_CATALOG,
     BROADCAST_NACHTRAG_CATALOG,
@@ -287,8 +287,8 @@ const buildRegistry = (): Map<string, DeviceTypeInfo> => {
     BROADCAST_NACHTRAG_B_CATALOG,
     GERAETE_NACHTRAG_1199_CATALOG,
     TALLY_PI_CATALOG,
-    LANG_PROJ_DISPLAY_CATALOG,
-    LANG_BROADCAST_CATALOG,
+    PROJ_DISPLAY_EVENT_CATALOG,
+    BROADCAST_EVENT_CATALOG,
   ]) {
     for (const e of c) {
       put(e.deviceTypeId, { template: { ...e.template, deviceTypeId: e.deviceTypeId } })
