@@ -113,7 +113,8 @@ describe('Initiative 11 — trägt diese Katalog-Zeile ein Datenblatt?', () => {
     // 2071 -> 2074 am 2026-11-26: For-A HVS-100, HVS-2000, HVS-6000 (#1240)
     // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
     // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
-    expect(kommentare).toBe(2109)
+    // 2109 -> 2111 am 2026-12-16: Panasonic Nocticron 42.5 und AG-AF101.
+    expect(kommentare).toBe(2111)
   })
 
   it('2. die Abdeckung wird gerechnet', () => {
@@ -133,7 +134,8 @@ describe('Initiative 11 — trägt diese Katalog-Zeile ein Datenblatt?', () => {
     // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
     // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
     // 2089 -> 2091 am 2026-12-01: tally-pi, tally-pi I/O-Interface (#1063).
-    expect(bericht.sourced).toBe(2109)
+    // 2109 -> 2111 am 2026-12-16: Panasonic Nocticron 42.5 und AG-AF101.
+    expect(bericht.sourced).toBe(2111)
     // 1831 -> 1827: der multicam-planner hat vier erfundene Kamera-Eintraege
     // entfernt (Datenblatt-Verifikation dort). Ein erzeugter Katalog, der
     // kleiner wird, weil die Quelle aufgeraeumt hat, ist ein Gewinn.
@@ -168,7 +170,7 @@ describe('Initiative 11 — trägt diese Katalog-Zeile ein Datenblatt?', () => {
     }
     // Und die Gesamtzahl der unbelegten steigt nicht. Sinken darf sie —
     // dann ist diese Zeile die Erinnerung, die Zahl nachzuziehen.
-    expect(bericht.unsourced).toBeLessThanOrEqual(82)
+    expect(bericht.unsourced).toBeLessThanOrEqual(80)
   })
 
   it('4. „kein Beleg" ist eine eigene Auskunft', () => {
