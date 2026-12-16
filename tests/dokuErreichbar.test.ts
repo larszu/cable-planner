@@ -32,7 +32,7 @@ const ROOT = join(__dirname, '..')
 const EINSTIEGE = ['README.md', 'CLAUDE.md', 'CONTRIBUTING.md', 'TESTING.md', 'SECURITY.md']
 
 const alleDokumente = (): string[] => {
-  // Auch die Dokumente in der Wurzel, nicht nur `docs/`: `THIRD-PARTY-LICENSES.md`
+  // Auch die Dokumente in der Wurzel, nicht nur `docs/`: `THIRD_PARTY_NOTICES.md`
   // war von nirgends verlinkt (gemessen 2026-09-04). Das ist ein
   // Attributions-Artefakt, dessen Reproduktion die Fremdlizenzen VERLANGEN — es
   // nutzt niemandem in einer Datei, die keiner findet.

@@ -11,6 +11,9 @@ Deutsche Fassung: [handbuch.de.md](handbuch.de.md)
 
 1. [Getting started](#1-getting-started)
    - [Installation](#installation)
+   - [System requirements](#system-requirements)
+   - [Licence and edition](#licence-and-edition)
+   - [If the app crashes](#if-the-app-crashes)
    - [First project](#first-project)
 2. [The interface](#2-the-interface)
    - [Main window layout](#main-window-layout)
@@ -156,7 +159,8 @@ Download the installer from the
 [latest release](https://github.com/larszu/cable-planner/releases/latest):
 
 - **macOS**: `.dmg` for Apple Silicon and Intel
-- **Windows**: `.exe`
+- **Windows**: `.exe` as installer or portable edition
+- **Linux**: `.AppImage` or `.deb`, each for x64 and arm64
 
 The app runs fully offline. An internet connection is only needed for the
 device library, the cloud copy and live sessions across networks.
@@ -164,6 +168,27 @@ device library, the cloud copy and live sessions across networks.
 Without installing anything, the web edition runs at
 **https://larszu.github.io/cable-planner/** (see chapter 21 for what it cannot
 do).
+
+### System requirements
+
+| | |
+|---|---|
+| macOS | 12 Monterey or later, Apple Silicon and Intel (one universal app) |
+| Windows | 10 or later, 64-bit (x64) |
+| Linux | x64 or arm64. Built on Ubuntu 22.04; according to Electron the binaries run on Ubuntu 18.04, Debian 10 and Fedora 32 or later. The `.deb` needs `libsecret-1-0`. |
+| CPU, memory, graphics | no defined minimum, not tested. On Windows the app turns off hardware acceleration and renders in software. The 3D views use WebGL. |
+| Additional hardware | none. Switchers, routers, cameras and intercom are reached over the network, only for control. |
+| Web edition | a current browser; which browsers and versions is not tested |
+
+The minimum macOS and Windows versions follow from the bundled Electron version (42).
+
+### Licence and edition
+
+The published builds are free to use, including for commercial work. The app has no Free or Pro edition and no licence file. Only the Pro package “Cloud” of the device library is paid (chapter Export, section “Cloud & share link”). The licence terms are in `LICENSE`; the Windows installer shows a licence page with a text marked as a draft. The licences of the bundled third-party packages are in `THIRD_PARTY_NOTICES.md` in the program folder (`resources/`, on the Mac `LZ Cable Planner.app/Contents/Resources/`).
+
+### If the app crashes
+
+If the user interface crashes, a window says *The user interface stopped unexpectedly.* with *Reload* and *Quit*. *Reload* brings back the last autosaved state of the plan. If the interface catches an error itself, it shows an error page with recovery. Both write to `renderer-error.log` in the app’s user data folder.
 
 ### First project
 
@@ -1067,7 +1092,9 @@ The number and limits of blocks come from the manufacturer's datasheet (link *So
 
 **Desk.** At the top of a switcher's inner view you switch between *Layout* and *Desk*. The desk operates the switcher against a simulation. Each M/E has a programme row and a preview row, plus *Cut*, *Auto* and the T-bar. Under *Transition* you choose Mix, Dip (with a dip source) or Wipe (with a pattern), along with the duration and the curve. The curves are the same as in LZ Switcher Motion. The keyer buttons take USKs on air or off air. Below that are the DSKs with their fill source, the aux selection, the plan's macros and the SuperSource boxes with source, position and size. *Quad layout* puts the boxes back into the four corners.
 
-On the right, *Result* shows the simulated picture of PGM, an M/E, an aux or a multiviewer. Each source appears as a test pattern with its name; a media player shows its loaded still. Boxes, keys, DSKs and transitions are arranged as in the switcher. Picture quality is not the point. Whatever a cut changes goes into the plan; a running transition lasts only for this session.
+Below the keyer buttons you set each keyer's type (Luma, Chroma, Pattern, DVE) and its fill source. Luma has *Clip*, *Gain* and a key source; without a key source the fill keys itself, and a media player uses the alpha channel of its PNG. Chroma has *Hue* (green by default) and *Range*. A DSK keys like a luma keyer.
+
+On the right, *Result* shows the simulated picture of PGM, an M/E, an aux or a multiviewer. Each source appears as a test pattern with its name; a media player shows its loaded still. To give an input its own picture, drop it on the input in the *Layout* view or use *Image…*. PNG and JPG work, and a video gives one of its frames. The × next to it brings the test pattern back. With LZ Scopes running, an input can also take a live feed under *Live…*: whatever LZ Scopes captures (DeckLink, AJA, NDI, ST 2110, screen, file, test pattern) arrives as a named feed once an output window is open there. *Live inputs* in the side panel says which computer runs LZ Scopes (empty: this one) and how many feeds it offers. LZ Scopes has to listen on port 4192, its default. Only the feed's name goes into the project, not the address. Keys are cut over the pixels, so a green-screen picture can be checked against a background. Boxes, keys, DSKs and transitions are arranged as in the switcher. The keyer curves are our own, not those of a particular manufacturer. Whatever a cut changes goes into the plan; a running transition lasts only for this session.
 
 **Router.** A router shows a matrix of outputs against inputs. Click a cell to set the crosspoint and click it again to disconnect it. If the device cannot disconnect (on a Videohub every output always carries a source), the view says so and you route another source. With *Preset, then take*, several crosspoints switch together. Salvos are the same ones as in the Videohub export.
 
@@ -1921,11 +1948,9 @@ Fixed at the top, in this order: name, short name, subtitle, *Inputs & outputs* 
 
 ![All sections collapsed](bilder/en/eigenschaften-37-alle-zugeklappt.jpg)
 
-#### Layout of the panel
+#### Reordering sections
 
-The properties sit in three fixed groups: first the device itself (name, short name, subtitle, *Inputs & outputs*, *Note*, category, catalogue, modes), then *Technical* (network, streams, control, power, switching, dimensions) and *Location & stock* (rack, house connection, photos, lifecycle, optional fields).
-
-Only what fits the device appears: *DMX* and *Circuit (mains)* on lighting and power devices, *Switching* on devices with inputs and outputs, *House connection* once a building file is loaded. A section that already holds a value always stays visible. Empty sections are one line at the end of their group ("Power consumption · not set +"); a click expands them.
+Sections with the ⠿ handle can be dragged to another position. The order applies to all devices and is remembered. Name, short name, subtitle, *Inputs & outputs* and *Note* are fixed and have no handle.
 
 #### Name, short name, subtitle
 
@@ -2070,9 +2095,9 @@ Streams this device sends or receives. User name, password or passphrase in an a
    | Element | Effect |
    |---|---|
    | Show a still image under the device on the canvas | shows the preview image on the node |
+   | Live view | plays the stream while it is open |
+   | Scopes | shows waveform and vectorscope of the stream live; *Large scopes* shows waveform, vectorscope, parade and histogram in one large panel |
    | Show live waveform under the device on the canvas | shows the waveform on the node |
-
-   *Live view* and *Scopes* (waveform and vectorscope; *Large scopes* adds parade and histogram) are in the control at the device: *Control* in the properties.
 
 The desktop app plays RTSP, RTMP, SRT, HLS and MJPEG (needs ffmpeg), the browser HLS, MJPEG and WebRTC (WHEP). The address must be on the local network; at most four streams run at the same time. When it cannot play, the view names the reason.
 
@@ -2097,22 +2122,9 @@ Appears when the Fixed installation or Rental module is enabled.
 
 For cameras from a MultiCam plan this section shows, read-only: lens, focal range, set focal length, extender, horizontal field of view, lens and body mount, height, pan, tilt and a table of presets. The values are set by the MultiCam planner; the next camera import updates them.
 
-#### Control at the device
-
-Live operation is not part of the properties. Devices that can be operated live show the line *Control at the device* with the button *Control* in the group *Technical*; the same opens with a double-click on the device or *Control* in its context menu. The plan then shows the device's control layer with breadcrumbs *Plan › device*:
-
-| Device | In the control |
-|---|---|
-| camera | camera control (bridge), controllable functions |
-| Green-GO | Green-GO live |
-| monitor, projector, display | test pattern |
-| device with a stream it sends | live view and scopes per stream |
-
-Mixers and routers with an inner view get the control as an extra tab next to *Layout* and *Desk*.
-
 #### Controllable functions
 
-For cameras the control lists, per control function (pan and tilt, zoom, focus, iris, gain, shutter, ND filter, white balance, colour temperature, red and blue gain, detail, recall and store preset), whether the model supports it. *not on record* means nobody has checked it.
+For cameras the section lists, per control function (pan and tilt, zoom, focus, iris, gain, shutter, ND filter, white balance, colour temperature, red and blue gain, detail, recall and store preset), whether the model supports it. *not on record* means nobody has checked it.
 
 ![Controllable functions](bilder/en/eigenschaften-81-kamerasteuerung.jpg)
 
@@ -2122,7 +2134,7 @@ For devices whose control interfaces the app knows (for example cameras with VIS
 
 #### Camera control (bridge)
 
-For cameras this sits in the control at the device. A camera head is driven by the LZ Camera Bridge, a process in the control room. The section tells it how to reach the head, sends it the room and shows what it reports. The line beside the title gives the state: *not on the bridge yet*, *bridge slot n* or *bridge slot n · online*.
+For cameras this section sits below the interfaces. A camera head is driven by the LZ Camera Bridge, a process in the control room. The section tells it how to reach the head, sends it the room and shows what it reports. The line beside the title gives the state: *not on the bridge yet*, *bridge slot n* or *bridge slot n · online*.
 
 ![The section Camera control](bilder/en/kamerasteuerung-02-abschnitt.jpg)
 
@@ -2223,27 +2235,31 @@ An operating mode is a port layout of its own.
 
 ![Modes](bilder/en/eigenschaften-112-modi-liste.jpg)
 
+#### Library
+
+*Save as new default template* overwrites, after confirmation, this device's template in the library. *Save as new device in library* asks for a name and creates a new template.
+
+![Library](bilder/en/eigenschaften-115-bib-speichern-offen.jpg)
+
 #### Catalogue & source
 
 Links the device to a model in the built-in catalogue; datasheet link, stock matching and BOM use it. *Choose manually* opens a list of all catalogue models.
 
 ![Catalogue choice](bilder/en/eigenschaften-119-katalog-manuell.jpg)
 
-#### Device actions (⋯)
+#### Replace device
 
-The ⋯ button next to the device name in the header collects what you *do* with the device:
+*Choose another device…* opens a list of the library with category filter and search. After the choice the app shows how many cabled connections exist and how many inputs and outputs it maps. *Replace* swaps the device and keeps the cabling.
 
-| Entry | Effect |
+![Confirm replace](bilder/en/eigenschaften-124-ersetzen-bestaetigung.jpg)
+
+#### Print / documentation
+
+| Button | Effect |
 |---|---|
-| Replace device… | opens the library with category filter and search. After the choice the app shows how many cabled connections exist and how many inputs and outputs it maps. *Replace* swaps the device and keeps the cabling. Not available while the plan is locked. |
-| Save as new default template | overwrites, after confirmation, this device's template in the library |
-| Save as new device in library | asks for a name and creates a new template |
 | Device datasheet (A4)… | opens this device's datasheet |
 | Print patch sheet (A4 PDF) | prints the A4 patch sheet |
 | Print patch sheet (A3 PDF) | prints the A3 patch sheet |
-| Device tools | for ATEM, Videohub and GreenGo: multiviewer layout, audio routing, input labels, routing |
-
-![Confirm replace](bilder/en/eigenschaften-124-ersetzen-bestaetigung.jpg)
 
 The device datasheet is one A4 page. It is divided into photos, general, technical data, category data, operation and tables; each field has a check box. *Filled ones*, *All* and *None* set the check boxes; *Print* and *Save PDF* output the sheet.
 

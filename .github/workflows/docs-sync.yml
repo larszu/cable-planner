@@ -72,7 +72,7 @@ jobs:
               belegen kannst. Im Zweifel NICHT ändern.
             - Sprache pro Datei beibehalten (das Repo ist deutsch-first; viele Docs
               sind deutsch) — NICHT übersetzen.
-            - NICHT anfassen: THIRD-PARTY-LICENSES.md, CLAUDE.md, LICENSE, alles unter
+            - NICHT anfassen: THIRD_PARTY_NOTICES.md, CLAUDE.md, LICENSE, alles unter
               docs/screenshots/, *.html, generierte Dateien, node_modules, dist.
             - Minimaler Diff: keine reine Stil-/Umformulierungs-Politur ohne sachlichen
               Grund.

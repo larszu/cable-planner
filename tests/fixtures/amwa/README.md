@@ -11,4 +11,4 @@ der NMOS-Ausgabe (`tests/nmos*.test.ts`). Nicht im ausgelieferten Programm.
 | `ms-05-02-v1.0.0/models` | https://github.com/AMWA-TV/ms-05-02 `models` | v1.0.0 | 1e0b262f8dd459a892f7b7f5c928c5dd27f38755 |
 
 Lizenz: Apache-2.0, je Ordner `LICENSE` und `NOTICE` aus dem Repository.
-Eingetragen in `THIRD-PARTY-LICENSES.md`.
+Eingetragen in `THIRD_PARTY_NOTICES.md`.

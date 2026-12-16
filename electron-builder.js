@@ -14,6 +14,13 @@ const basis = {
   // doppelt hochladen" — die publish-CONFIG bleibt im Paket eingebettet.
   publish: [{ provider: 'github', owner: 'larszu', repo: 'cable-planner', releaseType: 'release' }],
   files: ['dist/**/*', 'package.json'],
+  // Fremdlizenzen und eigene Lizenz liegen in jedem Paket unter resources/
+  // (macOS: LZ Cable Planner.app/Contents/Resources/). THIRD_PARTY_NOTICES.md
+  // erzeugt `npm run notices` (scripts/generate-notices.mjs).
+  extraResources: [
+    { from: 'THIRD_PARTY_NOTICES.md', to: 'THIRD_PARTY_NOTICES.md' },
+    { from: 'LICENSE', to: 'LICENSE.txt' },
+  ],
   // DIE VERPACKTE package.json DARF KEIN `type: module` TRAGEN.
   //
   // Gemessen an der ausgelieferten Suite-App `v0.1.1`, die beim Start
@@ -182,6 +189,11 @@ const basis = {
     shortcutName: 'LZ Cable Planner',
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
+    // Lizenzseite im Windows-Installer (assistierter Installer, oneClick: false).
+    // Der Text ist ein ENTWURF (Lizenzbedingungen Fassung 0.1 aus lz-lizenz,
+    // anwaltliche Pruefung ausstehend) und traegt das selbst in der ersten Zeile.
+    // UTF-8 mit BOM, damit NSIS die Umlaute richtig liest.
+    license: 'build/LICENSE-ENTWURF.txt',
   },
   portable: {
     artifactName: 'LZ-Cable-Planner-${version}-portable.${ext}',

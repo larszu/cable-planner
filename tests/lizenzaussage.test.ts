@@ -118,7 +118,7 @@ describe('Lizenzaussage in der Dokumentation', () => {
       'Ein neuer Marker schaltet ein ganzes Dokument aus der Pruefung. ' +
         'Wer einen setzt, traegt ihn hier nach und begruendet ihn im Commit.',
     ).toEqual([
-      'THIRD-PARTY-LICENSES.md',
+      'THIRD_PARTY_NOTICES.md',
       join('docs', 'atem-pruefstand.md'),
       join('docs', 'comparison.html'),
       join('docs', 'festinstallation-readiness.md'),
@@ -139,7 +139,7 @@ describe('Lizenzaussage in der Dokumentation', () => {
   })
 
   it('auch der Generator der Fremdpaket-Notices behauptet nichts Falsches', () => {
-    // THIRD-PARTY-LICENSES.md ist generiert. Eine Korrektur an der Datei haelt
+    // THIRD_PARTY_NOTICES.md ist generiert. Eine Korrektur an der Datei haelt
     // nur bis zum naechsten `node scripts/generate-notices.mjs`; die Aussage muss
     // in der Quelle stehen. Genau daran ist die MIT-Behauptung ueberlebt.
     const generator = readFileSync(join(ROOT, 'scripts', 'generate-notices.mjs'), 'utf8')

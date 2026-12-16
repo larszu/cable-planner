@@ -12,6 +12,9 @@ English version: [manual.en.md](manual.en.md)
 
 1. [Erste Schritte](#1-erste-schritte)
    - [Installation](#installation)
+   - [Systemanforderungen](#systemanforderungen)
+   - [Lizenz und Edition](#lizenz-und-edition)
+   - [Wenn die App abstürzt](#wenn-die-app-abstürzt)
    - [Erstes Projekt](#erstes-projekt)
 2. [Programmoberfläche](#2-programmoberfläche)
    - [Aufbau des Hauptfensters](#aufbau-des-hauptfensters)
@@ -157,13 +160,35 @@ Das Installationsprogramm liegt im
 [neuesten Release](https://github.com/larszu/cable-planner/releases/latest):
 
 - **macOS**: `.dmg` für Apple Silicon und Intel
-- **Windows**: `.exe`
+- **Windows**: `.exe` als Installationsprogramm oder als portable Ausgabe
+- **Linux**: `.AppImage` oder `.deb`, jeweils für x64 und arm64
 
 Die App läuft vollständig offline. Internet braucht nur die Gerätebibliothek,
 die Cloud-Kopie und die Live-Sitzung über Netzgrenzen hinweg.
 
 Ohne Installation läuft die Web-Ausgabe unter
 **https://larszu.github.io/cable-planner/** (was sie nicht kann: Kapitel 21).
+
+### Systemanforderungen
+
+| | |
+|---|---|
+| macOS | 12 Monterey oder neuer, Apple Silicon und Intel (eine Universal-App) |
+| Windows | 10 oder neuer, 64 Bit (x64) |
+| Linux | x64 oder arm64. Gebaut auf Ubuntu 22.04; laut Electron laufen die Programmdateien ab Ubuntu 18.04, Debian 10 und Fedora 32. Das `.deb` braucht `libsecret-1-0`. |
+| Prozessor, Arbeitsspeicher, Grafik | keine festgelegte Mindestausstattung, nicht geprüft. Unter Windows schaltet die App die Grafikbeschleunigung ab und zeichnet in Software. Die 3D-Ansichten nutzen WebGL. |
+| Zusatzhardware | keine. Mischer, Kreuzschienen, Kameras und Intercom erreicht die App über das Netzwerk, nur zum Steuern. |
+| Web-Ausgabe | ein aktueller Browser; welche Browser und Versionen, ist nicht geprüft |
+
+Die Mindestversionen von macOS und Windows folgen aus der eingebauten Electron-Version (42).
+
+### Lizenz und Edition
+
+Die veröffentlichten Builds sind kostenlos nutzbar, auch für gewerbliche Arbeit. Es gibt in der App keine Free- und Pro-Edition und keine Lizenzdatei. Kostenpflichtig ist nur das Pro-Paket „Cloud“ der Gerätebibliothek (Kapitel Export, Abschnitt „Cloud & Lese-Link“). Die Lizenzbedingungen stehen in `LICENSE`; das Windows-Installationsprogramm zeigt eine Lizenzseite mit einem als Entwurf gekennzeichneten Text. Die Lizenzen der mitgelieferten Fremdpakete stehen in `THIRD_PARTY_NOTICES.md` im Programmordner (`resources/`, auf dem Mac `LZ Cable Planner.app/Contents/Resources/`).
+
+### Wenn die App abstürzt
+
+Stürzt die Programmoberfläche ab, fragt ein Fenster *Die Programmoberfläche wurde unerwartet beendet.* mit *Neu laden* und *Beenden*. *Neu laden* holt den zuletzt automatisch gesicherten Stand des Plans zurück. Fängt die Oberfläche einen Fehler selbst ab, zeigt sie eine Fehlerseite mit Wiederherstellung. Beide schreiben nach `renderer-error.log` im Benutzerordner der App.
 
 ### Erstes Projekt
 
@@ -1087,7 +1112,9 @@ Anzahl und Grenzen der Bausteine stammen aus dem Datenblatt des Herstellers (Lin
 
 **Pult.** Oben in der Innenansicht eines Mischers schaltest du zwischen *Aufbau* und *Pult* um. Das Pult bedient den Mischer gegen eine Simulation. Je M/E gibt es eine Programm- und eine Vorschau-Reihe, dazu *Cut*, *Auto* und den T-Bar. Unter *Übergang* wählst du Mix, Dip (mit Dip-Quelle) oder Wipe (mit Muster), außerdem die Dauer und die Kurve. Die Kurven sind dieselben wie in LZ Switcher Motion. Die Keyer-Tasten nehmen USKs auf das Bild oder vom Bild. Darunter folgen die DSKs mit ihrer Fill-Quelle, die Aux-Wahl, die Makros des Plans und die SuperSource-Boxen mit Quelle, Lage und Größe. *Quad-Aufteilung* setzt die Boxen zurück in die vier Ecken.
 
-Rechts zeigt *Ergebnis* das simulierte Bild von PGM, einer M/E, einem Aux oder einem Multiviewer. Jede Quelle erscheint als Prüfbild mit ihrem Namen, ein Mediaplayer mit seinem geladenen Standbild. Boxen, Keys, DSKs und Übergänge sind so angeordnet wie im Mischer. Die Bildqualität ist dabei nicht das Ziel. Was ein Schnitt ändert, landet im Plan. Ein laufender Übergang gilt nur für diese Sitzung.
+Unter den Keyer-Tasten stellst du je Keyer die Art ein (Luma, Chroma, Muster, DVE), dazu die Fill-Quelle. Luma hat *Clip*, *Gain* und eine Key-Quelle; ohne Key-Quelle stanzt der Fill sich selbst, ein Mediaplayer mit dem Alphakanal seines PNG. Chroma hat *Farbton* (Grün voreingestellt) und *Bereich*. Ein DSK stanzt wie ein Luma-Keyer.
+
+Rechts zeigt *Ergebnis* das simulierte Bild von PGM, einer M/E, einem Aux oder einem Multiviewer. Jede Quelle erscheint als Prüfbild mit ihrem Namen, ein Mediaplayer mit seinem geladenen Standbild. Ein eigenes Bild für einen Eingang legst du im *Aufbau* direkt am Eingang ab: *Bild…* oder die Datei auf den Knoten ziehen. Das geht mit PNG und JPG, und aus einem Video wird ein Einzelbild genommen. Das × daneben stellt wieder das Prüfbild her. Läuft LZ Scopes, nimmt ein Eingang unter *Live…* auch einen Live-Feed: alles, was LZ Scopes aufnimmt (DeckLink, AJA, NDI, ST 2110, Bildschirm, Datei, Testbild), kommt als benannter Feed an, sobald dort ein Ausgabefenster offen ist. Unter *Live-Eingänge* in der Seitenleiste steht, auf welchem Rechner LZ Scopes läuft (leer: dieser) und wie viele Feeds es gibt. LZ Scopes muss auf Port 4192 lauschen, das ist die Voreinstellung. Ins Projekt kommt nur der Name des Feeds, nicht die Adresse. Keys werden über die Bildpunkte gestanzt, so lässt sich etwa ein Greenscreen-Bild gegen einen Hintergrund prüfen. Boxen, Keys, DSKs und Übergänge sind so angeordnet wie im Mischer. Die Kurven der Keyer sind eigene, nicht die eines bestimmten Herstellers. Was ein Schnitt ändert, landet im Plan. Ein laufender Übergang gilt nur für diese Sitzung.
 
 **Kreuzschiene.** Die Kreuzschiene zeigt eine Matrix aus Ausgängen und Eingängen. Ein Klick setzt den Kreuzpunkt, ein zweiter trennt ihn. Kann das Gerät nicht trennen (beim Videohub führt jeder Ausgang immer eine Quelle), sagt die Ansicht das, und du schaltest eine andere Quelle. Mit *Vormerken, dann Take* schaltest du mehrere Kreuzpunkte gemeinsam. Salvos sind dieselben wie im Videohub-Export.
 
@@ -1947,11 +1974,9 @@ Oben stehen fest, in dieser Reihenfolge: Name, Kurzname, Untertitel, *Inputs & O
 
 ![Alle Abschnitte zugeklappt](bilder/de/eigenschaften-37-alle-zugeklappt.jpg)
 
-#### Aufbau der Leiste
+#### Abschnitte umsortieren
 
-Die Eigenschaften stehen in drei festen Gruppen: oben das Gerät selbst (Name, Kurzname, Untertitel, *Inputs & Outputs*, *Notiz*, Kategorie, Katalog, Modi), darunter *Technik* (Netzwerk, Streams, Steuerung, Strom, Schaltung, Maße) und *Ort & Bestand* (Rack, Hausanschluss, Fotos, Lebenszyklus, optionale Felder).
-
-Es erscheint nur, was zum Gerät passt: *DMX* und *Schaltbild (Strom)* bei Licht- und Stromgeräten, *Schaltung* bei Geräten mit Ein- und Ausgängen, *Hausanschluss* erst mit geladener Gebäudedatei. Ein Abschnitt, in dem schon etwas eingetragen ist, bleibt immer sichtbar. Leere Abschnitte stehen als eine Zeile am Ende ihrer Gruppe („Stromverbrauch · nicht gesetzt +“); ein Klick klappt sie auf.
+Abschnitte mit dem Griff ⠿ lassen sich mit der Maus an eine andere Stelle ziehen. Die Reihenfolge gilt für alle Geräte und bleibt gespeichert. Name, Kurzname, Untertitel, *Inputs & Outputs* und *Notiz* stehen fest und haben keinen Griff.
 
 #### Name, Kurzname, Untertitel
 
@@ -2096,9 +2121,9 @@ Streams, die das Gerät sendet oder empfängt. Benutzername, Passwort oder Passp
    | Element | Wirkung |
    |---|---|
    | Standbild unter dem Gerät im Canvas zeigen | zeigt das Vorschaubild am Knoten |
+   | Live-Bild | spielt den Stream ab, solange die Anzeige offen ist |
+   | Scopes | zeigt Waveform und Vectorscope des Streams live; *Große Scopes* zeigt Waveform, Vectorscope, Parade und Histogramm in einem großen Panel |
    | Live-Waveform unter dem Gerät im Canvas zeigen | zeigt die Waveform am Knoten |
-
-   *Live-Bild* und *Scopes* (Waveform und Vectorscope; *Große Scopes* zusätzlich Parade und Histogramm) stehen in der Steuerung am Gerät: *Steuern* in den Eigenschaften.
 
 Das Live-Bild spielt die Desktop-App für RTSP, RTMP, SRT, HLS und MJPEG ab (braucht ffmpeg), der Browser HLS, MJPEG und WebRTC (WHEP). Die Adresse muss im lokalen Netz liegen; höchstens vier Streams laufen gleichzeitig. Geht es nicht, nennt die Anzeige den Grund.
 
@@ -2123,22 +2148,9 @@ Erscheint, wenn das Modul Festinstallation oder Vermietung eingeschaltet ist.
 
 Bei Kameras aus einem MultiCam-Plan zeigt dieser Abschnitt nur lesend: Objektiv, Brennweitenbereich, eingestellte Brennweite, Extender, horizontalen Bildwinkel, Objektiv- und Kamera-Anschluss, Höhe, Schwenk, Neigung und eine Tabelle der Presets. Die Werte setzt der MultiCam-Planer; der nächste Kamera-Import aktualisiert sie.
 
-#### Steuerung am Gerät
-
-Live-Bedienung gehört nicht zu den Eigenschaften. Geräte, die sich live bedienen lassen, zeigen in der Gruppe *Technik* die Zeile *Steuerung am Gerät* mit dem Knopf *Steuern*; dasselbe öffnet ein Doppelklick auf das Gerät oder *Steuern* im Kontextmenü. Der Plan zeigt dann die Steuer-Ebene des Geräts mit den Brotkrumen *Plan › Gerät*:
-
-| Gerät | In der Steuerung |
-|---|---|
-| Kamera | Kamera-Steuerung (Brücke), steuerbare Funktionen |
-| Green-GO | Green-GO live |
-| Monitor, Projektor, Display | Testbild |
-| Gerät mit gesendetem Stream | Live-Bild und Scopes je Stream |
-
-Mischer und Kreuzschienen mit Innenansicht bekommen die Steuerung als weiteren Reiter neben *Aufbau* und *Pult*.
-
 #### Steuerbare Funktionen
 
-Bei Kameras listet die Steuerung je Steuerfunktion (Schwenken und Neigen, Zoom, Schärfe, Blende, Verstärkung, Verschluss, ND-Filter, Weißabgleich, Farbtemperatur, Rot- und Blau-Anteil, Detail, Preset abrufen und speichern), ob das Modell sie unterstützt. *nicht belegt* heißt, dass dazu keine Angabe vorliegt.
+Bei Kameras listet der Abschnitt je Steuerfunktion (Schwenken und Neigen, Zoom, Schärfe, Blende, Verstärkung, Verschluss, ND-Filter, Weißabgleich, Farbtemperatur, Rot- und Blau-Anteil, Detail, Preset abrufen und speichern), ob das Modell sie unterstützt. *nicht belegt* heißt, dass dazu keine Angabe vorliegt.
 
 ![Steuerbare Funktionen](bilder/de/eigenschaften-81-kamerasteuerung.jpg)
 
@@ -2148,7 +2160,7 @@ Für Geräte, deren Steuerschnittstellen die App kennt (etwa Kameras mit VISCA o
 
 #### Kamera-Steuerung (Brücke)
 
-Bei Kameras steht das in der Steuerung am Gerät. Gefahren wird ein Kamerakopf von der LZ Camera Bridge, einem Prozess im Regieraum. Der Abschnitt sagt ihr, wie sie den Kopf erreicht, schickt ihr den Raum und zeigt, was sie meldet. Die Zeile neben dem Titel nennt den Stand: *noch nicht auf der Brücke*, *Brücken-Slot n* oder *Brücken-Slot n · online*.
+Bei Kameras steht dieser Abschnitt unter den Schnittstellen. Gefahren wird ein Kamerakopf von der LZ Camera Bridge, einem Prozess im Regieraum. Der Abschnitt sagt ihr, wie sie den Kopf erreicht, schickt ihr den Raum und zeigt, was sie meldet. Die Zeile neben dem Titel nennt den Stand: *noch nicht auf der Brücke*, *Brücken-Slot n* oder *Brücken-Slot n · online*.
 
 ![Der Abschnitt Kamera-Steuerung](bilder/de/kamerasteuerung-02-abschnitt.jpg)
 
@@ -2249,27 +2261,31 @@ Ein Betriebsmodus ist ein eigenes Port-Layout des Geräts.
 
 ![Modi](bilder/de/eigenschaften-112-modi-liste.jpg)
 
+#### Bibliothek
+
+*Als neue Standard-Vorlage speichern* überschreibt nach Rückfrage die Vorlage dieses Geräts in der Bibliothek. *Als neues Gerät in Library speichern* fragt nach einem Namen und legt eine neue Vorlage an.
+
+![Bibliothek](bilder/de/eigenschaften-115-bib-speichern-offen.jpg)
+
 #### Katalog & Herkunft
 
 Verknüpft das Gerät mit einem Modell aus dem eingebauten Katalog; Datenblatt-Link, Lager-Abgleich und Stückliste nutzen das. *Von Hand wählen* öffnet eine Liste aller Katalogmodelle.
 
 ![Katalogwahl](bilder/de/eigenschaften-119-katalog-manuell.jpg)
 
-#### Geräte-Aktionen (⋯)
+#### Gerät ersetzen
 
-Der Knopf ⋯ neben dem Gerätenamen in der Kopfzeile sammelt, was man mit dem Gerät *tut*:
+*↔ Anderes Gerät wählen…* öffnet eine Liste der Bibliothek mit Kategoriefilter und Suche. Nach der Wahl zeigt die App, wie viele verkabelte Verbindungen bestehen und wie viele Eingänge und Ausgänge sie überträgt. *Ersetzen* tauscht das Gerät und erhält die Verkabelung.
 
-| Eintrag | Wirkung |
+![Ersetzen bestätigen](bilder/de/eigenschaften-124-ersetzen-bestaetigung.jpg)
+
+#### Druck / Dokumentation
+
+| Knopf | Wirkung |
 |---|---|
-| Gerät ersetzen … | öffnet die Bibliothek mit Kategoriefilter und Suche. Nach der Wahl zeigt die App, wie viele verkabelte Verbindungen bestehen und wie viele Eingänge und Ausgänge sie überträgt. *Ersetzen* tauscht das Gerät und erhält die Verkabelung. Im gesperrten Plan nicht verfügbar. |
-| Als neue Standard-Vorlage speichern | überschreibt nach Rückfrage die Vorlage dieses Geräts in der Bibliothek |
-| Als neues Gerät in Library speichern | fragt nach einem Namen und legt eine neue Vorlage an |
 | Geräte-Datenblatt (A4) … | öffnet das Datenblatt dieses Geräts |
 | Patch-Sheet (A4 PDF) drucken | druckt das Patch-Sheet A4 |
 | Patch-Sheet (A3 PDF) drucken | druckt das Patch-Sheet A3 |
-| Werkzeuge des Geräts | bei ATEM, Videohub und GreenGo: Multiviewer-Layout, Audio-Routing, Eingangsnamen, Routing |
-
-![Ersetzen bestätigen](bilder/de/eigenschaften-124-ersetzen-bestaetigung.jpg)
 
 Das Geräte-Datenblatt ist eine A4-Seite. Es gliedert sich in Fotos, Allgemein, Technische Daten, Fachdaten, Betrieb und Tabellen; jedes Feld hat ein Häkchen. *Ausgefüllte*, *Alle* und *Keine* setzen die Häkchen; *Drucken* und *PDF speichern* geben das Blatt aus.
 

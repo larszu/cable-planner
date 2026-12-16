@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 /**
- * #pre-sale — Generiert THIRD-PARTY-LICENSES.md aus allen PRODUKTIONS-
+ * #pre-sale — Generiert THIRD_PARTY_NOTICES.md aus allen PRODUKTIONS-
  * Dependencies (transitiv). Pflicht-Attribution: für MIT/BSD/Apache/ISC u.a.
  * müssen Lizenztext + Copyright-Notices der gebündelten Pakete reproduziert
  * werden. Eigener App-Code bleibt davon unberührt (App-Lizenz: proprietär,
  * siehe LICENSE).
+ *
+ * Die Datei liegt im Repo-Wurzelverzeichnis und wird ueber `extraResources`
+ * (electron-builder.js) in jedes Installationspaket gelegt
+ * (`resources/THIRD_PARTY_NOTICES.md`).
  *
  * Quelle des Baums: `npm ls --omit=dev --all --json`. Lizenztext: LICENSE*-
  * Datei im jeweiligen node_modules/<pkg>, sonst das `license`-Feld.
@@ -13,25 +17,32 @@ import { execSync } from 'node:child_process'
 import { readFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const tree = JSON.parse(execSync('npm ls --omit=dev --all --json', { maxBuffer: 64 * 1024 * 1024 }).toString())
-const pkgs = new Map() // name -> {versions:Set, license, repo, author}
+const tree = JSON.parse(execSync('npm ls --omit=dev --all --json --long', { maxBuffer: 64 * 1024 * 1024 }).toString())
+const pkgs = new Map() // name -> {versions:Set, paths:Set}
 const walk = (deps) => {
   if (!deps) return
   for (const [name, info] of Object.entries(deps)) {
-    if (!pkgs.has(name)) pkgs.set(name, { versions: new Set() })
-    if (info.version) pkgs.get(name).versions.add(info.version)
+    // Ohne Version und Pfad ist das Paket nicht installiert (optionale
+    // Peer-Abhaengigkeit wie react-native oder expo) und wird nicht ausgeliefert.
+    if (!info.version || !info.path) continue
+    if (!pkgs.has(name)) pkgs.set(name, { versions: new Set(), paths: new Set() })
+    pkgs.get(name).versions.add(info.version)
+    pkgs.get(name).paths.add(info.path)
     walk(info.dependencies)
   }
 }
 walk(tree.dependencies)
 
 const LICENSE_FILES = ['LICENSE', 'LICENSE.md', 'LICENSE.txt', 'license', 'license.md', 'LICENCE', 'LICENSE-MIT', 'COPYING']
+// Pakete ohne `license`-Feld in package.json; die SPDX-Kennung folgt aus ihrer
+// LICENSE-Datei, deren Text unten ohnehin vollstaendig steht.
+const LIZENZ_AUS_DATEI = { suncalc: 'BSD-2-Clause', 'webgl-constants': 'MIT' }
 const readMeta = (name) => {
-  const dir = join('node_modules', name)
+  const dir = [...pkgs.get(name).paths][0]
   const pjPath = join(dir, 'package.json')
   if (!existsSync(pjPath)) return null
   const pj = JSON.parse(readFileSync(pjPath, 'utf8'))
-  const license = typeof pj.license === 'string' ? pj.license : (pj.license?.type || (Array.isArray(pj.licenses) ? pj.licenses.map((l) => l.type).join('/') : 'UNKNOWN'))
+  const license = LIZENZ_AUS_DATEI[name] ?? (typeof pj.license === 'string' ? pj.license : (pj.license?.type || (Array.isArray(pj.licenses) ? pj.licenses.map((l) => l.type).join('/') : 'UNKNOWN')))
   const repo = typeof pj.repository === 'string' ? pj.repository : pj.repository?.url || pj.homepage || ''
   const author = typeof pj.author === 'string' ? pj.author : pj.author?.name || ''
   let text = ''
@@ -55,6 +66,9 @@ out.push('Die unten gelisteten Lizenzen gelten für die Fremdpakete und bleiben 
 out.push(`Diese Datei reproduziert deren Lizenz-/Copyright-Notices wie von den`)
 out.push(`jeweiligen Lizenzen gefordert. Automatisch generiert via`)
 out.push('`scripts/generate-notices.mjs` aus dem Produktions-Dependency-Baum.')
+out.push('')
+out.push('Electron und Chromium: electron-builder legt deren Lizenztexte selbst in jedes')
+out.push('Paket (`LICENSE.electron.txt`, `LICENSES.chromium.html` neben der Programmdatei).')
 out.push('')
 out.push(`Stand: ${new Date().toISOString().slice(0, 10)} · ${names.length} Pakete`)
 out.push('')
@@ -98,6 +112,6 @@ body.push('')
 body.push('Unmodified JSON schemas and models in `tests/fixtures/amwa/`, used only to validate the NMOS export in the tests. The full license text and NOTICE of each repository are kept next to the files (`tests/fixtures/amwa/*/LICENSE`, `NOTICE`).')
 body.push('')
 const md = out.join('\n') + '\n' + body.join('\n')
-writeFileSync('THIRD-PARTY-LICENSES.md', md)
-console.log(`THIRD-PARTY-LICENSES.md geschrieben: ${names.length} Pakete, ${unresolved} ohne Metadaten`)
+writeFileSync('THIRD_PARTY_NOTICES.md', md)
+console.log(`THIRD_PARTY_NOTICES.md geschrieben: ${names.length} Pakete, ${unresolved} ohne Metadaten`)
 console.log('Lizenz-Verteilung:', JSON.stringify(licenseCounts))

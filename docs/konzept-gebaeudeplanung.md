@@ -57,7 +57,7 @@ wird, landet auf dem Canvas. Daran ändert dieses Konzept nichts.
    bewacht von `tests/ifcBundleGrenze.test.ts`). MPL-2.0 ist eine
    Datei-Copyleft-Lizenz: solange wir die web-ifc-Dateien nicht ändern,
    entstehen für den eigenen Code keine Pflichten; der Lizenztext steht in
-   `THIRD-PARTY-LICENSES.md`, der Quelltext liegt öffentlich unter
+   `THIRD_PARTY_NOTICES.md`, der Quelltext liegt öffentlich unter
    github.com/ThatOpen/engine_web-ifc. Wer web-ifc ändert, muss die
    geänderten Dateien unter MPL-2.0 veröffentlichen.
 3. **Mängel und Notizen am Ort** *(#1356, gebaut)*. Ein Punkt im 3D oder auf

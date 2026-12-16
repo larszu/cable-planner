@@ -1,11 +1,12 @@
 import './userDataPin.js'
 import { eigeneAntwort } from './cspGeltung.js'
-import { app, BrowserWindow, Menu, session, shell } from 'electron'
+import { app, BrowserWindow, dialog, Menu, session, shell } from 'electron'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import fs from 'node:fs'
 import { registerCredentialsIpc } from './ipc/credentialsIpc.js'
 import { appendLogCapped } from './util/appendLogCapped.js'
+import { absturzDialog, istAbsturz } from './util/rendererAbsturz.js'
 import { registerRentmanIpc } from './ipc/rentmanIpc.js'
 import { registerDeviceLibraryIpc } from './ipc/deviceLibraryIpc.js'
 import { registerStreamPreviewIpc } from './ipc/streamPreviewIpc.js'
@@ -199,6 +200,22 @@ const createWindow = async () => {
     const msg = `[did-fail-load] code=${code} desc=${description} url=${url}\n`
     console.error(msg)
     appendLogCapped('renderer-error.log', msg)
+  })
+
+  // Stirbt der Renderer-Prozess, bliebe ein leeres Fenster stehen (die
+  // ErrorBoundary laeuft im toten Prozess). Fragen: neu laden oder beenden.
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    const msg = `[render-process-gone] reason=${details.reason} exitCode=${details.exitCode}\n`
+    console.error(msg)
+    appendLogCapped('renderer-error.log', msg)
+    if (!istAbsturz(details.reason) || mainWindow.isDestroyed()) return
+    void dialog
+      .showMessageBox(mainWindow, absturzDialog(app.getLocale(), details.reason, details.exitCode))
+      .then(({ response }) => {
+        if (mainWindow.isDestroyed()) return
+        if (response === 0) mainWindow.webContents.reload()
+        else mainWindow.close()
+      })
   })
 
   // v7.9.4 — `show: false` + ready-to-show MUSS vor loadURL registriert
