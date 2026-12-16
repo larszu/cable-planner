@@ -3,6 +3,7 @@ import { access, mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { atomicWriteFile } from '../util/atomicWrite.js'
 import { stripSecrets } from '../util/stripSecrets.js'
+import { mitProjektNummer } from '../util/lzmProjektMarker.js'
 import { takePendingLaunchPath } from '../services/fileOpenService.js'
 
 const RECENT_PATH = path.join(app.getPath('userData'), 'recent-projects.json')
@@ -96,7 +97,7 @@ const loadExternalPayload = async (
 ): Promise<{ filePath: string; data: unknown } | null> => {
   try {
     const content = await readFile(filePath, 'utf-8')
-    const data = JSON.parse(content)
+    const data = mitProjektNummer(JSON.parse(content), filePath)
     await writeRecent(filePath)
     return { filePath, data }
   } catch (err) {
@@ -143,7 +144,7 @@ export const registerProjectIpc = () => {
 
     return {
       filePath,
-      data: JSON.parse(content),
+      data: mitProjektNummer(JSON.parse(content), filePath),
     }
   })
 
@@ -218,7 +219,7 @@ export const registerProjectIpc = () => {
       targetPath = ensureProjectExtension(targetPath)
     }
 
-    await atomicWriteFile(targetPath, JSON.stringify(project, null, 2))
+    await atomicWriteFile(targetPath, JSON.stringify(mitProjektNummer(project, targetPath), null, 2))
     await writeRecent(targetPath)
     return targetPath
   })
@@ -235,7 +236,7 @@ export const registerProjectIpc = () => {
     }
 
     const target = ensureProjectExtension(filePath)
-    await atomicWriteFile(target, JSON.stringify(project, null, 2))
+    await atomicWriteFile(target, JSON.stringify(mitProjektNummer(project, target), null, 2))
     await writeRecent(target)
     return target
   })
