@@ -3,7 +3,7 @@
 // env vars the build is unsigned.
 const year = new Date().getFullYear()
 
-export default {
+const basis = {
   appId: 'net.cableplanner.app',
   productName: 'LZ Cable Planner',
   copyright: `Copyright © ${year} Lars Zumpe`,
@@ -203,3 +203,9 @@ export default {
     depends: ['libsecret-1-0'],
   },
 }
+
+// Signierung (Developer ID + Notarisierung, Azure Artifact Signing): nur mit gesetzten Secrets,
+// sonst bleibt alles wie bisher (macOS ad hoc, Windows unsigniert). Siehe scripts/signierung.cjs.
+import { createRequire } from 'node:module'
+const { anwenden } = createRequire(import.meta.url)('./scripts/signierung.cjs')
+export default anwenden(basis)
