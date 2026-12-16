@@ -11,7 +11,7 @@
 // im KiVorschlagDialog zur Bestätigung; nur wenn das Modell sagt, dass neue
 // Geräte gebraucht werden, geht es den bisherigen Weg.
 
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Sparkles, AlertTriangle, FileUp, X } from 'lucide-react'
 import { useUiStore } from '../../store/uiStore'
 import { useProjectStore } from '../../store/projectStore'
@@ -24,6 +24,7 @@ import { generatePlanFromPrompt, type GeneratedPlan } from '../../lib/planGenera
 import { vervollstaendigePlan, type PlanErgaenzung } from '../../lib/planVervollstaendigung'
 import { frageBearbeitung } from '../../lib/kiBearbeitungFrage'
 import { aktuelleAuswahl, schlageVor } from '../../lib/kiVorschlag'
+import { zeilenAus, planAusZeilen, pruefeVorschau, inBibliothek, MENGE_MAX, type VorschauZeile } from '../../lib/planVorschau'
 import {
   leseDokument,
   PLAN_DOKUMENT_ACCEPT,
@@ -44,11 +45,33 @@ export const AiPlanGenDialog = () => {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [plan, setPlan] = useState<GeneratedPlan | null>(null)
+  const [zeilen, setZeilen] = useState<VorschauZeile[]>([])
   const [ergaenzung, setErgaenzung] = useState<PlanErgaenzung | null>(null)
   const [dokumente, setDokumente] = useState<PlanDokument[]>([])
   const [ziehen, setZiehen] = useState(false)
   const hatGeraete = useProjectStore((s) => s.project.equipment.length > 0)
   const dateiFeld = useRef<HTMLInputElement>(null)
+
+  const bearbeitet = useMemo(() => (plan ? planAusZeilen(plan, zeilen) : null), [plan, zeilen])
+  const vorschauHinweise = useMemo(
+    () =>
+      plan
+        ? pruefeVorschau(plan, zeilen, (k, p) =>
+            format(
+              {
+                unknown: t('aiPlan.row.unknown', '"{name}" is not in the device library.'),
+                duplicate: t('aiPlan.row.duplicate', 'The name "{name}" appears more than once.'),
+                connector: t('aiPlan.row.connector', 'Cable {cable} joins different connectors ({a} / {b}).'),
+                portTwice: t('aiPlan.row.portTwice', 'Port {port} on {device} carries more than one cable.'),
+              }[k] ?? k,
+              p,
+            ),
+          )
+        : [],
+    [plan, zeilen, t],
+  )
+  const aendere = (id: string, patch: Partial<VorschauZeile>) =>
+    setZeilen((alt) => alt.map((z) => (z.id === id ? { ...z, ...patch } : z)))
 
   if (!open) return null
 
@@ -85,7 +108,7 @@ export const AiPlanGenDialog = () => {
       } else if (offen.equipment.length > 0) {
         const antwort = await frageBearbeitung(offen, aktuelleAuswahl(), prompt)
         if (antwort.newDevices && antwort.edits.length === 0) {
-          setPlan(await generatePlanFromPrompt(prompt))
+          zeigePlan(await generatePlanFromPrompt(prompt))
         } else {
           const v = schlageVor(antwort.edits)
           if (v.aenderungen.length > 0) {
@@ -96,7 +119,7 @@ export const AiPlanGenDialog = () => {
           }
         }
       } else {
-        setPlan(await generatePlanFromPrompt(prompt))
+        zeigePlan(await generatePlanFromPrompt(prompt))
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
@@ -105,8 +128,14 @@ export const AiPlanGenDialog = () => {
     }
   }
 
+  const zeigePlan = (p: GeneratedPlan) => {
+    setPlan(p)
+    setZeilen(zeilenAus(p))
+  }
+
   const reset = () => {
     setPlan(null)
+    setZeilen([])
     setErgaenzung(null)
     setPrompt('')
     setDokumente([])
@@ -114,7 +143,7 @@ export const AiPlanGenDialog = () => {
 
   const insert = () => {
     if (ergaenzung) applyPlanErgaenzung(ergaenzung)
-    else if (plan) insertGeneratedPlan(plan.equipment, plan.cables)
+    else if (bearbeitet) insertGeneratedPlan(bearbeitet.equipment, bearbeitet.cables)
     else return
     reset()
     close()
@@ -303,17 +332,67 @@ export const AiPlanGenDialog = () => {
           <div className="rounded-cp-control border border-cp-border bg-cp-surface-1/40 p-2">
             <div className="mb-1 text-cp-xs font-semibold text-cp-text-bright">
               {format(t('aiPlan.preview', 'Preview: {d} devices, {c} cables'), {
-                d: plan.equipment.length,
-                c: plan.cables.length,
+                d: bearbeitet?.equipment.length ?? 0,
+                c: bearbeitet?.cables.length ?? 0,
               })}
             </div>
-            <ul className="max-h-40 overflow-auto text-cp-xs text-cp-text-secondary">
-              {plan.equipment.map((e) => (
-                <li key={e.id}>
-                  • {e.name} <span className="text-cp-text-faint">[{e.category}]</span>
-                </li>
-              ))}
-            </ul>
+            <table data-testid="aiplan-tabelle" className="w-full text-cp-xs text-cp-text-secondary">
+              <thead>
+                <tr className="text-left text-cp-text-muted">
+                  <th>{t('aiPlan.col.name', 'Name')}</th>
+                  <th>{t('aiPlan.col.type', 'Type')}</th>
+                  <th className="w-16">{t('aiPlan.col.qty', 'Qty')}</th>
+                  <th className="w-6" />
+                </tr>
+              </thead>
+              <tbody>
+                {zeilen.map((z) => (
+                  <tr key={z.id} className={z.menge === 0 ? 'opacity-50' : ''}>
+                    <td>
+                      <input
+                        aria-label={t('aiPlan.col.name', 'Name')}
+                        value={z.name}
+                        onChange={(e) => aendere(z.id, { name: e.target.value })}
+                        className="w-full rounded-cp-control border border-cp-border bg-cp-surface-3 px-1"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        aria-label={t('aiPlan.col.type', 'Type')}
+                        value={z.category}
+                        onChange={(e) => aendere(z.id, { category: e.target.value })}
+                        className="w-full rounded-cp-control border border-cp-border bg-cp-surface-3 px-1"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        min={0}
+                        max={MENGE_MAX}
+                        aria-label={t('aiPlan.col.qty', 'Qty')}
+                        value={z.menge}
+                        onChange={(e) => aendere(z.id, { menge: Number(e.target.value) })}
+                        className="w-full rounded-cp-control border border-cp-border bg-cp-surface-3 px-1"
+                      />
+                    </td>
+                    <td className="text-center">
+                      {z.menge > 0 && !inBibliothek(z.name) && (
+                        <span title={format(t('aiPlan.row.unknown', '"{name}" is not in the device library.'), { name: z.name })}>
+                          <Icon icon={AlertTriangle} size="xs" className="text-amber-300" />
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {vorschauHinweise.length > 0 && (
+              <ul data-testid="aiplan-hinweise" className="mt-1 list-inside list-disc text-cp-xs text-amber-300">
+                {vorschauHinweise.map((w, i) => (
+                  <li key={i}>{w}</li>
+                ))}
+              </ul>
+            )}
             {plan.warnings.length > 0 && (
               <ul className="mt-1 list-inside list-disc text-cp-xs text-amber-300">
                 {plan.warnings.map((w, i) => (
@@ -322,7 +401,7 @@ export const AiPlanGenDialog = () => {
               </ul>
             )}
             <div className="mt-2 flex justify-end">
-              <Button variant="success" onClick={insert} disabled={plan.equipment.length === 0}>
+              <Button variant="success" onClick={insert} disabled={(bearbeitet?.equipment.length ?? 0) === 0}>
                 {t('aiPlan.insert', 'Insert into plan')}
               </Button>
             </div>
