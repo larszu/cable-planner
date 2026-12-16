@@ -16,6 +16,12 @@ export interface LocationFrame {
   address?: string
   /** #952 — aufgeloeste Koordinaten zu `address` (siehe `lib/standortKarte.ts`). */
   geo?: { lat: number; lon: number; for: string }
+  /** #1463 — Aufbautag der Zone (ISO-Datum), fuer die Packliste je Aufbauabschnitt. */
+  aufbautag?: string
+  /** #1463 — Veranstaltungstag der Zone (ISO-Datum). */
+  veranstaltungstag?: string
+  /** #1463 — Job-ID der Zone; fehlt sie, gilt die Projektnummer. */
+  jobId?: string
   /** Free-form notes about the location. */
   notes?: string
   /** When true, dragging the frame also moves contained equipment (group drag). Defaults to false. */
