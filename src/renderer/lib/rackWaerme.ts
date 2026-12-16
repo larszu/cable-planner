@@ -78,8 +78,8 @@ export function rackBilanzen(
 /** Kurzer Hinweis auf unsichere Werte, leer wenn alles belegt ist. */
 export function bilanzHinweis(b: RackBilanz): string[] {
   const out: string[] = []
-  if (b.ohneAngabe > 0) out.push(`${b.ohneAngabe} ohne Leistungsangabe`)
-  if (b.geschaetzt > 0) out.push(`${b.geschaetzt} aus V x A geschaetzt`)
+  if (b.ohneAngabe > 0) out.push(`${b.ohneAngabe} without power data`)
+  if (b.geschaetzt > 0) out.push(`${b.geschaetzt} estimated from V x A`)
   return out
 }
 
@@ -87,8 +87,8 @@ export function bilanzHinweis(b: RackBilanz): string[] {
 export function rackBilanzTabelle(bilanzen: readonly RackBilanz[]): CsvTable {
   return {
     headers: [
-      'Rack', 'Geraete', 'Leistung (W)', 'Waerme (BTU/h)', 'Ohne Leistungsangabe', 'Geschaetzt (V x A)',
-      'Kabel', 'Kabel (m)', 'Kabel nach aussen', 'Kosten (EUR)', 'Geraete ohne Preis',
+      'Rack', 'Devices', 'Power (W)', 'Heat (BTU/h)', 'No power data', 'Estimated (V x A)',
+      'Cables', 'Cables (m)', 'Cables leaving rack', 'Cost (EUR)', 'Devices without price',
     ],
     rows: bilanzen.map((b) => [
       b.label, b.geraete, Math.round(b.watts), b.btu, b.ohneAngabe, b.geschaetzt,
