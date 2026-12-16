@@ -197,6 +197,13 @@ export const de: Dict = {
   'aiPlan.notesPlaceholder': 'z. B. „Nur Seminarräume 1–5; die IP-Liste gilt"',
   'aiPlan.nothingMissing': 'Die Dokumente enthalten nichts, was dem Plan fehlt.',
   'aiPlan.pickFiles': 'Dateien wählen',
+  'aiPlan.col.name': 'Name',
+  'aiPlan.col.type': 'Typ',
+  'aiPlan.col.qty': 'Menge',
+  'aiPlan.row.unknown': '„{name}" steht nicht in der Geräte-Bibliothek.',
+  'aiPlan.row.duplicate': 'Der Name „{name}" kommt mehrfach vor.',
+  'aiPlan.row.connector': 'Kabel {cable} verbindet verschiedene Stecker ({a} / {b}).',
+  'aiPlan.row.portTwice': 'Port {port} an {device} trägt mehr als ein Kabel.',
   'aiPlan.preview': 'Vorschau: {d} Geräte, {c} Kabel',
   'aiPlan.promptLabel': 'System in Klartext beschreiben',
   'aiPlan.promptPlaceholder':
