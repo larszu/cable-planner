@@ -1,12 +1,11 @@
 // @ts-nocheck -- vendort aus larszu/lz-scopes, dort geprueft (scripts/lz-scopes-vendor.mjs)
-// Light-meter section of the LED-wall dialog (#10/#11): measure cabinets with the Opple Light
-// Master through the patch sequencer, map the results, white-point Δ and gain hints, flicker.
+// Light-meter section of the LED-wall dialog (#10/#11): measure cabinets with the active light
+// meter (ArgyllCMS instrument) through the patch sequencer, map the results, white-point Δ and gain hints.
 
 import type { XY } from '../color';
 import { PatchSequencer, sendPatch } from '../patchSequencer';
-import { oppleMeter, pickerBox } from '../opple/ui';
 import { lightStore } from '../opple/store';
-import type { FlickerResult } from '../opple/protocol';
+import type { LightDevice } from '../opple/drivers';
 import { drawCabinetMap, stackCanvases } from './map';
 import {
   COLOUR_LABELS, WHITE_TARGETS, buildPlan, evaluatePoints, meterCsv, summarize, whiteCorrection,
@@ -33,7 +32,9 @@ const de = (v: number, d: number) => (Number.isFinite(v) ? num(v, d) : '–');
 const sg = (v: number, d: number) => (Number.isFinite(v) ? `${v > 0 ? '+' : ''}${de(v, d)}` : '–');
 
 export function mountMeterCheck(box: HTMLElement, host: MeterCheckHost) {
-  const picker = pickerBox();
+  const store = lightStore();
+  /** the active connected meter (if any) */
+  const meter = (): LightDevice | null => { const m = store.meters.get(store.active) ?? store.connected[0]?.[1]; return m && m.state === 'connected' ? m : null; };
   const results: MeterResults = new Map();
   let points: 'all' | 'full' | 'list' = 'all', list = '', white = 100, gray = 0, primaries = true;
   let auto = false, settle = 1500, avgN = 3, distance = t('led.m.distanceDefault');
@@ -41,19 +42,18 @@ export function mountMeterCheck(box: HTMLElement, host: MeterCheckHost) {
   let targetId = 'd65', customXy: XY = [0.3127, 0.329], primSource: 'measured' | 'xy' = 'measured', primXy = ['', '', '', '', '', ''];
   let whitePoint = '';
   let seq: PatchSequencer<XYZ> | null = null, running = false, progress = '', answer: ((ok: boolean) => void) | null = null;
-  let flicker: FlickerResult | null = null, flickerMsg = '';
   const map = h('canvas', { class: 'heat', width: 960, height: 300 });
   let stats: PointStat[] = [];
 
-  const status = () => oppleMeter.state === 'connected' ? t('led.m.connected', { model: oppleMeter.model === 'lm4' ? 'Light Master 4' : 'Light Master 3' }) : oppleMeter.message || t('led.m.notConnected');
-  oppleMeter.addEventListener('status', () => render());
+  const status = () => meter() ? t('led.m.connected', { model: store.label(store.active) }) : store.message || t('led.m.notConnected');
+  store.addEventListener('change', () => { if (box.isConnected && !running) render(); });
   document.addEventListener('keydown', (e) => {
     if (!answer || !box.isConnected || (e.target as Element | null)?.closest?.('input, select, textarea')) return;
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); answer(true); }
   });
 
   async function run() {
-    if (oppleMeter.state !== 'connected') { progress = t('led.m.connectFirst'); render(); return; }
+    if (!meter()) { progress = t('led.m.connectFirst'); render(); return; }
     const plan: PlanStep[] = buildPlan(host.wall(), {
       points: points === 'list' ? list.split(/[\s,;]+/).filter(Boolean) : points, white: white / 100, gray: gray / 100, primaries,
     });
@@ -69,7 +69,7 @@ export function mountMeterCheck(box: HTMLElement, host: MeterCheckHost) {
         if (!ok) return null;
       }
       progress = t('led.m.stepMeasuring', { i: i + 1, n: plan.length, point: st.point, colour: COLOUR_LABELS[st.colour] }); render();
-      const r = await oppleMeter.measureAveraged(avgN);
+      const r = await meter()!.measureAveraged(avgN);
       const xyz: XYZ = [r.X, r.Y, r.Z];
       const cur = results.get(st.point) ?? {};
       cur[st.colour] = xyz; results.set(st.point, cur);
@@ -123,12 +123,9 @@ export function mountMeterCheck(box: HTMLElement, host: MeterCheckHost) {
       h('p', { class: 'note' }, t('led.m.disclaimer')),
       row(
         h('b', {}, status()),
-        oppleMeter.state === 'connected'
-          ? button(t('led.m.disconnect'), () => { oppleMeter.disconnect(); render(); })
-          : button(t('led.m.search'), () => { lightStore().connectNew().catch(() => {}).finally(render); }, { variant: 'primary' }),
+        meter() ? button(t('led.m.disconnect'), () => { store.disconnect(store.active); render(); }) : h('span', { class: 'hint' }, t('led.m.useLightMeter')),
         button(t('led.m.openOutput'), () => host.openOutput(), { title: t('led.m.outputTitle') })),
-      picker,
-      row(
+          row(
         lab(t('led.m.points'), sel(points, [['all', t('led.m.allCabinets')], ['list', t('led.m.selection')], ['full', t('led.m.fullOne')]], (v) => { points = v as typeof points; render(); })),
         points === 'list' && textInput(list, (v) => { list = v; }, { placeholder: 'C1-R1, C5-R3 …' }),
         lab(t('led.m.whitePct'), numberInput(white, (n) => { white = Math.min(100, Math.max(1, n)); }, { title: t('led.m.whiteTitle') })),
@@ -165,17 +162,9 @@ export function mountMeterCheck(box: HTMLElement, host: MeterCheckHost) {
       primSource === 'xy' ? row(...['Rx', 'Ry', 'Gx', 'Gy', 'Bx', 'By'].map((c, i) =>
         textInput(primXy[i], (v) => { primXy[i] = v.replace(',', '.'); render(); }, { placeholder: c, title: t('led.m.primTitle', { c }), attrs: { class: 'xy', inputmode: 'decimal' } }))) : '',
       corr ? whiteBox(corr) : '',
-      row( h('b', {}, t('led.m.flicker')),
-        button(t('led.m.flickerMeasure'), async () => {
-          flickerMsg = t('led.m.measuring'); render();
-          try { flicker = await oppleMeter.flicker(); flickerMsg = ''; } catch (e) { flickerMsg = (e as Error).message; }
-          render();
-        }, { disabled: oppleMeter.state !== 'connected' || running, title: t('led.m.flickerTitle') }),
-        h('span', { class: 'hint' }, flicker ? t('led.m.flickerResult', { p: de(flicker.percent, 1), i: de(flicker.index, 3), f: de(flicker.frequency, 0), sr: de(flicker.sampleRate / 1000, 1) }) : flickerMsg)),
-      hint(t('led.m.flickerHint')),
       row(
         button(t('led.m.reportCsv'), () => {
-          const parts = [host.cameraCsv(), results.size ? meterCsv(host.wall(), results, ref, stats, corr, flicker ? `Percent ${flicker.percent.toFixed(1)} %, Index ${flicker.index.toFixed(3)}, ${flicker.frequency.toFixed(0)} Hz` : '', distance) : null].filter(Boolean);
+          const parts = [host.cameraCsv(), results.size ? meterCsv(host.wall(), results, ref, stats, corr, distance) : null].filter(Boolean);
           download(`${t('led.file.prefix')}-${host.wall().name}-${t('led.file.report')}.csv`, new Blob([parts.join('\n')], { type: 'text/csv' }));
         }, { disabled: !results.size && !host.cameraCsv(), title: t('led.m.reportTitle') }),
         button(t('led.m.reportPng'), async () => {

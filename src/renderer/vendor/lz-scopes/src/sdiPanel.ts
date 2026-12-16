@@ -11,6 +11,8 @@ import { button, hint, row } from './ui';
 import { colorimetryMismatch, hex2, summarise, transferMismatch, type VancSummary } from './vanc';
 import { edhErrors, fieldSwapHints, type EdhFlags } from './anc';
 import { TeletextDecoder } from './teletext';
+import type { AncState } from './ancStream';
+import type { AncOffset } from './ancSync';
 
 /** VANC older than this counts as gone (the helper sends at least 4/s while packets change, else on every change). */
 const STALE_MS = 3000;
@@ -18,7 +20,8 @@ const STALE_MS = 3000;
 const cache = new WeakMap<object, VancSummary>();
 /** Teletext rows collected over the VANC records of a source (OP-47, ST 2031; #235). */
 const teletext = new WeakMap<object, TeletextDecoder>();
-export const teletextOf = (src: Source | null) => (src ? teletext.get(src) ?? null : null);
+/** The per-frame stream decodes teletext completely; the snapshots only while it is missing. */
+export const teletextOf = (src: Source | null) => (src ? (src.anc?.live() ? src.anc.teletext : teletext.get(src) ?? null) : null);
 /** Decoded VANC of a source, null without a fresh record. */
 export function vancOf(src: Source | null): VancSummary | null {
   const v = src?.vanc;
@@ -28,7 +31,7 @@ export function vancOf(src: Source | null): VancSummary | null {
     s = summarise(v.packets); cache.set(v, s);
     // the helper sends a snapshot every 250 ms, not every frame: rows add up over several records
     const rows = [...(s.op47?.lines.map((l) => l.raw) ?? []), ...s.st2031.flatMap((d) => (d.raw42 ? [d.raw42] : []))];
-    if (rows.length && src) {
+    if (rows.length && src && !src.anc?.live()) {
       let dec = teletext.get(src);
       if (!dec) { dec = new TeletextDecoder(); teletext.set(src, dec); }
       for (const r of rows) dec.push(r, v.at);
@@ -63,7 +66,10 @@ export function sdiRows(s: VancSummary, src: Source): { text: string; kind?: 'he
   }
   for (const a of s.atc) out.push({ text: `ST 12-2 ${a.kind.toUpperCase()}  ${a.tc}  UB ${a.userBits}` });
   if (s.afd) out.push({ text: t('sdi.afd', { code: s.afd.afd.toString(2).padStart(4, '0'), frame: s.afd.frame16x9 ? '16:9' : '4:3' }) });
-  for (const m of s.scte104.slice(0, 4)) {
+  const anc = src.anc?.live() ? src.anc : null;
+  // the per-frame stream puts messages over several packets together (#235)
+  const scte = anc?.scteMessages.length ? anc.scteMessages.slice(-4).map((m) => m.message) : s.scte104.slice(0, 4);
+  for (const m of scte) {
     out.push({ text: t('sdi.scte104', { n: m.messageNumber, as: m.asIndex, ts: m.timestamp ?? '–' }) + (m.truncated ? ` · ${t('sdi.truncated')}` : ''), kind: 'head' });
     for (const o of m.ops) {
       if (o.splice) out.push({ text: t('sdi.splice', { type: o.splice.typeName, id: o.splice.eventId, pre: o.splice.preRollMs, dur: num(o.splice.breakTenths / 10, 1), ret: yesNo(o.splice.autoReturn) }) });
@@ -88,10 +94,13 @@ export function sdiRows(s: VancSummary, src: Source): { text: string; kind?: 'he
     out.push({ text: t('sdi.teletext', { page: tt.page, parity: dec.parityErrors, hamming: dec.hammingErrors }), kind: 'head' });
     for (const r of tt.rows.slice(-4)) out.push({ text: `${String(r.row).padStart(2, ' ')}  ${r.text}` });
   }
+  if (anc) out.push(...ancRows(anc, src));
   if (s.edh) {
     const e = s.edh, bad = edhErrors(e);
     out.push({ text: t('sdi.edh', { ap: flagText(e.ap), ff: flagText(e.ff), anc: flagText(e.anc) }), kind: bad ? 'warn' : 'ok' });
   }
+  const rtp = src.vanc?.rtp ?? anc?.rtp;
+  if (rtp) out.push({ text: t('sdi.rtp', { ts: rtp.ts, lag: rtp.lagMs !== undefined ? num(rtp.lagMs, 2) : '–', grid: rtp.gridTicks ?? '–' }) });
   out.push({ text: t('sdi.presence', { c708: yesNo(s.cea708), c608: yesNo(s.cea608), audio: s.audioGroups.length ? s.audioGroups.join(', ') : '–', ctrl: s.audioControl.length ? s.audioControl.join(', ') : '–' }) });
   out.push({ text: t('sdi.packets', { n: s.packets.length }), kind: 'head' });
   for (const k of s.packets) {
@@ -101,13 +110,48 @@ export function sdiRows(s: VancSummary, src: Source): { text: string; kind?: 'he
   return out;
 }
 
+const fmtOffset = (o: AncOffset | null) => (o ? `${o.medianMs >= 0 ? '+' : ''}${num(o.medianMs, 0)} ms` : '–');
+const MODE = { popon: 'pop-on', rollup: 'roll-up', painton: 'paint-on', text: 'text' } as const;
+
+/** Rows of the per-frame ancillary stream: caption decoders, VBI teletext, sync, decoder log (#235). */
+export function ancRows(a: AncState, src: Source): { text: string; kind?: 'head' | 'warn' | 'ok' | 'dim' }[] {
+  const out: { text: string; kind?: 'head' | 'warn' | 'ok' | 'dim' }[] = [];
+  out.push({ text: t('sdi.anc.frames', { n: a.frames, tc: a.atc ?? '–' }), kind: 'head' });
+  for (let n = 1; n <= 4; n++) {
+    const c = a.cc608.channel(n), txt = c.text();
+    if (c.mode || txt) out.push({ text: `CC${n} ${c.mode ? MODE[c.mode] : ''}  ${txt ? `«${txt.replace(/\n/g, ' / ')}»` : '–'}` });
+  }
+  const f = a.cc608.fields, pe = a.cc608.parityErrors, un = a.cc608.unknown;
+  if (f[0].stats.pairs || f[1].stats.pairs) out.push({ text: t('sdi.anc.608', { pairs: f[0].stats.pairs + f[1].stats.pairs, parity: pe, unknown: un, xds: f[1].stats.xds }), kind: pe || un ? 'warn' : undefined });
+  for (const [n, sv] of [...a.dtvcc.services].sort((x, y) => x[0] - y[0])) {
+    const txt = sv.text();
+    out.push({ text: `708 S${n}  ${txt ? `«${txt.replace(/\n/g, ' / ')}»` : '–'}` });
+  }
+  const d = a.dtvcc.stats;
+  if (d.packets || d.errors) out.push({ text: t('sdi.anc.708', { packets: d.packets, gaps: d.sequenceGaps, errors: d.errors }), kind: d.errors || d.sequenceGaps ? 'warn' : undefined });
+  if (a.cdpBad || a.cdpSeqGaps) out.push({ text: t('sdi.anc.cdpErrors', { bad: a.cdpBad, gaps: a.cdpSeqGaps }), kind: 'warn' });
+  if (a.vbiLines) out.push({ text: t('sdi.anc.vbi', { lines: a.vbiLines, tt: a.vbiTeletext }) });
+  if (a.scte.orphans || a.scte.duplicates) out.push({ text: t('sdi.anc.scte', { done: a.scte.messages, orphans: a.scte.orphans, dup: a.scte.duplicates }), kind: a.scte.orphans ? 'warn' : undefined });
+  const sync = a.sync.result(src.audio?.av.marks() ?? null);
+  if (sync.length) {
+    out.push({ text: t('sdi.anc.sync'), kind: 'head' });
+    for (const r of sync) out.push({ text: r.video || r.audio ? t('sdi.anc.syncRow', { kind: t(`sdi.anc.kind.${r.kind}`), video: fmtOffset(r.video), audio: fmtOffset(r.audio), n: r.events }) : t('sdi.anc.syncNone', { kind: t(`sdi.anc.kind.${r.kind}`), n: r.events }), kind: r.video || r.audio ? undefined : 'dim' });
+  }
+  const log = a.log(6);
+  if (log.length) {
+    out.push({ text: t('sdi.anc.log'), kind: 'head' });
+    for (const e of log) out.push({ text: e.text, kind: e.error ? 'warn' : 'dim' });
+  }
+  return out;
+}
+
 const COLOURS = { head: '#9aa0a8', warn: '#f0c24b', ok: '#6fd08c', dim: '#8d939b' } as const;
 
 export function drawSdiPanel(ctx: CanvasRenderingContext2D, w: number, h: number, src: Source | null, empty: string) {
   const msg = (text: string) => { ctx.fillStyle = '#6b7078'; ctx.font = '12px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, w / 2, h / 2); ctx.canvas.setAttribute('aria-label', text); };
   if (!src) { msg(empty); return; }
-  const s = vancOf(src);
-  if (!s) { msg(/^(decklink|aja):/.test(src.url) ? t('sdi.waiting') : t('sdi.noVanc')); return; }
+  const s = vancOf(src) ?? (src.anc?.live() ? summarise([]) : null);
+  if (!s) { msg(/^(decklink|aja|st2110):/.test(src.url) ? t('sdi.waiting') : t('sdi.noVanc')); return; }
   const rows = sdiRows(s, src);
   ctx.font = '11px ui-monospace, Menlo, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
   let y = 8;
@@ -128,5 +172,23 @@ export function sdiPanelSettings(src: Source | null, apply: (patch: Partial<Sour
   return [
     ...(tm || cm ? [row(button(t('sdi.follow'), () => apply({ ...(tm ? { transfer: tm } : {}), ...(cm ? { colorspace: cm } : {}) }), { variant: 'primary', title: t('sdi.followTitle') }))] : [hint(t('sdi.agree'))]),
     hint(t('sdi.hint')),
+  ];
+}
+
+/**
+ * Compact signal data under the picture history (strip.ts): format, colour, time code, bit depth –
+ * from the ST 352 payload ID and the ancillary time code where the source delivers them, else from
+ * what the decoder reports about the picture. Fields the source does not know show "–".
+ */
+export function stripInfo(src: Source): [string, string][] {
+  const s = vancOf(src), p = s?.st352 ?? null, tc = s?.atc[0]?.tc ?? src.tc?.tc ?? null;
+  const size = src.width && src.height ? `${src.width}×${src.height}` : '–';
+  const format = p?.rate ? `${p.rate}${p.progressivePicture ? (p.progressiveTransport ? 'p' : 'PsF') : 'i'}` : size + (src.fps ? ` · ${Math.round(src.fps)} fps` : '');
+  const cs = p && p.colorimetry !== 'reserved' && p.colorimetry !== 'unknown' ? p.colorimetry : src.colorspace;
+  return [
+    [t('strip.info.format'), format],
+    [t('strip.info.colour'), `Rec.${cs} · ${(p && p.transfer !== 'unspecified' ? TRANSFER_NAME[p.transfer] : transferLabel(src.transfer))}`],
+    [t('strip.info.tc'), tc ?? '–'],
+    [t('strip.info.bits'), p?.bitDepth ? `${p.bitDepth} bit${p.sampling ? ` · ${p.sampling}` : ''}` : '–'],
   ];
 }

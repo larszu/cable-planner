@@ -1,9 +1,9 @@
 // @ts-nocheck -- vendort aus larszu/lz-scopes, dort geprueft (scripts/lz-scopes-vendor.mjs)
-// LED wall check with a light meter (Opple Light Master, #10/#11): measurement plan per
+// LED wall check with a light meter (#10/#11): measurement plan per
 // cabinet, relative evaluation against a reference cabinet, white-point correction.
 // Background and limits: docs/research/led-wall-und-messgeraete.md, part C.
 //
-// The Light Master is an illuminance meter with colour filters: its values are relative
+// A filter-sensor light meter's values are relative
 // (cabinet against cabinet at the same distance), never standard-conform absolute
 // luminance, and for narrow-band LED primaries only an approximation.
 
@@ -174,11 +174,10 @@ export function whiteCorrection(W: XYZ, target: XY, primaries: { measured?: [XYZ
 
 const f = (v: number, d: number) => (Number.isFinite(v) ? v.toFixed(d) : '');
 
-export function meterCsv(wall: WallConfig, res: MeterResults, ref: string, stats: PointStat[], corr: WhiteCorrection | null, flicker: string, distance: string) {
+export function meterCsv(wall: WallConfig, res: MeterResults, ref: string, stats: PointStat[], corr: WhiteCorrection | null, distance: string) {
   const lines = [
     `# ${t('led.chk.csvHead')}`,
     `# ${t('led.csv.wall')},"${wall.name.replace(/"/g, '""')}",${t('led.chk.csvRef')},${ref},${t('led.chk.csvDistance')},"${distance.replace(/"/g, '""')}"`,
-    ...(flicker ? [`# ${t('led.chk.csvFlicker')},"${flicker}"`] : []),
     'point,colour,X,Y_lx,Z,x,y',
     ...[...res].flatMap(([p, m]) => (Object.entries(m) as [ColourKey, XYZ][]).map(([c, v]) => { const xy = xyOf(v); return [p, c, f(v[0], 4), f(v[1], 4), f(v[2], 4), f(xy[0], 5), f(xy[1], 5)].join(','); })),
     '',

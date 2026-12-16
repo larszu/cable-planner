@@ -1,0 +1,41 @@
+{
+  "$comment": "Shared by LZ Scopes (overlays, phone page) and larszu/lz-resolve-tools#2. Own neutral masks, not copies of any platform's interface. Format: docs/safe-zones.md. All coordinates are fractions of the delivery frame (0 = left/top, 1 = right/bottom).",
+  "version": 1,
+  "formats": {
+    "9:16": {
+      "aspect": [9, 16],
+      "rects": [
+        { "id": "top", "kind": "ui", "x": 0, "y": 0, "w": 1, "h": 0.1 },
+        { "id": "bottom", "kind": "ui", "x": 0, "y": 0.8, "w": 1, "h": 0.2 },
+        { "id": "rail", "kind": "ui", "x": 0.84, "y": 0.48, "w": 0.16, "h": 0.32 },
+        { "id": "marginLeft", "kind": "margin", "x": 0, "y": 0.1, "w": 0.04, "h": 0.7 },
+        { "id": "marginRight", "kind": "margin", "x": 0.96, "y": 0.1, "w": 0.04, "h": 0.38 },
+        { "id": "captions", "kind": "caption", "x": 0.05, "y": 0.62, "w": 0.77, "h": 0.15 }
+      ]
+    },
+    "4:5": {
+      "aspect": [4, 5],
+      "rects": [
+        { "id": "top", "kind": "ui", "x": 0, "y": 0, "w": 1, "h": 0.06 },
+        { "id": "bottom", "kind": "ui", "x": 0, "y": 0.88, "w": 1, "h": 0.12 },
+        { "id": "rail", "kind": "ui", "x": 0.9, "y": 0.52, "w": 0.1, "h": 0.3 },
+        { "id": "marginLeft", "kind": "margin", "x": 0, "y": 0.06, "w": 0.03, "h": 0.82 },
+        { "id": "marginRight", "kind": "margin", "x": 0.97, "y": 0.06, "w": 0.03, "h": 0.46 },
+        { "id": "captions", "kind": "caption", "x": 0.05, "y": 0.7, "w": 0.83, "h": 0.12 }
+      ]
+    },
+    "1:1": {
+      "aspect": [1, 1],
+      "rects": [
+        { "id": "top", "kind": "ui", "x": 0, "y": 0, "w": 1, "h": 0.05 },
+        { "id": "bottom", "kind": "ui", "x": 0, "y": 0.9, "w": 1, "h": 0.1 },
+        { "id": "rail", "kind": "ui", "x": 0.92, "y": 0.55, "w": 0.08, "h": 0.27 },
+        { "id": "marginLeft", "kind": "margin", "x": 0, "y": 0.05, "w": 0.03, "h": 0.85 },
+        { "id": "marginRight", "kind": "margin", "x": 0.97, "y": 0.05, "w": 0.03, "h": 0.5 },
+        { "id": "captions", "kind": "caption", "x": 0.05, "y": 0.72, "w": 0.85, "h": 0.12 }
+      ]
+    }
+  },
+  "thirds": { "lines": [0.3333333333, 0.6666666667] },
+  "letterbox": { "ratios": [2.39, 2.35, 1.85, 1.78] }
+}

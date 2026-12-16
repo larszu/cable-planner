@@ -18,18 +18,34 @@ export interface DupStats {
   pdMaxMs: number | null; bufferMs: number | null; bufferPackets: number | null; class: string | null;
   mbit: number | null; hbr: boolean;
 }
+/** Packet timing of one flow (server/st2110/timing.mjs FlowStats / VideoTiming status) */
+export interface Agg { mean: number; min: number; max: number; n: number }
+export interface TimingSecond { t: number; packets: number; bits: number; lost: number; iatMaxUs: number | null; burst: number | null; jitterMs?: number; iat?: number[]; cinstMax?: number; vrxMax?: number | null; late?: number }
+export interface FlowTiming {
+  timestamps: 'software' | 'hardware'; jitterMs?: number; packets: number; bytes: number; lost: number; reordered: number; duplicates: number;
+  iatUs: Agg | null; packetRate: Agg | null; bitRate: Agg | null; burstiness: Agg | null; history: TimingSecond[];
+  /** video flows (ST 2110-21) */
+  npackets?: number | null; tp?: string | null;
+  model?: { cmax: number; vrxFull: number; troffsetUs: number; trsNs: number; tdrainNs: number } | null;
+  cinst?: { max: number; perSecond: Agg | null }; vrx?: Agg | null; vrxAdjusted?: Agg | null; latePackets?: number;
+  rtpOffsetUs?: Agg | null; firstPacketMarginUs?: Agg | null; pathDelayUs?: Agg | null; frames?: number; markerMissing?: number;
+  verdict?: { cinst: boolean; vrx: boolean } | null;
+}
 export interface FlowStats {
-  essence: 'audio30' | 'audio31' | 'anc40' | 'fmx41'; encoding: string; clock: number; channels: number;
+  essence: 'audio30' | 'audio31' | 'anc40' | 'fmx41' | 'video20' | 'sdi226'; encoding: string; clock: number; channels: number;
   paths: { dest: string; port: number; source: string; error?: string; errorCode?: string; errorParams?: Record<string, unknown> }[];
   packets: number; badRtp: number; ptMismatch: number; payloadErrors: number; ssrcChanges: number;
   lost: number; reordered: number; jitterMs: number; dup: DupStats | null;
   audio?: { frames: number; validity: number; blocks: number; parity: number; overlap: number; order: string[] };
   anc?: { frames: number; packets: number; checksum: number; parity: number; fieldErr: number; types: Record<string, number> };
   fmx?: { items: number; types: Record<string, number> };
+  timing?: FlowTiming;
+  video?: { frames: number; broken: number; srd: number; trsErrors: number; format: string | null };
 }
 export interface St2110Stats {
   flows: FlowStats[]; audioGaps: number; audioSent: number;
-  capture: { snapshot: boolean; ring: { seconds: number; maxBytes: number; bytes: number; packets: number; spanS: number } | null };
+  /** null for the picture inputs st2110:net… (no capture there) */
+  capture: { snapshot: boolean; ring: { seconds: number; maxBytes: number; bytes: number; packets: number; spanS: number } | null } | null;
 }
 export interface PcapState { state: 'capturing' | 'saved' | 'ring' | 'error'; file?: string; packets?: number; bytes?: number; message?: string; code?: string; params?: Record<string, unknown> }
 
@@ -67,7 +83,7 @@ export function st2110Name(url: string): string {
 }
 
 const ms = (v: number | null | undefined, d = 2) => (v === null || v === undefined || !Number.isFinite(v) ? '–' : v.toFixed(d));
-const ESSENCE: Record<FlowStats['essence'], string> = { audio30: '2110-30', audio31: '2110-31', anc40: '2110-40', fmx41: '2110-41' };
+export const ESSENCE: Record<FlowStats['essence'], string> = { audio30: '2110-30', audio31: '2110-31', anc40: '2110-40', fmx41: '2110-41', video20: '2110-20', sdi226: '2022-6' };
 
 /** Lines for the Messwerte panel (sound-only source: this is what it has instead of picture values). */
 export function st2110Lines(st: St2110Stats | null | undefined): string[] {
@@ -86,6 +102,7 @@ export function st2110Lines(st: St2110Stats | null | undefined): string[] {
       out.push(`${pad}${t('st2110.lines.anc', { n: f.anc.packets, cs: f.anc.checksum, par: f.anc.parity })}${types ? ` · ${types}` : ''}`);
     }
     if (f.fmx) out.push(`${pad}${t('st2110.lines.fmx', { n: f.fmx.items })} ${Object.keys(f.fmx.types).join(' ')}`);
+    if (f.video) out.push(`${pad}${t('st2110.lines.video', { n: f.video.frames, broken: f.video.broken, srd: f.video.srd })}`);
     const d = f.dup;
     if (d) {
       out.push(`2022-7     ${t('st2110.lines.offset', { now: ms(d.offsetMs), min: ms(d.offsetMinMs), max: ms(d.offsetMaxMs) })}`);
@@ -93,7 +110,9 @@ export function st2110Lines(st: St2110Stats | null | undefined): string[] {
       out.push(`${pad}${t('st2110.lines.paths', { a: d.paths[0]?.only ?? 0, b: d.paths[1]?.only ?? 0, both: d.lostBoth, ja: ms(d.paths[0]?.jitterMs), jb: ms(d.paths[1]?.jitterMs) })}`);
     }
   }
-  out.push(`${pad}${t('st2110.lines.software')}`);
+  // NIC time stamps come from an external capture helper (server/st2110/receiver.mjs ingest())
+  if (!st.flows.length || st.flows.some((f) => f.timing?.timestamps !== 'hardware')) out.push(`${pad}${t('st2110.lines.software')}`);
+  else out.push(`${pad}${t('st2110.lines.hardware')}`);
   return out;
 }
 

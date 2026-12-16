@@ -218,15 +218,64 @@ const ndiLink = () => { const a = link('https://ndi.video/', 'ndi.video'); a.tit
 
 /** "+ Quelle → NDI®": sources the helper on the bridge's machine finds; says plainly when the runtime is missing. */
 export async function addNdi(http: () => string, hud: (m: string) => void, add: (url: string, name: string) => void) {
-  let st: NdiStatus | null = null;
-  try { st = await (await fetch(`${http()}/api/ndi`)).json(); } catch { /* bridge missing */ }
+  const endpoint = `${http()}/api/ndi`;
+  const read = async (suffix = ''): Promise<NdiStatus | null> => {
+    try {
+      const response = await fetch(endpoint + suffix, { cache: 'no-store' });
+      return response.ok ? await response.json() : null;
+    } catch { return null; }
+  };
+  const error = (st: NdiStatus | null) => st
+    ? t('bridgeui.ndiUnavailable', { why: bridgeText(st, 'error') || t('bridgeui.ndiNeeds') })
+    : t('bridgeui.bridgeUnreachable');
+  const first = await read();
+  if (!first?.available) { hud(error(first)); return; }
+  const list = h('div');
+  const status = h('p', { class: 'hint', role: 'status' });
+  const refresh = button(t('bridgeui.ndiRescan'), scan);
+  const m = openModal({ title: t('bridgeui.chooseNdi'), size: 'sm',
+    body: [list, status, h('p', { class: 'hint' }, ndiLink(), ` · ${NDI_NOTICE}`)],
+    actions: [refresh],
+  });
+  function render(st: NdiStatus) {
+    list.replaceChildren(...st.sources.map((x) => button(x.name, () => {
+      m.close(); add(`ndi:${x.name}`, ndiName(x.name));
+    }, { attrs: { style: 'display:block;width:100%;margin-bottom:6px' } })));
+  }
+  async function scan() {
+    refresh.disabled = true;
+    status.textContent = t('bridgeui.ndiSearching');
+    const st = await read('?scan=extended');
+    if (!m.dlg.open) return;
+    if (st?.available) {
+      render(st);
+      status.textContent = st.sources.length ? '' : t('bridgeui.noNdiSources');
+    } else status.textContent = error(st);
+    refresh.disabled = false;
+  }
+  render(first);
+  void scan();
+}
+
+interface WincapStatus { available: boolean; outputs: { index: number; name: string; width: number; height: number; hdr: boolean; maxNits: number; primary: boolean }[]; error?: string }
+
+/** "+ Quelle → Bildschirm (HDR, Windows)" (#204): the displays of the bridge computer, with HDR state and peak luminance. */
+export async function addWincap(http: () => string, hud: (m: string) => void, add: (url: string, name: string) => void) {
+  let st: WincapStatus | null = null;
+  try { st = await (await fetch(`${http()}/api/wincap`)).json(); } catch { /* bridge missing */ }
   if (!st) { hud(t('bridgeui.bridgeUnreachable')); return; }
-  if (!st.available) { hud(t('bridgeui.ndiUnavailable', { why: bridgeText(st, 'error') || t('bridgeui.ndiNeeds') })); return; }
-  if (!st.sources.length) { hud(t('bridgeui.noNdiSources')); return; }
-  const m = openModal({ title: t('bridgeui.chooseNdi'), size: 'sm', body: [
-    ...st.sources.map((x) => button(x.name, () => { m.close(); add(`ndi:${x.name}`, ndiName(x.name)); }, { attrs: { style: 'display:block;width:100%;margin-bottom:6px' } })),
-    h('p', { class: 'hint' }, ndiLink(), ` · ${NDI_NOTICE}`),
-  ] });
+  if (!st.available) { hud(t('bridgeui.wincapUnavailable', { why: bridgeText(st, 'error') || t('bridgeui.wincapNeeds') })); return; }
+  if (!st.outputs.length) { hud(t('bridgeui.noWincapOutputs')); return; }
+  const m = openModal({ title: t('bridgeui.chooseWincap'), size: 'sm', body: st.outputs.map((o) => {
+    const mode = o.hdr ? t('bridgeui.wincapHdr', { nits: String(Math.round(o.maxNits)) }) : t('bridgeui.wincapSdr');
+    return button(`${o.name.replace(/^\\\\\.\\/, '')} · ${o.width}×${o.height} · ${mode}${o.primary ? ' ★' : ''}`, () => { m.close(); add(`wincap:${o.index}`, `${t('main.add.wincap')} ${o.index + 1}`); }, { attrs: { style: 'display:block;width:100%;margin-bottom:6px' } });
+  }) });
+}
+
+/** Note on a Windows screen capture source: where the picture comes from and what the values mean. */
+export function wincapRow(s: Source): Node | null {
+  if (!s.url.startsWith('wincap:')) return null;
+  return h('div', { class: 'row hint' }, t('bridgeui.wincapVia'));
 }
 
 /** Link and trademark notice on NDI sources (NDI SDK licence). */

@@ -22,9 +22,9 @@ class GeneratorProcessor extends AudioWorkletProcessor {
     this.gen = new ToneGenerator(sampleRate, channels);
     this.buf = Array.from({ length: channels }, () => new Float32Array(BLOCK));
     this.port.onmessage = (e: MessageEvent) => {
-      const m = e.data as { cfg?: GenConfig; av?: { frame0: number; period: number }; loopback?: boolean };
+      const m = e.data as { cfg?: GenConfig; av?: { frame0: number; period: number; second?: number }; loopback?: boolean };
       if (m.cfg) this.gen.set(m.cfg);
-      if (m.av) { this.gen.avFrame0 = m.av.frame0; this.gen.avPeriod = m.av.period; }
+      if (m.av) { this.gen.avFrame0 = m.av.frame0; this.gen.avPeriod = m.av.period; this.gen.avSecond0 = m.av.second ?? 0; }
       if (m.loopback !== undefined) { this.loopback = m.loopback; this.fill = 0; }
     };
   }

@@ -24,9 +24,16 @@ export type ScatterMode = 'luma' | 'rgb' | 'parade' | 'yrgb' | 'ycbcr' | 'vector
 const MODE_ID: Record<ScatterMode, number> = { luma: 0, rgb: 1, parade: 2, yrgb: 3, ycbcr: 4, vector: 5, cie: 6, skin: 7, diamond: 8, cube: 9, satlum: 10, chplot: 11, hls: 12, surface: 13 };
 const INSTANCES: Record<ScatterMode, number> = { luma: 1, rgb: 3, parade: 3, yrgb: 4, ycbcr: 3, vector: 1, cie: 1, skin: 1, diamond: 2, cube: 1, satlum: 1, chplot: 1, hls: 1, surface: 1 };
 
-export type PictureMode = 'normal' | 'false' | 'zebra' | 'clip' | 'luma' | 'skin' | 'green' | 'gamut' | 'r103' | 'neutral' | 'peaking';
+export type PictureMode = 'normal' | 'false' | 'zebra' | 'clip' | 'luma' | 'skin' | 'green' | 'gamut' | 'r103' | 'neutral' | 'peaking'
+  // 2D overlays on the normal picture (src/greenscreen/zones.ts, #284): social safe zones, thirds, letterbox
+  | 'zone916' | 'zone45' | 'zone11' | 'thirds' | 'letterbox'
+  // green screen panel (src/greenscreen, #283): uniformity heat map, spill, matte quality, live key
+  | 'gsheat' | 'gsspill' | 'gskey' | 'gscomp';
 // 'green' = the skin overlay with the green qualifier's range (panel.ts passes it as skin)
-const PICTURE_ID: Record<PictureMode, number> = { normal: 0, false: 1, zebra: 2, clip: 3, luma: 4, skin: 5, green: 5, gamut: 6, r103: 7, neutral: 8, peaking: 9 };
+const PICTURE_ID: Record<PictureMode, number> = {
+  normal: 0, false: 1, zebra: 2, clip: 3, luma: 4, skin: 5, green: 5, gamut: 6, r103: 7, neutral: 8, peaking: 9,
+  zone916: 0, zone45: 0, zone11: 0, thirds: 0, letterbox: 0, gsheat: 10, gsspill: 11, gskey: 12, gscomp: 13,
+};
 
 /** Region of interest in source pixels [x0, y0, x1, y1) and skin-tone detection window. */
 export type Roi = [number, number, number, number] | null;
@@ -359,6 +366,7 @@ uniform vec4 uBand[12]; uniform int uBands;
 uniform float uZebra, uZebraLow;
 uniform vec4 uNeutral;
 uniform vec4 uPeak; // focus peaking (focus.ts): threshold, colour
+uniform vec4 uGs0, uGs1, uGs2; uniform vec3 uGsBg; uniform sampler2D uBg; // green screen (greenscreen/core.ts)
 uniform int uDisp;
 uniform mat3 uGamut, uWarn, uTo2020, uFrom2020;
 uniform vec4 uSkin;
@@ -368,6 +376,20 @@ ${SKIN_GLSL}
 ${LINEAR_GLSL}
 float srgbOetf(float l) { return l <= 0.0031308 ? 12.92 * l : 1.055 * pow(l, 1.0 / 2.4) - 0.055; }
 ${HDR_PREVIEW_GLSL}
+// green screen keyer: n = (Cb, Cr)/0.5 distance to the key colour (core.ts matte)
+vec2 gsChroma(vec3 s) {
+  float y = dot(s, vec3(uK.x, 1.0 - uK.x - uK.y, uK.y));
+  return vec2((s.b - y) / (1.0 - uK.y), (s.r - y) / (1.0 - uK.x));
+}
+float gsMatte(vec3 s) { return smoothstep(uGs0.z, uGs0.z + uGs0.w, length(gsChroma(s) - uGs0.xy)); }
+float gsExcess(vec3 s) { return uGs2.x < 0.5 ? s.g - max(s.r, s.b) : s.b - max(s.r, s.g); }
+vec3 gsBackdrop(vec2 uv) {
+  int t = int(uGs2.y + 0.5);
+  if (t == 1) { vec2 q = floor(uv * vec2(24.0, 13.5)); return vec3(mod(q.x + q.y, 2.0) < 1.0 ? 0.72 : 0.28); }
+  if (t == 2) return mix(vec3(0.95, 0.45, 0.15), vec3(0.15, 0.2, 0.6), uv.y) * (0.75 + 0.25 * sin(uv.x * 6.0));
+  if (t == 3) return texture(uBg, vec2(uv.x, 1.0 - uv.y)).rgb;
+  return uGsBg;
+}
 /**
  * Signal → what the chosen display should show (uDisp 0 sRGB/P3 curve, 1 BT.1886, 2 raw).
  * HDR and log go through the HDR → SDR down-mapping (color.ts hdrToSdr) in BT.2020.
@@ -438,6 +460,39 @@ void main() {
     float gx = (cc + 2.0 * f + k - a - 2.0 * d - g) / 4.0, gy = (g + 2.0 * hh + k - a - 2.0 * b - cc) / 4.0;
     c = vec3(dot(c, vec3(0.2126, 0.7152, 0.0722)) * 0.75);
     if (length(vec2(gx, gy)) > uPeak.x) c = uPeak.yzw;
+  } else if (uMode >= 10 && uMode <= 13) {
+    float a = gsMatte(rgb);
+    float lg = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    if (uMode == 10) {
+      // uniformity: deviation of the screen from its median, in stops (or % of saturation)
+      c = vec3(lg * 0.3);
+      if (a < 0.5) {
+        float dev = uGs2.w > 0.5 ? length(gsChroma(rgb)) / max(uGs1.y, 1e-4) - 1.0 : log2(max(Y, 1e-4) / max(uGs1.x, 1e-4));
+        float v = clamp(dev / uGs1.z, -1.0, 1.0), m = abs(v);
+        vec3 ok = vec3(0.1, 0.72, 0.3), hot = v > 0.0 ? vec3(1.0, 0.15, 0.1) : vec3(0.1, 0.3, 1.0), mid = v > 0.0 ? vec3(1.0, 0.85, 0.1) : vec3(0.1, 0.85, 0.95);
+        c = m < 0.5 ? mix(ok, mid, m * 2.0) : mix(mid, hot, (m - 0.5) * 2.0);
+        c *= 1.0 - 0.3 * step(0.92, fract(abs(dev) / (0.25 * uGs1.z)));
+      }
+    } else if (uMode == 11) {
+      // spill: key channel above the others on everything that is not clean screen
+      c = vec3(lg * 0.55);
+      float e = gsExcess(rgb);
+      if (a > 0.02 && e > uGs1.w) c = mix(c, mix(vec3(1.0, 0.85, 0.1), vec3(1.0, 0.1, 0.1), clamp((e - uGs1.w) / 0.2, 0.0, 1.0)), 0.85);
+    } else if (uMode == 12) {
+      // matte quality: grey = matte, magenta = half-transparent edge, amber = leak inside the screen
+      float nx = 0.0;
+      ivec2 hi = uSize - 1;
+      ivec2 d4[4] = ivec2[4](ivec2(1, 0), ivec2(-1, 0), ivec2(0, 1), ivec2(0, -1));
+      for (int i = 0; i < 4; i++) nx = max(nx, gsMatte(fetchRGB(clamp(p + d4[i], ivec2(0), hi))));
+      c = vec3(a);
+      if (a > 0.02 && a < 0.98) c = mix(c, vec3(1.0, 0.0, 0.8), 0.75);
+      else if (a > 0.02 && a < 0.5 && nx < 0.6) c = mix(c, vec3(1.0, 0.7, 0.0), 0.85);
+    } else {
+      // live key: the subject (key channel limited to the others when despill is on) over the backdrop
+      vec3 f = rgb;
+      if (uGs2.z > 0.5) { if (uGs2.x < 0.5) f.g = min(f.g, max(f.r, f.b)); else f.b = min(f.b, max(f.r, f.g)); }
+      c = mix(gsBackdrop(vUv), toDisplay(f), a);
+    }
   } else if (uMode == 6) {
     // gamut warning: distance d = (max - c)/max in the target gamut; d > 1 = a channel is negative
     vec3 t = uWarn * rgcLin(toLinear(rgb));
@@ -518,8 +573,23 @@ export interface PictureParams {
   peaking?: { threshold: number; colour: readonly [number, number, number] };
   /** ACES 1.3 RGC preview (rgc.ts): row-major source linear → AP1 and back */
   rgc?: { toAp1: number[]; fromAp1: number[] };
+  /** green screen modes (gs*): keyer, reference numbers and backdrop */
+  gs?: GsRender;
 }
 
+/** What the green screen picture modes need (panel.ts fills it from greenscreen/core.ts). */
+export interface GsRender {
+  kind: 'green' | 'blue';
+  /** key colour in the chroma plane (n = Cb, Cr /0.5), tolerance and softness of the matte */
+  key: [number, number]; tol: number; soft: number;
+  /** screen median Y′ and saturation |n|; full scale of the heat map (stops, or fraction of saturation); chroma view; spill threshold */
+  medY: number; medS: number; scale: number; chroma: boolean; spill: number;
+  despill: boolean;
+  /** backdrop of the live key: 0 colour, 1 checker, 2 gradient, 3 image */
+  bg: { type: 0 | 1 | 2 | 3; colour: [number, number, number]; image?: ImageBitmap | HTMLImageElement | HTMLCanvasElement | null };
+}
+
+const NO_GS: GsRender = { kind: 'green', key: [0, 0], tol: 0.3, soft: 0.25, medY: 0.5, medS: 0.5, scale: 1, chroma: false, spill: 0.06, despill: false, bg: { type: 0, colour: [0, 0, 0] } };
 const colMajor = (m: number[]) => [m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]];
 
 /** Reference trace drawn over a panel (ghost.ts): its colour and, when frozen, the snapshot to read. */
@@ -1075,6 +1145,33 @@ precision highp float; uniform vec4 uColor; out vec4 o; void main() { o = uColor
     gl.disable(gl.BLEND);
   }
 
+  private bgTextures = new WeakMap<object, WebGLTexture>();
+  /** Uniforms of the green screen modes; the backdrop image sits on texture unit 7. */
+  private gsUniforms(prog: WebGLProgram, g: GsRender) {
+    const gl = this.gl;
+    gl.uniform4f(this.u(prog, 'uGs0'), g.key[0], g.key[1], g.tol, g.soft);
+    gl.uniform4f(this.u(prog, 'uGs1'), g.medY, g.medS, g.scale, g.spill);
+    gl.uniform4f(this.u(prog, 'uGs2'), g.kind === 'green' ? 0 : 1, g.bg.type, g.despill ? 1 : 0, g.chroma ? 1 : 0);
+    gl.uniform3f(this.u(prog, 'uGsBg'), ...g.bg.colour);
+    gl.activeTexture(gl.TEXTURE7);
+    let tex = g.bg.image ? this.bgTextures.get(g.bg.image) : undefined;
+    if (g.bg.image && !tex) {
+      tex = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, g.bg.image); } catch { /* not decoded yet: stays empty */ }
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      this.bgTextures.set(g.bg.image, tex);
+    }
+    if (!tex) { tex = this.bgBlank ??= (() => { const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); return t; })(); }
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform1i(this.u(prog, 'uBg'), 7);
+    gl.activeTexture(gl.TEXTURE0);
+  }
+  private bgBlank: WebGLTexture | null = null;
+
   /**
    * @param rect  where the whole picture lies (larger than the panel when zoomed, #89)
    * @param clip  only draw inside this rect (panel plot area, A/B wipe); the viewport covers just
@@ -1111,6 +1208,8 @@ precision highp float; uniform vec4 uColor; out vec4 o; void main() { o = uColor
     gl.uniform4f(this.u(prog, 'uNeutral'), p.neutral?.threshold ?? 0.05, p.neutral?.lo ?? 0.02, p.neutral?.hi ?? 0.98, 0);
     if (r103) gl.uniform4f(this.u(prog, 'uR103'), R103.prefLo - R103.tol, R103.prefHi + R103.tol, R103.totalLo - R103.tol, R103.totalHi + R103.tol);
     this.linearUniforms(prog, src);
+    // always: an unbound sampler2D would share unit 0 with the (possibly integer) source sampler
+    this.gsUniforms(prog, p.gs ?? NO_GS);
     gl.uniform1i(this.u(prog, 'uDisp'), p.display.curve);
     gl.uniformMatrix3fv(this.u(prog, 'uGamut'), false, colMajor(p.display.gamut));
     const hdr = p.display.hdr;

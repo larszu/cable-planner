@@ -191,3 +191,22 @@ dialog.modal-xl { width: min(1180px, 96vw); }
 .ops .ops-value { font-family: var(--mono); color: var(--text-soft); }
 .ops .ops-formula { font-family: var(--mono); white-space: pre-wrap; }
 .scopehelp .help-pitfall { border-top: 1px solid var(--line-1); padding-top: var(--sp-2); margin-top: var(--sp-2); color: var(--text-soft); }
+
+/* ---------------------------------------------------------------- picker (src/ui/picker.ts) */
+.picker-trigger { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; text-align: left; }
+.picker-trigger .pk-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker-trigger .pk-caret { color: var(--text-muted); font-size: 0.8em; }
+.pk-bar { width: 3px; align-self: stretch; min-height: 14px; border-radius: 2px; flex: none; }
+.pk-bar.none { background: transparent; }
+.popover.picker-pop { min-width: 260px; max-width: min(380px, calc(100vw - 16px)); }
+.popover.picker-pop .popover-body { padding: 6px; gap: 4px; }
+.pk-box { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pk-search { width: 100%; }
+.pk-list { display: flex; flex-direction: column; gap: 1px; max-height: min(60vh, 420px); overflow: auto; }
+.pk-group { padding: 8px 8px 2px; font-size: var(--fs-sm); font-weight: 700; text-transform: uppercase; letter-spacing: var(--kicker-track); color: var(--text-muted); }
+.pk-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--control-h); padding: 3px 8px; text-align: left; background: transparent; border-color: transparent; }
+.pk-item:hover, .pk-item:focus-visible { background: var(--surface-2); }
+.pk-item[aria-selected='true'] { background: var(--surface-2); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
+.pk-item .pk-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-meta { color: var(--text-muted); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pk-empty { padding: 10px; color: var(--text-muted); }

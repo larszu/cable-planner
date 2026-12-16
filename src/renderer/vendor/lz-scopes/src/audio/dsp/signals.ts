@@ -9,7 +9,8 @@
 // Own signals (not standardised, described in the README):
 //   Kanal-Ident L/R: 3 s cycle, L 1 kHz 0–0.4 s, R 1 kHz 1.0–1.4 s and 1.6–2.0 s
 //   Polaritätstest: positive half-sine pulse, 1 ms long, every 20 ms, DC removed
-//   A/V-Sync: 1 kHz beep of 80 ms at every whole second of the shared clock
+//   A/V-Sync: 1 kHz beep of 80 ms at every whole second of the shared clock, then the second
+//     counter as FSK from 150 to 550 ms (#236, server/avcode.mjs)
 // Multichannel idents after EBU Tech 3304 (2009, p6–8, opened as PDF):
 //   BLITS (§4.1): L=R 880 Hz, C 1320 Hz, LFE 82.5 Hz, Ls=Rs 660 Hz. Section 1 (0–4.8 s):
 //     one 600 ms burst per channel at −18 dBFS, 200 ms apart, order L, R, C, LFE, Ls, Rs
@@ -23,6 +24,8 @@
 //     per main channel (Tech 3304: identification 6.0 s for 5.1, 8.0 s for 7.1).
 
 import { channelInfo, clockwiseOrder } from './layouts';
+import { blitsValue, glitsGate } from '../../../server/idents.mjs';
+import { avCodeBits, avTone } from '../../../server/avcode.mjs';
 
 export type Signal =
   | 'sine' | 'square' | 'triangle' | 'saw' | 'white' | 'pink' | 'pink-band' | 'sweep' | 'steps'
@@ -129,28 +132,8 @@ class Noise {
 
 const TAU = 2 * Math.PI;
 
-/** BLITS (Tech 3304 §4.1): frequency per channel in 5.1 order L, R, C, LFE, Ls, Rs. */
-export const BLITS_FREQS = [880, 880, 1320, 82.5, 660, 660];
-export const BLITS_CYCLE = 13.4;
-/** BLITS section 2: L is on in these intervals (s after 4.8 s); R on for 5.1 s. */
-export const BLITS_LEFT_ON: [number, number][] = [[0, 1], [1.3, 1.6], [1.9, 2.2], [2.5, 2.8], [3.1, 5.1]];
-
-/** BLITS value of channel ch (5.1 order) at time tc in the cycle, relative to the −18 dBFS reference (1 = reference). */
-export function blitsValue(ch: number, t: number): number {
-  const tc = ((t % BLITS_CYCLE) + BLITS_CYCLE) % BLITS_CYCLE;
-  if (tc < 4.8) {
-    const k = Math.floor(tc / 0.8), u = tc - k * 0.8;
-    return k === ch && k < 6 && u < 0.6 ? Math.sin(TAU * BLITS_FREQS[ch] * tc) : 0;
-  }
-  if (tc < 10.2) {
-    const u = tc - 4.8;
-    if (u >= 5.1 || ch > 1) return 0;
-    const on = ch === 1 || BLITS_LEFT_ON.some(([a, b]) => u >= a && u < b);
-    return on ? Math.sin(TAU * 1000 * tc) : 0;
-  }
-  const u = tc - 10.2;
-  return u < 3 ? 0.5011872336272722 * Math.sin(TAU * 2000 * tc) : 0; // −24 dBFS = −6 dB re −18
-}
+// GLITS and BLITS are shared with the ST 2110-30 generator of the bridge (server/idents.mjs)
+export { BLITS_CYCLE, BLITS_FREQS, BLITS_LEFT_ON, blitsValue } from '../../../server/idents.mjs';
 
 /** EBU multichannel ident (Tech 3304 §4.2): cycle length in s for m main channels. */
 export const ebuMultiCycle = (mains: number) => 4 + mains;
@@ -173,6 +156,9 @@ export class ToneGenerator {
   /** absolute frame at which an A/V-sync beep starts, and the beep period in frames */
   avFrame0 = 0;
   avPeriod: number;
+  /** Unix second of the beep at avFrame0: the counter sent after each beep (#236, server/avcode.mjs) */
+  avSecond0 = 0;
+  private avBits: { v: number; bits: number[] } = { v: -1, bits: [] };
   private phase = 0;
   private k = 0; // frames since the signal started (sweeps, idents)
   private gain: number[];
@@ -255,7 +241,7 @@ export class ToneGenerator {
         case 'glits': {
           const cyc = tc % 4;
           v = Math.sin(TAU * 1000 * cyc);
-          gate = [cyc < 0.25 ? 0 : 1, (cyc >= 0.5 && cyc < 0.75) || (cyc >= 1 && cyc < 1.25) ? 0 : 1];
+          gate = [glitsGate(0, tc), glitsGate(1, tc)];
           break;
         }
         case 'ident-lr': {
@@ -276,8 +262,12 @@ export class ToneGenerator {
           break;
         }
         case 'avsync': {
-          const k = (((frame + i - this.avFrame0) % this.avPeriod) + this.avPeriod) % this.avPeriod;
-          v = k < AV_BEEP_S * fs ? Math.sin((TAU * 1000 * k) / fs) : 0;
+          const rel = frame + i - this.avFrame0;
+          const k = ((rel % this.avPeriod) + this.avPeriod) % this.avPeriod;
+          // beep, then the second counter as FSK (#236); the beep stays the first AV_BEEP_S
+          const sec = (((this.avSecond0 + Math.floor(rel / this.avPeriod)) % 65536) + 65536) % 65536;
+          if (this.avBits.v !== sec) this.avBits = { v: sec, bits: avCodeBits(sec) };
+          v = k < AV_BEEP_S * fs ? Math.sin((TAU * 1000 * k) / fs) : avTone(sec, k, fs, this.avBits.bits);
           break;
         }
         default: v = 0;

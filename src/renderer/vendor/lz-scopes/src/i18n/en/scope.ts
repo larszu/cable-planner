@@ -41,6 +41,7 @@ export default {
   'scope.name.encoder': 'Encoder Confidence',
   'scope.name.lens': 'Lens Fingerprint',
   'scope.name.sdi': 'SDI Signal Info',
+  'scope.name.ipnet': 'Packet Timing (ST 2110)',
   'scope.name.audio-meter': 'Audio Level & Loudness',
   'scope.name.audio-loudness': 'Audio Loudness History',
   'scope.name.audio-spectrum': 'Audio Spectrum',
@@ -137,4 +138,5 @@ export default {
   'scope.dzoom.whiteR': 'white apex R′/G′ ×4',
   'gesture.hint': 'Wheel/pinch = zoom · drag when zoomed = move · double-click = reset',
   'gesture.hintTouch': 'Pinch = zoom · one finger when zoomed = move · double tap = reset · long press = settings',
+  'scope.name.audio-room': "Audio Room Meter",
 } as const satisfies Messages;

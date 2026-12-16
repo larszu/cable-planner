@@ -38,7 +38,11 @@ export function frameStats(px: ArrayLike<number>, w: number, decode: Decode, kr:
   return { r, g, b, y: kr * r + kg * g + kb * b, max, clip: clip / n, n };
 }
 
-export const GUIDE_STEPS = ['black', 'blackBal', 'flare', 'grey', 'white', 'knee', 'matrix'] as const;
+/**
+ * `autoSetup` (#211): the CCU's own auto black / auto white first (Q3 Media Training "Camera Line
+ * up – Auto"), the measured steps after it are the check.
+ */
+export const GUIDE_STEPS = ['autoSetup', 'black', 'blackBal', 'flare', 'grey', 'white', 'knee', 'matrix'] as const;
 export type GuideStep = (typeof GUIDE_STEPS)[number];
 
 /** Chosen tolerances (docs/research/shading-ablauf.md). */
@@ -98,15 +102,17 @@ function balance(m: Means, tol: number, prefix: 'black' | 'white'): { ok: boolea
  * Evaluate one step. `area` = measuring frame (centre third without one), `frame` = whole picture,
  * `closed` = black remembered with the iris closed (flare step).
  */
-export function evaluateStep(step: GuideStep, area: FrameStats | null, frame: FrameStats | null, closed?: Means | null): StepResult {
-  if (step === 'matrix') return { state: 'manual', advice: [], values: {} };
+export function evaluateStep(step: GuideStep, area: FrameStats | null, frame: FrameStats | null, closed?: Means | null, luma: { kr: number; kb: number } = { kr: 0.2126, kb: 0.0722 }): StepResult {
+  if (step === 'matrix' || step === 'autoSetup') return { state: 'manual', advice: [], values: {} };
   if (step === 'knee') {
     if (!frame) return { state: 'nodata', advice: [], values: {} };
     const ok = frame.clip <= GUIDE_TOL.clip && frame.max <= GUIDE_TOL.peak;
     return { state: ok ? 'ok' : 'adjust', advice: [], values: { max: frame.max, clip: frame.clip } };
   }
   if (!area) return { state: 'nodata', advice: [], values: {} };
-  const base = { y: area.y, dr: area.r - area.g, db: area.b - area.g };
+  // R′−G′/B′−G′ for an RGB parade, Cb/Cr for the manual Y′CbCr line-up (#211): same offset, other axes
+  const [cb, cr] = cbcr(area, luma.kr, luma.kb);
+  const base = { y: area.y, dr: area.r - area.g, db: area.b - area.g, cb, cr };
   switch (step) {
     case 'black': {
       const advice: Advice[] = area.y < GUIDE_TOL.blackLo ? [{ field: 'masterBlack', dir: 1 }] : area.y > GUIDE_TOL.blackHi ? [{ field: 'masterBlack', dir: -1 }] : [];
@@ -118,7 +124,7 @@ export function evaluateStep(step: GuideStep, area: FrameStats | null, frame: Fr
     }
     case 'flare': {
       if (!closed) return { state: 'nodata', advice: [], values: base };
-      const f = flareVector(closed, area);
+      const f = flareVector(closed, area, luma.kr, luma.kb);
       // a lift from flare is taken back with master black (as the flare control of a CCU does)
       const advice: Advice[] = f.dy > GUIDE_TOL.flare ? [{ field: 'masterBlack', dir: -1 }] : [];
       return { state: f.significant ? 'adjust' : 'ok', advice, values: { ...base, dy: f.dy, chroma: f.chroma, angle: f.angle } };

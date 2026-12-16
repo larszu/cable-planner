@@ -15,7 +15,7 @@ export interface PtpSm {
 export interface RtpStatus { group: string; port: number; error: string; packets: number; payloadType: number | null; frames: number; lagMs: number | null; lagFrames: number | null; gridTicks: number | null; ref: 'ptp' | 'system' }
 /** One leader of the grandmaster list (#231): every domain, deltaNs = its Sync time − the selected one (software) */
 export interface PtpLeader {
-  domain: number; identity: string; leader: string; address: string | null; oui: string | null; clockClass: number; clockAccuracy: number;
+  domain: number; identity: string; leader: string; address: string | null; oui: string | null; /** vendor from the bundled IEEE selection (server/st2110/oui-data.mjs), null if not in it */ vendor?: string | null; clockClass: number; clockAccuracy: number;
   priority1: number; priority2: number; stepsRemoved: number; timeSource: string; selected: boolean; deltaNs: number | null; seenMsAgo: number;
 }
 export interface PtpEvent { at: number; domain: number; from: string | null; to: string | null; address: string | null }

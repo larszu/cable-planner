@@ -41,12 +41,15 @@ import feedback from './de/feedback';
 import help from './de/help';
 import compare from './de/compare';
 import cameras from './de/cameras';
+import camstrip from './de/camstrip';
 import wallcheck from './de/wallcheck';
 import sim from './de/sim';
 import enc from './de/enc';
 import lens from './de/lens';
 import sdi from './de/sdi';
+import net from './de/net';
 import ops from './de/ops';
+import greenscreen from './de/greenscreen';
 import type { Key } from './en';
 import type { Msg } from './types';
 
@@ -87,10 +90,13 @@ export const de: Record<Key, Msg> = {
   ...help,
   ...compare,
   ...cameras,
+  ...camstrip,
   ...wallcheck,
   ...sim,
   ...enc,
   ...lens,
   ...sdi,
+  ...net,
   ...ops,
+  ...greenscreen,
 };

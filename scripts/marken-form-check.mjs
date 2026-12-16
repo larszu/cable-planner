@@ -248,7 +248,11 @@ const nurTokens = (w) => w.trim().split(/\s+(?![^(]*\))/).every((t) => t === '0'
  * Eintrag ist ein offener Fund upstream; faellt er dort weg, meldet der Lauf
  * den Eintrag als veraltet.
  */
-const VENDOR_AUSNAHMEN = new Set([])
+const VENDOR_AUSNAHMEN = new Set([
+  // lz-scopes@6e7550c (#1454): offener Fund upstream, hier nicht editierbar.
+  'src/renderer/vendor/lz-scopes/src/ui/components.css  border-radius: 2px',
+  'src/renderer/vendor/lz-scopes/src/ui/components.css  box-shadow: inset 2px 0 0 var(--accent)',
+])
 const ausnahmenGesehen = new Set()
 function melde(kurz, text, wert) {
   const zeile = `${kurz}  ${text}`

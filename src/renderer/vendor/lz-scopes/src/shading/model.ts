@@ -299,6 +299,23 @@ export const MISSING_AXES: Record<string, PaintField[]> = {
   'http-cgi:sony': ['whiteG'],
 };
 
+/**
+ * Capabilities of a mode that only exists at run time – a Companion module connection (#274),
+ * whose mapping decides what can move. Axes of a balance triple that are not mapped count as
+ * missing, as on the Sony HTTP-CGI path.
+ */
+export function registerModeCaps(mode: string, fields: readonly PaintField[]) {
+  const caps = new Set<string>();
+  for (const f of fields) { const c = FIELD_CAP[f]; if (c) caps.add(c); }
+  BRIDGE_PAINT_CAPS[mode] = [...caps];
+  const missing: PaintField[] = [];
+  for (const k of ['black', 'white'] as const) {
+    const axes = (['R', 'G', 'B'] as const).map((a) => `${k}${a}` as PaintField);
+    if (axes.some((a) => fields.includes(a))) missing.push(...axes.filter((a) => !fields.includes(a)));
+  }
+  if (missing.length) MISSING_AXES[mode] = missing; else delete MISSING_AXES[mode];
+}
+
 /** Key into the tables above: the bridge mode, plus the firmware family where it matters. */
 export const capsKey = (mode: string, family?: string) => (mode === 'http-cgi' && family ? `${mode}:${family}` : mode);
 

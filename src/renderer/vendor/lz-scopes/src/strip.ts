@@ -1,7 +1,8 @@
 // @ts-nocheck -- vendort aus larszu/lz-scopes, dort geprueft (scripts/lz-scopes-vendor.mjs)
-// Picture history ("Bildhistorie", #196): several stills of the source side by side, each one
-// step (default 1 s) older than its right neighbour, and below them the waveform over the same
-// time – the sound's sample peaks (audio/dsp/envelope.ts) or, without sound, Y′ min–max of the
+// Picture history ("Bildhistorie", #196): a seamless film strip of stills, newest on the right,
+// scrolling continuously (one step per still, the oldest leaves on the left), a seconds axis
+// (−6 … −1 0) below it, then the waveform over the same time, aligned to it, and compact signal
+// data of the source. The waveform is the sound's sample peaks (audio/dsp/envelope.ts) or, without sound, Y′ min–max of the
 // picture (history.ts). Modelled on the video/audio input page of the Blackmagic Web Presenter
 // (thumbnails −6 … 0 s above an audio waveform); used to check whether a short fault (a frozen
 // frame, a flash, a dropout in the sound) really happened and when.
@@ -22,7 +23,7 @@ export const STILL_W = 160;
  * (≈ 60 KB each at 16:9) however long the step is.
  */
 export const stillEveryMs = (step: number) => Math.max(100, (step * 1000) / 10);
-export const STRIP_COUNTS = [3, 4, 5, 6, 8, 10] as const;
+export const STRIP_COUNTS = [3, 4, 5, 6, 7, 8, 10] as const;
 export const STRIP_STEPS = [0.5, 1, 2, 5] as const;
 
 export interface StripSettings {
@@ -88,16 +89,45 @@ export class StillRing {
   clear() { this.stills = []; this.version++; }
 }
 
-/** Nominal ages of the tiles in s, left (oldest) to right (now). */
+/** Nominal ages of the stills in s, left (oldest) to right (now). */
 export const tileAges = (count: number, step: number) => Array.from({ length: count }, (_, i) => (count - 1 - i) * step);
 
 /** Label of an age: "0" for now, else "−2 s" / "−0.5 s". */
 export const ageLabel = (age: number) => (age === 0 ? '0' : `−${Number(age.toFixed(1))} s`);
 
+/**
+ * Film strip at time `now` (ms): the strip shows [now − span, now] from left (0) to right (1).
+ * Still m is taken at m × step and covers one step to the right of that time, so the strip is
+ * seamless and every still moves left by 1/count per step; the newest still slides in at the
+ * right edge, the oldest slides out at the left. Slots left of the strip are not returned.
+ */
+export function stripSlots(now: number, count: number, step: number): { t: number; x0: number; x1: number }[] {
+  const stepMs = step * 1000, span = count * stepMs, out: { t: number; x0: number; x1: number }[] = [];
+  for (let m = Math.floor(now / stepMs); ; m--) {
+    const t = m * stepMs, x0 = 1 - (now - t) / span, x1 = x0 + 1 / count;
+    if (x1 <= 0) break;
+    out.unshift({ t, x0, x1 });
+  }
+  return out;
+}
+
+/** Ticks of the seconds axis (−6 … −1 0): position 0 … 1 and label, thinned out so labels keep `minGap` px apart. */
+export function axisTicks(count: number, step: number, width: number, minGap = 26): { frac: number; age: number; label: string }[] {
+  const every = Math.max(1, Math.ceil(minGap / Math.max(1, width / count)));
+  const out: { frac: number; age: number; label: string }[] = [];
+  for (let k = count; k >= 0; k--) {
+    if ((count - k) % every) continue;
+    const age = k * step;
+    out.push({ frac: 1 - k / count, age, label: age === 0 ? '0' : `−${Number(age.toFixed(1))}` });
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- drawing
 
 const LABEL = 'rgba(230, 215, 170, 0.85)', GRID = 'rgba(210, 190, 120, 0.25)', DIM = 'rgba(210, 190, 120, 0.12)';
-const WAVE = 'rgba(140, 255, 160, 0.75)', CLIP = 'rgba(255, 92, 92, 1)';
+const WAVE = 'rgba(140, 255, 160, 0.75)', CLIP = 'rgba(255, 92, 92, 1)', MUTED = '#6b7078';
+const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 /** steps whose peak reaches this are drawn red: |sample| ≥ 0.999 ≈ −0.01 dBFS (digital full scale) */
 export const CLIP_LEVEL = 0.999;
 
@@ -118,44 +148,80 @@ export interface StripInput {
   env: Envelope | null;
   names: string[];
   now: number;
+  /** signal data below the waveform: label and value (sdiPanel.stripInfo) */
+  info?: [string, string][];
 }
+
+const INFO_ROW = 26, AXIS_H = 13;
 
 /** The whole panel in `r` (CSS px). */
 export function drawStrip(ctx: CanvasRenderingContext2D, r: { x: number; y: number; w: number; h: number }, inp: StripInput, s?: StripSettings) {
-  const o = stripOpts(s), ages = tileAges(o.count, o.step), span = o.count * o.step;
+  const o = stripOpts(s), span = o.count * o.step;
   const wave = o.wave === 'auto' ? (inp.env ? 'audio' : 'luma') : o.wave;
-  const left = r.x + 4, w = r.w - 8, gap = 4;
+  const info = inp.info ?? [];
   ctx.save();
-  ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
-  // --- stills: as wide as the panel allows, but at most 55 % of the height when a waveform follows
-  const maxH = (wave === 'off' ? r.h - 16 : r.h * 0.55) - 14;
-  let tw = (w - gap * (o.count - 1)) / o.count, th = tw / inp.aspect;
-  if (th > maxH) { th = Math.max(8, maxH); tw = th * inp.aspect; }
-  const rowW = tw * o.count + gap * (o.count - 1), x0 = left + (w - rowW) / 2, y0 = r.y;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  ages.forEach((age, i) => {
-    const x = x0 + i * (tw + gap), st = inp.stills.near(inp.now - age * 1000, stillEveryMs(o.step) * 0.75);
-    if (st) {
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(canvasOf(st), x, y0, tw, th);
-    } else {
-      ctx.fillStyle = 'rgba(8,9,11,0.7)'; ctx.fillRect(x, y0, tw, th);
-      ctx.fillStyle = '#6b7078'; ctx.fillText('–', x + tw / 2, y0 + th / 2 - 5);
-    }
-    ctx.strokeStyle = GRID; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y0 + 0.5, tw - 1, th - 1);
-    ctx.fillStyle = LABEL; ctx.fillText(age === 0 ? t('tools.hist.now') : ageLabel(age), x + tw / 2, y0 + th + 2);
-  });
-  if (wave === 'off') { ctx.restore(); return; }
-  // --- waveform over the last count × step seconds (right edge = now); marks at the stills' times
-  const wy = y0 + th + 18, wh = r.y + r.h - wy - 14, wx = x0, ww = rowW;
-  if (wh < 16) { ctx.restore(); return; }
+  ctx.font = `10px ${MONO}`;
+  // --- layout: film strip as wide as the panel allows (at most half the height), axis, waveform, signal data
+  const W = r.w - 8;
+  const cols = Math.max(1, Math.min(4, Math.floor(W / 96)));
+  let infoRows = info.length ? Math.ceil(info.length / cols) : 0;
+  const waveMin = wave === 'off' ? 0 : 34;
+  let th = W / o.count / inp.aspect;
+  const maxH = Math.max(10, (r.h - AXIS_H - waveMin) * (wave === 'off' && !infoRows ? 1 : 0.5));
+  while (infoRows && r.h - Math.min(th, maxH) - AXIS_H - waveMin - infoRows * INFO_ROW - 6 < 0) infoRows--;
+  th = Math.min(th, maxH);
+  const sw = Math.min(W, th * inp.aspect * o.count), tw = sw / o.count, x0 = r.x + 4 + (W - sw) / 2, y0 = r.y;
+  const xOfFrac = (f: number) => x0 + f * sw;
+  // --- film strip, seamless
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(x0, y0, sw, th, 4); ctx.clip();
+  ctx.fillStyle = 'rgba(8,9,11,0.7)'; ctx.fillRect(x0, y0, sw, th);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const every = stillEveryMs(o.step);
+  for (const sl of stripSlots(inp.now, o.count, o.step)) {
+    const x = xOfFrac(sl.x0), st = inp.stills.near(sl.t, every * 0.75);
+    if (st) { ctx.imageSmoothingEnabled = true; ctx.drawImage(canvasOf(st), x, y0, tw + 0.5, th); }
+    else { ctx.fillStyle = MUTED; ctx.fillText('–', x + tw / 2, y0 + th / 2); }
+  }
+  ctx.restore();
+  ctx.strokeStyle = GRID; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x0 + 0.5, y0 + 0.5, sw - 1, th - 1, 4); ctx.stroke();
+  // --- seconds axis (continues as dashed lines through the waveform)
+  const ticks = axisTicks(o.count, o.step, sw);
+  ctx.fillStyle = LABEL; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (const k of ticks) ctx.fillText(k.label, Math.max(x0 + 4, Math.min(x0 + sw - 4, xOfFrac(k.frac))), y0 + th + 2);
+  let y = y0 + th + AXIS_H + 2;
+  const wh = r.y + r.h - y - infoRows * INFO_ROW - (infoRows ? 6 : 0);
+  if (wave !== 'off' && wh >= 16) {
+    drawWave(ctx, { x: x0, y, w: sw, h: wh }, inp, o, wave, span, ticks.map((k) => k.frac));
+    y += wh + 6;
+  }
+  // --- signal data: label above value, in columns
+  if (infoRows) {
+    const cw = sw / cols;
+    info.slice(0, infoRows * cols).forEach(([label, value], i) => {
+      const cx = x0 + (i % cols) * cw + 2, cy = y + Math.floor(i / cols) * INFO_ROW;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillStyle = MUTED; ctx.fillText(label, cx, cy, cw - 6);
+      ctx.fillStyle = LABEL; ctx.font = `11px ${MONO}`;
+      ctx.fillText(value, cx, cy + 11, cw - 6);
+      ctx.font = `10px ${MONO}`;
+    });
+  }
+  ctx.restore();
+}
+
+/** Waveform over the strip's time span (right edge = now), same x scale as the stills above. */
+function drawWave(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, inp: StripInput, o: Required<StripSettings>, wave: 'audio' | 'luma', span: number, tickFracs: number[]) {
+  const { x: wx, y: wy, w: ww, h: wh } = b;
   const xOf = (tm: number) => wx + ww - ((inp.now - tm) / (span * 1000)) * ww;
   const from = inp.now - span * 1000;
-  ctx.strokeStyle = GRID; ctx.strokeRect(wx + 0.5, wy + 0.5, ww - 1, wh - 1);
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 4); ctx.clip();
+  ctx.fillStyle = 'rgba(8,9,11,0.5)'; ctx.fillRect(wx, wy, ww, wh);
   if (wave === 'audio') {
     const env = inp.env;
     if (!env) {
-      ctx.fillStyle = '#6b7078'; ctx.textBaseline = 'middle'; ctx.fillText(t('panel.strip.noSound'), wx + ww / 2, wy + wh / 2);
+      ctx.fillStyle = MUTED; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t('panel.strip.noSound'), wx + ww / 2, wy + wh / 2);
     } else {
       const n = o.channels === 'all' ? Math.min(8, env.channels) : Math.min(2, env.channels);
       const idx = env.since(from), lh = wh / n;
@@ -170,8 +236,8 @@ export function drawStrip(ctx: CanvasRenderingContext2D, r: { x: number; y: numb
         const flush = () => {
           if (col < 0 || hi < lo) return;
           ctx.fillStyle = Math.max(-lo, hi) >= CLIP_LEVEL ? CLIP : WAVE;
-          const a = mid - Math.min(1, hi) * amp, b = mid - Math.max(-1, lo) * amp;
-          ctx.fillRect(col, a, pxStep, Math.max(1, b - a));
+          const a = mid - Math.min(1, hi) * amp, bb = mid - Math.max(-1, lo) * amp;
+          ctx.fillRect(col, a, pxStep, Math.max(1, bb - a));
         };
         for (const j of idx) {
           const x = Math.floor(xOf(env.time[j]));
@@ -198,15 +264,9 @@ export function drawStrip(ctx: CanvasRenderingContext2D, r: { x: number; y: numb
     ctx.stroke(); ctx.lineWidth = 1;
     ctx.fillStyle = LABEL; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('Luma Y′', wx + 3, wy + 2);
   }
-  // marks where the stills were taken, and the seconds axis
-  ctx.strokeStyle = 'rgba(230, 215, 170, 0.5)'; ctx.setLineDash([2, 3]); ctx.beginPath();
-  for (const age of ages) { const x = Math.round(xOf(inp.now - age * 1000)) - 0.5; ctx.moveTo(x, wy); ctx.lineTo(x, wy + wh); }
+  ctx.strokeStyle = 'rgba(230, 215, 170, 0.35)'; ctx.setLineDash([2, 3]); ctx.beginPath();
+  for (const f of tickFracs) { const x = Math.round(wx + f * ww) - 0.5; ctx.moveTo(x, wy); ctx.lineTo(x, wy + wh); }
   ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = LABEL; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  const tick = span <= 12 ? 1 : span <= 30 ? 5 : 10;
-  for (let sec = 0; sec <= span + 1e-6; sec += tick) {
-    const x = wx + ww - (sec / span) * ww;
-    ctx.fillText(sec ? `−${Number(sec.toFixed(1))}` : '0 s', Math.max(wx + 6, Math.min(wx + ww - 10, x)), wy + wh + 2);
-  }
   ctx.restore();
+  ctx.strokeStyle = GRID; ctx.beginPath(); ctx.roundRect(wx + 0.5, wy + 0.5, ww - 1, wh - 1, 4); ctx.stroke();
 }

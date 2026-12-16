@@ -117,6 +117,8 @@ export interface Cdp {
   timecode: string | null; ccdata: boolean; serviceActive: boolean; sequence: number;
   /** valid triplets per cc_type */
   field1: [number, number][]; field2: [number, number][]; dtvcc: number;
+  /** DTVCC triplets (cc_type 2/3) in order, for the 708 decoder (src/cea708.ts) */
+  dtvccData: [2 | 3, number, number][];
   ccCount: number; checksumOk: boolean | null;
 }
 
@@ -126,7 +128,7 @@ export function parseCdp(b: number[]): Cdp | null {
   const out: Cdp = {
     identifierOk: u16(b, 0) === 0x9669, length: b[2], rate: CDP_RATES[b[3] >> 4] ?? null,
     timecode: null, ccdata: !!(flags & 0x40), serviceActive: !!(flags & 0x02), sequence: u16(b, 5),
-    field1: [], field2: [], dtvcc: 0, ccCount: 0, checksumOk: null,
+    field1: [], field2: [], dtvcc: 0, dtvccData: [], ccCount: 0, checksumOk: null,
   };
   let p = 7;
   if (b[p] === 0x71 && p + 5 <= b.length) {
@@ -144,7 +146,7 @@ export function parseCdp(b: number[]): Cdp | null {
       if (!valid) continue;
       if (type === 0) out.field1.push([b[p + 1], b[p + 2]]);
       else if (type === 1) out.field2.push([b[p + 1], b[p + 2]]);
-      else out.dtvcc++;
+      else { out.dtvcc++; out.dtvccData.push([type as 2 | 3, b[p + 1], b[p + 2]]); }
     }
   }
   // checksum: all bytes of the packet sum to 0 modulo 256 (CTA-708 §11.2.6)
@@ -259,3 +261,43 @@ export function parseEdh(b: number[]): Edh | null {
 
 /** Any error flag set in an EDH packet (EDH/EDA = detected here/upstream, IDH/IDA = internal, UES = unknown). */
 export const edhErrors = (e: Edh) => [e.anc, e.ff, e.ap].some((f) => f.edh || f.eda || f.idh || f.ida || f.ues);
+
+// ---------------------------------------------------------------- SCTE 104 over several packets
+//
+// ST 2010 payload descriptor (see above): following_pkt (b1) = another packet continues this
+// message, continued_pkt (b2) = this packet continues the previous one, duplicate_msg (b0) = a
+// repeat of the message before. The assembler joins the UDW after the descriptor byte until a
+// packet without following_pkt, then parses the whole message. Needs every packet in order, so
+// it runs on the per-frame ancillary stream (src/ancStream.ts), not on the 250 ms snapshots.
+
+export interface Scte104Assembled { message: Scte104; packets: number; at: number }
+
+export class Scte104Assembler {
+  private parts: number[] | null = null;
+  private count = 0;
+  /** packets that continued nothing (the start was lost), duplicates skipped, messages done */
+  orphans = 0;
+  duplicates = 0;
+  messages = 0;
+
+  /** One ST 2010 packet (UDW incl. descriptor). Returns the message once it is complete. */
+  push(b: number[], at: number): Scte104Assembled | null {
+    if (b.length < 2) return null;
+    const pd = b[0], continued = !!(pd & 4), following = !!(pd & 2), duplicate = !!(pd & 1);
+    if (duplicate && !continued) { this.duplicates++; return null; }
+    if (continued) {
+      if (!this.parts) { this.orphans++; return null; }
+      this.parts.push(...b.slice(1)); this.count++;
+    } else {
+      if (this.parts) this.orphans++; // the previous message never ended
+      this.parts = b.slice(1); this.count = 1;
+    }
+    if (following) return null;
+    const whole = [pd & ~0x07, ...this.parts], n = this.count;
+    this.parts = null; this.count = 0;
+    const message = parseScte104(whole);
+    if (!message) return null;
+    this.messages++;
+    return { message, packets: n, at };
+  }
+}
