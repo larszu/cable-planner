@@ -144,6 +144,8 @@ export default defineConfig({
         // Renders the plan from a loaded .cpviewer/.json standalone in any
         // browser — no Electron, no editor surfaces.
         viewer: resolve(__dirname, 'viewer.html'),
+        // #1460: free power page (supply check), no account, link carries inputs.
+        strom: resolve(__dirname, 'strom.html'),
       },
     },
   },

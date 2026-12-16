@@ -499,7 +499,7 @@ const KOPFZEILE = /\b(?:headers:\s*|spalten\(\s*)\[([^\]]*)\]/g
 const KOPF_WERT = /(['"])((?:[^\\]|\\.){2,}?)\1/g
 const MAP_WERT = /:\s*(['"])((?:[^\\]|\\.){2,}?)\1/g
 
-export const DATEN_GRENZE = { 'src/renderer': 0, 'src/mobile': 0, 'src/viewer': 0 }
+export const DATEN_GRENZE = { 'src/renderer': 0, 'src/mobile': 0, 'src/viewer': 0, 'src/strom': 0 }
 
 /** Die Zeichenketten-Werte von `const NAME … = { … }` in `quelle`. */
 export const mapWerte = (quelle, name) => {

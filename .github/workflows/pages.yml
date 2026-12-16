@@ -4,6 +4,7 @@ name: Deploy Web (GitHub Pages)
 #   index.html  = voller Editor (Web-Variante)
 #   viewer.html = Zero-Install-Reviewer für .cpviewer-Dateien
 #   mobile.html = Build-Day-Mobile-Viewer
+#   strom.html  = freie Strom-Seite (Anschluss-Ampel)
 # Damit gibt es eine echte URL für externe Reviewer + funktionierende
 # Kollaborations-Einladungslinks. Desktop-only Features (Datei-IPC, ATEM/LAN,
 # Auto-Update, Keychain) fallen im Browser sauber auf den Web-Fallback
