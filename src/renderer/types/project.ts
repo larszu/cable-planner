@@ -1,4 +1,4 @@
-import type { Cable, CableStockEntry } from './cable'
+import type { Cable, CableStockEntry, Kabelweg } from './cable'
 import type { EquipmentItem } from './equipment'
 import type { IntercomPlan } from './intercomPlan'
 import type { Floor, LocationFrame } from './location'
@@ -444,6 +444,9 @@ export interface CablePlannerProject {
    * Trasse keinen Fuellgrad — nur Buendeldurchmesser und Querschnitt.
    */
   pathwayDuctMm?: Record<string, number>
+  /** #1458 — Kabelwege (Polylinien mit Hoehe je Stuetzpunkt), von Kabeln ueber
+   *  `Cable.kabelwegId` genutzt. Optional; fehlt = keine. */
+  kabelwege?: Kabelweg[]
   /**
    * #881 — die Panel-TYPEN, mit denen dieses Projekt rechnet.
    *

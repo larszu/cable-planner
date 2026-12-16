@@ -33,6 +33,7 @@
 //
 // REIN: keine Uhr, kein Store, kein IO.
 // ───────────────────────────────────────────────────────────────────────────
+import { wirksameFuehrung } from './kabelweg'
 import type { Cable } from '../types/cable'
 import type { EquipmentItem } from '../types/equipment'
 import { cableCatalog, type CableSpec } from '../types/cableSpec'
@@ -179,7 +180,7 @@ export const cableRunFindings = (
       (herkunft.massstabSchluessel !== undefined || ctx.grundriss?.kalibrierung !== undefined)
     // #1190 — ebenso eine geaenderte Fuehrung im Raum (gesetzt, verschoben,
     // geloescht). Ohne Spur von damals und ohne Fuehrung heute: nichts.
-    const fuehrungJetzt = c.fuehrung3d ?? []
+    const fuehrungJetzt = wirksameFuehrung(c, ctx.kabelwege) ?? []
     const fuehrungDamals = herkunft.fuehrung3d ?? []
     const fuehrungGeaendert =
       fuehrungJetzt.length !== fuehrungDamals.length ||

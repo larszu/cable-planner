@@ -1,5 +1,6 @@
 import type { CablePlannerProject } from '../types/project'
 import type { LaengenKontext } from './cableLengthEstimate'
+import { wirksameFuehrung } from './kabelweg'
 import { computeEquipmentLayout } from './equipmentLayout'
 import { gebaeudeSzene, STANDARD_GESCHOSSHOEHE_M, type GebaeudeSzene } from './gebaeudeSzene'
 
@@ -12,12 +13,13 @@ import { gebaeudeSzene, STANDARD_GESCHOSSHOEHE_M, type GebaeudeSzene } from './g
  *  eine Fuehrung hat, und je Massstab nur einmal. */
 export const laengenKontext = (
   project: Pick<CablePlannerProject, 'grundriss' | 'intercom'> &
-    Partial<Pick<CablePlannerProject, 'equipment' | 'cables' | 'locations' | 'floors'>>,
+    Partial<Pick<CablePlannerProject, 'equipment' | 'cables' | 'locations' | 'floors' | 'kabelwege'>>,
 ): LaengenKontext => {
   const szenen = new Map<number, GebaeudeSzene>()
   const { equipment, cables } = project
   return {
     grundriss: project.grundriss,
+    kabelwege: project.kabelwege,
     buchse: (eq, portId, richtung) => {
       const p = computeEquipmentLayout(eq, project.intercom).portPos(portId, richtung)
       return p ? { x: p.x, y: p.y } : null
@@ -30,7 +32,8 @@ export const laengenKontext = (
               szene = gebaeudeSzene(
                 {
                   equipment,
-                  cables: cables.filter((c) => c.fuehrung3d?.length),
+                  cables: cables.filter((c) => wirksameFuehrung(c, project.kabelwege)),
+                  kabelwege: project.kabelwege,
                   locations: project.locations ?? [],
                   floors: project.floors ?? [],
                 },

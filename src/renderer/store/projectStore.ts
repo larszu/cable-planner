@@ -941,6 +941,8 @@ export interface ProjectState {
   setCableStock: (cableStock: import('../types/cable').CableStockEntry[]) => void
   /** #1178 — lichter Innendurchmesser des Rohrs einer Trasse; undefined entfernt ihn. */
   setPathwayDuct: (pathway: string, innerDiameterMm: number | undefined) => void
+  /** #1458 — die Kabelwege des Projekts, als ganze Liste. */
+  setKabelwege: (wege: import('../types/cable').Kabelweg[]) => void
   /** #881 — die Panel-Typen des Projekts, als ganze Liste. */
   setLedPanelTypes: (typen: import('../types/ledWall').LedPanelType[]) => void
   /** #881 — die geplanten LED-Waende, als ganze Liste. */
@@ -1158,6 +1160,16 @@ const healProjectPositions = (
     project.pathwayDuctMm && typeof project.pathwayDuctMm === 'object' ? project.pathwayDuctMm : {},
   ).filter(([k, v]) => k.trim() !== '' && typeof v === 'number' && Number.isFinite(v) && v > 0)
   const pathwayDuctMm = pathwayDuctEntries.length > 0 ? Object.fromEntries(pathwayDuctEntries) : undefined
+
+  // #1458 — Kabelwege: nur Wege mit Id und endlichen Punkten bleiben.
+  const kabelwege = (Array.isArray(project.kabelwege) ? project.kabelwege : []).filter(
+    (w) =>
+      w &&
+      typeof w.id === 'string' &&
+      w.id !== '' &&
+      Array.isArray(w.punkte) &&
+      w.punkte.every((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y) && Number.isFinite(p?.hoeheM)),
+  )
 
   // #881 — die Panel-Typen und die Waende. Die TYPEN zuerst: eine Wand, die
   // auf einen geloeschten Typ zeigt, hat keine Kachel und damit keine
@@ -2000,6 +2012,7 @@ const healProjectPositions = (
     // #875 — dito: leere Liste, nicht `undefined`.
     cableStock,
     pathwayDuctMm,
+    kabelwege: kabelwege.length > 0 ? kabelwege : undefined,
     // #881 — dito.
     ledPanelTypes,
     ledWalls,

@@ -25,6 +25,7 @@ import { SignalwegSection } from './SignalwegSection'
 import { HausStreckeSection } from './HausStreckeSection'
 import { SteckerKonfektionSection } from './SteckerKonfektionSection'
 import { BuendelSection } from './BuendelSection'
+import { KabelwegSection } from './KabelwegSection'
 import { SteckerBelegungSection } from './SteckerBelegungSection'
 import { AusstattungSection } from './AusstattungSection'
 import type { Floor, LocationFrame } from '../../types/location'
@@ -290,6 +291,8 @@ export const CableProperties = () => {
           />
         </label>
       )}
+      {/* #1458 — Kabelweg, Zuschlag und Herkunft der Laenge. */}
+      <KabelwegSection cable={cable} />
       {/* #1222 — Stecker je Ende. Dieselben Felder wie die Terminierung der
           Festinstallation (Pull-Liste), nicht ein zweites Paar daneben;
           die Stueckliste fuehrt das Kabel damit als eigene Zeile. Leer

@@ -29,12 +29,20 @@ import type { LedPanelType, LedWall } from '../../types/ledWall'
  * wie bei den Farbnormen. Zwei Stellen, die dasselbe pruefen, sind eine
  * Stelle zu viel.
  */
-export type CableStockSlice = Pick<ProjectState, 'setCableStock' | 'setPathwayDuct' | 'setLedPanelTypes' | 'setLedWalls'>
+export type CableStockSlice = Pick<ProjectState, 'setCableStock' | 'setKabelwege' | 'setPathwayDuct' | 'setLedPanelTypes' | 'setLedWalls'>
 
 export const createCableStockSlice: StateCreator<ProjectState, [], [], CableStockSlice> = (set) => ({
   setCableStock: (cableStock: CableStockEntry[]) =>
     set((state) => {
       const updated = { ...state.project, cableStock }
+      scheduleProjectAutosave(updated)
+      return { project: updated }
+    }),
+
+  // #1458 — die Kabelwege, als ganze Liste; leer entfernt das Feld.
+  setKabelwege: (wege) =>
+    set((state) => {
+      const updated = { ...state.project, kabelwege: wege.length > 0 ? wege : undefined }
       scheduleProjectAutosave(updated)
       return { project: updated }
     }),

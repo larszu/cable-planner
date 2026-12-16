@@ -17,7 +17,7 @@
 // Schaetzung (`metersPer100px`). Ein Rahmen ist ein Raum im Schaltbild, kein
 // vermessener Grundriss — die Ansicht zeigt Zusammenhaenge, keine Bauplaene.
 // ───────────────────────────────────────────────────────────────────────────
-import type { Cable } from '../types/cable'
+import type { Cable, Kabelweg } from '../types/cable'
 import type { EquipmentItem } from '../types/equipment'
 import type { Floor, LocationFrame } from '../types/location'
 import type { Grundriss } from '../types/grundriss'
@@ -26,6 +26,7 @@ import { etagenIndex, etagenSchluessel, etageVon } from './etagen'
 import { styleForLayer } from './cableLayers'
 import { istBodentank } from '../types/frontplatte'
 import { effectiveShortName } from './shortName'
+import { wirksameFuehrung } from './kabelweg'
 import { punktAusFuehrung, streckenLaengeM } from './kabelFuehrung'
 import type { Notiz } from '../types/notiz'
 import { istOffen } from '../types/notiz'
@@ -230,6 +231,8 @@ export function gebaeudeSzene(
     plaene?: ReadonlyArray<{ etage: string | null; rahmen?: string; g: Grundriss }>
     /** #1356 — Notizen am Ort. */
     notizen?: readonly Notiz[]
+    /** #1458 — Kabelwege, denen Kabel ueber `kabelwegId` folgen. */
+    kabelwege?: readonly Kabelweg[]
   },
   opt: SzenenOptionen,
 ): GebaeudeSzene {
@@ -332,11 +335,12 @@ export function gebaeudeSzene(
     const nach = geraetById.get(c.toEquipmentId)
     if (!von || !nach) continue
     const raumuebergreifend = !!von.raumId && !!nach.raumId && von.raumId !== nach.raumId
-    const gefuehrt = (c.fuehrung3d?.length ?? 0) > 0
+    const fuehrung = wirksameFuehrung(c, daten.kabelwege)
+    const gefuehrt = (fuehrung?.length ?? 0) > 0
     // #1190 — gesetzte Stuetzpunkte gehen vor: dann ist der Weg bekannt und
     // nicht mehr aus Trasse und Schacht abgeleitet.
     const weg = gefuehrt
-      ? { punkte: [von.pos, ...c.fuehrung3d!.map((p) => punktAusFuehrung(p, opt.metersPer100px)), nach.pos] }
+      ? { punkte: [von.pos, ...fuehrung!.map((p) => punktAusFuehrung(p, opt.metersPer100px)), nach.pos] }
       : wegUeberSchacht(von.pos, von.trasseY, nach.pos, nach.trasseY, schaechte)
     kabel.push({
       id: c.id,

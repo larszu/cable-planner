@@ -166,6 +166,8 @@ export const CABLE_FIELD_CLASS: Record<string, FieldClass> = {
   // #1190 — die Fuehrung im Raum bestimmt die Laenge, die geschnitten wird;
   // anders als die Knickpunkte auf dem Schaltbild ist sie kein Aussehen.
   fuehrung3d: 'substantive',
+  // #1458 — der Kabelweg bestimmt die Laenge ebenso.
+  kabelwegId: 'substantive',
 
   // Darstellung. `offPage` sagt es im eigenen Docstring: „Die Verbindung
   // bleibt logisch/datentechnisch dieselbe — nur die Darstellung entfaellt."

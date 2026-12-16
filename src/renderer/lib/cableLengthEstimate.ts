@@ -12,11 +12,12 @@
 // vorhandenen Trommellaengen macht die Stueckliste (`stockSplit`), nicht
 // diese Datei.
 
-import type { Cable, DerivedLengthOrigin } from '../types/cable'
+import type { Cable, DerivedLengthOrigin, Kabelweg } from '../types/cable'
 import type { EquipmentItem } from '../types/equipment'
 import type { LengthEstimationScheme } from '../types/project'
 import type { Grundriss, PlanKalibrierung, PlanPunkt } from '../types/grundriss'
 import { meterAbbildung, wegLaengeM } from './grundriss/massstab'
+import { kabelwegVon, mitWegZuschlag, wirksameFuehrung } from './kabelweg'
 
 /** Was die Rechnung ausser Kabel und Geraeten braucht. Beides optional: ohne
  *  Buchsen-Aufloesung gilt der Geraete-Mittelpunkt, ohne Plan der Massstab
@@ -28,6 +29,8 @@ export interface LaengenKontext {
   /** #1190 — Laenge der Fuehrung im Raum (m, ohne Zuschlag) fuer ein Kabel
    *  mit `fuehrung3d`. Fehlt sie oder liefert null, gilt der Canvas-Weg. */
   fuehrungM?: (cable: Cable, metersPer100px: number) => number | null
+  /** #1458 — die Kabelwege des Projekts; ein Weg mit Zuschlag ersetzt den allgemeinen. */
+  kabelwege?: readonly Kabelweg[]
 }
 
 export const DEFAULT_LENGTH_ESTIMATION: LengthEstimationScheme = {
@@ -78,10 +81,10 @@ export const estimateCableLength = (
   if (!from || !to) return null
   // #1190 — ein im Raum gefuehrtes Kabel: die Strecke ueber seine
   // Stuetzpunkte, mit Hoehen, statt des Wegs auf dem Schaltbild.
-  const gefuehrt = cable.fuehrung3d?.length && ctx.fuehrungM ? ctx.fuehrungM(cable, scheme.metersPer100px) : null
+  const gefuehrt = wirksameFuehrung(cable, ctx.kabelwege) && ctx.fuehrungM ? ctx.fuehrungM(cable, scheme.metersPer100px) : null
   const roh = gefuehrt ?? canvasWegM(cable, from, to, scheme, ctx)
   if (roh == null) return null
-  const meters = roh * (1 + scheme.slackPercent / 100)
+  const meters = mitWegZuschlag(roh, gefuehrt != null ? kabelwegVon(cable, ctx.kabelwege) : undefined, scheme.slackPercent)
   if (scheme.roundUp) return Math.max(1, Math.ceil(meters))
   return Math.max(0.1, Math.round(meters * 10) / 10)
 }
@@ -141,7 +144,7 @@ export const estimateAllCableLengths = (
       metersPer100px: scheme.metersPer100px,
       slackPercent: scheme.slackPercent,
       weg: (c.waypoints ?? []).map((p) => ({ x: p.x, y: p.y })),
-      ...(c.fuehrung3d?.length ? { fuehrung3d: c.fuehrung3d.map((p) => ({ ...p })) } : {}),
+      ...(wirksameFuehrung(c, ctx.kabelwege) ? { fuehrung3d: wirksameFuehrung(c, ctx.kabelwege)!.map((p) => ({ ...p })) } : {}),
       ...(ctx.grundriss?.kalibrierung ? { massstabSchluessel: massstabSchluessel(ctx.grundriss.kalibrierung) } : {}),
     })
   }
