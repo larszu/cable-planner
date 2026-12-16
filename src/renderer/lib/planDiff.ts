@@ -331,6 +331,7 @@ export const EQUIPMENT_FIELD_CLASS: Record<string, FieldClass> = {
 
   // Strom.
   powerConsumptionWatts: 'substantive',
+  powerStation: 'substantive',
   powerWatts: 'substantive',
   voltage: 'substantive',
   currentAmps: 'substantive',

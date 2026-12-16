@@ -75,7 +75,7 @@ export const ABSCHNITTE: Record<string, Regel> = {
   streams: { felder: ['streams'], passt: hatNetz },
   'source-identity': { felder: ['sourceIdentityId'], passt: (e) => (e.outputs?.length ?? 0) > 0 },
   modes: { felder: ['modes', 'activeModeId'] },
-  power: { felder: ['powerConsumptionWatts', 'voltage', 'currentAmps'] },
+  power: { felder: ['powerConsumptionWatts', 'powerStation', 'voltage', 'currentAmps'] },
   circuit: { felder: ['circuitKind'], passt: (e) => istLicht(e) || istStrom(e) },
   switching: {
     felder: ['plannedCrosspoints', 'controlTarget', 'controlProtocol', 'controlPort', 'controlText', 'controlCompanion', 'labelFollow'],
