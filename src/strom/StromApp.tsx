@@ -17,7 +17,7 @@ const AMPEL_KLASSE: Record<Ampel, string> = {
 }
 
 const feld =
-  'min-h-[var(--ziel,32px)] rounded-lg border border-cp-border bg-cp-surface px-3 text-cp-text'
+  'min-h-[var(--ziel,32px)] rounded-cp-control border border-cp-border bg-cp-surface px-3 text-cp-text'
 
 export const StromApp = () => {
   const [e, setE] = useState<StromEingabe>(() => hashZuEingabe(window.location.hash))
@@ -146,9 +146,9 @@ export const StromApp = () => {
         </button>
       </section>
 
-      <section className="space-y-3 rounded-2xl border border-cp-border bg-cp-surface p-4" aria-live="polite">
+      <section className="space-y-3 rounded-cp-card border border-cp-border bg-cp-surface p-4" aria-live="polite">
         <div className="flex items-center gap-3">
-          <span className={`h-4 w-4 rounded-full ${AMPEL_KLASSE[ergebnis.ampel]}`} aria-hidden />
+          <span className={`h-4 w-4 rounded-cp-full ${AMPEL_KLASSE[ergebnis.ampel]}`} aria-hidden />
           <span>{satz[ergebnis.ampel]}</span>
         </div>
         <div className="font-mono text-cp-sm text-cp-text-secondary">
@@ -163,7 +163,7 @@ export const StromApp = () => {
                 {Math.round(ergebnis.perPhaseAnteil[i] * 100)} %
               </span>
             </div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded bg-cp-surface-2">
+            <div className="mt-1 h-1.5 overflow-hidden rounded-cp-s bg-cp-surface-2">
               <div
                 className={`h-full ${AMPEL_KLASSE[ergebnis.ampel]}`}
                 style={{ width: `${Math.min(100, ergebnis.perPhaseAnteil[i] * 100)}%` }}
