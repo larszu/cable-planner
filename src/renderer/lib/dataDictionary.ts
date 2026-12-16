@@ -540,7 +540,7 @@ export const COLUMN_GLOSSARY: Readonly<Record<string, string>> = {
   Aufbautag: 'Der Aufbautag der Zone. Leer, wenn keiner eingetragen ist.',
   Veranstaltungstag: 'Der Veranstaltungstag der Zone. Leer, wenn keiner eingetragen ist.',
   Gepackt: 'Wie viele dieser Geräte am Gerät als gepackt abgehakt sind. Kabel haben keinen Haken.',
-  'Auch in Zone': 'Andere Zonen, in denen derselbe Typ gebraucht wird. Ob es dasselbe Gerät ist, das umzieht, steht nicht im Plan.',
+  'Weitere Zonen': 'Andere Zonen, in denen derselbe Typ gebraucht wird. Ob es dasselbe Gerät ist, das umzieht, steht nicht im Plan.',
   Firmware: 'Der eingetragene Firmware-Stand des Geräts.',
   Eigentum: 'Eigenbestand, angemietet oder Sub-Hire.',
   Lieferant: 'Bei wem das Gerät bezogen wurde.',

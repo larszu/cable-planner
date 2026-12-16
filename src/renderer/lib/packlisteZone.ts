@@ -154,8 +154,8 @@ export const packlisteZoneTable = (
   project: CablePlannerProject,
   filter: PacklisteFilter = {},
 ): CsvTable => ({
-  headers: ['Zone', 'Job-ID', 'Aufbautag', 'Veranstaltungstag', 'Art', 'Bezeichnung',
-    'Menge', 'Gepackt', 'Fehlmenge', 'Auch in Zone'],
+  headers: ['Zone', 'Job-ID', 'Aufbautag', 'Veranstaltungstag', 'Art', 'Position',
+    'Menge', 'Gepackt', 'Fehlmenge', 'Weitere Zonen'],
   rows: packlisteZeilen(project, filter).map((r): CsvCell[] => [
     r.zone, r.jobId, r.aufbautag, r.veranstaltungstag, r.art, r.bezeichnung,
     r.menge, r.gepackt, r.fehlmenge, r.auchIn,
@@ -179,7 +179,7 @@ export const packlisteZoneHtml = (
       z[0].jobId && `Job ${z[0].jobId}`].filter(Boolean).join(' · ')
     const tr = z.map((r) => `<tr class="${r.fehlmenge ? 'fehl' : ''}"><td>${esc(r.art)}</td><td>${esc(r.bezeichnung)}</td>` +
       `<td class="n">${r.menge}</td><td class="n">${r.gepackt ?? ''}</td><td class="n">${r.fehlmenge ?? ''}</td>` +
-      `<td>${esc(r.auchIn ? `auch in: ${r.auchIn}` : '')}</td></tr>`).join('')
+      `<td>${esc(r.auchIn ? r.auchIn : '')}</td></tr>`).join('')
     return `<h2>${esc(zone)}</h2><p class="sub">${esc(kopf)}</p><table><thead><tr><th>Art</th><th>Bezeichnung</th>` +
       `<th>Menge</th><th>Gepackt</th><th>Fehlt</th><th>Hinweis</th></tr></thead><tbody>${tr}</tbody></table>`
   }
