@@ -134,6 +134,7 @@ export const MODEL_FIELDS = [
 
   // Strom
   'powerConsumptionWatts',
+  'powerStation',
   'powerWatts',
   'voltage',
   'currentAmps',

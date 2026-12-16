@@ -1800,6 +1800,13 @@ export const de: Dict = {
   'calc.ups.runtime': 'Pufferzeit (geschätzt)',
   'calc.ups.target': 'Ziel-Pufferzeit',
   'calc.ups.title': 'USV / Notstrom-Puffer',
+  'calc.station.title': 'Powerstationen',
+  'calc.station.ofContinuous': 'der Dauerleistung',
+  'calc.station.hint':
+    'Laufzeit bei gleichbleibender Volllast. Dimmen verlängert sie, Wechselrichterverluste und Kälte verkürzen sie. Über der Dauerleistung löst die Station aus, lange bevor der Akku leer ist; die Spitzenleistung ist keine Betriebsleistung.',
+  'power.station.energy': 'Station: Energie (Wh)',
+  'power.station.continuous': 'Station: Dauerleistung (W)',
+  'power.station.peak': 'Station: Spitzenleistung (W)',
   'calc.ups.usable': 'Nutzbar (%)',
   'calc.ups.usableShort': 'nutzbar',
   'calc.ups.utilization': 'USV-Auslastung',
