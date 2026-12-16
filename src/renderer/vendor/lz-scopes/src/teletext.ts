@@ -152,9 +152,11 @@ export class TeletextDecoder {
     pg.rows.set(p.row, d.text);
   }
 
-  current(): SubtitlePage | null {
+  /** `page` (e.g. "801") picks that page instead (null while it is not on air). */
+  current(page?: string): SubtitlePage | null {
     let best: { header: PageHeader; rows: Map<number, string>; at: number } | null = null;
     for (const pg of this.pages.values()) {
+      if (page && pg.header.page !== page) continue;
       const better = !best || (pg.header.subtitle && !best.header.subtitle) || (pg.header.subtitle === best.header.subtitle && pg.at > best.at);
       if (better) best = pg;
     }

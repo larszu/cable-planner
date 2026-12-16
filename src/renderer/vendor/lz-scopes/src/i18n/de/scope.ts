@@ -42,6 +42,7 @@ export default {
   'scope.name.encoder': 'Encoder-Konfidenz',
   'scope.name.lens': 'Objektiv-Fingerabdruck',
   'scope.name.sdi': 'SDI-Signalinfo',
+  'scope.name.ipnet': 'Paket-Timing (ST 2110)',
   'scope.name.audio-meter': 'Audio Pegel & Lautheit',
   'scope.name.audio-loudness': 'Audio Lautheitsverlauf',
   'scope.name.audio-spectrum': 'Audio Spektrum',
@@ -138,4 +139,5 @@ export default {
   'scope.dzoom.whiteR': 'Weißspitze R′/G′ ×4',
   'gesture.hint': 'Rad/Pinch = Zoom · gezoomt ziehen = schieben · Doppelklick = zurück',
   'gesture.hintTouch': 'Pinch = Zoom · gezoomt ein Finger = schieben · Doppeltipp = zurück · lange tippen = Einstellungen',
+  'scope.name.audio-room': "Audio Raum-Meter",
 } satisfies Translation<typeof en>;

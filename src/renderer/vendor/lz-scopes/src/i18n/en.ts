@@ -33,12 +33,15 @@ import feedback from './en/feedback';
 import help from './en/help';
 import compare from './en/compare';
 import cameras from './en/cameras';
+import camstrip from './en/camstrip';
 import wallcheck from './en/wallcheck';
 import sim from './en/sim';
 import enc from './en/enc';
 import lens from './en/lens';
 import sdi from './en/sdi';
+import net from './en/net';
 import ops from './en/ops';
+import greenscreen from './en/greenscreen';
 
 
 import tools from './en/tools';
@@ -84,12 +87,15 @@ export const en = {
   ...help,
   ...compare,
   ...cameras,
+  ...camstrip,
   ...wallcheck,
   ...sim,
   ...enc,
   ...lens,
   ...sdi,
+  ...net,
   ...ops,
+  ...greenscreen,
 };
 
 export type Key = keyof typeof en;

@@ -16,15 +16,42 @@ import { num, onLangChange, t, type Key } from './i18n';
 import { bridgeText } from './i18n/bridgeMessage';
 import { stopLabel, stopTicks, stopsOf } from './stops';
 
-export type ScopeType = 'picture' | 'wf-luma' | 'wf-color' | 'wf-skin' | 'wf-green' | 'match' | 'wf-rgb' | 'parade' | 'yrgb' | 'ycbcr' | 'vector' | 'vector3' | 'hls' | 'cie' | 'diamond' | 'cube' | 'surface' | 'satlum' | 'chplot' | 'minmax' | 'timeline' | 'strip' | 'qclog' | 'hist' | 'stats' | 'tiles' | 'noise' | 'wshading' | 'skinall' | 'chart' | 'drift' | 'shguide'
-  | 'audio-meter' | 'audio-loudness' | 'audio-spectrum' | 'audio-phase' | 'audio-check' | 'audio-surround' | 'audio-field' | 'audio-spl' | 'audio-rta' | 'clock' | 'genlock' | 'simulcast' | 'encoder' | 'lens' | 'sdi'
+export type ScopeType = 'picture' | 'wf-luma' | 'wf-color' | 'wf-skin' | 'wf-green' | 'match' | 'wf-rgb' | 'parade' | 'yrgb' | 'ycbcr' | 'vector' | 'vector3' | 'hls' | 'cie' | 'diamond' | 'cube' | 'surface' | 'satlum' | 'chplot' | 'minmax' | 'timeline' | 'strip' | 'qclog' | 'hist' | 'stats' | 'tiles' | 'noise' | 'wshading' | 'skinall' | 'chart' | 'drift' | 'shguide' | 'greenscreen'
+  | 'audio-meter' | 'audio-loudness' | 'audio-spectrum' | 'audio-phase' | 'audio-check' | 'audio-surround' | 'audio-field' | 'audio-spl' | 'audio-rta' | 'audio-room' | 'clock' | 'genlock' | 'simulcast' | 'encoder' | 'lens' | 'sdi' | 'ipnet'
   | 'light-cie' | 'light-vector' | 'light-bands' | 'light-trend' | 'light-map' | 'light-spectrum' | 'light-swatch';
 export type Unit = 'percent' | 'bit8' | 'bit10' | 'nits' | 'stop';
 
+/**
+ * Graticule density of an overlay scope (#238): off = no grid (the trace and the labels of
+ * reference marks stay), sparse = main lines only, normal = the usual grid, dense = a line
+ * between every two (waveforms), extra rings and a full cross (vectorscope).
+ */
+export type GridDensity = 'off' | 'sparse' | 'normal' | 'dense';
+export const GRID_DENSITIES: readonly GridDensity[] = ['off', 'sparse', 'normal', 'dense'];
+export const isGridDensity = (v: unknown): v is GridDensity => (GRID_DENSITIES as readonly unknown[]).includes(v);
+
+/** Wave graticule lines for a density: sparse keeps the major lines, dense adds one between neighbours (labelled in code values or %). */
+export function densityTicks(ticks: { level: number; label: string; major: boolean }[], density: GridDensity, unit: Unit): { level: number; label: string; major: boolean }[] {
+  if (density === 'off') return [];
+  if (density === 'sparse') return ticks.filter((k) => k.major);
+  if (density !== 'dense' || ticks.length < 2) return ticks;
+  const sorted = [...ticks].sort((a, b) => a.level - b.level);
+  const out: typeof ticks = [];
+  sorted.forEach((k, i) => {
+    out.push(k);
+    const nx = sorted[i + 1];
+    if (!nx) return;
+    const level = (k.level + nx.level) / 2;
+    const label = unit === 'percent' ? String(Math.round(level * 1000) / 10) : unit === 'bit8' || unit === 'bit10' ? String(Math.round(codeValue(level, unit === 'bit8' ? 8 : 10))) : '';
+    out.push({ level, label, major: false });
+  });
+  return out;
+}
+
 const SCOPE_IDS: ScopeType[] = [
-  'picture', 'wf-luma', 'wf-color', 'wf-skin', 'wf-green', 'wf-rgb', 'parade', 'yrgb', 'ycbcr', 'vector', 'vector3', 'hls', 'cie', 'diamond', 'cube', 'surface', 'satlum', 'chplot', 'minmax', 'qclog', 'timeline', 'strip', 'hist', 'stats', 'match', 'simulcast', 'encoder', 'lens', 'sdi', 'tiles', 'noise', 'wshading', 'skinall', 'chart', 'drift', 'shguide',
-  'audio-meter', 'audio-loudness', 'audio-spectrum', 'audio-phase', 'audio-check', 'audio-surround', 'audio-field', 'audio-spl', 'audio-rta', 'clock', 'genlock',
-  // Opple Light Master (src/opple/scopes.ts, LIGHT_LABELS)
+  'picture', 'wf-luma', 'wf-color', 'wf-skin', 'wf-green', 'wf-rgb', 'parade', 'yrgb', 'ycbcr', 'vector', 'vector3', 'hls', 'cie', 'diamond', 'cube', 'surface', 'satlum', 'chplot', 'minmax', 'qclog', 'timeline', 'strip', 'hist', 'stats', 'match', 'simulcast', 'encoder', 'lens', 'sdi', 'ipnet', 'tiles', 'noise', 'wshading', 'skinall', 'chart', 'drift', 'shguide', 'greenscreen',
+  'audio-meter', 'audio-loudness', 'audio-spectrum', 'audio-phase', 'audio-check', 'audio-surround', 'audio-field', 'audio-spl', 'audio-rta', 'audio-room', 'clock', 'genlock',
+  // Light meter (src/opple/scopes.ts, LIGHT_LABELS)
   'light-cie', 'light-vector', 'light-bands', 'light-trend', 'light-map', 'light-spectrum', 'light-swatch',
 ];
 /** Panel names in the UI language (keys scope.name.<id>); the order is the order of the menus. */
@@ -39,16 +66,17 @@ export const SCOPE_GROUPS: readonly (readonly [group: string, scopes: readonly S
   ['picture', ['picture']],
   ['waveform', ['wf-luma', 'wf-color', 'wf-rgb', 'parade', 'yrgb', 'ycbcr', 'wf-skin', 'wf-green', 'minmax']],
   ['colour', ['vector', 'vector3', 'hls', 'diamond', 'cie', 'cube', 'surface', 'satlum', 'chplot']],
-  ['measure', ['hist', 'stats', 'timeline', 'strip', 'qclog', 'noise', 'sdi', 'genlock', 'clock']],
-  ['cameras', ['tiles', 'match', 'skinall', 'chart', 'drift', 'wshading', 'shguide', 'simulcast', 'encoder', 'lens']],
-  ['audio', ['audio-meter', 'audio-loudness', 'audio-surround', 'audio-spectrum', 'audio-rta', 'audio-phase', 'audio-field', 'audio-spl', 'audio-check']],
+  ['measure', ['hist', 'stats', 'timeline', 'strip', 'qclog', 'noise', 'sdi', 'ipnet', 'genlock', 'clock']],
+  ['cameras', ['tiles', 'match', 'skinall', 'chart', 'drift', 'greenscreen', 'wshading', 'shguide', 'simulcast', 'encoder', 'lens']],
+  ['audio', ['audio-meter', 'audio-loudness', 'audio-surround', 'audio-room', 'audio-spectrum', 'audio-rta', 'audio-phase', 'audio-field', 'audio-spl', 'audio-check']],
   ['light', ['light-cie', 'light-vector', 'light-bands', 'light-trend', 'light-map', 'light-spectrum', 'light-swatch']],
 ];
 /** Picture overlays that also appear as entries of their own under "Picture" (a picture panel with that overlay). */
-export const PICTURE_ENTRIES: readonly PictureMode[] = ['false', 'zebra', 'clip', 'peaking', 'gamut', 'skin', 'green', 'neutral', 'luma', 'r103'];
+export const PICTURE_ENTRIES: readonly PictureMode[] = ['false', 'zebra', 'clip', 'peaking', 'gamut', 'skin', 'green', 'neutral', 'luma', 'r103', 'zone916', 'zone45', 'zone11', 'thirds', 'letterbox'];
 const PICTURE_ENTRY_KEY: Record<string, Key> = {
   false: 'settings.scopes.falseColour', zebra: 'scope.ov.zebra', clip: 'scope.ov.clip', peaking: 'focus.overlay', gamut: 'panel.ov.gamut',
   skin: 'panel.ov.skin', green: 'panel.ov.green', neutral: 'panel.ov.neutral', luma: 'scope.ov.luma', r103: 'scope.ov.r103',
+  zone916: 'scope.ov.zone916', zone45: 'scope.ov.zone45', zone11: 'scope.ov.zone11', thirds: 'scope.ov.thirds', letterbox: 'scope.ov.letterbox',
 };
 /** Value of the scope menu for a panel: a picture with an overlay shows as its own entry. */
 export const scopeMenuValue = (scope: ScopeType, picture?: PictureMode) =>
@@ -193,7 +221,7 @@ export const waveY = (r: Rect, level: number, range: WaveRange = WAVE_ZOOMS.full
 export const waveLevel = (r: Rect, y: number, range: WaveRange = WAVE_ZOOMS.full) => range[0] + ((r.y + r.h - y) / r.h) * (range[1] - range[0]);
 
 /** Options of the waveform graticule. */
-export interface WaveOpts { lw?: number; r103?: boolean; marks?: boolean; range?: WaveRange; channels?: WaveChannels; names?: boolean }
+export interface WaveOpts { lw?: number; r103?: boolean; marks?: boolean; range?: WaveRange; channels?: WaveChannels; names?: boolean; density?: GridDensity }
 
 export interface WaveMark { level: number; label: string; color: string }
 
@@ -223,13 +251,13 @@ export function drawWaveGraticule(ctx: CanvasRenderingContext2D, scope: ScopeTyp
   ctx.font = FONT; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
   ctx.lineWidth = 1;
   let lastLabel = Infinity;
-  for (const t of waveTicks(unit, transfer, o.lw, range)) {
+  for (const t of densityTicks(waveTicks(unit, transfer, o.lw, range), o.density ?? 'normal', unit).sort((a, b) => a.level - b.level)) {
     const y = Math.round(waveY(r, t.level, range)) + 0.5;
     ctx.strokeStyle = t.major ? GRID : GRID_DIM;
     ctx.setLineDash(t.major ? [] : [3, 3]);
     ctx.beginPath(); ctx.moveTo(r.x, y); ctx.lineTo(r.x + r.w, y); ctx.stroke();
     // ticks run bottom → top; skip labels that would collide with the previous one
-    if (lastLabel - y >= 11) { ctx.fillStyle = LABEL; ctx.fillText(t.label, r.x - 5, y); lastLabel = y; }
+    if (t.label && lastLabel - y >= 11) { ctx.fillStyle = LABEL; ctx.fillText(t.label, r.x - 5, y); lastLabel = y; }
   }
   ctx.setLineDash([]);
   ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
@@ -459,14 +487,22 @@ export function vectorBandRects(r: Rect, big = 0): Rect[] {
 
 /** Half side (CSS px) of the vectorscope's centre box: 2 % of the 100 % circle, independent of the gain. */
 export const vectorCentreBox = (R: number) => Math.max(3, R * 0.9 * 0.02 * 2);
-export function drawVectorGraticule(ctx: CanvasRenderingContext2D, r: Rect, cs: Colorspace, zoom: number, skinTol = 0, targets?: BarTargetSet, green?: { hue: number; tol: number }, centreBox = true) {
+export function drawVectorGraticule(ctx: CanvasRenderingContext2D, r: Rect, cs: Colorspace, zoom: number, skinTol = 0, targets?: BarTargetSet, green?: { hue: number; tol: number }, centreBox = true, density: GridDensity = 'normal') {
   const R = r.w / 2, cx = r.x + R, cy = r.y + R;
   ctx.save();
   ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
   ctx.lineWidth = 1; ctx.strokeStyle = GRID;
   ctx.beginPath(); ctx.arc(cx, cy, R * 0.9, 0, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = GRID_DIM;
-  ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+  if (density !== 'sparse') { ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke(); }
+  if (density === 'dense') {
+    // finer grid: rings at a third and two thirds of the outer circle, diagonals
+    ctx.beginPath();
+    for (const f of [0.3, 0.6]) { ctx.moveTo(cx + R * f, cy); ctx.arc(cx, cy, R * f, 0, Math.PI * 2); }
+    const d = R * Math.SQRT1_2 * 0.9;
+    ctx.moveTo(cx - d, cy - d); ctx.lineTo(cx + d, cy + d); ctx.moveTo(cx - d, cy + d); ctx.lineTo(cx + d, cy - d);
+    ctx.stroke();
+  }
   // fixed centre box (feedback 11/2026): its size ignores the gain, so its corners are a constant
   // reference for "a touch cool, never warm" when the trace is magnified
   if (centreBox) {
@@ -474,7 +510,7 @@ export function drawVectorGraticule(ctx: CanvasRenderingContext2D, r: Rect, cs: 
     ctx.strokeStyle = GRID;
     ctx.strokeRect(cx - cb, cy - cb, cb * 2, cb * 2);
   }
-  for (let a = 0; a < 360; a += 10) {
+  for (let a = 0; a < 360; a += density === 'sparse' ? 30 : density === 'dense' ? 5 : 10) {
     const rad = (a * Math.PI) / 180, l = a % 30 === 0 ? 0.06 : 0.03;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(rad) * R * 0.9, cy - Math.sin(rad) * R * 0.9);

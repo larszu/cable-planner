@@ -1,5 +1,5 @@
 // @ts-nocheck -- vendort aus larszu/lz-scopes, dort geprueft (scripts/lz-scopes-vendor.mjs)
-// Light scopes (#11): dock panels for the Opple Light Master. The meter measures ONE value per
+// Light scopes (#11): dock panels for light meters. A meter measures ONE value per
 // query at one place (6 or 8 filter channels) – there is no image. These views show that value
 // the way scopes show a picture: chromaticity with Planckian locus and isotherms, a
 // "vectorscope of the light" around a target white, the filter channels, the course over time
@@ -10,7 +10,7 @@ import { SPECTRAL_LOCUS } from '../color';
 import { cctDuv } from '../calib/colorimetry';
 import { FONT, GRID, GRID_DIM, LABEL } from '../graticule';
 import type { Reading } from './photometry';
-import { filterBands, peakOf, wavelengthAt } from './spectrum';
+import { peakOf, wavelengthAt } from './spectrum';
 import {
   cellKey, compareLights, displayColour, deltaUvPrime, gridStats, isothermXy, lightVector, miredShift, planckXy, seriesStats, suggestGels, xyToUvPrime, type XY,
 } from './lightScience';
@@ -503,18 +503,6 @@ function drawSpectrum(ctx: CanvasRenderingContext2D, s: LightStore, o: LightPane
     ctx.strokeStyle = '#e8e8e8'; ctx.lineWidth = 1.5; curve(sp); ctx.lineWidth = 1;
     if (ref?.spectrum && ref !== last) { ctx.strokeStyle = REF; ctx.setLineDash([4, 3]); curve(ref.spectrum); ctx.setLineDash([]); }
     title = `${s.label(last.device ?? '')} · ${t('opple.sc.specTitle', { a: de(sp.start, 0), b: de(sp.end, 0), n: sp.values.length, peak: de(pk.nm, 0) })}${sp.unit !== 'relativ' ? ` = ${de(pk.value, 3)} ${sp.unit}` : ` ${t('opple.sc.relative')}`}${ref?.spectrum && ref !== last ? ` · ${t('opple.sc.dashed', { label: refPoint!.label })}` : ''}`;
-  } else if (last.bands.length) {
-    const fb = filterBands(last.model === 'lm4' ? 'lm4' : 'lm3', last.wavelengths);
-    const max = Math.max(1e-9, ...last.bands);
-    last.bands.forEach((v, i) => {
-      const b = fb[i], x = X(b.nm), y = Y(v / max), col = wavelengthColour(b.nm);
-      ctx.strokeStyle = col; ctx.fillStyle = col;
-      ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x, Y(0)); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
-      if (b.fwhm) { ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X(b.nm - b.fwhm / 2), y); ctx.lineTo(X(b.nm + b.fwhm / 2), y); ctx.stroke(); ctx.lineWidth = 1; }
-      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = LABEL; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(`${b.nm}`, x, y - 6);
-    });
-    title = `${s.label(last.device ?? '')} · ${t('opple.sc.bandsNoSpec', { n: last.bands.length })} · ${last.model === 'lm4' ? t('opple.sc.fwhmLm4') : t('opple.sc.fwhmLm3')}`;
   } else title = t('opple.sc.noData');
   ctx.fillStyle = LABEL; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.font = FONT;
   ctx.fillText(title, 6, 4);

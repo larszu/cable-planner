@@ -1,15 +1,8 @@
 // @ts-nocheck -- vendort aus larszu/lz-scopes, dort geprueft (scripts/lz-scopes-vendor.mjs)
 // Light-meter state shared by the sidebar panel, the light scopes and the LED-wall dialog (#11):
-// several Opple Light Masters at once, remembered devices with an alias, reading history,
-// captured measuring points (grid / comparison).
-//
-// Devices never pair with the operating system: Web Bluetooth connects directly (GATT). The
-// Electron app shows its own device list (electron/main.cjs collects what the scan finds and
-// sends it here); Chrome shows its chooser. A remembered device reconnects via
-// navigator.bluetooth.getDevices() (Chrome) or by asking Electron to pick its id when the
-// scan sees it.
+// several meters at once (ArgyllCMS instruments, spectrum files), remembered devices with an
+// alias, reading history, captured measuring points (grid / comparison).
 
-import { OppleMeter, permittedDevices, type BtDevice } from './meter';
 import { ArgyllLightMeter, readingFromSpectrum, type LightDevice } from './drivers';
 import { parseArgyllSp, parseSpectrumCsv, type SpectrumUnit } from './spectrum';
 import type { Reading } from './photometry';
@@ -18,33 +11,22 @@ import { t } from '../i18n';
 
 export interface KnownDevice {
   key: string;
-  /** driver; unset = Opple (older entries) */
-  driver?: 'opple' | 'argyll';
+  /** driver; entries of the removed Opple driver are dropped on load */
+  driver?: 'argyll';
   /** ArgyllCMS instrument port (spotread -c) */
   port?: number;
-  /** name the device advertises (LMaster_xxxx, LightMaster, SigMesh …) */
   name: string;
   alias: string;
-  /** Electron: device id of the scan (stable per computer) */
-  nativeId?: string;
-  /** Web Bluetooth id (origin-scoped) */
-  webId?: string;
-  model?: 'lm3' | 'lm4';
   last?: number;
 }
+/** BroadcastChannel messages between the app and its widget pages */
+type FeedMessage = { t: 'hello' } | { t: 'history'; list: Reading[] } | { t: 'reading'; r: Reading };
+
 export interface LightPoint {
   id: string; label: string; reading: Reading; cell?: [number, number];
   /** where it was measured and a free note (#184); searchable in the list */
   place?: string; note?: string;
 }
-interface BtBridge {
-  onDevices(cb: (m: { devices: { id: string; name: string }[]; scanning: boolean; done?: boolean }) => void): () => void;
-  select(id: string): Promise<boolean>;
-  prefer(id: string | null): Promise<void>;
-}
-export const desktopBluetooth = (): BtBridge | null =>
-  (typeof window !== 'undefined' ? (window as unknown as { lzsDesktop?: { bluetooth?: BtBridge } }).lzsDesktop?.bluetooth : null) ?? null;
-
 const LS_DEVICES = 'lz-scopes.opple.devices', LS_POINTS = 'lz-scopes.opple.points', LS_OPTS = 'lz-scopes.opple.options';
 const load = <T>(k: string, d: T): T => { try { const v = JSON.parse(localStorage.getItem(k) ?? 'null'); return v ?? d; } catch { return d; } };
 const store = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } };
@@ -57,12 +39,9 @@ export interface LightOptions {
   place?: string;
 }
 
-/** The first meter; the LED-wall dialog uses it. */
-export const oppleMeter = new OppleMeter();
-
 export class LightStore extends EventTarget {
   version = 0;
-  known: KnownDevice[] = load<KnownDevice[]>(LS_DEVICES, []);
+  known: KnownDevice[] = load<KnownDevice[]>(LS_DEVICES, []).filter((d) => d.driver === 'argyll');
   /** connected or connecting meters by device key */
   meters = new Map<string, LightDevice>();
   /** bridge WebSocket base for ArgyllCMS (set by the app) */
@@ -72,34 +51,45 @@ export class LightStore extends EventTarget {
   opts: LightOptions = { cols: 3, rows: 3, cursor: [0, 0], ref: null, cmp: null, gelMaker: 'Lee', avg: 3, ...load<Partial<LightOptions>>(LS_OPTS, {}) };
   /** device whose values the big read-out shows */
   active = '';
-  /** Electron device list while a scan runs */
-  picker: { devices: { id: string; name: string }[]; scanning: boolean } | null = null;
   message = '';
-  private picked = '';
+  /** readings travel to widget pages of the same browser (#238): app → widgets, widgets only listen */
+  private chan: BroadcastChannel | null = null;
+  private following = false;
 
   constructor() {
     super();
-    desktopBluetooth()?.onDevices((m) => {
-      this.picker = m.done ? null : { devices: m.devices, scanning: m.scanning };
-      this.changed();
-    });
+    try {
+      this.chan = typeof BroadcastChannel === 'function' ? new BroadcastChannel('lzs-light') : null;
+      if (this.chan) this.chan.onmessage = (e) => this.onFeed(e.data as FeedMessage);
+    } catch { this.chan = null; }
   }
 
   changed() { this.version++; this.dispatchEvent(new Event('change')); }
+
+  /**
+   * Widget page (`?widget=light-cie`): take the readings of the app window of the same browser.
+   * The devices stay with the app; this page only shows what they measure. Devices, points and
+   * options are shared through the origin's local storage already.
+   */
+  followFeed() {
+    this.following = true;
+    this.chan?.postMessage({ t: 'hello' } satisfies FeedMessage);
+  }
+  private onFeed(m: FeedMessage) {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'hello' && !this.following) this.chan?.postMessage({ t: 'history', list: this.history.slice(-300) } satisfies FeedMessage);
+    else if (this.following && m.t === 'history' && Array.isArray(m.list)) { this.history = m.list.slice(-20000); this.changed(); }
+    else if (this.following && m.t === 'reading' && m.r) { this.history.push(m.r); if (this.history.length > 20000) this.history.splice(0, this.history.length - 20000); this.changed(); }
+  }
   private saveKnown() { store(LS_DEVICES, this.known); }
   savePoints() { store(LS_POINTS, this.points); }
   saveOpts() { store(LS_OPTS, this.opts); }
 
-  label(key: string) { const k = this.known.find((d) => d.key === key); return k ? (k.alias || k.name) : key || 'Light Master'; }
+  label(key: string) { const k = this.known.find((d) => d.key === key); return k ? (k.alias || k.name) : key || t('opple.store.meter'); }
   /** latest reading per connected device */
   latest(key?: string) {
     for (let i = this.history.length - 1; i >= 0; i--) if (!key || this.history[i].device === key) return this.history[i];
     return null;
-  }
-
-  private freeMeter() {
-    if (oppleMeter.state === 'idle' || oppleMeter.state === 'error') { for (const [k, m] of this.meters) if (m === oppleMeter) this.meters.delete(k); return oppleMeter; }
-    return new OppleMeter();
   }
 
   private attach(m: LightDevice, key: string) {
@@ -111,36 +101,12 @@ export class LightStore extends EventTarget {
       r.device = k;
       this.history.push(r);
       if (this.history.length > 20000) this.history.splice(0, this.history.length - 20000);
+      if (!this.following) { try { this.chan?.postMessage({ t: 'reading', r } satisfies FeedMessage); } catch { /* not copyable: the widget misses one reading */ } }
       if (!this.active || !this.meters.has(this.active)) this.active = k;
       this.changed();
     });
     m.addEventListener('status', () => this.changed());
   }
-
-  /**
-   * Scan for a Light Master and connect it. Electron: the list in the sidebar (picker) chooses;
-   * Chrome: its own chooser. Must run inside a click.
-   */
-  async connectNew() {
-    this.message = ''; this.picked = '';
-    const m = this.freeMeter();
-    this.attach(m, '');
-    const tmp = `new-${Date.now()}`;
-    this.meters.set(tmp, m); this.changed();
-    try {
-      await m.connect();
-      this.register(tmp, m, this.picked);
-    } catch (e) {
-      this.meters.delete(tmp);
-      this.message = m.message || (e as Error).message;
-      this.picker = null; this.changed();
-      throw e;
-    }
-  }
-
-  /** Electron list: the user picked a device. */
-  pick(id: string) { this.picked = id; this.picker = null; this.changed(); return desktopBluetooth()?.select(id); }
-  cancelPick() { this.picker = null; this.changed(); return desktopBluetooth()?.select(''); }
 
   /** Spectrometer/colorimeter through ArgyllCMS spotread on the bridge (ungeprüft). */
   async connectArgyll(port?: number) {
@@ -177,45 +143,8 @@ export class LightStore extends EventTarget {
     return r;
   }
 
-  /** Reconnect a remembered device (Chrome: without chooser if permitted; Electron: auto-pick its id). */
-  async reconnect(k: KnownDevice) {
-    if (k.driver === 'argyll') return this.connectArgyll(k.port);
-    this.message = '';
-    const m = this.freeMeter();
-    this.attach(m, k.key);
-    this.meters.set(k.key, m); this.changed();
-    try {
-      const dev = k.webId ? (await permittedDevices()).find((d) => d.id === k.webId) : undefined;
-      const bt = desktopBluetooth();
-      if (!dev && bt && k.nativeId) { await bt.prefer(k.nativeId); this.picked = k.nativeId; }
-      await m.connect(dev as BtDevice | undefined);
-      this.register(k.key, m, this.picked || k.nativeId || '');
-    } catch (e) {
-      this.meters.delete(k.key);
-      await desktopBluetooth()?.prefer(null);
-      this.message = m.message || (e as Error).message;
-      this.changed();
-      throw e;
-    }
-  }
-
-  private register(tmpKey: string, m: OppleMeter, nativeId: string) {
-    const webId = m.deviceId, name = m.deviceName;
-    let k = this.known.find((d) => (nativeId && d.nativeId === nativeId) || (webId && d.webId === webId));
-    if (!k) {
-      const n = this.known.filter((d) => d.name === name).length;
-      k = { key: `lm-${Date.now().toString(36)}`, name, alias: n ? `${name} ${n + 1}` : name };
-      this.known.push(k);
-    }
-    Object.assign(k, { name, webId: webId || k.webId, nativeId: nativeId || k.nativeId, model: m.model ?? k.model, last: Date.now() });
-    this.saveKnown();
-    this.meters.delete(tmpKey);
-    this.meters.set(k.key, m);
-    for (const r of this.history) if (r.device === tmpKey) r.device = k.key;
-    this.active = k.key;
-    this.changed();
-    return k;
-  }
+  /** Reconnect a remembered device. */
+  reconnect(k: KnownDevice) { return this.connectArgyll(k.port); }
 
   disconnect(key: string) { this.meters.get(key)?.disconnect(); this.meters.delete(key); if (this.active === key) this.active = [...this.meters.keys()][0] ?? ''; this.changed(); }
   forget(key: string) { this.disconnect(key); this.known = this.known.filter((d) => d.key !== key); this.saveKnown(); this.changed(); }

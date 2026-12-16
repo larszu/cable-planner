@@ -13,6 +13,7 @@
 import type { AudioAnalysis } from './analysis';
 import { channelNames, type AudioPanelOptions, type RtaSnapshot } from './panels';
 import { BAD, FONT, GRID, GRID_DIM, LABEL, OK, TEXT, WARN, dec, empty, fmt1, say, type Box } from './draw';
+import { resolveChannelMap } from './channelMap';
 import { powerSpectrum } from './dsp/fft';
 import { averageSums, bandField, bandSums, monoLossDb, totalCorrelation, type BandSums } from './dsp/stereofield';
 import { bandLabel, bandPowers, fractionalOctaveBands, weightingDb, type Band, type Weighting } from './dsp/weighting';
@@ -41,7 +42,7 @@ function correlation(a: AudioAnalysis, c0: number, c1: number, n: number): numbe
 const PAIRS: [string, string][] = [['FL', 'FR'], ['SL', 'SR'], ['BL', 'BR'], ['FLC', 'FRC'], ['TFL', 'TFR']];
 
 export function drawSurround(ctx: CanvasRenderingContext2D, a: AudioAnalysis, b: Box, o: Opts, reference: string) {
-  const names = channelNames(a, o.labels), n = a.channels;
+  const names = channelNames(a, o.labels), n = a.channels, map = resolveChannelMap(o.map, n);
   // pairs that exist in this stream; unknown layouts: 1/2, 3/4, …
   const ids = a.info.map((c) => c.id);
   let pairs = PAIRS.map(([l, r]) => [ids.indexOf(l), ids.indexOf(r)] as [number, number]).filter(([l, r]) => l >= 0 && r >= 0);
@@ -68,7 +69,7 @@ export function drawSurround(ctx: CanvasRenderingContext2D, a: AudioAnalysis, b:
   ctx.strokeStyle = 'rgba(140, 255, 158, 0.55)'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(cx, cy, rOf(-18), 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
   // RMS over 300 ms per channel (dB re full-scale sine)
   const m = Math.min(32768, Math.round(a.fs * 0.3));
-  const lv = a.info.map((_, c) => { const x = a.latest(c, m); let s = 0; for (let i = 0; i < m; i++) s += x[i] * x[i]; return msDb(s / m); });
+  const lv = a.info.map((_, c) => { const x = a.latest(map[c], m); let s = 0; for (let i = 0; i < m; i++) s += x[i] * x[i]; return msDb(s / m); });
   const order = a.info.map((_, i) => i).sort((p, q) => ((az[q] + 360) % 360) - ((az[p] + 360) % 360));
   // axes
   for (const c of order) {
@@ -96,7 +97,7 @@ export function drawSurround(ctx: CanvasRenderingContext2D, a: AudioAnalysis, b:
   ctx.fillText(t('audio.sur.scale'), starArea.x + 8, starArea.y + 6);
   // phase bars per pair: −1 (out of phase, red) … +1 (in phase, green)
   const win = Math.min(32768, Math.round((a.fs * o.corrMs) / 1000));
-  const corr = pairs.map(([l, r]) => correlation(a, l, r, win));
+  const corr = pairs.map(([l, r]) => correlation(a, map[l], map[r], win));
   say(ctx, [...a.info.map((_, c) => `${names[c]} ${fmt1(lv[c])} dBFS`), ...pairs.map(([l, r], i) => `${names[l]}/${names[r]} ${signed2(corr[i])}`)]);
   pairs.forEach(([l, r], i) => {
     const y = barBox.y + i * 22, x0 = barBox.x + 44, w = barBox.w - 44 - 46;

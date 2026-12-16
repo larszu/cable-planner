@@ -1,6 +1,6 @@
 // @ts-nocheck -- vendort aus larszu/lz-scopes, dort geprueft (scripts/lz-scopes-vendor.mjs)
-// Light-meter drivers behind one interface (#11). The Opple Light Master is one driver
-// (meter.ts); the others:
+// Light-meter drivers behind one interface (#11). The Opple Light Master driver was
+// removed (12/2026); the remaining ones:
 // - ArgyllCMS spotread in ambient/spectral mode through the bridge (server/meter.mjs): i1Pro 1–3,
 //   ColorMunki, JETI specbos/spectraval, i1Display (ambient, no spectrum) … whatever the installed
 //   ArgyllCMS supports (argyllcms.com/doc/instruments.html). CRI, TLCI and TM-30 are computed by
@@ -8,15 +8,15 @@
 // - Spectrum files (Argyll .sp, two-column CSV) from any spectrometer's export.
 // Research and the devices that cannot be connected: docs/research/opple-light-master.md.
 
-import type { MeterState } from './meter';
 import { cctMcCamy, duvFromUv, xyToUv, xyzToXy, type Reading } from './photometry';
 import { spectrumToXyz, type Spectrum } from './spectrum';
 import { bridgeMessage } from '../i18n/bridgeMessage';
 import { t } from '../i18n';
 
-export type DriverId = 'opple' | 'argyll' | 'datei'; // lang-ok: persisted driver id
+export type MeterState = 'idle' | 'requesting' | 'connecting' | 'calibrating' | 'connected' | 'error';
+export type DriverId = 'argyll' | 'datei'; // lang-ok: persisted driver id
 export const DRIVER_LABELS: Record<DriverId, string> = {
-  opple: 'Opple Light Master (Bluetooth)', argyll: t('opple.drv.argyll'), datei: t('opple.ui.fromFile'),
+  argyll: t('opple.drv.argyll'), datei: t('opple.ui.fromFile'),
 };
 
 /** What the sidebar, the scopes and the LED-wall dialog need from a meter. */
@@ -37,7 +37,7 @@ export interface LightDevice extends EventTarget {
 export type LightExtras = Pick<Reading, 'spectrum' | 'cri' | 'tlci' | 'tm30' | 'quantity'>;
 const extrasOf = (r: Reading): LightExtras => ({ spectrum: r.spectrum, cri: r.cri, tlci: r.tlci, tm30: r.tm30, quantity: r.quantity });
 
-/** Reading from absolute XYZ (lx or cd/m² in Y) with the same CCT/Duv formulas as the Opple path. */
+/** Reading from absolute XYZ (lx or cd/m² in Y) with the CCT/Duv formulas of photometry.ts. */
 export function readingFromXyz(xyz: number[], model: string, extras: LightExtras = {}, ts = Date.now()): Reading {
   const [X, Y, Z] = xyz;
   const [x, y] = xyzToXy(X, Y, Z);

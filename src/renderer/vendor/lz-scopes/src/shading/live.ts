@@ -11,6 +11,16 @@ let provider: () => LiveCamera | null = () => null;
 export function setLiveCamera(f: () => LiveCamera | null) { provider = f; }
 export function liveCamera(): LiveCamera | null { return provider(); }
 
+/**
+ * Auto setup at the camera (#211): the shading assistant asks the Touch Shading target to run its
+ * black or white balance – a bridge command, or the mapped Companion action. False when there is
+ * no camera target or the way there cannot send it.
+ */
+export type AutoCommand = 'autoBlackBalance' | 'autoWhiteBalance';
+let trigger: (cmd: AutoCommand) => boolean = () => false;
+export function setLiveTrigger(f: (cmd: AutoCommand) => boolean) { trigger = f; }
+export function liveTrigger(cmd: AutoCommand): boolean { return trigger(cmd); }
+
 /** Labels of the camera data line, in the UI language. */
 export function cameraDataLabels() {
   return {

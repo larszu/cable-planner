@@ -9,3 +9,4 @@ export * from './popover';
 export * from './modal';
 export * from './tabs';
 export * from './schema';
+export * from './picker';

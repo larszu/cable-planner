@@ -2,6 +2,8 @@
 // Draws one scope panel (WebGL trace + 2D overlay). Shared by the full app and the
 // embeddable ScopeView (src/embed.ts).
 
+import { drawCaptions } from './captionOverlay';
+import type { CaptionPick } from './ancStream';
 import { legendBox, splitPos, type Box } from './overlayDrag';
 import { drawGenlockPanel, type GenlockOptions } from './genlock';
 import { DISPLAY_LABELS, FALSE_COLOR_PRESETS, GAMUTS, mul3, rgbToXyzMatrix, bandRange, gamutConvert, isLog, logBarTargets, transferLabel, ycbcr, type DisplaySpace, type GamutId, type HdrPreview } from './color';
@@ -43,12 +45,15 @@ import { drawLightPanel, isLight, lightSignature, type LightPanelOptions } from 
 import { drawSimulcastPanel, type SimulcastSettings } from './simulcastPanel';
 import { drawEncoderPanel, type EncoderSettings } from './encoderPanel';
 import { drawLensPanel, type LensSettings } from './lensPanel';
-import { drawSdiPanel } from './sdiPanel';
+import { drawSdiPanel, stripInfo } from './sdiPanel';
+import { drawNetTimingPanel } from './st2110Timing';
 import { num, t } from './i18n';
 import { IDENTITY, isIdentity, viewRect, waveRange, type View, type ViewLimits } from './view';
 import { GHOST_CSS, GHOST_TINT, deltaRows, ghostChannels, hasGhost, histOf, levelDeltas, traceLevels } from './ghost';
 import { LUMA } from './color';
 import { drawGuidePanel, type GuideState } from './shading/guidePanel';
+import { GS_MODE, drawGsCompare, drawGsInfo, gsCompareSignature, gsRender, isGsMode, type GsPanel } from './greenscreen/panel';
+import { drawZones, isZoneMode } from './greenscreen/zones';
 import { PEAK_COLOURS, PEAK_DEFAULT, PeakHold, lumaPlane, measureRect, sharpness, type PeakColour, type Rect4 } from './focus';
 import { channelPlanes, measureNoise, noiseRows, quantFloorDb, type NoiseResult } from './noise';
 import { analyseShading, cellColour, cellDeviation, rampColour, shadingRows, type ShadingChannel, type ShadingResult } from './whiteShading';
@@ -83,6 +88,8 @@ export interface PanelState {
   alarm?: AlarmSettings;
   /** Pinned panels keep their source when another panel switches. */
   pin?: boolean;
+  /** Source group (#238): panels of one group are bound to one source together – switching it in one switches all of them, and "all panels" and new devices leave the group alone */
+  group?: string;
   /** 0-based index of a picture panel whose source this panel follows, its A/B split included (#177) */
   follow?: number;
   /** waveforms: EBU R 103 −5/105 % lines (off by default) and reference marks (BT.2408 / 18 % grey, on by default) */
@@ -146,7 +153,9 @@ export interface PanelState {
   clockOverlay?: boolean;
   /** picture: video frame rate, display rate and dropped frames in the corner */
   fpsOverlay?: boolean;
-  /** light scopes (Opple Light Master, src/opple/scopes.ts) */
+  /** picture: captions of the per-frame ancillary stream on the picture (#235): 608 CC1–4, 708 service 1–6, teletext */
+  captions?: CaptionPick;
+  /** light scopes (light meter, src/opple/scopes.ts) */
   light?: Partial<LightPanelOptions>;
   /** simulcast deviation map (simulcastPanel.ts): stages compared, colour scale */
   simulcast?: SimulcastSettings;
@@ -158,6 +167,8 @@ export interface PanelState {
   view?: View;
   /** reference trace of the reference camera (ghost.ts) over this scope, with Δ levels */
   ghost?: boolean;
+  /** switched on by the camera view "compare" (#217, src/main.ts setCamView), taken back when it ends */
+  camGhost?: boolean; camWipe?: boolean;
   /** tile view (tiles.ts): inner scope and sources */
   tiles?: TileSettings;
   /** picture 'peaking' overlay (focus.ts): gradient threshold and colour */
@@ -174,6 +185,10 @@ export interface PanelState {
   shguide?: GuideState;
   /** drift guard (match/driftPanel.ts): sources, tolerance */
   drift?: DriftSettings;
+  /** green screen panel (greenscreen/panel.ts, #283) */
+  gs?: GsPanel;
+  /** safe-zone, thirds and letterbox overlays of the picture (greenscreen/zones.ts, #284): letterbox ratio */
+  zone?: { ratio?: number };
 }
 
 /** Sources of the skin-tone panel (same choice rule as the tiles). */
@@ -190,6 +205,16 @@ export function chartSources(p: PanelState, o: DrawOptions) {
 export function driftSources(p: PanelState, o: DrawOptions) {
   const all = o.sourceList?.() ?? [];
   return { all, list: tileSources(all.filter((s) => s.kind !== 'audio'), p.drift?.sources ?? []) };
+}
+/** Sources of the green screen comparison (same choice rule as the tiles). */
+export function gsSources(p: PanelState, o: DrawOptions) {
+  const all = o.sourceList?.() ?? [];
+  return { all, list: tileSources(all.filter((s) => s.kind !== 'audio'), p.gs?.sources ?? []) };
+}
+/** The green screen panel draws as a picture panel with its own overlay mode, except the comparison table. */
+export function gsAlias(p: PanelState): PanelState {
+  const v = p.gs?.view ?? 'heat';
+  return p.scope === 'greenscreen' && v !== 'compare' ? { ...p, scope: 'picture', picture: GS_MODE[v] } : p;
 }
 /** Skin cloud of a source: faces (face tracking) or the measuring frame, else the whole picture. */
 const cloudCache = new Map<string, { key: string; c: SkinCloud | null }>();
@@ -629,6 +654,8 @@ function drawAbLabels(ctx: CanvasRenderingContext2D, r: Rect, ab: NonNullable<Pa
 }
 
 export function panelSignature(p: PanelState, src: Source | null, body: Rect, o: DrawOptions): string {
+  if (p.scope === 'greenscreen' && p.gs?.view === 'compare') return `${gsCompareSignature(p.gs, gsSources(p, o).list)}|${body.x},${body.y},${body.w},${body.h}`;
+  p = gsAlias(p);
   if (p.scope === 'skinall') {
     const { all, list } = skinSources(p, o);
     return `K|${list.map((s) => `${all.indexOf(s)}:${s.name}:${s.id}:${s.frameSeq}:${s.statsVersion}:${s.status}:${s.faceMode}:${s.activeRois().flat().join(',')}`).join(';')}|${JSON.stringify(p)}|${JSON.stringify(o.skin)}|${o.ref?.source()?.id ?? ''}|${body.x},${body.y},${body.w},${body.h}`;
@@ -646,6 +673,8 @@ export function panelSignature(p: PanelState, src: Source | null, body: Rect, o:
   const tick = p.scope === 'clock' || (p.scope === 'picture' && p.clockOverlay) ? `|t${Math.floor(performance.now() / 40)}`
     // frame-rate overlay: new numbers once a second
     : p.scope === 'picture' && p.fpsOverlay ? `|f${src?.fps}:${src?.dropped}:${o.displayFps}`
+    // captions: redraw when the ancillary stream moves (it also moves while the picture is frozen)
+    : p.scope === 'picture' && p.captions && p.captions !== 'off' ? `|c${src?.anc?.version ?? 0}:${Math.floor(Date.now() / 1000)}`
     // QC log: new events, and the durations of active ones once a second
     : p.scope === 'genlock' ? `|g${Math.floor(Date.now() / 250)}`
     // simulcast map: chain settings of other stages can change without a new frame
@@ -658,8 +687,10 @@ export function panelSignature(p: PanelState, src: Source | null, body: Rect, o:
     : p.scope === 'cie' && p.gamutShare !== false ? `|c${Math.floor(Date.now() / 500)}`
     // SDI signal info: VANC records arrive beside the frames and go stale
     : p.scope === 'sdi' ? `|v${src?.vanc?.at ?? 0}:${Math.floor(Date.now() / 1000)}`
+    // packet timing: the bridge sends new numbers once a second (#229)
+    : p.scope === 'ipnet' ? `|n${Math.floor(Date.now() / 500)}`
     // picture history: new stills, sound at 20 Hz of audio time, luma samples
-    : p.scope === 'strip' ? `|p${src?.stills.version}:${src?.audio ? Math.floor(src.audio.frames / (src.audio.fs / 20)) : ''}:${src?.history.version}`
+    : p.scope === 'strip' ? `|p${Math.floor(performance.now() / 40)}:${src?.stills.version}:${src?.audio ? Math.floor(src.audio.frames / (src.audio.fs / 20)) : ''}:${src?.history.version}`
     : p.scope === 'qclog' ? `|q${qcLog.version}:${Math.floor(Date.now() / 1000)}` : '';
   if (p.scope === 'clock') return `C|${src?.id}|${JSON.stringify(p)}|${body.x},${body.y},${body.w},${body.h}${tick}`;
   if (isLight(p.scope)) return `${lightSignature(p.scope, p.light, body.w, body.h)}|${body.x},${body.y}`;
@@ -714,6 +745,13 @@ export function alarmOf(p: PanelState, src: Source | null, now = Date.now()): Al
 }
 
 function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: string, p: PanelState, src: Source | null, body: Rect, o: DrawOptions) {
+  if (p.scope === 'greenscreen' && p.gs?.view === 'compare') {
+    renderer.clearRect(body);
+    const { all, list } = gsSources(p, o);
+    drawGsCompare(ctx, body.w, body.h, p.gs, all, list, o.emptyText ?? t('panel.draw.addSource'));
+    return;
+  }
+  p = gsAlias(p);
   if (isAudio(p.scope)) {
     const empty = src ? (src.kind === 'stream' && src.settings.audio === false ? t('panel.draw.audioOff')
       : src.status === 'live' ? t('panel.draw.noAudio') : (src.message || t('panel.draw.noData'))) : (o.emptyText ?? t('panel.draw.addSource'));
@@ -744,7 +782,7 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
     }
     drawStrip(ctx, { x: 4, y: 6, w: body.w - 8, h: body.h - 8 }, {
       stills: src.stills, aspect: src.width && src.height ? src.width / src.height : 16 / 9, history: src.history,
-      env: src.audio?.env ?? null, names: src.audio?.names ?? [], now: performance.now(),
+      env: src.audio?.env ?? null, names: src.audio?.names ?? [], now: performance.now(), info: stripInfo(src),
     }, p.strip);
     return;
   }
@@ -775,6 +813,11 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
     renderer.clearRect(body);
     const { all, list } = chartSources(p, o);
     drawChartPanel(ctx, body.w, body.h, p.chart, all, list, o.ref?.source()?.id, o.emptyText ?? t('panel.draw.addSource'));
+    return;
+  }
+  if (p.scope === 'ipnet') {
+    renderer.clearRect(body);
+    drawNetTimingPanel(ctx, body.w, body.h, src, o.emptyText ?? t('panel.draw.addSource'));
     return;
   }
   if (p.scope === 'sdi') {
@@ -961,6 +1004,7 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
       mode: p.picture, bands: FALSE_COLOR_PRESETS[o.falsePreset] ?? [], zebra: o.zebra, zebraLow: o.zebraLow,
       roi: s.activeRois(), skin: p.picture === 'green' ? greenOf(o) : o.skin, display: displayParams(s, o.display, o.hdrPreview), warn: warnMatrix(s, p.gamutTarget),
       ...(p.picture === 'neutral' ? { neutral: neutralParams(p) } : {}),
+      ...(isGsMode(p.picture) ? { gs: gsRender(p.gs, s) } : {}),
       ...(p.picture === 'peaking' ? { peaking: { threshold: p.peak?.threshold ?? PEAK_DEFAULT.threshold, colour: PEAK_COLOURS[p.peak?.colour ?? PEAK_DEFAULT.colour] } } : {}),
       ...(rgcOn ? { rgc: { toAp1: gamutConvert(GAMUTS[s.gamut], GAMUTS.ap1), fromAp1: gamutConvert(GAMUTS.ap1, GAMUTS[s.gamut]) } } : {}),
     });
@@ -1047,6 +1091,8 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
         ctx.fillStyle = '#e8e8e8'; ctx.fillRect(bx, by, fv.peak > 0 ? (bw * fv.value) / fv.peak : 0, 6);
       } else drawTextBox(ctx, frame.x + 6, frame.y + frame.h - 29, [t('panel.draw.noCpu')]);
     }
+    if (isGsMode(p.picture)) drawGsInfo(ctx, frame, p.gs, src);
+    if (isZoneMode(p.picture)) drawZones(ctx, r, p.picture, { ratio: p.zone?.ratio, label: (k) => t(k) });
     if (p.picture === 'neutral') {
       const np = neutralParams(p), nc = src.neutralCast(np.threshold, np.lo, np.hi);
       const lines = [t('panel.draw.nearNeutral', { sat: (np.threshold * 100).toFixed(0), lo: (np.lo * 100).toFixed(0), hi: (np.hi * 100).toFixed(0) }),
@@ -1070,6 +1116,7 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
     if (p.fpsOverlay) drawTextBox(ctx, frame.x + 6, frame.y + (o.frozen ? 30 : 6), [t('panel.draw.fps', { video: src.fps, shown: o.displayFps, dropped: src.dropped })]);
     if (p.clockOverlay) drawClockOverlay(ctx, clockOpts(p.clock), src, frame.x + frame.w - 6, frame.y + frame.h - 6);
     if (p.audioBar !== false && src.audio) drawAudioBar(ctx, src.audio, frame);
+    drawCaptions(ctx, r, src, p.captions ?? 'off');
   } else if (p.scope === 'match') {
     drawMatchPanel(ctx, body.w, body.h, p.match, src, matchCtx(o));
   } else if (p.scope === 'wshading') {
