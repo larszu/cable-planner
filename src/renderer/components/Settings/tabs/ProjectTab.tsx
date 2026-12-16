@@ -724,7 +724,7 @@ export const ProjectTab = ({ onClose: _onClose }: { onClose: () => void }) => {
             value={draftMeta.projectNumber ?? ''}
             onChange={(e) => setDraftMeta({ ...draftMeta, projectNumber: e.target.value })}
             className="mt-1 w-full border border-cp-border bg-cp-surface-3 p-2 text-cp-base"
-            placeholder={t('settings.project.numberPlaceholder', 'e.g. P2026-042')}
+            placeholder={t('settings.project.numberPlaceholder', 'e.g. 2026_042')}
           />
         </label>
       </div>

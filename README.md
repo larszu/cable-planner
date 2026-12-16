@@ -410,7 +410,7 @@
   text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`
   (`tools/call` with `{"name":…,"arguments":…}` works the same way).
 - **Offline first.** One JSON file per project, secrets in the OS keychain.
-- **Central project number.** If the plan file lies in a folder (or below one) with a `.lzm-projekt.json` marker, the number in it (`P2026-NNN`) is filled into *Project no.* on open and save. It shows in the title block and the exports. An existing entry is never overwritten, and no network is needed.
+- **Central project number.** If the plan file lies in a folder (or below one) with a `.lzm-projekt.json` marker, the number in it (`2026_NNN`; the old `P2026-NNN` format is still read) is filled into *Project no.* on open and save. It shows in the title block and the exports. An existing entry is never overwritten, and no network is needed.
 - **Calm by default.** One single-line toolbar over the plan: defaults,
   frame, selection tools and the layer chips (with the cable count per
   layer, double click to solo); everything else sits under
