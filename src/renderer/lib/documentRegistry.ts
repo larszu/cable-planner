@@ -42,6 +42,7 @@ import { hausStreckenTable } from './hausStrecken'
 import { durchgaengeTable, trassenplanStandTable } from './trassenplan'
 import { abnahmeStandTable, maengelTable } from './abnahme'
 import { wartungsplanTable } from './wartungsplan'
+import { packlisteZoneTable } from './packlisteZone'
 import { konfigVorgabenTable } from './konfigVorgaben'
 import { steckbriefStandTable } from './steckbrief'
 import { bedienUebersichtStandTable } from './bedienUebersicht'
@@ -200,6 +201,8 @@ export const DOCUMENT_STANDS: Record<string, (project: CablePlannerProject) => s
   abnahmeprotokoll: ofTable(abnahmeStandTable),
   maengelliste: ofTable(maengelTable),
   wartungsplan: ofTable(wartungsplanTable),
+  // #1463 — ungefiltert; ein Filter ist eine Ansicht, kein anderer Stand.
+  'packliste-zone': ofTable((p) => packlisteZoneTable(p)),
   'konfig-vorgaben': ofTable(konfigVorgabenTable),
   steckbrief: ofTable(steckbriefStandTable),
   'bedien-uebersicht': ofTable(bedienUebersichtStandTable),
@@ -289,6 +292,7 @@ export const DOCUMENT_LABELS: Record<string, string> = {
   abnahmeprotokoll: 'Acceptance report',
   maengelliste: 'Defect list',
   wartungsplan: 'Maintenance and inspection plan',
+  'packliste-zone': 'Packing list by zone',
   'konfig-vorgaben': 'Configuration targets',
   steckbrief: 'Device fact sheet',
   'bedien-uebersicht': 'Operating quick reference',

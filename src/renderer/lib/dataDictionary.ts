@@ -535,6 +535,12 @@ export const COLUMN_GLOSSARY: Readonly<Record<string, string>> = {
   'Interne Nr.':
     'Die interne Nummer des Hauses oder Verleihers, unabhängig vom Etikett am Gerät (#960). Leer ohne Eintrag.',
   'Serien-Nr.': 'Die Seriennummer, wie sie am Gerät eingetragen ist. Freitext, nicht gegen den Hersteller geprüft.',
+  Zone: 'Die Zone (Raumrahmen im Plan), in der das Gerät steht; bei Kabeln die Zone des Anfangs-Geräts.',
+  'Job-ID': 'Die Job-ID der Zone, sonst die Projektnummer. Leer, wenn keine eingetragen ist.',
+  Aufbautag: 'Der Aufbautag der Zone. Leer, wenn keiner eingetragen ist.',
+  Veranstaltungstag: 'Der Veranstaltungstag der Zone. Leer, wenn keiner eingetragen ist.',
+  Gepackt: 'Wie viele dieser Geräte am Gerät als gepackt abgehakt sind. Kabel haben keinen Haken.',
+  'Auch in Zone': 'Andere Zonen, in denen derselbe Typ gebraucht wird. Ob es dasselbe Gerät ist, das umzieht, steht nicht im Plan.',
   Firmware: 'Der eingetragene Firmware-Stand des Geräts.',
   Eigentum: 'Eigenbestand, angemietet oder Sub-Hire.',
   Lieferant: 'Bei wem das Gerät bezogen wurde.',

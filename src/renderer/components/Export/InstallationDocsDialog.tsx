@@ -68,6 +68,7 @@ import {
   assessJobHandover,
 } from '../../lib/jobHandover'
 import { cableLabelId, equipmentAssetTag, qrPayload } from '../../lib/docIds'
+import { packlisteZoneTable, packlisteZoneHtml, type PacklisteFilter } from '../../lib/packlisteZone'
 import { PanelHint } from '../shared/PanelHint'
 import { equipmentLabelQr } from '../../lib/equipmentLabelQr'
 import { effectiveServer } from '../../lib/deviceLibraryUrl'
@@ -97,6 +98,8 @@ export const InstallationDocsDialog = () => {
   const setEditorName = useSettingsStore((s) => s.setEditorName)
 
   const [reserve, setReserve] = useState(10)
+  // #1463 — Filter der Packliste je Zone; leer = alles.
+  const [pf, setPf] = useState<PacklisteFilter>({})
   const [busy, setBusy] = useState(false)
   const [info, setInfo] = useState('')
   const [overwriteLabels, setOverwriteLabels] = useState(false)
@@ -137,6 +140,39 @@ export const InstallationDocsDialog = () => {
 
   const exports: ExportRow[] = useMemo(
     () => [
+      {
+        key: 'packzone',
+        label: t('docs.packZone', 'Packing list by zone'),
+        hint: t(
+          'docs.packZone.hint',
+          'Devices and cables per zone with set-up day, multiple use and missing quantities; filters below (CSV)',
+        ),
+        build: () => ({
+          content: csvFromTable(
+            packlisteZoneTable(project, pf),
+            stampForRows(project, (src) => packlisteZoneTable(src, pf), new Date()),
+            'packliste-zone',
+          ),
+          suffix: 'packliste-zone',
+          ext: 'csv',
+          mime: 'text/csv',
+        }),
+      },
+      {
+        key: 'packzonedruck',
+        label: t('docs.packZonePrint', 'Packing list by zone (print)'),
+        hint: t('docs.packZonePrint.hint', 'Printable list per zone, missing quantities in bold (HTML, print to PDF)'),
+        build: () => ({
+          content: packlisteZoneHtml(project, {
+            titel: `${project.metadata.name || t('docs.packZone', 'Packing list by zone')} — ${t('docs.packZone', 'Packing list by zone')}`,
+            stempel: stampLine(stampForRows(project, (src) => packlisteZoneTable(src, pf), new Date())),
+            filter: pf,
+          }),
+          suffix: 'packliste-zone',
+          ext: 'html',
+          mime: 'text/html',
+        }),
+      },
       {
         key: 'pull',
         label: t('docs.pullList', 'Pull/run list'),
@@ -438,7 +474,7 @@ export const InstallationDocsDialog = () => {
           ]
         : []),
     ],
-    [project, reserve, t],
+    [project, reserve, pf, t],
   )
 
   /**
@@ -460,8 +496,9 @@ export const InstallationDocsDialog = () => {
       signalwege: signalwegeTable,
       durchgaenge: durchgaengeTable,
       hausstrecken: hausStreckenTable,
+      packzone: (p) => packlisteZoneTable(p, pf),
     }),
-    [reserve],
+    [reserve, pf],
   )
   const tableRows = exports.filter((r) => tableSources[r.key])
   const sheetFor = (row: ExportRow): DocSheet => {
@@ -685,6 +722,24 @@ export const InstallationDocsDialog = () => {
               className="w-16 border border-cp-border bg-cp-surface-1 p-1 text-right"
             />
           </label>
+          <div className="mb-2 grid grid-cols-2 gap-2 text-cp-xs text-cp-text-secondary">
+            {([
+              ['jobId', t('docs.packFilter.job', 'Job ID')],
+              ['geraeteId', t('docs.packFilter.device', 'Device ID')],
+              ['aufbautag', t('docs.packFilter.setup', 'Set-up day')],
+              ['veranstaltungstag', t('docs.packFilter.event', 'Event day')],
+            ] as const).map(([k, label]) => (
+              <label key={k} className="flex flex-col gap-1">
+                {label}
+                <input
+                  type={k === 'aufbautag' || k === 'veranstaltungstag' ? 'date' : 'text'}
+                  value={pf[k] ?? ''}
+                  onChange={(e) => setPf({ ...pf, [k]: e.target.value || undefined })}
+                  className="border border-cp-border bg-cp-surface-1 p-1"
+                />
+              </label>
+            ))}
+          </div>
           <div className="mb-2 flex flex-wrap gap-2">
             <button
               type="button"

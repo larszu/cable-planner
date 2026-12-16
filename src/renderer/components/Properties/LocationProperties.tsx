@@ -187,6 +187,24 @@ export const LocationProperties = () => {
         />
       </label>
 
+      <div className="grid grid-cols-2 gap-2">
+        {([
+          ['aufbautag', t('location.field.setupDay', 'Set-up day'), 'date'],
+          ['veranstaltungstag', t('location.field.eventDay', 'Event day'), 'date'],
+          ['jobId', t('location.field.jobId', 'Job ID'), 'text'],
+        ] as const).map(([k, label, type]) => (
+          <label key={k} className="block">
+            {label}
+            <input
+              type={type}
+              value={location[k] ?? ''}
+              onChange={(e) => updateLocation(location.id, { [k]: e.target.value || undefined })}
+              className="mt-1 w-full border border-cp-border bg-cp-surface-3 p-1.5"
+            />
+          </label>
+        ))}
+      </div>
+
       <div>
         <label className="block">
           {t('location.field.address', 'Address')}
