@@ -3,6 +3,7 @@ import {
   buildPanelLabelHtml,
   labelCrossCheck,
   panelLabelRows,
+  panelSideLabelRows,
   panelLabelSheets,
 } from '../src/renderer/lib/patchPanelLabels'
 import { buildLabelCsv } from '../src/renderer/lib/labelPrinterCsv'
@@ -100,5 +101,24 @@ describe('#999 patch panel labels', () => {
     expect(kinds).toContain('blankCabled:Blank')
     expect(kinds).toContain('portWithoutPanel:Switch')
     expect(kinds).not.toContain('panelNotInRack:PP')
+  })
+
+  it('mirrors the rear view, keeps jack ids and labels both sides with target', () => {
+    const pp = panel('pp', 4, { rackInstanceId: 'r1' })
+    const cables = [kabel('k1', ['pp', 'pp-r2'], ['cam', 'cam-lan']), kabel('k2', ['sw', 'sw-1'], ['pp', 'pp-f2'])]
+    const [front] = panelLabelSheets([pp, cam, sw], cables, 'auto', 'front')
+    const [back] = panelLabelSheets([pp, cam, sw], cables, 'auto', 'back')
+    expect(back.strips[0].map((c) => c.position)).toEqual([4, 3, 2, 1])
+    expect(back.strips[0].find((c) => c.position === 2)?.jackId).toBe(front.strips[0][1].jackId)
+    expect(panelSideLabelRows([back])).toEqual([
+      { label1: 'PP 2 V', label2: '-> Switch P1' },
+      { label1: 'PP 2 H', label2: '-> Cam 1 LAN' },
+    ])
+  })
+
+  it('flags a jack with two cables', () => {
+    const pp = panel('pp', 2, { rackInstanceId: 'r1' })
+    const cables = [kabel('k1', ['pp', 'pp-f1'], ['cam', 'cam-lan']), kabel('k2', ['sw', 'sw-1'], ['pp', 'pp-f1'])]
+    expect(labelCrossCheck([pp, cam, sw], cables).map((i) => i.kind)).toContain('jackConflict')
   })
 })
