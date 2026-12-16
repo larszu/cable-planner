@@ -51,6 +51,17 @@ export const UNDESCRIBED = 'nicht beschrieben'
  * Datei, ohne dass sich am Plan etwas geaendert haette.
  */
 export const COLUMN_GLOSSARY: Readonly<Record<string, string>> = {
+  // #1467 — Waerme- und Materialbilanz je Rack (`lib/rackWaerme.ts`).
+  Devices: 'Anzahl der Geräte, die diesem Rack zugeordnet sind.',
+  'Power (W)': 'Summe der Leistung der Geräte im Rack in Watt. Geräte ohne Angabe zählen als 0 W.',
+  'Heat (BTU/h)': 'Wärmelast des Racks: Leistung in W mal 3,412, als Näherung für die Verlustleistung.',
+  'No power data': 'Geräte im Rack ohne Leistungsangabe. Ihre Wärme fehlt in der Summe.',
+  'Estimated (V x A)': 'Geräte, deren Leistung aus Spannung mal Strom errechnet ist, oft ein Nennwert und keine Messung.',
+  Cables: 'Anzahl der Kabel, die an mindestens einem Gerät dieses Racks enden.',
+  'Cables (m)': 'Summe der Kabellängen in Metern. Kabel ohne Längenangabe zählen als 0 m.',
+  'Cables leaving rack': 'Kabel, deren anderes Ende außerhalb dieses Racks liegt.',
+  'Cost (EUR)': 'Summe der Gerätepreise im Rack in Euro. Geräte ohne Preis fehlen.',
+  'Devices without price': 'Geräte im Rack ohne Preisangabe. Die Kosten sind dadurch eher zu niedrig.',
   // #912 — Etage und Raum je Kabelende (Ziehliste, Kabel-Schedule).
   'Von Etage':
     'Etage des Rahmens, in dem das Quellgerät liegt. Leer heißt: der Rahmen hat keine Etage oder das Gerät liegt in keinem Rahmen — nicht „Erdgeschoss“.',
