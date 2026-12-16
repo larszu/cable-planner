@@ -4887,7 +4887,7 @@ export const de: Dict = {
   'project.meta.name': 'Projektname',
   'project.meta.namePh': 'z.B. Studio 2 Umbau',
   'project.meta.projectNumber': 'Projekt-/Job-Nr.',
-  'project.meta.projectNumberPh': 'z.B. P2026-042',
+  'project.meta.projectNumberPh': 'z.B. 2026_042',
   'project.meta.removeLogo': 'Entfernen',
   'project.meta.titleEdit': 'Projektdaten bearbeiten',
   'project.meta.titleNew': 'Neues Projekt',
@@ -6373,7 +6373,7 @@ export const de: Dict = {
   'settings.project.notLinked':
     'Kein Rentman-Projekt verknüpft. Verknüpfung im Tab „Integrationen" herstellen.',
   'settings.project.number': 'Projekt-Nr.',
-  'settings.project.numberPlaceholder': 'z. B. P2026-042',
+  'settings.project.numberPlaceholder': 'z. B. 2026_042',
   'settings.project.numbering.desc':
     'Automatische, kollisionsfreie Kabel-IDs nach festem Schema — sichtbar auf dem Canvas, in der Patchliste und auf den Etiketten.',
   'settings.project.numbering.done': '{n} Kabel neu nummeriert.',

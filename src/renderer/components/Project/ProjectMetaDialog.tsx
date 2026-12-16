@@ -172,7 +172,7 @@ export const ProjectMetaDialog = ({
               <input
                 value={projectNumber}
                 onChange={(e) => setProjectNumber(e.target.value)}
-                placeholder={t('project.meta.projectNumberPh', 'e.g. P2026-042')}
+                placeholder={t('project.meta.projectNumberPh', 'e.g. 2026_042')}
                 className="mt-1 w-full border border-cp-border bg-cp-surface-3 p-1.5"
               />
             </label>

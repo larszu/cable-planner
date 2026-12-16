@@ -1,5 +1,5 @@
 /**
- * Zentrale Projektnummer (`P2026-NNN`) aus dem Marker `.lzm-projekt.json`.
+ * Zentrale Projektnummer (`2026_NNN`, Softwareprojekte `S2026_NNN`; Altformat `P2026-NNN` bleibt lesbar) aus dem Marker `.lzm-projekt.json`.
  *
  * WARUM ES DAS GIBT: Die Nummer wird zentral vergeben (Nummern-API auf der
  * Q920) und steht im Marker im Projektordner. Der Plan soll sie tragen, damit
@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
 export const MARKER_NAME = '.lzm-projekt.json'
-const NUMMER = /^[PS]\d{4}-\d{3,}$/
+const NUMMER = /^(?:S?\d{4}_\d{3,}|[PS]\d{4}-\d{3,})$/
 
 /** Nummer aus dem naechsten Marker oberhalb von `filePath`, sonst null. */
 export const findeProjektNummer = (filePath: string): string | null => {
