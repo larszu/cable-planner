@@ -157,7 +157,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",
     "globals": "^17.7.0",
-    "happy-dom": "^20.10.6",
+    "happy-dom": "^21.0.4",
     "minimatch": "^10.2.5",
     "playwright-core": "^1.61.1",
     "png-to-ico": "^3.0.1",
@@ -169,5 +169,8 @@
     "vite": "^8.1.0",
     "vitest": "^4.1.9",
     "wait-on": "^9.0.10"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
   }
 }
