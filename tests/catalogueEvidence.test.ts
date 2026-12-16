@@ -102,7 +102,7 @@ describe('Initiative 11 — trägt diese Katalog-Zeile ein Datenblatt?', () => {
     // unter dem zweiten Namen belegt waren, zaehlen damit mit.
     // 1737 -> 1738 am 2026-10-08: ATEM 2 M/E Constellation HD (#1032).
     // 1738 -> 1743 am 2026-10-20: fuenf Crestron-Geraete (#1067).
-    // 1743 -> 1968 -> 2015 am 2026-10-21: PixelHue, Barco, PIXERA, Christie, Panasonic, Epson und LANG-AG-Bestand.
+    // 1743 -> 1968 -> 2015 am 2026-10-21: PixelHue, Barco, PIXERA, Christie, Panasonic, Epson und Verleihbestand.
     // 2015 -> 2041 am 2026-11-14 (#1199).
     // 2041 -> 2046 am 2026-11-15: fuenf Atomos-Monitor-Recorder.
     // 2046 -> 2049 am 2026-11-16: NEC MultiSync P402, P461, X461S.
@@ -121,7 +121,7 @@ describe('Initiative 11 — trägt diese Katalog-Zeile ein Datenblatt?', () => {
     // Die Summen stammen aus derselben Rechnung wie die Zeilen.
     expect(bericht.entries).toBe(bericht.perCatalogue.reduce((s, c) => s + c.entries, 0))
     expect(bericht.sourced + bericht.unsourced).toBe(bericht.entries)
-    // 1743 -> 1968 -> 2015 am 2026-10-21: PixelHue, Barco, PIXERA, Christie, Panasonic, Epson und LANG-AG-Bestand.
+    // 1743 -> 1968 -> 2015 am 2026-10-21: PixelHue, Barco, PIXERA, Christie, Panasonic, Epson und Verleihbestand.
     // 2015 -> 2041 am 2026-11-14 (#1199).
     // 2041 -> 2046 am 2026-11-15: fuenf Atomos-Monitor-Recorder.
     // 2046 -> 2049 am 2026-11-16: NEC MultiSync P402, P461, X461S.

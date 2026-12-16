@@ -6,7 +6,7 @@ import type { EquipmentTemplate, Port } from '../types/equipment'
 //
 // Ohne Blatt kein Eintrag: Crimson, Boxer, D4K40-RGB, D20/D13-HS, DWU19-HS
 // sind End-of-Production; DWU960ST-iS (nur Objektivvariante) und alle
-// LANG-Geraete fremder Marken (Disguise, Analog Way, Novastar, ROE, INFiLED,
+// Verleih-Geraete fremder Marken (Disguise, Analog Way, Novastar, ROE, INFiLED,
 // Lightware MX2, Haivision, Datapath …) — dafuer wurde kein Datenblatt geholt.
 // Bei Eclipse G3, Sapphire und M-Serie nennt das Blatt keine Control-Ports.
 // Christie Link als QSFP, SDVoE als SFP+ (Blatt nennt den Steckertyp nicht).
@@ -27,7 +27,7 @@ interface ChristieEntry {
   template: EquipmentTemplate
 }
 
-export const CHRISTIE_LANG_CATALOG: ChristieEntry[] = [
+export const CHRISTIE_EVENT_CATALOG: ChristieEntry[] = [
   // Quelle: https://www.christiedigital.com/globalassets/resources/public/Griffyn-4K50-RGB-data-sheet.pdf
   {
     match: ['christiegriffyn4k50rgb', 'griffyn4k50rgb', 'griffyn4k50'],

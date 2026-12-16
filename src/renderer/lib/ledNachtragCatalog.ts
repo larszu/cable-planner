@@ -4,8 +4,7 @@ import type { EquipmentTemplate, Port } from '../types/equipment'
 // Welle 4b — LED-Kacheln, LED-Poster und Evision-Prozessoren, die eine frühere
 // Recherche als „ohne Datenblatt" übersprungen hatte.
 //
-// Quellen: Herstellerblätter, über den LANG-AG-Katalog (catalogue.lang-ag.com,
-// Datenblatt-Anhang je Artikel) bzw. das ROE-Handbuch BM2&4 V3.8 und die
+// Quellen: Herstellerblätter bzw. das ROE-Handbuch BM2&4 V3.8 und die
 // INFiLED-AR-Broschüre (gehostet bei ledwallcentral.com). roevisual.com
 // liefert curl nur 502, deshalb die Spiegel.
 //
@@ -18,19 +17,13 @@ import type { EquipmentTemplate, Port } from '../types/equipment'
 // Steckertyp nennen; ebenso die Netzbuchse des Z6.
 //
 // ─── WEITER ÜBERSPRUNGEN (keine Buchsenangabe gefunden) ────────────────────
-// INFiLED AR10 — LANG-Blatt ohne Anschlüsse:
-//   https://catalogue.lang-ag.com/files/21512/15502.pdf
-// INFiLED DB3.4 LE — LANG-Blatt und DB-Broschüre nennen nur die
+// INFiLED AR10 — Blatt ohne Anschlüsse
+// INFiLED DB3.4 LE — Blatt und DB-Broschüre nennen nur die
 //   System-Eingänge (DVI/HDMI/DP/SDI), nicht die Kachelbuchsen:
-//   https://catalogue.lang-ag.com/files/14445/9777.pdf
 //   https://www.ledwallcentral.com/specs/led_wall_series_67.pdf
 // INFiLED ER10pro — nur „Input signal DVI" (Systemebene):
-//   https://catalogue.lang-ag.com/files/10646/7680.pdf
-// INFiLED LUGH — LANG-Blatt ohne Anschlüsse:
-//   https://catalogue.lang-ag.com/files/19941/14700.pdf
+// INFiLED LUGH — Blatt ohne Anschlüsse
 // Muxwave Poster M3 — nur „Processing Colorlight", keine Buchsen:
-//   https://catalogue.lang-ag.com/files/20670/15800.pdf
-//   https://catalogue.lang-ag.com/files/22702/16306.pdf
 //
 // REIN: keine Uhr, kein Store, kein IO.
 // ───────────────────────────────────────────────────────────────────────────
@@ -52,12 +45,12 @@ interface W4bEntry {
 
 export const LED_NACHTRAG_CATALOG: W4bEntry[] = [
 
-  // Quelle: https://catalogue.lang-ag.com/files/18907/14104.pdf
+  // Quelle: https://www.colorlight.net/colorlight-z6-super-controller/
   {
     match: ['roeevisionz6', 'evisionz6', 'z6supercontroller'],
     deviceTypeId: 'd4e9e9a9-b4a6-4476-bc17-c2b5fc0e0363',
     template: {
-      manufacturerUrl: 'https://catalogue.lang-ag.com/files/18907/14104.pdf',
+      manufacturerUrl: 'https://www.colorlight.net/colorlight-z6-super-controller/',
       name: 'ROE Visual Evision Z6',
       category: 'LED Processing',
       inputs: [
@@ -80,12 +73,12 @@ export const LED_NACHTRAG_CATALOG: W4bEntry[] = [
     },
   },
 
-  // Quelle: https://catalogue.lang-ag.com/files/16146/10921.pdf
+  // Quelle: https://www.roevisual.com/us-en/products/processing-platforms
   {
     match: ['roeevisionhd102', 'evisionhd102', 'hd102'],
     deviceTypeId: '2528c66d-ee35-4e33-9b4f-83823cbb38d5',
     template: {
-      manufacturerUrl: 'https://catalogue.lang-ag.com/files/16146/10921.pdf',
+      manufacturerUrl: 'https://www.roevisual.com/us-en/products/processing-platforms',
       name: 'ROE Visual Evision HD102',
       category: 'LED Processing',
       inputs: [
@@ -129,12 +122,12 @@ export const LED_NACHTRAG_CATALOG: W4bEntry[] = [
     },
   },
 
-  // Quelle: https://catalogue.lang-ag.com/files/19386/15793.pdf
+  // Quelle: https://www.roevisual.com/uploads/files/Product%20File/Vanish/v8t-specifications1.pdf
   {
     match: ['roevanishv8t', 'vanishv8t', 'v8t'],
     deviceTypeId: '7e0b8197-d2b3-4dda-b4ab-237c1e0ebf9a',
     template: {
-      manufacturerUrl: 'https://catalogue.lang-ag.com/files/19386/15793.pdf',
+      manufacturerUrl: 'https://www.roevisual.com/uploads/files/Product%20File/Vanish/v8t-specifications1.pdf',
       name: 'ROE Visual Vanish V8T',
       category: VIDEO,
       // Blatt nennt nur die Eingänge: „Data: Ethercon, Power: Powercon (True 1 with 16A)".
@@ -168,12 +161,12 @@ export const LED_NACHTRAG_CATALOG: W4bEntry[] = [
     },
   },
 
-  // Quelle: https://catalogue.lang-ag.com/files/17700/12461.pdf
+  // Quelle: https://www.qs-tech.com/product/36.html
   {
     match: ['qstechcriusle', 'criusle', 'crius'],
     deviceTypeId: '96d54807-f904-48d3-8968-5b62eb85b512',
     template: {
-      manufacturerUrl: 'https://catalogue.lang-ag.com/files/17700/12461.pdf',
+      manufacturerUrl: 'https://www.qs-tech.com/product/36.html',
       name: 'QSTECH CRIUS LE',
       category: VIDEO,
       inputs: [
@@ -187,12 +180,12 @@ export const LED_NACHTRAG_CATALOG: W4bEntry[] = [
     },
   },
 
-  // Quelle: https://catalogue.lang-ag.com/files/16491/11662.pdf
+  // Quelle: https://www.exactsolutions.de/products/titan/
   {
     match: ['fledscreen108', 'fled108', 'fled108pro'],
     deviceTypeId: 'ace90919-86fa-4570-adc6-c573ee3a0f8a',
     template: {
-      manufacturerUrl: 'https://catalogue.lang-ag.com/files/16491/11662.pdf',
+      manufacturerUrl: 'https://www.exactsolutions.de/products/titan/',
       name: 'fLED Screen 108"',
       category: VIDEO,
       inputs: [
@@ -207,12 +200,12 @@ export const LED_NACHTRAG_CATALOG: W4bEntry[] = [
     },
   },
 
-  // Quelle: https://catalogue.lang-ag.com/files/16487/11661.pdf
+  // Quelle: https://www.exactsolutions.de/products/titan/
   {
     match: ['fledscreen136', 'fled136', 'fled136m4'],
     deviceTypeId: 'ff89e827-07a3-4cf4-85fa-b99ce97259bf',
     template: {
-      manufacturerUrl: 'https://catalogue.lang-ag.com/files/16487/11661.pdf',
+      manufacturerUrl: 'https://www.exactsolutions.de/products/titan/',
       name: 'fLED Screen 136"',
       category: VIDEO,
       inputs: [

@@ -1,7 +1,7 @@
 import type { EquipmentTemplate, Port } from '../types/equipment'
 
 // ───────────────────────────────────────────────────────────────────────────
-// LANG-AG-Mietkatalog, Abschnitte „Broadcast" und „Event IT" — Geraete mit
+// Verleih-Mietbestand, Abschnitte „Broadcast" und „Event IT" — Geraete mit
 // Signal-I/O, die noch in keinem Katalog stehen. Jeder Eintrag aus einer
 // abgerufenen Herstellerseite (Recherche 2026-10-21). Steckertyp, den die
 // Seite nicht nennt, steht als 'Generic'.
@@ -46,13 +46,13 @@ const eth = (name: string) => port(name, 'Ethernet/RJ45', 'Ethernet')
 const n = (count: number, f: (i: number) => Port) => Array.from({ length: count }, (_, i) => f(i + 1))
 const H = (max: number) => 120 + 20 * max
 
-interface LangBroadcastEntry {
+interface BroadcastEventEntry {
   deviceTypeId: string
   match: string[]
   template: EquipmentTemplate
 }
 
-export const LANG_BROADCAST_CATALOG: LangBroadcastEntry[] = [
+export const BROADCAST_EVENT_CATALOG: BroadcastEventEntry[] = [
   // Quelle: https://www.blackmagicdesign.com/products/hyperdeckextreme/techspecs
   {
     match: ['hyperdeckextreme8khdr', 'hyperdeckextreme8k'],

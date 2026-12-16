@@ -1,8 +1,8 @@
 import type { EquipmentTemplate, Port } from '../types/equipment'
 
 // ───────────────────────────────────────────────────────────────────────────
-// Welle 3c — LANG-AG-Geräte, die in langBroadcastCatalog.ts und
-// langImageCatalog.ts übersprungen wurden.
+// Welle 3c — Verleih-Geräte, die in broadcastEventCatalog.ts und
+// imageEventCatalog.ts übersprungen wurden.
 //
 // Neue Regel: Hersteller-Datenblätter/Handbücher als PDF auf Händler- oder
 // Verleihseiten sind zulässig (keine reinen Shopseiten, nie die gesperrten
