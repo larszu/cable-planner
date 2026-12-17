@@ -217,6 +217,9 @@
   device behind each port, exports them for Brother P-touch or Dymo, and
   checks panels against the rack builder: panel not in a rack, empty panel,
   uneven front/rear, cable on a blank, switch port bypassing the panel.
+  The patch panel builder arranges keystone modules in rows (columns per
+  row), numbers the labels in series (prefix and start) and warns about
+  duplicate labels; the 3D rack view draws the same layout.
 - **Drum micing in a few clicks.** Pick a technique preset (minimal, Glyn
   Johns, Recorderman, full close-mic) and a subsnake size: channels are
   patched to the subsnake in order, with patch list and cable-end labels

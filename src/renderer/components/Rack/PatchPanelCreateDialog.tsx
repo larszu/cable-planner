@@ -23,6 +23,7 @@ import { format, useTranslation } from '../../lib/i18n'
 import { ConnectorPicker } from '../shared/ConnectorPicker'
 import { connectorGender, connectorLabel } from '../../lib/connectorCatalog'
 import { NumberInput } from '../shared/NumberInput'
+import { keystoneAnordnen, keystonePruefung, serienLabel } from '../../lib/keystoneAnordnung'
 
 interface PatchPanelCreateDialogProps {
   open: boolean
@@ -54,6 +55,10 @@ export const PatchPanelCreateDialog = ({ open, onClose, onCreated }: PatchPanelC
   const [perPortOverrides, setPerPortOverrides] = useState<
     Record<number, { label?: string; front?: ConnectorType; rear?: ConnectorType }>
   >({})
+  // #1465 — Anordnung in 2D (Spalten je Reihe) und serielle Beschriftung.
+  const [spalten, setSpalten] = useState(0)
+  const [praefix, setPraefix] = useState('P')
+  const [startNr, setStartNr] = useState(1)
   const [mountSide, setMountSide] = useState<'front' | 'rear' | 'full'>('full')
   // v7.9.75 — Custom Connector-Typen sind in uiStore.customConnectorTypes
   // hinterlegt und sollen im Patch-Builder ebenfalls verfügbar sein.
@@ -73,12 +78,17 @@ export const PatchPanelCreateDialog = ({ open, onClose, onCreated }: PatchPanelC
         const override = perPortOverrides[idx]
         return {
           id: uuidv4(),
-          label: override?.label ?? `P${idx + 1}`,
+          label: override?.label ?? serienLabel(praefix, startNr, idx),
           frontConnectorType: override?.front ?? frontConnector,
           rearConnectorType: override?.rear ?? (adapterMode ? rearConnector : frontConnector),
         }
       }),
-    [portCount, frontConnector, rearConnector, adapterMode, perPortOverrides],
+    [portCount, frontConnector, rearConnector, adapterMode, perPortOverrides, praefix, startNr],
+  )
+
+  const pruefung = useMemo(
+    () => keystonePruefung(keystoneAnordnen(ports.map((p) => ({ id: p.id, name: p.label, type: 'x', connectorType: p.frontConnectorType })) as never[], spalten || undefined)),
+    [ports, spalten],
   )
 
   const handleCreate = () => {
@@ -88,7 +98,7 @@ export const PatchPanelCreateDialog = ({ open, onClose, onCreated }: PatchPanelC
     const template: EquipmentTemplate = {
       name: name.trim() || 'Patch panel',
       category: adapterMode ? 'Patch panels (adapter)' : 'Patch panels',
-      inputs: ports.map((p) => ({
+      inputs: keystoneAnordnen(ports.map((p) => ({
         id: uuidv4(),
         name: `${p.label} (Front)`,
         type: p.frontConnectorType,
@@ -96,14 +106,14 @@ export const PatchPanelCreateDialog = ({ open, onClose, onCreated }: PatchPanelC
         // #170 — Katalog-Stecker tragen ihr Geschlecht (XLR 3 Male/Female …);
         // wird als ♂/♀ am Port gezeigt und in Patchliste/Etiketten genutzt.
         gender: connectorGender(p.frontConnectorType),
-      })),
-      outputs: ports.map((p) => ({
+      })), spalten || undefined),
+      outputs: keystoneAnordnen(ports.map((p) => ({
         id: uuidv4(),
         name: `${p.label} (Rear)`,
         type: p.rearConnectorType,
         connectorType: p.rearConnectorType,
         gender: connectorGender(p.rearConnectorType),
-      })),
+      })), spalten || undefined),
       isRackDevice: true,
       isPatchPanel: true,
       rackUnits: heightUnits,
@@ -230,6 +240,27 @@ export const PatchPanelCreateDialog = ({ open, onClose, onCreated }: PatchPanelC
                 </div>
               </div>
             </label>
+            {/* #1465 — 2D-Anordnung und serielle Beschriftung */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <label className="block">
+                <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('rack.patchPanel.columns', 'Columns per row')}</span>
+                <NumberInput min={0} max={64} value={spalten} onChange={setSpalten} className="w-full border border-cp-border bg-cp-surface-3 px-2 py-1.5" />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('rack.patchPanel.prefix', 'Label prefix')}</span>
+                <input value={praefix} onChange={(e) => setPraefix(e.target.value)} className="w-full border border-cp-border bg-cp-surface-3 px-2 py-1.5" />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('rack.patchPanel.startNr', 'Start number')}</span>
+                <NumberInput min={0} max={9999} value={startNr} onChange={setStartNr} className="w-full border border-cp-border bg-cp-surface-3 px-2 py-1.5" />
+              </label>
+            </div>
+            <div className="grid gap-1 border border-cp-border-muted p-2" style={{ gridTemplateColumns: `repeat(${spalten > 0 ? Math.min(spalten, portCount) : portCount}, minmax(0, 1fr))` }}>
+              {ports.map((p) => (
+                <span key={p.id} className="truncate border border-cp-border bg-cp-surface-2 px-0.5 text-center text-cp-xs">{p.label}</span>
+              ))}
+            </div>
+            {pruefung.length > 0 && <span className="block text-cp-xs text-cp-warn">{pruefung.join('; ')}</span>}
             {/* v7.9.77 / #170 — Adapter-Toggle: bei eingeschalteter
                 Adapter-Mode zeigt der Dialog zwei separate Connector-
                 Selects (Front + Rear). Ohne Adapter-Mode wird der Rear-
