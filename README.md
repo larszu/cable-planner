@@ -110,7 +110,7 @@
 - **Zones for handover:** right-click a frame to zoom to its content, align its
   devices left to right (cables stay attached, grid and labels are kept, one
   undo step) or export just that zone as PNG, JPG or PDF; the PDF adds the
-  zone's patch list on a second page. For CAD use the DXF export (R12 ASCII,
+  zone's patch list on a second page, PNG and JPG save it as a CSV next to the image. For CAD use the DXF export (R12 ASCII,
   opens in AutoCAD/DWG-capable tools; DWG itself is not written).
 - **Rooms, floors, risers, 3D.** Every cable end reads *floor · room · device ·
   port*; the signal path shows the whole chain through plates and house runs.
