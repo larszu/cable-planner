@@ -17,6 +17,7 @@
 import type { Gebaeude, VerteilerStatus, Verteilung } from './modell'
 import type { Uebersetzen } from './quelle'
 import { grundrissAnsicht } from './grundrissAnsicht'
+import { ausgangsAuskunft } from './verteilerAusgaenge'
 
 export const VERTEILER_STATUS: readonly VerteilerStatus[] = ['geplant', 'aufgebaut', 'keinAufbau', 'eigenmessung']
 
@@ -122,6 +123,15 @@ export const aushangHtml = (gebaeude: Gebaeude, t: Uebersetzen, stand: string): 
   const status = verteilerStatusText(t)
   const zeilen = verteilerAushang(gebaeude)
   const adapter = adapterListe(gebaeude)
+  const ausgaenge = [...gebaeude.verteilungen].sort(nachKennung).flatMap((v) =>
+    ausgangsAuskunft(gebaeude, v).zeilen.map((z) => ({
+      verteiler: v.bezeichnung,
+      name: z.ausgang.bezeichnung,
+      phase: z.phase,
+      phaseAngegeben: z.phaseAngegeben,
+      nennstromA: z.ausgang.nennstromA,
+    })),
+  )
   const kopf = [
     t('geb.dist.col.id', 'ID'),
     t('geb.dist.col.place', 'Place'),
@@ -157,6 +167,25 @@ ${zeilen
   )
   .join('\n')}
 </tbody></table>
+${
+  ausgaenge.length > 0
+    ? `<table><thead><tr>${[
+        t('geb.dist.out.board', 'Board'),
+        t('geb.dist.out.name', 'Output'),
+        t('geb.dist.out.phase', 'Phase'),
+        t('geb.dist.col.rated', 'Rated current'),
+      ]
+        .map((k) => `<th>${sicher(k)}</th>`)
+        .join('')}</tr></thead><tbody>${ausgaenge
+        .map(
+          (a) =>
+            `<tr>${zelle(a.verteiler)}${zelle(a.name)}${zelle(a.phase + (a.phaseAngegeben ? '' : ' *'))}${zelle(
+              a.nennstromA !== undefined ? `${a.nennstromA} A` : '',
+            )}</tr>`,
+        )
+        .join('')}</tbody></table><p>* ${sicher(t('geb.dist.out.phase.note', 'Phase in the usual order L1-L2-L3, not entered.'))}</p>`
+    : ''
+}
 ${
   adapter.length > 0
     ? `<table><thead><tr><th>${sicher(t('geb.dist.col.adapter', 'Adapters'))}</th><th>${sicher(

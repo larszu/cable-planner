@@ -213,6 +213,12 @@ export interface Stromkreis {
   rcdId?: string
   absicherungA?: number
   charakteristik?: Charakteristik
+  /**
+   * Der Ausgang des Verteilers, an dem der Kreis haengt — verweist auf
+   * `VerteilerAusgang.id` der Verteilung `verteilungId` (#1364). Optional:
+   * ohne ihn haengt der Kreis am Verteiler, nicht an einem Ausgang.
+   */
+  ausgangId?: string
 }
 
 /** Schaltschrank oder Unterverteilung — das erste Modell aus Issue #665. */
@@ -239,6 +245,29 @@ export interface Verteilung {
    * Bezugspunkt des Grundrisses. Fehlt er, ist er nicht eingezeichnet (#1374).
    */
   lage?: Lage
+  /**
+   * Die Ausgaenge am Steckfeld, in Steckreihenfolge (#1364). Ein Ausgang ist
+   * das Ziel eines Kreises (`Stromkreis.ausgangId`), nennt seinen eigenen
+   * Nennstrom und traegt die Phase. Fehlt die Liste, hat niemand Ausgaenge
+   * eingetragen.
+   */
+  ausgaenge?: VerteilerAusgang[]
+}
+
+/** Phase eines Ausgangs. */
+export type Phase = 'L1' | 'L2' | 'L3'
+
+/**
+ * Ein Ausgang eines Verteilers (#1364). Die Phase ist die ANGABE am Steckfeld:
+ * fehlt sie, gilt die uebliche Folge L1-L2-L3-L1 nach Position — und die
+ * Auskunft sagt, dass sie angenommen ist (`ausgangPhase`).
+ */
+export interface VerteilerAusgang {
+  id: string
+  bezeichnung: string
+  /** Nennstrom dieses Ausgangs in Ampere — die Angabe am Steckfeld, keine Dauerlast. */
+  nennstromA?: number
+  phase?: Phase
 }
 
 /**
