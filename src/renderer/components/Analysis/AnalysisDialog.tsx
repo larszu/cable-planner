@@ -142,6 +142,7 @@ import {
 } from '../../lib/spectrumScan'
 import { DEFAULT_OCCUPIED_DBM, VERDICT_LABEL, type SpectrumScan } from '../../types/spectrumScan'
 import { PanelHint } from '../shared/PanelHint'
+import { KabelwegeVerwaltung } from './KabelwegeVerwaltung'
 import { useAusgaben, useBestand, useEinheiten } from '../../lager'
 
 /**
@@ -2220,6 +2221,8 @@ const RunsTab = ({ projectName }: { projectName: string }) => {
           'analysis.runs.intro',
           'Estimated lengths carry their origin. Move a device and the estimate goes stale \u2014 it is stated here instead of staying silent. Hand-entered lengths are NOT held against the straight line: a real cable run is laid, not stretched.',
         )} />
+
+      <KabelwegeVerwaltung />
 
       {findings.length === 0 ? (
         <p className="text-cp-xs text-[var(--cp-text-muted)]">

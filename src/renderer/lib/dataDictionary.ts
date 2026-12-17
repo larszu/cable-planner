@@ -398,6 +398,7 @@ export const COLUMN_GLOSSARY: Readonly<Record<string, string>> = {
   'L2-MAC':
     'Die Ethernet-Adresse, auf die diese Gruppe abgebildet wird. 32 Gruppen fallen auf dieselbe — daran erkennt man einen Alias.',
   'Länge (m)': 'Die Länge in Metern.',
+  'Längenquelle': 'Woher die Länge stammt: gezeichneter Kabelweg, eigene Führung des Kabels oder das Schaltbild (dann nur eine Untergrenze).',
   Lagerort: 'Wo der Container im Lager steht.',
   MAC: 'Die Ethernet-Adresse der Schnittstelle.',
   Maske: 'Die Subnetzmaske des Segments.',
