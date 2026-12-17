@@ -338,6 +338,7 @@ export const EQUIPMENT_FIELD_CLASS: Record<string, FieldClass> = {
   voltage: 'substantive',
   currentAmps: 'substantive',
   powerPhase: 'substantive',
+  pduSlots: 'substantive',
   // Schaltbild (2026-09-08). SUBSTANTIELL: ob ein Geraet ein Wechselschalter
   // oder eine Leuchte ist, entscheidet, welche Leuchte bei welcher Stellung
   // brennt — eine Aenderung daran entwertet jedes Blatt, auf dem die
