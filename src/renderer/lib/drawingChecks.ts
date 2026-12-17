@@ -44,6 +44,7 @@ import { pruefeEndstufen } from './endstufenLast'
 import { tr, format } from './i18n'
 import { adresseMehrdeutig } from '../types/hausAuskunft'
 import { trassenBuendel } from './buendel'
+import { gemeinsameVersorgung, gemeinsameWege } from './trassenRedundanz'
 import { rahmenBilanz } from './kartenrahmen'
 import { buildMediaTopology, linkLoads } from './mediaNetwork'
 import { MULTICAST_FINDING_SEVERITY, buildMulticastPlan } from './multicastPlan'
@@ -130,6 +131,8 @@ export interface DrawingCheckInput {
   raumObjekte?: import('../types/raum').RaumObjekt[]
   /** #1407 — Gelb-Schwelle/Dynamikfaktor des Projekts. */
   riggingGrenzen?: { gelbSchwelle?: number; dynamikfaktor?: number }
+  /** #1354 — gezeichnete Kabelwege; mit Cable.pathway die Grundlage der A/B-Wegpruefung. */
+  kabelwege?: import('../types/cable').Kabelweg[]
 }
 
 /**
@@ -154,6 +157,7 @@ export const drawingCheckInput = (project: Readonly<CablePlannerProject>): Drawi
   multicast: project.multicast,
   raumObjekte: project.raumObjekte,
   riggingGrenzen: project.riggingGrenzen,
+  kabelwege: project.kabelwege,
 })
 
 export interface DrawingCheckResult {
@@ -185,6 +189,7 @@ export const runDrawingChecks = (
     multicast,
     raumObjekte,
     riggingGrenzen,
+    kabelwege,
   }: DrawingCheckInput,
 ): DrawingCheckResult => {
   const findings: CheckFinding[] = []
@@ -1699,6 +1704,33 @@ export const runDrawingChecks = (
         cableId: b.kabel[0]?.id,
       })
     }
+  }
+
+  // — #1354: A/B-Anbindungen in derselben Trasse / mit gleicher Versorgung ----
+  for (const g of gemeinsameWege(equipment, cables, kabelwege)) {
+    findings.push({
+      id: `ab-same-path:${g.geraetId}:${g.art}:${g.weg}`,
+      severity: 'warning',
+      category: 'Shared path',
+      message: format(
+        tr('check.abSamePath', '{name}: {count} redundant {art} connections run through the same pathway "{weg}" - one damage cuts both'),
+        { name: eqName(g.geraetId), count: g.kabelIds.length, art: g.art === 'strom' ? 'power' : 'network', weg: g.weg },
+      ),
+      equipmentId: g.geraetId,
+      cableId: g.kabelIds[0],
+    })
+  }
+  for (const v of gemeinsameVersorgung(equipment, cables)) {
+    findings.push({
+      id: `ab-same-power:${v.geraetId}:${v.gegenstellenIds.join(':')}`,
+      severity: 'warning',
+      category: 'Shared path',
+      message: format(
+        tr('check.abSamePower', '{name}: the redundant partners {a} and {b} are both powered from {quelle} - no power redundancy'),
+        { name: eqName(v.geraetId), a: eqName(v.gegenstellenIds[0]), b: eqName(v.gegenstellenIds[1]), quelle: eqName(v.quelleId) },
+      ),
+      equipmentId: v.geraetId,
+    })
   }
 
   // — Mediennetz (#1363, #1372): Last je Link und Multicast ------------------

@@ -7855,6 +7855,8 @@ export const de: Dict = {
   'bundle.missing': '{count} Kabel dieser Trasse haben keinen Durchmesser und zählen nicht mit.',
   'bundle.duct': 'Rohr/Kanal innen (mm)',
   'bundle.fill': 'Füllgrad {fill} % (Grenze {limit} %)',
+  'check.abSamePath': '{name}: {count} redundante Anbindungen ({art}) laufen durch dieselbe Trasse „{weg}“ - ein Schaden trennt beide',
+  'check.abSamePower': '{name}: die redundanten Gegenstellen {a} und {b} hängen beide an {quelle} - keine Stromredundanz',
   'check.ductFill': 'Trasse {pathway}: {count} Kabel füllen {fill} % des Rohrs (Grenze {limit} %), Bündel Ø {diameter} mm',
   'check.category.duct-fill': 'Rohrfüllung',
   'check.cardFramePower': '{name}: Karten ziehen {w} W, der Rahmen liefert {budget} W',
