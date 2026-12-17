@@ -7744,7 +7744,7 @@ export const de: Dict = {
   'geb.plan.noImage': 'Noch kein Bild. Wähle ein Bild des Raums, um Objekte darauf zu setzen.',
   'geb.plan.legend': 'Farbe und Wort: ',
   'geb.tab.view': 'Hausansicht',
-  'geb.tab.view.q': 'Wie liegen Etagen, Räume, Verteiler und Hausstrecken zueinander?',
+  'geb.tab.view.q': 'Wie hängen Etagen, Räume, Verteiler und Hausstrecken zusammen?',
   'geb.tab.floorplan': 'Grundriss',
   'geb.tab.floorplan.q': 'Wo im Raum sitzen Punkte, Verteiler und Schalter?',
   'geb.tab.sitePlan': 'Lageplan',
