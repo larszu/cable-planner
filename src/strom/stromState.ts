@@ -17,6 +17,9 @@ export interface StromEingabe {
   supply: string
   pf: number
   rows: StromZeile[]
+  /** Akku/Powerstation, optional (#1460): nutzbare Wh und Dauerleistung W; 0 = nicht angegeben. */
+  akkuWh: number
+  akkuW: number
 }
 
 export const STANDARD_EINGABE: StromEingabe = {
@@ -24,6 +27,8 @@ export const STANDARD_EINGABE: StromEingabe = {
   supply: 'schuko',
   pf: 1,
   rows: [{ name: '', watts: 0, count: 1 }],
+  akkuWh: 0,
+  akkuW: 0,
 }
 
 /** Eingabe -> URL-Hash. Nur Werte, keine Namen von Anlagen oder Adressen. */
@@ -32,6 +37,8 @@ export const eingabeZuHash = (e: StromEingabe): string => {
   p.set('n', e.standard)
   p.set('a', e.supply)
   if (e.pf !== 1) p.set('pf', String(e.pf))
+  if (e.akkuWh > 0) p.set('wh', String(e.akkuWh))
+  if (e.akkuW > 0) p.set('aw', String(e.akkuW))
   for (const r of e.rows) p.append('g', [r.name, r.watts, r.count].map((x) => encodeURIComponent(String(x)).replace(/~/g, '%7E')).join('~'))
   return p.toString()
 }
@@ -52,5 +59,6 @@ export const hashZuEingabe = (hash: string): StromEingabe => {
     const count = Math.max(1, Math.floor(Number(c) || 1))
     return [{ name: name ?? '', watts, count }]
   })
-  return { standard, supply, pf, rows: rows.length ? rows : STANDARD_EINGABE.rows }
+  const zahl = (k: string) => Math.max(0, Number(p.get(k)) || 0)
+  return { standard, supply, pf, rows: rows.length ? rows : STANDARD_EINGABE.rows, akkuWh: zahl('wh'), akkuW: zahl('aw') }
 }
