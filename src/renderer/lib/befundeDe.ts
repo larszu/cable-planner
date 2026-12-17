@@ -530,6 +530,10 @@ export const BEFUNDE_DE: Readonly<Record<string, string>> = {
     'Sichtbarkeit',
   'event.text.backupDiffers':
     '„{ziel}" ist der Ausweichweg für „{primaer}", trägt aber {felder} anders. Wo der Ausweichweg derselben Veranstaltung gilt (YouTube-Backup-Ingest), heißt das, dass zwei Veranstaltungen entstanden sind statt einer.',
+  'multicast.abgleich.nichtImPlan': '{address} ist im Netz zu sehen{ports}, steht aber in keiner Vergabe des Plans.',
+  'multicast.abgleich.ohneMitglied': '{address} ({label}) ist geplant, hat im Netz aber kein Mitglied.',
+  'multicast.abgleich.port': '{address} ({label}): geplant {geplant}; in der Tabelle stehen {gesehen}.',
+  'multicast.abgleich.udpPort': '{address} ({label}): geplant ist UDP-Port {geplant}, im Mitschnitt {gesehen}.',
   'multicast.reserved.localControl':
     'Local Network Control Block — TTL 1, wird von keinem Router weitergegeben',
   'multicast.reserved.internetworkControl':

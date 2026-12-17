@@ -12,6 +12,7 @@
 
 import { befundText, satzText } from '../../lib/satz'
 import { useMemo, useState } from 'react'
+import { acceptFuerGeraet } from '../../lib/pickFile'
 import { BarChart3, Calculator, Download, FileInput, Plus, Trash2 } from 'lucide-react'
 import { useUiStore } from '../../store/uiStore'
 import { useProjectStore } from '../../store/projectStore'
@@ -115,6 +116,7 @@ import {
   multicastTable,
   type MulticastFlow,
 } from '../../lib/multicastPlan'
+import { gleicheAb, parseIgmpTabelle, parsePcap, planGruppen, type AbgleichBefund } from '../../lib/multicastAbgleich'
 import { buildMediaTopology, flowPath } from '../../lib/mediaNetwork'
 import { deviceFlows, deviceFlowsTable, flowsOverLimit } from '../../lib/flowCount'
 import { MULTICAST_LEG_LABEL } from '../../types/multicast'
@@ -600,6 +602,21 @@ const NetworkTab = ({ projectName }: { projectName: string }) => {
       ...cfg,
       assignments: cfg.assignments.filter((a) => !weg.has(`${a.flowKey}|${a.leg}`)),
     })
+  }
+
+  // #1391 — Mitschnitt oder Snooping-Tabelle gegen die Vergaben des Plans.
+  const [abgleich, setAbgleich] = useState<{ datei: string; befunde: AbgleichBefund[]; fehler?: string } | null>(null)
+  const abgleichLesen = async (datei: File | undefined) => {
+    if (!datei) return
+    const bytes = new Uint8Array(await datei.arrayBuffer())
+    const pcap = parsePcap(bytes)
+    const beob = pcap ?? parseIgmpTabelle(new TextDecoder().decode(bytes))
+    if (!pcap && beob.groups.length === 0) {
+      setAbgleich({ datei: datei.name, befunde: [], fehler: 'no-groups' })
+      return
+    }
+    const plan = planGruppen(projekt.equipment, projekt.cables, multicast.assignments, multicast.flows)
+    setAbgleich({ datei: datei.name, befunde: gleicheAb(beob, plan) })
   }
 
   const exportMulticast = () => {
@@ -1366,6 +1383,36 @@ const NetworkTab = ({ projectName }: { projectName: string }) => {
             </button>
           </div>
 
+          <div className="mb-2 flex flex-wrap items-center gap-2 text-cp-xs">
+            <label className="cursor-pointer border border-[var(--cp-border)] px-2 py-1 font-medium text-[var(--cp-text)] hover:bg-[var(--cp-surface-2)]">
+              {t('analysis.mc.compare', 'Compare with capture or IGMP table\u2026')}
+              <input
+                type="file"
+                accept={acceptFuerGeraet('.pcap,.txt,.log,.csv')}
+                className="hidden"
+                onChange={(e) => {
+                  void abgleichLesen(e.target.files?.[0])
+                  e.target.value = ''
+                }}
+              />
+            </label>
+            {abgleich && (
+              <span className="text-[var(--cp-text-faint)]">
+                {abgleich.fehler
+                  ? t('analysis.mc.compareNone', 'No multicast groups found in this file (classic pcap or a text table is expected).')
+                  : abgleich.befunde.length === 0
+                    ? t('analysis.mc.compareOk', 'Network and plan agree.')
+                    : format(t('analysis.mc.compareN', '{n} difference(s) to the plan'), { n: String(abgleich.befunde.length) })}
+              </span>
+            )}
+          </div>
+          {abgleich && abgleich.befunde.length > 0 && (
+            <ul className="mb-2 flex flex-col gap-0.5 text-cp-xs text-amber-300/90">
+              {abgleich.befunde.map((b, i) => (
+                <li key={`${b.art}-${b.address}-${i}`}>{befundText(b, t)}</li>
+              ))}
+            </ul>
+          )}
           {multicast.poolError && (
             <div className="mb-2 text-cp-xs text-amber-300/90">{multicast.poolError}</div>
           )}
