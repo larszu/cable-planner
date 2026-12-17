@@ -247,6 +247,9 @@ export interface Cable {
   /** Welche Ader/welcher Port der Hausstrecke (`adern[].nr`). Fehlt = die
    *  ganze Strecke, ohne Angabe der Ader. */
   hausAder?: string
+  /** #1466 — weitere Hausstrecken NACH der ersten (`hausStreckeId`), wenn die
+   *  Verbindung ueber mehrere Verteiler laeuft (Trunk, Steigweg, Trunk). */
+  hausKette?: Array<{ streckeId: string; ader?: string }>
   /** #221 — Off-Page-/Pfeil-Connector (EAGLE/ECAD-Stil). Wenn true wird das
    *  Kabel NICHT als durchgehende Linie gezeichnet, sondern an jedem Ende als
    *  kompaktes benanntes Connector-Symbol (Pfeil + Netzname + Gegenstück).

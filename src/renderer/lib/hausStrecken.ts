@@ -33,7 +33,7 @@ export const hausStrecke = (a: HausAuskunft | undefined, id: string | undefined)
 
 export function streckenBelegung(
   auskunft: HausAuskunft | undefined,
-  cables: readonly Pick<Cable, 'id' | 'hausStreckeId' | 'hausAder'>[],
+  cables: readonly Pick<Cable, 'id' | 'hausStreckeId' | 'hausAder' | 'hausKette'>[],
   streckeId: string,
 ): StreckenBelegung | undefined {
   const strecke = hausStrecke(auskunft, streckeId)
@@ -43,8 +43,13 @@ export function streckenBelegung(
   const ohneAder: string[] = []
   const unbekannteAder: StreckenBelegung['unbekannteAder'] = []
   for (const c of cables) {
-    if (c.hausStreckeId !== streckeId) continue
-    const nr = c.hausAder?.trim()
+    // #1466 — auch die weiteren Teilstrecken einer Kette zaehlen.
+    const schritte = [
+      ...(c.hausStreckeId ? [{ streckeId: c.hausStreckeId, ader: c.hausAder }] : []),
+      ...(c.hausKette ?? []),
+    ].filter((x) => x.streckeId === streckeId)
+    for (const schritt of schritte) {
+    const nr = schritt.ader?.trim()
     if (!nr) {
       ohneAder.push(c.id)
       continue
@@ -52,6 +57,7 @@ export function streckenBelegung(
     const belegung = byNr.get(nr)
     if (belegung) belegung.kabel.push(c.id)
     else unbekannteAder.push({ kabelId: c.id, ader: nr })
+    }
   }
   return { strecke, adern, ohneAder, unbekannteAder }
 }

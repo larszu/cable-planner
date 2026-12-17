@@ -566,6 +566,10 @@ export const COLUMN_GLOSSARY: Readonly<Record<string, string>> = {
   Ader: 'Die Ader der Hausstrecke (Koax, Paar, Faser), mit der Nummer aus der Gebäude-Datei.',
   Signal: 'Welches Signal das Gebäude für diese Ader angibt.',
   'Belegt durch': 'Die Kabel im Plan, die diese Ader benutzen. Leer heißt: die Ader ist frei.',
+  'Etage von': 'Die Etage des Raums am Anfang der Strecke laut Gebäude-Datei. Leer heißt: das Gebäude nennt keine.',
+  'Etage nach': 'Die Etage des Raums am Ende der Strecke laut Gebäude-Datei. Leer heißt: das Gebäude nennt keine.',
+  Signalweg: 'Die Kette aller Teilstrecken und Fasern, über die das belegende Kabel läuft (Trunk, Steigweg, Trunk).',
+  'Länge m': 'Die Länge der Strecke in Metern: Angabe des Gebäudes, sonst aus dem Verlauf auf der Karte gerechnet. Leer heißt: unbekannt, nie geschätzt.',
   'Label-ID':
     'Die Kennung auf dem Etikett: die Kabelnummer, sonst die QR-Kennung, sonst eine Kurzform der internen Id.',
   'Kabel-Nr.': 'Die Kabelnummer aus dem Nummernschema des Plans.',
