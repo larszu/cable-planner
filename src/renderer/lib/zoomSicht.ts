@@ -34,6 +34,8 @@ export interface ZoomObjekt {
   drehungDeg: number
   raumId?: string
   equipmentId?: string
+  /** Regieplatz: Namensschild und Rolle fuer die Beschriftung am Tisch. */
+  schild?: string
 }
 
 export interface ZoomFokus {
@@ -86,6 +88,7 @@ export function zoomObjekte(raum: RaumSzene, objekte: readonly RaumObjekt[], hau
       drehungDeg: o?.drehungDeg ?? 0,
       ...(o?.raumId ? { raumId: o.raumId } : {}),
       ...(o?.equipmentId ? { equipmentId: o.equipmentId } : {}),
+      ...(o?.platz ? { schild: [o.platz.namensschild, o.platz.rolle].filter(Boolean).join(' · ') || o.name } : {}),
     }
   })
 }
@@ -159,7 +162,7 @@ export function zoomSicht(
   }
   const u = haus.umriss
   return {
-    stufe: 'haus', raeume: haus.raeume, objekte: haus.raeume.length > 0 ? alle.filter((o) => o.raumId) : alle,
+    stufe: 'haus', raeume: haus.raeume, objekte: alle,
     fokus: u
       ? fokusAus([[u.minX, u.minY, u.minZ], [u.maxX, u.maxY, u.maxZ]])
       : fokusAus(alle.flatMap(eckenObjekt)),

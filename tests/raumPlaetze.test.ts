@@ -63,3 +63,37 @@ describe('Inventar und Planreife', () => {
     expect(raumObjekteHeilen([o('T', 'tisch', { platz: { rolle: 'x' }, equipmentId: 'E' })])[0]).toMatchObject({ platz: { rolle: 'x' }, equipmentId: 'E' })
   })
 })
+
+import { geraetLoesen, geraetZuordnen, platzAendern, platzEntfernen, regieplatzAnlegen } from '../src/renderer/lib/raumPlaetze'
+
+describe('Arbeitsplaetze anlegen (#1373)', () => {
+  it('neue Plaetze stehen in einer Reihe, Rolle ist optional', () => {
+    const a = regieplatzAnlegen([], { id: 'A', rolle: 'Ton' })
+    const b = regieplatzAnlegen([a], { id: 'B' })
+    expect(a).toMatchObject({ typ: 'tisch', name: 'Ton', platz: { rolle: 'Ton' } })
+    expect(b.lage.xM).toBeGreaterThan(a.lage.xM)
+    expect(b.platz).toEqual({})
+    expect(regieplaetze([a, b])).toHaveLength(2)
+  })
+  it('Namensschild und Rolle aendern, leer entfernt das Feld', () => {
+    const a = regieplatzAnlegen([], { id: 'A', rolle: 'Ton' })
+    const n = platzAendern(platzAendern([a], 'A', { namensschild: 'Ana' }), 'A', { rolle: '' })
+    expect(n[0]!.platz).toEqual({ namensschild: 'Ana' })
+  })
+  it('Geraet an den Platz: ein Geraet hoechstens an einem Platz, Kabel kommen mit', () => {
+    const a = regieplatzAnlegen([], { id: 'A' })
+    const b = regieplatzAnlegen([a], { id: 'B' })
+    const m = geraetZuordnen([a, b], 'A', 'E1', 'Mischer', 'G1')
+    expect(geraetZuordnen(m, 'B', 'E1', 'Mischer', 'G2')).toHaveLength(m.length)
+    const p = regieplaetze(m, [kabel('K', 'E1', 'E9')])
+    expect(p.find((x) => x.id === 'A')).toMatchObject({ equipmentIds: ['E1'], cableIds: ['K'] })
+    expect(raumSzene(m).objekte.find((x) => x.id === 'G1')!.traegerId).toBe('A')
+    expect(geraetLoesen(m, 'E1')).toHaveLength(2)
+  })
+  it('Platz entfernen nimmt seine Geraete mit, andere Plaetze bleiben', () => {
+    const a = regieplatzAnlegen([], { id: 'A' })
+    const b = regieplatzAnlegen([a], { id: 'B' })
+    const m = geraetZuordnen([a, b], 'A', 'E1', 'Mischer', 'G1')
+    expect(platzEntfernen(m, 'A').map((x) => x.id)).toEqual(['B'])
+  })
+})

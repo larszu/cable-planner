@@ -44,6 +44,7 @@ export type MetaSlice = Pick<
   | 'setGebaeude'
   | 'setCameraBridge'
   | 'setRiggingGrenzen'
+  | 'setRaumObjekte'
   | 'setTransmissionRecord'
   | 'setCostPlan'
   | 'setNamingScheme'
@@ -395,6 +396,12 @@ export const createMetaSlice: StateCreator<ProjectState, [], [], MetaSlice> = (s
     set((state) => {
       const g = grenzen && (grenzen.gelbSchwelle !== undefined || grenzen.dynamikfaktor !== undefined) ? grenzen : undefined
       const updated = { ...state.project, riggingGrenzen: g }
+      scheduleProjectAutosave(updated)
+      return { project: updated }
+    }),
+  setRaumObjekte: (objekte) =>
+    set((state) => {
+      const updated = { ...state.project, raumObjekte: objekte.length > 0 ? objekte : undefined }
       scheduleProjectAutosave(updated)
       return { project: updated }
     }),
