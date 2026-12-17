@@ -146,6 +146,8 @@ export default defineConfig({
         viewer: resolve(__dirname, 'viewer.html'),
         // #1460: free power page (supply check), no account, link carries inputs.
         strom: resolve(__dirname, 'strom.html'),
+        // #1411: AR-Begleitseite (GLB am Tablet ansehen), model-viewer lazy.
+        ar: resolve(__dirname, 'ar.html'),
       },
     },
   },

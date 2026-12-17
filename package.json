@@ -60,7 +60,7 @@
     "build:preload": "tsc -p tsconfig.preload.json",
     "build:renderer": "vite build",
     "lint": "eslint .",
-    "lang:check": "node scripts/quellsprache.mjs src/renderer en && node scripts/quellsprache.mjs src/mobile en && node scripts/quellsprache.mjs src/viewer en && node scripts/quellsprache.mjs src/strom en",
+    "lang:check": "node scripts/quellsprache.mjs src/renderer en && node scripts/quellsprache.mjs src/mobile en && node scripts/quellsprache.mjs src/viewer en && node scripts/quellsprache.mjs src/strom en && node scripts/quellsprache.mjs src/ar en",
     "preview": "vite preview",
     "test": "vitest run && npm run form:check",
     "form:check": "node scripts/marken-form-check.mjs",
@@ -102,6 +102,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@fontsource-variable/public-sans": "^5.3.0",
+    "@google/model-viewer": "^4.4.0",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
@@ -179,6 +180,9 @@
     },
     "app-builder-lib": {
       "semver": "^7.8.6"
+    },
+    "@google/model-viewer": {
+      "three": "$three"
     }
   }
 }

@@ -17,5 +17,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/renderer", "src/viewer", "src/mobile", "src/strom", "src/vite-env.d.ts"]
+  "include": ["src/renderer", "src/viewer", "src/mobile", "src/strom", "src/ar", "src/vite-env.d.ts"]
 }
