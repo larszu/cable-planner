@@ -169,7 +169,7 @@ const FlagChip = ({ label, state }: { label: string; state: FlagState }) => (
     type="button"
     aria-pressed={state.on}
     onClick={state.onToggle}
-    className={`rounded px-1 text-cp-xs ${state.on ? 'bg-white/30 font-semibold' : 'bg-black/30 opacity-60'}`}
+    className={`rounded-cp-s px-1 text-cp-xs ${state.on ? 'bg-white/30 font-semibold' : 'bg-black/30 opacity-60'}`}
   >
     {label}
   </button>
