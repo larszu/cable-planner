@@ -34,6 +34,21 @@ export interface Unterschrift {
   name: string
   /** ISO-Datum (YYYY-MM-DD) oder volle ISO-Zeit. */
   datum: string
+  /** Optional: die gezeichnete Unterschrift als PNG-Data-URL. Name und Datum
+   *  gelten auch ohne. Ein Bild ist eine Spur, kein Echtheitsnachweis. */
+  bild?: string
+}
+
+/** Groesse, ab der ein Bild nicht mehr mit ins Projekt geht (Zeichen der Data-URL). */
+export const UNTERSCHRIFT_BILD_MAX = 80_000
+
+/** Nur ein kleines PNG als Data-URL wird behalten; alles andere faellt weg. */
+export const sauberesBild = (bild?: string): string | undefined =>
+  bild && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(bild) && bild.length <= UNTERSCHRIFT_BILD_MAX ? bild : undefined
+
+const unterschrift = (name: string, now: Date, bild?: string): Unterschrift => {
+  const b = sauberesBild(bild)
+  return { name: name.trim(), datum: now.toISOString(), ...(b ? { bild: b } : {}) }
 }
 
 /** Ein eingefrorenes Arbeitsblatt-Stück: Ort und seine Geräte. */
@@ -103,13 +118,11 @@ export const mitOffenenPunkten = (a: Abnahme, punkte: OffenerPunkt[]): Abnahme =
     ? a
     : { ...a, offenePunkte: punkte.filter((p) => p.punkt.trim()) }
 
-export const crewBestaetigt = (a: Abnahme, name: string, now: Date): Abnahme =>
-  abnahmeFreigegeben(a) || !name.trim()
-    ? a
-    : { ...a, crew: { name: name.trim(), datum: now.toISOString() } }
+export const crewBestaetigt = (a: Abnahme, name: string, now: Date, bild?: string): Abnahme =>
+  abnahmeFreigegeben(a) || !name.trim() ? a : { ...a, crew: unterschrift(name, now, bild) }
 
-export const kundeGibtFrei = (a: Abnahme, name: string, now: Date): Abnahme =>
-  a.kunde || !name.trim() ? a : { ...a, kunde: { name: name.trim(), datum: now.toISOString() } }
+export const kundeGibtFrei = (a: Abnahme, name: string, now: Date, bild?: string): Abnahme =>
+  a.kunde || !name.trim() ? a : { ...a, kunde: unterschrift(name, now, bild) }
 
 /**
  * Hinweis, wenn der Plan seit der Revision weitergelaufen ist. `undefined`,
@@ -167,19 +180,24 @@ export const abnahmePdf = (a: Abnahme, t: Uebersetzer = (_k, en) => en): Blob =>
     zeile(`- ${p.punkt}${p.zustaendig ? ` (${p.zustaendig})` : ''}`, 9, false, 10)
   }
   y += 10
+  const unterschrieben = (u: Unterschrift | undefined, offen: string) => {
+    if (u?.bild) {
+      if (y + 56 > pageH - margin) {
+        pdf.addPage()
+        y = margin
+      }
+      try {
+        pdf.addImage(u.bild, 'PNG', margin + 10, y, 160, 50)
+        y += 54
+      } catch {
+        // Ein unlesbares Bild laesst Name und Datum stehen.
+      }
+    }
+    zeile(u ? `${u.name}, ${datum(u.datum)}` : offen, 10, false, 10)
+  }
   zeile(t('freigabe.crew', 'Crew confirmation'), 11, true)
-  zeile(
-    a.crew ? `${a.crew.name}, ${datum(a.crew.datum)}` : t('freigabe.pdf.crewOpen', 'not yet confirmed'),
-    10,
-    false,
-    10,
-  )
+  unterschrieben(a.crew, t('freigabe.pdf.crewOpen', 'not yet confirmed'))
   zeile(t('freigabe.client', 'Client approval'), 11, true)
-  zeile(
-    a.kunde ? `${a.kunde.name}, ${datum(a.kunde.datum)}` : t('freigabe.pdf.clientOpen', 'not yet approved'),
-    10,
-    false,
-    10,
-  )
+  unterschrieben(a.kunde, t('freigabe.pdf.clientOpen', 'not yet approved'))
   return pdf.output('blob')
 }

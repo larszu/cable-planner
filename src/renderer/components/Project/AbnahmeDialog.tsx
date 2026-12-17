@@ -9,6 +9,7 @@ import { Icon } from '../shared/Icon'
 import { Button } from '../shared/Button'
 import type { ProjectRevision } from '../../types/project'
 import { useProjectStore } from '../../store/projectStore'
+import { SignaturFeld } from './SignaturFeld'
 import { useTranslation } from '../../lib/i18n'
 import { downloadBlob } from '../../lib/downloadBlob'
 import { buildExportFilenameWithSuffix } from '../../lib/exportFilename'
@@ -47,6 +48,8 @@ const AbnahmeInhalt = ({ rev, onClose }: { rev: ProjectRevision; onClose: () => 
   const [punkte, setPunkte] = useState<OffenerPunkt[]>(entwurf.offenePunkte)
   const [crewName, setCrewName] = useState('')
   const [kundeName, setKundeName] = useState('')
+  const [crewBild, setCrewBild] = useState<string>()
+  const [kundeBild, setKundeBild] = useState<string>()
 
   const basis: Abnahme = vorhanden ?? entwurf
   const gesperrt = abnahmeFreigegeben(basis)
@@ -137,10 +140,17 @@ const AbnahmeInhalt = ({ rev, onClose }: { rev: ProjectRevision; onClose: () => 
               {t('freigabe.crew', 'Crew confirmation')}
             </div>
             {basis.crew ? (
-              <p>
-                {basis.crew.name}, {tag(basis.crew.datum)}
-              </p>
+              <div>
+                {basis.crew.bild && (
+                  <img src={basis.crew.bild} alt="" className="mb-1 h-12 border border-cp-border bg-white" />
+                )}
+                <p>
+                  {basis.crew.name}, {tag(basis.crew.datum)}
+                </p>
+              </div>
             ) : (
+              <div className="flex flex-col gap-2">
+                <SignaturFeld onChange={setCrewBild} />
               <div className="flex gap-2">
                 <input
                   value={crewName}
@@ -150,10 +160,11 @@ const AbnahmeInhalt = ({ rev, onClose }: { rev: ProjectRevision; onClose: () => 
                 />
                 <Button
                   disabled={!crewName.trim()}
-                  onClick={() => speichern(crewBestaetigt(mitPunkten(), crewName, new Date()))}
+                  onClick={() => speichern(crewBestaetigt(mitPunkten(), crewName, new Date(), crewBild))}
                 >
                   {t('freigabe.confirm', 'Confirm')}
                 </Button>
+              </div>
               </div>
             )}
           </div>
@@ -162,10 +173,17 @@ const AbnahmeInhalt = ({ rev, onClose }: { rev: ProjectRevision; onClose: () => 
               {t('freigabe.client', 'Client approval')}
             </div>
             {basis.kunde ? (
-              <p>
-                {basis.kunde.name}, {tag(basis.kunde.datum)}
-              </p>
+              <div>
+                {basis.kunde.bild && (
+                  <img src={basis.kunde.bild} alt="" className="mb-1 h-12 border border-cp-border bg-white" />
+                )}
+                <p>
+                  {basis.kunde.name}, {tag(basis.kunde.datum)}
+                </p>
+              </div>
             ) : (
+              <div className="flex flex-col gap-2">
+                <SignaturFeld onChange={setKundeBild} />
               <div className="flex gap-2">
                 <input
                   value={kundeName}
@@ -176,10 +194,11 @@ const AbnahmeInhalt = ({ rev, onClose }: { rev: ProjectRevision; onClose: () => 
                 <Button
                   variant="primary"
                   disabled={!kundeName.trim()}
-                  onClick={() => speichern(kundeGibtFrei(mitPunkten(), kundeName, new Date()))}
+                  onClick={() => speichern(kundeGibtFrei(mitPunkten(), kundeName, new Date(), kundeBild))}
                 >
                   {t('freigabe.approve', 'Approve')}
                 </Button>
+              </div>
               </div>
             )}
           </div>

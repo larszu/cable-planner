@@ -6,6 +6,7 @@ import {
   crewBestaetigt,
   kundeGibtFrei,
   mitOffenenPunkten,
+  sauberesBild,
 } from '../src/renderer/lib/abnahmeFreigabe'
 import type { CablePlannerProject, ProjectRevision } from '../src/renderer/types/project'
 
@@ -59,5 +60,28 @@ describe('Abnahme #1464', () => {
     const { rev } = mitRev(proj(['Kamera']))
     const blob = abnahmePdf(abnahmeAusRevision(rev, 'a1', now))
     expect(blob.size).toBeGreaterThan(500)
+  })
+})
+
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+
+describe('gezeichnete Unterschrift (#1464)', () => {
+  it('behaelt ein PNG, verwirft alles andere; Name und Datum gelten auch ohne', () => {
+    const { rev } = mitRev(proj(['Kamera']))
+    const a0 = abnahmeAusRevision(rev, 'a1', now, [])
+    const a = crewBestaetigt(a0, 'Anna', now, PNG)
+    expect(a.crew?.bild).toBe(PNG)
+    expect(crewBestaetigt(a0, 'Anna', now, 'javascript:alert(1)').crew).toEqual({ name: 'Anna', datum: now.toISOString() })
+    expect(sauberesBild('data:image/png;base64,' + 'A'.repeat(90_000))).toBeUndefined()
+    expect(kundeGibtFrei(a0, 'Kunde', now).kunde?.bild).toBeUndefined()
+  })
+
+  it('PDF traegt das Bild und bleibt ein PDF', async () => {
+    const { rev } = mitRev(proj(['Kamera']))
+    const ohne = kundeGibtFrei(abnahmeAusRevision(rev, 'a1', now, []), 'Kunde', now)
+    const mit = kundeGibtFrei(abnahmeAusRevision(rev, 'a1', now, []), 'Kunde', now, PNG)
+    const [b0, b1] = [abnahmePdf(ohne), abnahmePdf(mit)]
+    expect(b1.size).toBeGreaterThan(b0.size)
+    expect(new TextDecoder().decode((await b1.arrayBuffer()).slice(0, 5))).toBe('%PDF-')
   })
 })
