@@ -54,7 +54,7 @@ export interface ZoomSicht {
 const MIN_ABSTAND_M = 3
 
 /** Maße je Typ, wenn das Objekt keine nennt (Breite, Hoehe, Tiefe). */
-const standardGroesse = (o: RaumObjekt): [number, number, number] => {
+export const standardGroesse = (o: RaumObjekt): [number, number, number] => {
   const m = o.masse
   if (m) return [m.breiteM, m.hoeheM, m.tiefeM]
   switch (o.typ) {
