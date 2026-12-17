@@ -259,6 +259,8 @@ export class Source {
   nominalFps = 0;
   dropped = 0;
   frozen = false;
+  /** times the bridge's picture gate released a stuck ffmpeg by timeout (server/helper-input.mjs) */
+  gateStalls = 0;
   stats: Stats | null = null;
   statsVersion = 0;
   /** running MaxCLL / MaxFALL of PQ sources (whole frames only, reset on source/transfer change) */
@@ -715,6 +717,7 @@ export class Source {
           this.audioAnchor = { index: msg.index, pts: msg.pts };
         } else if (msg.type === 'stats') {
           this.dropped = msg.dropped;
+          this.gateStalls = Number(msg.gateStalls) || 0;
           this.latency.onBridgeStats(msg.stampAge);
           this.rtpStats = msg.rtp ?? null;
           this.phase = msg.phase ?? null;

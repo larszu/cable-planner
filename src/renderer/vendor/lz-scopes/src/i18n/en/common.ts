@@ -13,4 +13,6 @@ export default {
   'lang.auto': 'Automatic ({lang})',
   'lang.title': 'Language of the user interface',
   'lang.hint': 'Automatic follows the system language; anything other than German shows English. Switching reloads the window: sources and layout are kept, a running camera or screen capture has to be started again.',
+  'boot.failed': 'LZ Scopes could not start its window.',
+  'boot.reload': 'Reload',
 } as const satisfies Messages;
