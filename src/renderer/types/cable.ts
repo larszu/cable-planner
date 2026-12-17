@@ -59,9 +59,30 @@ export interface Fuehrungspunkt {
   hoeheM: number
 }
 
+/**
+ * #1458 — ein Kabelweg: eine Polylinie im Raum mit Hoehe je Stuetzpunkt, die
+ * mehrere Kabel gemeinsam nutzen koennen (Traverse, Steigleitung, Kanal).
+ * Der Zuschlag gehoert zum Weg und ist eingetragen, nicht geraten: Schleife
+ * am Haken, Zugentlastung, Reserve. Keine Zug-, Biegeradius- oder
+ * Verlegerechnung — ein Weg ist eine Laenge mit Hoehen.
+ */
+export interface Kabelweg {
+  id: string
+  name: string
+  /** Stuetzpunkte zwischen den Geraeten (Canvas-px, Hoehe in m). */
+  punkte: Fuehrungspunkt[]
+  /** Zuschlag in Prozent der Weglaenge. */
+  zuschlagProzent?: number
+  /** Zuschlag in Metern (je Kabel, zusaetzlich zum Prozentzuschlag). */
+  zuschlagM?: number
+}
+
 export interface Cable {
   id: string
   name: string
+  /** #1458 — dieses Kabel folgt dem Kabelweg mit dieser Id (`Project.kabelwege`).
+   *  Eigene `fuehrung3d` des Kabels geht vor. */
+  kabelwegId?: string
   /**
    * E-1 (2026-09-08) — woher diese VERBINDUNG stammt, wenn nicht aus der
    * Hand des Planers. Gleiche Form wie `EquipmentItem.specSource`: Feld →

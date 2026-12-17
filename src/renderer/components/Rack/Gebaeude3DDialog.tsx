@@ -601,6 +601,7 @@ export const Gebaeude3DDialog = () => {
   const cables = useProjectStore((s) => s.project.cables)
   const locations = useProjectStore((s) => s.project.locations ?? EMPTY_LOCATIONS)
   const floors = useProjectStore((s) => s.project.floors ?? EMPTY_FLOORS)
+  const kabelwege = useProjectStore((s) => s.project.kabelwege)
   const grundriss = useProjectStore((s) => s.project.grundriss)
   const etagenGrundrisse = useProjectStore((s) => s.project.etagenGrundrisse)
   const rahmenGrundrisse = useProjectStore((s) => s.project.rahmenGrundrisse)
@@ -689,7 +690,7 @@ export const Gebaeude3DDialog = () => {
   const szene = useMemo(() => {
     const sicht = ansicht(equipment, cables, locations, { ausgeblendeteRaeume, ausgeblendeteEtagen, signalweg: null })
     return gebaeudeSzene(
-      { equipment, cables, locations, floors, plaene: alleGrundrisse({ grundriss, etagenGrundrisse, rahmenGrundrisse, locations }), ...(notizen ? { notizen } : {}) },
+      { equipment, cables, locations, floors, plaene: alleGrundrisse({ grundriss, etagenGrundrisse, rahmenGrundrisse, locations }), ...(notizen ? { notizen } : {}), kabelwege },
       {
         metersPer100px,
         geschosshoeheM,
@@ -699,7 +700,7 @@ export const Gebaeude3DDialog = () => {
         kabelSichtbar: (c) => isCableVisibleByLayer(c, layerVisibility),
       },
     )
-  }, [equipment, cables, locations, floors, grundriss, etagenGrundrisse, rahmenGrundrisse, notizen, metersPer100px, geschosshoeheM, ausgeblendeteRaeume, ausgeblendeteEtagen, layerVisibility])
+  }, [equipment, cables, locations, floors, grundriss, etagenGrundrisse, rahmenGrundrisse, notizen, kabelwege, metersPer100px, geschosshoeheM, ausgeblendeteRaeume, ausgeblendeteEtagen, layerVisibility])
 
   const huelle = useMemo(() => {
     if (huellenZustand.art !== 'da') return null

@@ -88,6 +88,7 @@ export const trassenSzene = (project: CablePlannerProject): GebaeudeSzene =>
       cables: project.cables,
       locations: project.locations ?? [],
       floors: project.floors ?? [],
+      kabelwege: project.kabelwege,
     },
     {
       metersPer100px: project.metadata.lengthEstimation?.metersPer100px ?? DEFAULT_LENGTH_ESTIMATION.metersPer100px,

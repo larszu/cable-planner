@@ -2163,10 +2163,11 @@ const RunsTab = ({ projectName }: { projectName: string }) => {
   const intercom = useProjectStore((s) => s.project.intercom)
   const locations = useProjectStore((s) => s.project.locations)
   const floors = useProjectStore((s) => s.project.floors)
+  const kabelwege = useProjectStore((s) => s.project.kabelwege)
 
   const findings = useMemo(
-    () => cableRunFindings(cables, equipment, laengenKontext({ grundriss, intercom, equipment, cables, locations, floors })),
-    [cables, equipment, grundriss, intercom, locations, floors],
+    () => cableRunFindings(cables, equipment, laengenKontext({ grundriss, intercom, equipment, cables, locations, floors, kabelwege })),
+    [cables, equipment, grundriss, intercom, locations, floors, kabelwege],
   )
 
   // Ausgeschriebener switch, ein Schluessel je Fall. Einen Schluessel aus dem
