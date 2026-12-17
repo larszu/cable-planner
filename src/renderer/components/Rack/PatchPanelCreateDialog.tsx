@@ -241,7 +241,7 @@ export const PatchPanelCreateDialog = ({ open, onClose, onCreated }: PatchPanelC
               </div>
             </label>
             {/* #1465 — 2D-Anordnung und serielle Beschriftung */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <label className="block">
                 <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('rack.patchPanel.columns', 'Columns per row')}</span>
                 <NumberInput min={0} max={64} value={spalten} onChange={setSpalten} className="w-full border border-cp-border bg-cp-surface-3 px-2 py-1.5" />
