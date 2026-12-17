@@ -1171,6 +1171,9 @@ export interface EquipmentItem {
    *  Wenn gesetzt, wird das Gerät im Strom-Rechner auf diese Phase
    *  fixiert; nicht gesetzte Geräte verteilt der Balancer automatisch. */
   powerPhase?: 1 | 2 | 3
+  /** #1355 — Netzkabel an benannten PDU-Steckplaetzen (optional). Mehrere
+   *  Eintraege = redundante Netzteile. Phase kommt aus `powerPhase`. */
+  pduSlots?: { pdu: string; slot?: number; circuit?: string }[]
   /**
    * Native display resolution (for monitors, multiviewers, displays).
    * Format example: "1920x1080", "3840x2160".

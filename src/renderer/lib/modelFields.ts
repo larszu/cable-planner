@@ -168,6 +168,8 @@ export const MODEL_FIELDS = [
  * Adresskonflikt, bei `assetTag` zwei Geraete mit derselben Inventarnummer.
  */
 export const INSTANCE_FIELDS = [
+  // #1355 — welcher PDU-Steckplatz dieses Exemplar versorgt: Instanz.
+  'pduSlots',
   // DMX am EXEMPLAR — welcher Modus gefahren wird und wo das Geraet steht.
   //
   // Warum der Modus hier und nicht am Modell: in einem Rig laufen nicht

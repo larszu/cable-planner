@@ -34,6 +34,7 @@ import { CableEdge } from '../Canvas/CableEdge'
 import { PanelHint } from '../shared/PanelHint'
 import { ModalShell } from '../shared/ModalShell'
 import { RackWaermeFooter } from './RackWaermeFooter'
+import { RackPduFooter } from './RackPduFooter'
 
 const nodeTypes = { equipment: EquipmentNode }
 const edgeTypes = { cable: CableEdge }
@@ -235,6 +236,7 @@ export const RackEditorDialog = () => {
       footer={
         <div className="flex flex-col gap-1">
         <RackWaermeFooter rackInstanceId={slot.rackInstanceId} />
+        <RackPduFooter />
         <p className="text-cp-xs text-cp-text-muted">
           {t(
             'rackEditor.footer',
