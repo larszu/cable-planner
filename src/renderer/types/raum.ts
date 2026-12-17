@@ -124,6 +124,22 @@ export interface RaumObjekt {
   ecke?: boolean
   /** Streckenlast: Laenge der Last entlang der Achse ab `versatz.entlangM`, in m. */
   lastLaengeM?: number
+  /** Geraet im Signal-Canvas (`EquipmentItem.id`), das dieses Objekt im Raum darstellt (#1409). */
+  equipmentId?: string
+  /** Regieplatz (#1409): ein Tisch mit Rolle und Namensschild; alles optional. */
+  platz?: RaumPlatz
+  /** Stromquelle (`EquipmentItem.id` eines Verteilers/einer Einspeisung), an der das Objekt haengt. */
+  stromQuelleId?: string
+  /** Woher der Artikel kommt: Lager, Vermieter, Venue (frei benannt). */
+  inventarQuelle?: string
+  /** Zubehoer: das Objekt, an dessen Artikel dieses Teil gehoert. */
+  zubehoerVon?: string
+}
+
+/** Regieplatz: Tisch plus Rolle und Namensschild. */
+export interface RaumPlatz {
+  rolle?: string
+  namensschild?: string
 }
 
 /** Die Rolle ergibt sich aus den anderen Objekten, nie aus einem Feld. */
