@@ -40,6 +40,8 @@ import { v4 as uuidv4 } from 'uuid'
 import type { Notiz, NotizKommentar } from '../types/notiz'
 import type { Foto } from '../types/foto'
 import type { Floor, LocationFrame } from '../types/location'
+import type { RaumObjekt } from '../types/raum'
+import { raumSzene } from './raumSzene'
 import { notizOrt, notizRaum } from './notizen'
 import { etageVon } from './etagen'
 import { fotosZurNotiz } from './fotoMasse'
@@ -52,6 +54,8 @@ export interface BcfProjekt {
   floors?: readonly Floor[]
   notizen?: readonly Notiz[]
   fotos?: readonly Foto[]
+  /** #1410: Raumobjekte; ein Mangel an einem Objekt traegt dessen Lage und Id im Viewpoint. */
+  raumObjekte?: readonly RaumObjekt[]
 }
 
 export interface Punkt3 {
@@ -161,6 +165,7 @@ export function bcfExport(projekt: BcfProjekt, opt: BcfExportOptionen): Uint8Arr
   const typen = new Set(['Issue'])
   const status = new Set(['Open', 'Closed'])
   const nutzer = new Set<string>()
+  const raumLagen = projekt.raumObjekte?.length ? new Map(raumSzene([...projekt.raumObjekte]).objekte.map((o) => [o.id, o.pos])) : undefined
 
   for (const n of notizen) {
     const ort = notizOrt(n, projekt)
@@ -173,15 +178,22 @@ export function bcfExport(projekt: BcfProjekt, opt: BcfExportOptionen): Uint8Arr
       dateien[`${n.id}/${snapshot}`] = foto.bytes
     }
 
-    if (ort) {
-      const ziel = inModell(ort, raum, floors, opt.metersPer100px)
+    // #1410: haengt der Mangel an einem Raumobjekt, steht seine Lage (Meter im Raum) im Viewpoint.
+    const objektId = n.zeigtAuf?.raumObjektId
+    const objektLage = objektId ? raumLagen?.get(objektId) : undefined
+    if (ort || objektLage) {
+      const ziel = ort ? inModell(ort, raum, floors, opt.metersPer100px) : { ...objektLage! }
       const auge = { x: ziel.x + KAMERA_VERSATZ.x, y: ziel.y + KAMERA_VERSATZ.y, z: ziel.z + KAMERA_VERSATZ.z }
       const blick = norm({ x: ziel.x - auge.x, y: ziel.y - auge.y, z: ziel.z - auge.z })
       // Senkrecht zum Blick und nach oben geneigt (Blick in der y/z-Ebene).
       const oben = norm({ x: 0, y: -blick.z, z: blick.y })
-      const auswahl = raum?.ifcGuid
-        ? `<Selection><Component IfcGuid="${esc(raum.ifcGuid)}"/></Selection>`
-        : ''
+      // Auswahl: der IfcSpace des Raums und, was hier das Ziel ist, mit der eigenen Id (AuthoringToolId).
+      const komponenten = [
+        ...(raum?.ifcGuid ? [`<Component IfcGuid="${esc(raum.ifcGuid)}"/>`] : []),
+        ...(objektId && objektLage ? [`<Component><OriginatingSystem>cable-planner</OriginatingSystem><AuthoringToolId>${esc(objektId)}</AuthoringToolId></Component>`] : []),
+        ...(n.zeigtAuf?.equipmentId ? [`<Component><OriginatingSystem>cable-planner</OriginatingSystem><AuthoringToolId>${esc(n.zeigtAuf.equipmentId)}</AuthoringToolId></Component>`] : []),
+      ]
+      const auswahl = komponenten.length ? `<Selection>${komponenten.join('')}</Selection>` : ''
       dateien[`${n.id}/viewpoint.bcfv`] = strToU8(
         XML_KOPF +
           `<VisualizationInfo Guid="${vpGuid}">` +
@@ -191,7 +203,7 @@ export function bcfExport(projekt: BcfProjekt, opt: BcfExportOptionen): Uint8Arr
           `</VisualizationInfo>`,
       )
     }
-    const mitViewpoint = !!ort || !!snapshot
+    const mitViewpoint = !!ort || !!objektLage || !!snapshot
 
     const typ = n.bcf?.typ ?? 'Issue'
     const st = n.bcf?.status ?? (n.status === 'erledigt' ? 'Closed' : 'Open')
@@ -219,7 +231,7 @@ export function bcfExport(projekt: BcfProjekt, opt: BcfExportOptionen): Uint8Arr
         el('Description', n.text) +
         (kommentare ? `<Comments>${kommentare}</Comments>` : '') +
         (mitViewpoint
-          ? `<Viewpoints><ViewPoint Guid="${vpGuid}">${ort ? '<Viewpoint>viewpoint.bcfv</Viewpoint>' : ''}${
+          ? `<Viewpoints><ViewPoint Guid="${vpGuid}">${ort || objektLage ? '<Viewpoint>viewpoint.bcfv</Viewpoint>' : ''}${
               snapshot ? `<Snapshot>${snapshot}</Snapshot>` : ''
             }</ViewPoint></Viewpoints>`
           : '') +
@@ -297,8 +309,16 @@ function ortAusViewpoint(
   vp: XmlKnoten | undefined,
   locations: readonly LocationFrame[],
   floors: readonly Floor[],
+  ids: { raumObjekte: ReadonlySet<string>; equipment: ReadonlySet<string> } = { raumObjekte: new Set(), equipment: new Set() },
 ): Notiz['zeigtAuf'] {
   if (!vp) return undefined
+  // #1410: die eigene Id in der Auswahl (AuthoringToolId) zeigt auf Raumobjekt oder Geraet.
+  const eigene = kinder(kind(kind(vp, 'Components'), 'Selection'), 'Component')
+    .map((c) => kindText(c, 'AuthoringToolId'))
+    .filter((g): g is string => !!g)
+  const objekt = eigene.find((g) => ids.raumObjekte.has(g))
+  const geraet = eigene.find((g) => ids.equipment.has(g))
+  if (objekt || geraet) return { ...(objekt ? { raumObjektId: objekt } : {}), ...(geraet ? { equipmentId: geraet } : {}) }
   const guids = kinder(kind(kind(vp, 'Components'), 'Selection'), 'Component')
     .map((c) => attr(c, 'IfcGuid'))
     .filter((g): g is string => !!g)
@@ -394,7 +414,10 @@ export function bcfImport(daten: Uint8Array, projekt: BcfProjekt): BcfImportErge
         vp = undefined
       }
     }
-    const zeigtAuf = alt ? alt.zeigtAuf : ortAusViewpoint(vp, locations, floors)
+    const zeigtAuf = alt ? alt.zeigtAuf : ortAusViewpoint(vp, locations, floors, {
+      raumObjekte: new Set((projekt.raumObjekte ?? []).map((o) => o.id)),
+      equipment: new Set(projekt.equipment.map((e) => e.id)),
+    })
     if (!alt && !zeigtAuf) ohneOrt++
 
     const titel = kindText(topic, 'Title')
