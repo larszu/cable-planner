@@ -11,14 +11,16 @@
 // „nicht bekannt" ist keine leere Liste: die läse sich als „teilt sich mit
 // niemandem", und das hat das Gebäude nie gesagt.
 // ───────────────────────────────────────────────────────────────────────────
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
+import { v4 as uuidv4 } from 'uuid'
 import { locale, useT } from './i18n'
 import { TabelleRahmen } from './TabelleRahmen'
 import { Anlegen, Feld } from './Formular'
 import { useGebaeudeStore } from '../../haus/gebaeudeStore'
 import { kreisGeschwister } from '../../haus/vertrag'
+import { ausgangsAuskunft, PHASEN_FOLGE } from '../../haus/verteilerAusgaenge'
 import { aushangHtml, VERTEILER_STATUS, verteilerStatusText } from '../../haus/stromlageplan'
-import type { VerteilerStatus } from '../../haus/modell'
+import type { Phase, VerteilerAusgang, VerteilerStatus } from '../../haus/modell'
 import { printHtmlDocument } from '../../lib/printHtml'
 
 export function Verteilung() {
@@ -27,6 +29,7 @@ export function Verteilung() {
   const verteilungAnlegen = useGebaeudeStore((s) => s.verteilungAnlegen)
   const kreisAnlegen = useGebaeudeStore((s) => s.kreisAnlegen)
   const verteilungAendern = useGebaeudeStore((s) => s.verteilungAendern)
+  const kreisAendern = useGebaeudeStore((s) => s.kreisAendern)
   const statusText = verteilerStatusText(t)
   const [name, setName] = useState('')
   const [kreisName, setKreisName] = useState('')
@@ -216,6 +219,156 @@ export function Verteilung() {
               </tbody>
             </table>
           </TabelleRahmen>
+
+          <TabelleRahmen>
+            <table data-testid="verteiler-ausgaenge">
+              <caption>{t('geb.dist.table.outputs', 'Outputs')}</caption>
+              <thead>
+                <tr>
+                  <th>{t('geb.dist.out.board', 'Board')}</th>
+                  <th>{t('geb.dist.out.name', 'Output')}</th>
+                  <th>{t('geb.dist.col.rated', 'Rated current')}</th>
+                  <th>{t('geb.dist.out.phase', 'Phase')}</th>
+                  <th className="rechts">{t('geb.dist.col.circuits', 'Circuits')}</th>
+                  <th>{t('geb.dist.out.verdict', 'Check')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {gebaeude.verteilungen.map((v) => {
+                  const auskunft = ausgangsAuskunft(gebaeude, v)
+                  const setze = (id: string, patch: Partial<VerteilerAusgang>) =>
+                    verteilungAendern(v.id, {
+                      ausgaenge: (v.ausgaenge ?? []).map((a) => {
+                        if (a.id !== id) return a
+                        const neu: Record<string, unknown> = { ...a, ...patch }
+                        for (const [k, w] of Object.entries(neu)) if (w === undefined || w === '') delete neu[k]
+                        return neu as unknown as VerteilerAusgang
+                      }),
+                    })
+                  return (
+                    <Fragment key={v.id}>
+                      {auskunft.zeilen.map((z) => (
+                        <tr key={z.ausgang.id}>
+                          <td>{v.bezeichnung}</td>
+                          <td>
+                            <input
+                              aria-label={format(t('geb.dist.out.name.aria', 'Name of the output {n} at {name}'), { n: z.position + 1, name: v.bezeichnung })}
+                              value={z.ausgang.bezeichnung}
+                              onChange={(e) => setze(z.ausgang.id, { bezeichnung: e.target.value })}
+                            />
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              min={0}
+                              className="schmal"
+                              aria-label={format(t('geb.dist.out.rated.aria', 'Rated current of {name} in amperes'), { name: z.ausgang.bezeichnung })}
+                              value={z.ausgang.nennstromA ?? ''}
+                              onChange={(e) => {
+                                const a = Number(e.target.value)
+                                setze(z.ausgang.id, { nennstromA: e.target.value !== '' && Number.isFinite(a) && a > 0 ? a : undefined })
+                              }}
+                            />
+                          </td>
+                          <td>
+                            <select
+                              aria-label={format(t('geb.dist.out.phase.aria', 'Phase of {name}'), { name: z.ausgang.bezeichnung })}
+                              value={z.ausgang.phase ?? ''}
+                              onChange={(e) => setze(z.ausgang.id, { phase: (e.target.value || undefined) as Phase | undefined })}
+                            >
+                              <option value="">
+                                {format(t('geb.dist.out.phase.auto', '{phase} (usual order)'), { phase: z.phase })}
+                              </option>
+                              {PHASEN_FOLGE.map((p) => (
+                                <option key={p} value={p}>
+                                  {p}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="rechts">{z.kreise.length}</td>
+                          <td className={z.urteil === 'zuviel' ? 'warn' : 'leise'}>
+                            {z.urteil === 'zuviel'
+                              ? format(t('geb.dist.out.over', 'Circuits add up to {sum} A, above the {rated} A of the output'), {
+                                  sum: z.summeKreisA ?? 0,
+                                  rated: z.ausgang.nennstromA ?? 0,
+                                })
+                              : z.urteil === 'ok'
+                                ? t('geb.dist.out.ok', 'within the rated current')
+                                : t('geb.dist.out.unknown', 'no verdict: rated current or circuit fuse not entered')}
+                          </td>
+                        </tr>
+                      ))}
+                      <tr>
+                        <td>{v.bezeichnung}</td>
+                        <td colSpan={4}>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              verteilungAendern(v.id, {
+                                ausgaenge: [
+                                  ...(v.ausgaenge ?? []),
+                                  { id: uuidv4(), bezeichnung: `${(v.ausgaenge?.length ?? 0) + 1}` },
+                                ],
+                              })
+                            }
+                          >
+                            {t('geb.dist.out.add', 'Add output')}
+                          </button>
+                        </td>
+                        <td className="leise">
+                          {auskunft.zeilen.length > 0 && auskunft.basis === 'assumed'
+                            ? t('geb.dist.out.assumed', 'No rated current entered: assumed, no verdict')
+                            : ''}
+                        </td>
+                      </tr>
+                    </Fragment>
+                  )
+                })}
+              </tbody>
+            </table>
+          </TabelleRahmen>
+
+          {gebaeude.stromkreise.some((k) => (gebaeude.verteilungen.find((v) => v.id === k.verteilungId)?.ausgaenge?.length ?? 0) > 0) && (
+            <TabelleRahmen>
+              <table>
+                <caption>{t('geb.dist.table.circuitTargets', 'Circuit to output')}</caption>
+                <thead>
+                  <tr>
+                    <th>{t('geb.dist.out.circuit', 'Circuit')}</th>
+                    <th>{t('geb.dist.out.board', 'Board')}</th>
+                    <th>{t('geb.dist.out.name', 'Output')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gebaeude.stromkreise.map((k) => {
+                    const v = gebaeude.verteilungen.find((x) => x.id === k.verteilungId)
+                    if (!v?.ausgaenge?.length) return null
+                    return (
+                      <tr key={k.id}>
+                        <td>{k.bezeichnung}</td>
+                        <td>{v.bezeichnung}</td>
+                        <td>
+                          <select
+                            aria-label={format(t('geb.dist.out.target.aria', 'Output of circuit {name}'), { name: k.bezeichnung })}
+                            value={k.ausgangId ?? ''}
+                            onChange={(e) => kreisAendern(k.id, { ausgangId: e.target.value || undefined })}
+                          >
+                            <option value="">{t('geb.common.notStated', 'not stated')}</option>
+                            {v.ausgaenge.map((a) => (
+                              <option key={a.id} value={a.id}>
+                                {a.bezeichnung}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </TabelleRahmen>
+          )}
 
           <TabelleRahmen>
             <table>
