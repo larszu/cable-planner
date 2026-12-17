@@ -66,6 +66,7 @@ const IMMER_ERREICHBAR: Record<string, string> = {
 /** Felder, die nicht in der Eigenschaften-Leiste bearbeitet werden — mit Grund. */
 const NICHT_IN_DER_LEISTE: Record<string, string> = {
   id: 'intern',
+  pduSlots: 'PDU-Steckplaetze (#1355): Eingabe folgt, Anzeige im Rack-Editor',
   x: 'Position auf der Arbeitsflaeche',
   y: 'Position auf der Arbeitsflaeche',
   width: 'Knotengroesse (Griff am Knoten)',
