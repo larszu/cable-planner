@@ -81,3 +81,18 @@ describe('die neuen Felder in der Datei', () => {
     expect(u.gebaeude.verteilungen).toEqual(platz().verteilungen)
   })
 })
+
+describe('Lageplan im Aushang (#1364)', () => {
+  it('zeichnet Verteiler mit Lage, Kennung und Stand als Wort auf das Bild', () => {
+    const g = platz()
+    g.raeume[0] = { ...g.raeume[0], grundriss: { quelle: 'data:image/jpeg;base64,AAAA', meterProBild: 100 } }
+    g.verteilungen[0] = { ...g.verteilungen[0], lage: { xM: 25, yM: 10 } }
+    const html = aushangHtml(g, quelle, '1.1.2027')
+    expect(html).toContain('class="lageplan"')
+    expect(html).toContain('left:25.00%')
+    expect(html).toContain('UV 10 63 A')
+  })
+  it('lässt den Plan weg, wo kein Bild oder keine Lage steht', () => {
+    expect(aushangHtml(platz(), quelle, 'x')).not.toContain('class="lageplan"')
+  })
+})
