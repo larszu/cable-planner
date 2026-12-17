@@ -22,6 +22,8 @@ import {
   type BlackBoxCable,
 } from './blackBoxShared'
 import { format, useTranslation } from '../../lib/i18n'
+import { useProjectStore } from '../../store/projectStore'
+import { steckdoseInfo } from '../../lib/rackPdu'
 
 interface PreviewPlacement {
   id: string
@@ -69,6 +71,7 @@ export const RackLivePreview = ({
   // beim Umstellen mitgeht.
   const { HEADER_HEIGHT, PORT_ROW, PADDING } = useRaster()
   const t = useTranslation()
+  const equipment = useProjectStore((s) => s.project.equipment)
   void _totalUnits
 
   // Ports die in internen Kabeln verwendet werden = "intern" und tauchen
@@ -270,7 +273,7 @@ export const RackLivePreview = ({
                     border: '1px solid #0f172a',
                     boxSizing: 'border-box',
                   }}
-                  title={`${bc.placement.name}: ${port.name} (${port.connectorType})`}
+                  title={`${bc.placement.name}: ${port.name} (${port.connectorType})${steckdoseInfo(equipment, bc.placement.name, port.name) ? ' · ' + steckdoseInfo(equipment, bc.placement.name, port.name) : ''}`}
                 />
               )
             }),
@@ -296,7 +299,7 @@ export const RackLivePreview = ({
                     border: '1px solid #0f172a',
                     boxSizing: 'border-box',
                   }}
-                  title={`${bc.placement.name}: ${port.name} (${port.connectorType})`}
+                  title={`${bc.placement.name}: ${port.name} (${port.connectorType})${steckdoseInfo(equipment, bc.placement.name, port.name) ? ' · ' + steckdoseInfo(equipment, bc.placement.name, port.name) : ''}`}
                 />
               )
             }),

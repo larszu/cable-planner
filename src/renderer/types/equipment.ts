@@ -1173,7 +1173,7 @@ export interface EquipmentItem {
   powerPhase?: 1 | 2 | 3
   /** #1355 — Netzkabel an benannten PDU-Steckplaetzen (optional). Mehrere
    *  Eintraege = redundante Netzteile. Phase kommt aus `powerPhase`. */
-  pduSlots?: { pdu: string; slot?: number; circuit?: string }[]
+  pduSlots?: { pdu: string; slot?: number; circuit?: string; /** Eingangsphase der PDU (sonst powerPhase) */ phase?: 1 | 2 | 3; /** Kreis-Limit in A (sonst 16 A) */ limitA?: number }[]
   /**
    * Native display resolution (for monitors, multiviewers, displays).
    * Format example: "1920x1080", "3840x2160".

@@ -14,7 +14,7 @@ export const RackPduFooter = () => {
     <div className="text-cp-xs text-cp-text-muted">
       {t('rackEditor.pdu', 'PDU')}:{' '}
       {b.kreise.map((k) => (
-        <span key={`${k.pdu}/${k.circuit}`} className="mr-2">
+        <span key={`${k.pdu}/${k.circuit}`} className="mr-2" title={`${k.geraete.join(', ')} · ${k.limitA} A`}>
           <b className="text-cp-text-bright">{k.pdu}{k.circuit ? ` ${k.circuit}` : ''}</b> {Math.round(k.watts)} W · {k.amps.toFixed(1)} A
         </span>
       ))}

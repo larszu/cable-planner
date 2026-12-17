@@ -25,3 +25,21 @@ describe('pduBilanz (#1355)', () => {
     expect(pduHinweise(b)).toHaveLength(3)
   })
 })
+
+import { steckdoseInfo } from '../src/renderer/lib/rackPdu'
+describe('PDU-Phase, Limit, Hover (#1355)', () => {
+  it('PDU-Phase und Kreis-Limit je Eintrag', () => {
+    const b = pduBilanz([
+      dev('a', 3000, [{ pdu: 'A', circuit: 'C1', phase: 2, limitA: 10 }], 1),
+    ])
+    expect(b.phasen[2]).toBe(3000)
+    expect(b.kreise[0].limitA).toBe(10)
+    expect(b.kreise[0].ueberlast).toBe(true)
+    expect(pduBilanz([dev('a', 3000, [{ pdu: 'A', circuit: 'C1' }])]).kreise[0].limitA).toBe(16)
+  })
+  it('steckdoseInfo nennt das Geraet', () => {
+    const e = [dev('Mischer', 100, [{ pdu: 'A', slot: 7 }])]
+    expect(steckdoseInfo(e, 'A', 'Out 7')).toBe('Mischer')
+    expect(steckdoseInfo(e, 'A', 'Out 8')).toBe('')
+  })
+})
