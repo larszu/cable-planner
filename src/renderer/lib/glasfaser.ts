@@ -150,7 +150,7 @@ export function glasfaserTable(project: Pick<CablePlannerProject, 'hausAuskunft'
     gruppen.set(t, g)
   }
   for (const [t, g] of [...gruppen].sort(([x], [y]) => x.localeCompare(y, 'de'))) {
-    rows.push([`Summe ${t}`, t, '', '', `${g.n} Strecken`, '', '', '', '', '', Math.round(g.m * 10) / 10, g.ohne > 0 ? `${g.ohne} ohne Längenangabe` : ''])
+    rows.push([`Summe ${t}`, t, '', '', `${g.n} Strecken`, '', '', '', '', '', Math.round(g.m * 10) / 10, g.ohne > 0 ? `${g.ohne} no length given` : ''])
   }
   return { headers, rows }
 }
