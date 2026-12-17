@@ -62,6 +62,11 @@ const ObjektKasten = ({ o, gewaehlt, onWaehlen }: { o: ZoomObjekt; gewaehlt: boo
   >
     <boxGeometry args={o.groesse} />
     <meshStandardMaterial color={gewaehlt ? '#f59e0b' : ROLLE_FARBE[o.rolle]} />
+    {o.schild && (
+      <Html position={[0, o.groesse[1] / 2 + 0.3, 0]} center distanceFactor={8} style={{ pointerEvents: 'none' }}>
+        <span className="text-cp-xs" style={{ whiteSpace: 'nowrap', color: 'var(--cp-text)' }}>{o.schild}</span>
+      </Html>
+    )}
   </mesh>
 )
 

@@ -137,3 +137,74 @@ export function planreife(objekte: readonly RaumObjekt[]): Planreife[] {
     raumId, objekte: l.length, anteil: l.filter((o) => (o.gewicht?.kg ?? 0) > 0).length / l.length,
   }))
 }
+
+// ── Arbeitsplaetze anlegen und pflegen (#1373) ──────────────────────────────
+// Reine Aenderungen an der Objektliste; die Sicht schreibt das Ergebnis zurueck.
+// Nichts ist Pflicht: ein Platz kann ohne Rolle, Namensschild und Geraet stehen.
+
+const neueId = (): string => globalThis.crypto.randomUUID()
+
+/** Abstand der Tische in einer Reihe, in m. */
+const PLATZ_ABSTAND_M = 2
+
+/** Neuer Regieplatz: ein Tisch mit `platz`, in die naechste freie Stelle der Reihe gesetzt. */
+export function regieplatzAnlegen(
+  objekte: readonly RaumObjekt[],
+  opt: { rolle?: string; name?: string; raumId?: string; id?: string } = {},
+): RaumObjekt {
+  const n = objekte.filter((o) => o.typ === 'tisch' && o.platz).length
+  const name = opt.name ?? opt.rolle ?? `Platz ${n + 1}`
+  return {
+    id: opt.id ?? neueId(), typ: 'tisch', name,
+    lage: { xM: n * PLATZ_ABSTAND_M, yM: 0, zM: 0 },
+    masse: { breiteM: 1.6, tiefeM: 0.8, hoeheM: 0.75 },
+    ...(opt.raumId ? { raumId: opt.raumId } : {}),
+    platz: { ...(opt.rolle ? { rolle: opt.rolle } : {}) },
+  }
+}
+
+/** Rolle, Namensschild und Name aendern; leere Texte entfernen das Feld. */
+export function platzAendern(
+  objekte: readonly RaumObjekt[], id: string, neu: { name?: string; rolle?: string; namensschild?: string },
+): RaumObjekt[] {
+  return objekte.map((o) => {
+    if (o.id !== id || !o.platz) return o
+    const rolle = neu.rolle !== undefined ? neu.rolle.trim() : o.platz.rolle
+    const schild = neu.namensschild !== undefined ? neu.namensschild.trim() : o.platz.namensschild
+    return {
+      ...o,
+      name: neu.name !== undefined && neu.name.trim() ? neu.name.trim() : o.name,
+      platz: { ...(rolle ? { rolle } : {}), ...(schild ? { namensschild: schild } : {}) },
+    }
+  })
+}
+
+/** Ein Geraet des Signal-Canvas an den Platz stellen; ein Geraet steht hoechstens an einem Platz. */
+export function geraetZuordnen(
+  objekte: readonly RaumObjekt[], platzId: string, equipmentId: string, name: string, id?: string,
+): RaumObjekt[] {
+  const platz = objekte.find((o) => o.id === platzId && o.typ === 'tisch')
+  if (!platz || objekte.some((o) => o.equipmentId === equipmentId)) return [...objekte]
+  const schon = objekte.filter((o) => o.traegerId === platzId).length
+  const breite = platz.masse?.breiteM ?? 1.6
+  return [...objekte, {
+    id: id ?? neueId(), typ: 'geraet', name, lage: { xM: 0, yM: 0, zM: 0 },
+    traegerId: platzId, equipmentId,
+    versatz: { xM: Math.min(0.2 + schon * 0.4, Math.max(0, breite - 0.2)), yM: 0.2 },
+    ...(platz.raumId ? { raumId: platz.raumId } : {}),
+  }]
+}
+
+/** Geraet vom Platz nehmen (das Geraet im Canvas bleibt unberuehrt). */
+export const geraetLoesen = (objekte: readonly RaumObjekt[], equipmentId: string): RaumObjekt[] =>
+  objekte.filter((o) => !(o.equipmentId === equipmentId && o.typ === 'geraet'))
+
+/** Platz samt allem, was an ihm haengt, entfernen. */
+export function platzEntfernen(objekte: readonly RaumObjekt[], id: string): RaumObjekt[] {
+  const weg = new Set<string>([id])
+  for (let neu = true; neu;) {
+    neu = false
+    for (const o of objekte) if (o.traegerId && weg.has(o.traegerId) && !weg.has(o.id)) { weg.add(o.id); neu = true }
+  }
+  return objekte.filter((o) => !weg.has(o.id))
+}

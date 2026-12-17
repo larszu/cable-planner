@@ -18,6 +18,7 @@ import { raumSzene } from '../../lib/raumSzene'
 import { regieplaetze } from '../../lib/raumPlaetze'
 import { zoomSicht, ZOOMSTUFEN, type Zoomstufe, type ZoomAuswahl } from '../../lib/zoomSicht'
 import { triggerCanvasCenterOn } from '../../lib/canvasViewport'
+import { Arbeitsplaetze } from './Arbeitsplaetze'
 
 const Haus3D = lazyMitWiederholung(() => import('../Rack/Haus3D').then((m) => ({ default: m.Haus3D })))
 
@@ -42,7 +43,12 @@ export function Hausansicht() {
   const plaetze = useMemo(() => regieplaetze(objekte, cables), [objekte, cables])
 
   if (gebaeude.raeume.length === 0 && objekte.length === 0) {
-    return <p className="leise">{t('geb.view.empty', 'No rooms yet. Add rooms under "Rooms" and they appear here.')}</p>
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="leise">{t('geb.view.empty', 'No rooms yet. Add rooms under "Rooms" and they appear here.')}</p>
+        <Arbeitsplaetze gewaehltId={objektId} onGewaehlt={setObjektId} />
+      </div>
+    )
   }
   const geschaetzt = szene.raeume.filter((r) => r.lageAngenommen).length
   const ohneEtage = szene.raeume.filter((r) => r.etageFehlt).length
@@ -121,6 +127,7 @@ export function Hausansicht() {
           />
         </Suspense>
       </div>
+      <Arbeitsplaetze gewaehltId={objektId} onGewaehlt={setObjektId} {...(auswahl.raumId ? { raumId: auswahl.raumId } : {})} />
       {gewaehlt && (
         <div className="rounded-cp-card border border-cp-border p-2 text-cp-xs" aria-live="polite">
           <p className="font-semibold">{gewaehlt.name}</p>

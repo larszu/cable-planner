@@ -441,6 +441,8 @@ export interface ProjectState {
   setCameraBridge: (bridge: { host: string; port: number } | undefined) => void
   /** #1407 — Gelb-Schwelle/Dynamikfaktor des Projekts; leer = Voreinstellung. */
   setRiggingGrenzen: (grenzen: { gelbSchwelle?: number; dynamikfaktor?: number } | undefined) => void
+  /** Raummodell (#1404): die Raumobjekte des Projekts; leer = Feld entfaellt. */
+  setRaumObjekte: (objekte: import('../types/raum').RaumObjekt[]) => void
   /**
    * #314 — Geraet auf dem Canvas durch ein anderes Library-Template
    * ersetzen. Ports werden anhand (connectorType, contentLabel/name,
