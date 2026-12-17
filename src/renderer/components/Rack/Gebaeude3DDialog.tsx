@@ -56,6 +56,9 @@ import { cablePlannerApi, hasDesktopBridge } from '../../lib/bridge'
 import { acceptFuerGeraet } from '../../lib/pickFile'
 import { IfcHuelleSzene } from './IfcHuelle3D'
 import { useIfcHuelle } from './useIfcHuelle'
+import { PunktwolkeKnopf, PunktwolkeSzene } from './Punktwolke3D'
+import type { Punktwolke } from '../../lib/punktwolke'
+import { bearbeitbarerWeg, wegPunktEntfernen, wegPunktSetzen } from '../../lib/kabelwegPunkte'
 import { ModalShell } from '../shared/ModalShell'
 
 const zweistellig = (n: number) => String(n).padStart(2, '0')
@@ -602,6 +605,7 @@ export const Gebaeude3DDialog = () => {
   const locations = useProjectStore((s) => s.project.locations ?? EMPTY_LOCATIONS)
   const floors = useProjectStore((s) => s.project.floors ?? EMPTY_FLOORS)
   const kabelwege = useProjectStore((s) => s.project.kabelwege)
+  const setKabelwege = useProjectStore((s) => s.setKabelwege)
   const grundriss = useProjectStore((s) => s.project.grundriss)
   const etagenGrundrisse = useProjectStore((s) => s.project.etagenGrundrisse)
   const rahmenGrundrisse = useProjectStore((s) => s.project.rahmenGrundrisse)
@@ -632,6 +636,7 @@ export const Gebaeude3DDialog = () => {
   const filePath = useProjectStore((s) => s.filePath)
   const setIfcModell = useProjectStore((s) => s.setIfcModell)
   const [huelleAn, setHuelleAn] = useState(true)
+  const [wolke, setWolke] = useState<Punktwolke | null>(null)
   const [modellMeldung, setModellMeldung] = useState<string | null>(null)
   const modellWahl = useRef<HTMLInputElement | null>(null)
   const huellenZustand = useIfcHuelle(ifcModell, filePath, open && huelleAn, setIfcModell)
@@ -756,10 +761,15 @@ export const Gebaeude3DDialog = () => {
     const k = gewaehltesKabel
     const c = cables.find((x) => x.id === gewaehlt)
     if (!k || !c) return
+    // #1410 — folgt das Kabel einem Kabelweg (ohne eigene Fuehrung), landet der Punkt am Weg.
+    const weg = bearbeitbarerWeg(c, kabelwege)
+    if (weg) { setKabelwege(wegPunktSetzen(kabelwege ?? [], weg.id, k.von, k.nach, fuehrungAusPunkt(p, metersPer100px), metersPer100px)); return }
     fuehrungSetzen(stuetzpunktEinfuegen(c.fuehrung3d ?? [], k.von, k.nach, fuehrungAusPunkt(p, metersPer100px), metersPer100px))
   }
   const stuetzpunktWeg = (i: number) => {
     const c = cables.find((x) => x.id === gewaehlt)
+    const weg = bearbeitbarerWeg(c, kabelwege)
+    if (weg) { setKabelwege(wegPunktEntfernen(kabelwege ?? [], weg.id, i)); return }
     if (!c?.fuehrung3d) return
     fuehrungSetzen(c.fuehrung3d.filter((_, j) => j !== i))
   }
@@ -841,6 +851,12 @@ export const Gebaeude3DDialog = () => {
             <input type="checkbox" checked={sonneAn} onChange={(e) => setSonneAn(e.target.checked)} />
             {t('sonne.toggle', 'Sun')}
           </label>
+          <PunktwolkeKnopf onGeladen={setWolke} />
+          {wolke && (
+            <button type="button" onClick={() => setWolke(null)} className="rounded-cp-control border border-cp-border px-2 py-0.5 text-cp-xs text-cp-text-secondary hover:text-cp-text">
+              {t('pcloud.remove', 'Remove point cloud')}
+            </button>
+          )}
           {ifcModell ? (
             <label className="flex items-center gap-1 text-cp-xs text-cp-text-secondary" title={t('ifcHuelle.toggleTitle', "The architect's IFC model as a see-through shell: walls, slabs, windows, doors")}>
               <input type="checkbox" checked={huelleAn} onChange={(e) => setHuelleAn(e.target.checked)} />
@@ -1068,6 +1084,7 @@ export const Gebaeude3DDialog = () => {
                 verborgeneEtagen={verborgeneEtagen}
                 raeumeMitIfcFenster={raeumeMitIfcFenster}
               />
+              {wolke && <PunktwolkeSzene wolke={wolke} mitte={{ x: szene.mitte.x, z: szene.mitte.z }} />}
             </Canvas>
           )}
         </div>
