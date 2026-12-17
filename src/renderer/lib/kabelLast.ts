@@ -16,7 +16,7 @@ export const KABEL_KG_PRO_M: Readonly<Record<string, number>> = {
   'USB-C': 0.05,
 }
 
-export const KABEL_LAST_ANNAHME = 'Kabelgewicht je Meter nach Steckertyp als Richtwert (XLR 0,07, BNC 0,09, HDMI 0,10, RJ45 0,05, Fiber 0,04 kg/m); Kabel zwischen zwei Objekten je zur Haelfte.'
+export const KABEL_LAST_ANNAHME = 'Kabelgewicht je Meter nach Steckertyp als Richtwert (XLR 0,07, BNC 0,09, HDMI 0,10, RJ45 0,05, Fiber 0,04 kg/m); Kabel zwischen zwei Objekten je zur Hälfte.'
 
 export interface KabelLast {
   /** kg je Raumobjekt-Id (nur Objekte mit Geraet am Kabel). */
