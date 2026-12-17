@@ -8,8 +8,8 @@
 // `components/Haus/`. Was der Plan gegen das Haus prueft (Hausanschluss,
 // Strecken, Klinken), liest dieselben Daten ueber `project.hausAuskunft`.
 //
-// NICHT HIER: die isometrische Ansicht und der Grundriss je Raum (das Haus
-// wird Quelle der einen Raum-Szene). Ihre Daten bleiben im Gebaeude erhalten.
+// Ansicht des Hauses (3D, lazy), Grundriss je Raum und Lageplan: Rechnung in
+// `haus/hausSzene.ts` und `haus/grundrissAnsicht.ts`.
 // Maengel werden gezeigt und an die Notizen (#1356) weitergegeben.
 //
 // MODUL „Building", STANDARDMAESSIG AUS. Wer nur eine Show zeichnet, sieht
@@ -35,6 +35,8 @@ import { Strecken } from './Strecken'
 import { Schaltstellen } from './Schaltstellen'
 import { Steuerung } from './Steuerung'
 import { Maengel } from './Maengel'
+import { Hausansicht } from './Hausansicht'
+import { GrundrissSicht } from './GrundrissSicht'
 import '../../haus/haus.css'
 
 type Reiter =
@@ -46,6 +48,9 @@ type Reiter =
   | 'schaltstellen'
   | 'steuerung'
   | 'maengel'
+  | 'ansicht'
+  | 'grundriss'
+  | 'lageplan'
 
 type UebersetzFn = (key: string, en: string) => string
 
@@ -58,6 +63,9 @@ const reiterListe = (t: UebersetzFn): { id: Reiter; titel: string; frage: string
   { id: 'strecken', titel: t('geb.tab.runs', 'House runs'), frage: t('geb.tab.runs.q', 'Which fixed line can a plan cable use — and which of its cores are still free?') },
   { id: 'schaltstellen', titel: t('geb.tab.switchPoints', 'Switch points'), frage: t('geb.tab.switchPoints.q', 'Who switches this outlet off — and where do they sit?') },
   { id: 'steuerung', titel: t('geb.tab.control', 'Control'), frage: t('geb.tab.control.q', 'Which hooks of the building control are open to the show?') },
+  { id: 'ansicht', titel: t('geb.tab.view', 'House view'), frage: t('geb.tab.view.q', 'How do floors, rooms, distribution boards and house runs lie to each other?') },
+  { id: 'grundriss', titel: t('geb.tab.floorplan', 'Floor plan'), frage: t('geb.tab.floorplan.q', 'Where in the room does each point, board and switch sit?') },
+  { id: 'lageplan', titel: t('geb.tab.sitePlan', 'Site plan'), frage: t('geb.tab.sitePlan.q', 'Where do the distribution boards stand, and in which state?') },
   { id: 'maengel', titel: t('geb.tab.defects', 'Defects'), frage: t('geb.tab.defects.q', 'What has somebody from outside reported about this building?') },
 ]
 
@@ -87,6 +95,11 @@ const zaehler = (
       return format(t('geb.status.switchPoints', '{n} switch points'), { n: g.schaltstellen.length })
     case 'steuerung':
       return format(t('geb.status.control', '{n} control hooks'), { n: g.klinken.length })
+    case 'ansicht':
+      return format(t('geb.status.view', '{r} rooms · {v} distribution boards'), { r: g.raeume.length, v: g.verteilungen.length })
+    case 'grundriss':
+    case 'lageplan':
+      return format(t('geb.status.plan', '{n} rooms with a plan image'), { n: g.raeume.filter((r) => r.grundriss?.quelle).length })
     case 'maengel':
       return format(t('geb.status.defects', '{n} defects reported'), { n: g.maengel.length })
     default:
@@ -190,6 +203,9 @@ export const HausDialog = () => {
           {reiter === 'schaltstellen' && <Schaltstellen />}
           {reiter === 'steuerung' && <Steuerung />}
           {reiter === 'maengel' && <Maengel />}
+          {reiter === 'ansicht' && <Hausansicht />}
+          {reiter === 'grundriss' && <GrundrissSicht />}
+          {reiter === 'lageplan' && <GrundrissSicht lageplan />}
         </div>
       </div>
     </ModalShell>

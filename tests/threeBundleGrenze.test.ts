@@ -65,3 +65,18 @@ describe('Three.js bleibt hinter der Lazy-Grenze', () => {
     }
   })
 })
+
+import hausAnsichtSrc from '../src/renderer/components/Haus/Hausansicht.tsx?raw'
+import hausSzeneSrc from '../src/renderer/haus/hausSzene.ts?raw'
+import grundrissSrc from '../src/renderer/haus/grundrissAnsicht.ts?raw'
+
+describe('Haus-Ansicht (#1374): three.js nur hinter der Lazy-Grenze', () => {
+  it('Hausansicht laedt Haus3D lazy und importiert three nicht selbst', () => {
+    const c = stripComments(hausAnsichtSrc)
+    expect(c).toMatch(/lazyMitWiederholung\(\(\) => import\('\.\.\/Rack\/Haus3D'\)/)
+    expect(c).not.toMatch(/from 'three'|@react-three/)
+  })
+  it('die Rechnung des Hauses bleibt ohne three.js', () => {
+    for (const src of [hausSzeneSrc, grundrissSrc]) expect(stripComments(src)).not.toMatch(/from 'three'|@react-three/)
+  })
+})
