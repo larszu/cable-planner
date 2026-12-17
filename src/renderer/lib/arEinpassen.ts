@@ -31,7 +31,7 @@ export function zweiPunkte(modell: [P3, P3], welt: [P3, P3]): Einpassung {
   const wz = welt[1][2] - welt[0][2]
   const ml = Math.hypot(mx, mz)
   const wl = Math.hypot(wx, wz)
-  if (ml < 0.1 || wl < 0.1) throw new EinpassFehler('Die beiden Punkte liegen zu nah beieinander.')
+  if (ml < 0.1 || wl < 0.1) throw new EinpassFehler('The two points are too close together.')
   const drehungRad = Math.atan2(mz, mx) - Math.atan2(wz, wx)
   const massstab = wl / ml
   const c = Math.cos(drehungRad) * massstab
