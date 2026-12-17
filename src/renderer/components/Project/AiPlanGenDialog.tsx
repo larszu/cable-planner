@@ -50,9 +50,11 @@ export const AiPlanGenDialog = () => {
   const [dokumente, setDokumente] = useState<PlanDokument[]>([])
   const [ziehen, setZiehen] = useState(false)
   const hatGeraete = useProjectStore((s) => s.project.equipment.length > 0)
+  const rahmen = useProjectStore((s) => s.project.locations)
+  const vorhanden = useProjectStore((s) => s.project.equipment)
   const dateiFeld = useRef<HTMLInputElement>(null)
 
-  const bearbeitet = useMemo(() => (plan ? planAusZeilen(plan, zeilen) : null), [plan, zeilen])
+  const bearbeitet = useMemo(() => (plan ? planAusZeilen(plan, zeilen, rahmen ?? []) : null), [plan, zeilen, rahmen])
   const vorschauHinweise = useMemo(
     () =>
       plan
@@ -63,12 +65,15 @@ export const AiPlanGenDialog = () => {
                 duplicate: t('aiPlan.row.duplicate', 'The name "{name}" appears more than once.'),
                 connector: t('aiPlan.row.connector', 'Cable {cable} joins different connectors ({a} / {b}).'),
                 portTwice: t('aiPlan.row.portTwice', 'Port {port} on {device} carries more than one cable.'),
+                zone: t('aiPlan.row.zone', 'Zone "{zone}" does not exist in the plan; "{name}" stays on the free canvas.'),
+                idTwice: t('aiPlan.row.idTwice', 'ID "{id}" is already used by {name}.'),
               }[k] ?? k,
               p,
             ),
+            { rahmen: rahmen ?? [], vorhanden },
           )
         : [],
-    [plan, zeilen, t],
+    [plan, zeilen, t, rahmen, vorhanden],
   )
   const aendere = (id: string, patch: Partial<VorschauZeile>) =>
     setZeilen((alt) => alt.map((z) => (z.id === id ? { ...z, ...patch } : z)))
@@ -336,12 +341,19 @@ export const AiPlanGenDialog = () => {
                 c: bearbeitet?.cables.length ?? 0,
               })}
             </div>
+            <datalist id="aiplan-zonen">
+              {(rahmen ?? []).map((r) => (
+                <option key={r.id} value={r.name} />
+              ))}
+            </datalist>
             <table data-testid="aiplan-tabelle" className="w-full text-cp-xs text-cp-text-secondary">
               <thead>
                 <tr className="text-left text-cp-text-muted">
                   <th>{t('aiPlan.col.name', 'Name')}</th>
                   <th>{t('aiPlan.col.type', 'Type')}</th>
                   <th className="w-16">{t('aiPlan.col.qty', 'Qty')}</th>
+                  <th>{t('aiPlan.col.zone', 'Zone')}</th>
+                  <th>{t('aiPlan.col.ownId', 'Own ID')}</th>
                   <th className="w-6" />
                 </tr>
               </thead>
@@ -372,6 +384,23 @@ export const AiPlanGenDialog = () => {
                         aria-label={t('aiPlan.col.qty', 'Qty')}
                         value={z.menge}
                         onChange={(e) => aendere(z.id, { menge: Number(e.target.value) })}
+                        className="w-full rounded-cp-control border border-cp-border bg-cp-surface-3 px-1"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        aria-label={t('aiPlan.col.zone', 'Zone')}
+                        value={z.zone}
+                        onChange={(e) => aendere(z.id, { zone: e.target.value })}
+                        list="aiplan-zonen"
+                        className="w-full rounded-cp-control border border-cp-border bg-cp-surface-3 px-1"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        aria-label={t('aiPlan.col.ownId', 'Own ID')}
+                        value={z.eigeneId}
+                        onChange={(e) => aendere(z.id, { eigeneId: e.target.value })}
                         className="w-full rounded-cp-control border border-cp-border bg-cp-surface-3 px-1"
                       />
                     </td>

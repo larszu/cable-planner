@@ -22,6 +22,8 @@ interface RawDevice {
   category?: unknown
   inputs?: unknown
   outputs?: unknown
+  zone?: unknown
+  id?: unknown
 }
 interface RawConnection {
   from?: unknown
@@ -39,6 +41,8 @@ export interface GeneratedPlan {
   cables: Cable[]
   /** Klartext-Warnungen (z.B. Verbindung auf unbekanntes Gerät verworfen). */
   warnings: string[]
+  /** Optional: Zone je Geraete-Id, wie das Modell sie genannt hat. Fehlt = keine. */
+  zonen?: Record<string, string>
 }
 
 const PROMPT = (description: string): string => `You are an AV systems engineer. Convert the
@@ -47,7 +51,7 @@ their cable connections. Respond with ONLY valid JSON, no prose, in exactly this
 
 {
   "devices": [
-    { "name": "Camera 1", "category": "Kameras", "inputs": ["Power"], "outputs": ["SDI Out"] }
+    { "name": "Camera 1", "category": "Kameras", "inputs": ["Power"], "outputs": ["SDI Out"], "zone": "Stage", "id": "CAM-01" }
   ],
   "connections": [
     { "from": "Camera 1", "fromPort": "SDI Out", "to": "Switcher", "toPort": "SDI In 1", "connector": "BNC" }
@@ -57,6 +61,7 @@ their cable connections. Respond with ONLY valid JSON, no prose, in exactly this
 Rules:
 - Use connector values from this list only: ${ALL_CONNECTOR_TYPES.join(', ')}.
 - Port names in "connections" should match port names you listed on the devices.
+- "zone" (room or area name) and "id" (own ID) are optional; leave them out when the description does not name them.
 - Keep it minimal and correct; do not invent devices not implied by the description.
 - Categories should be short German nouns (Kameras, Video, Audio, Netzwerk, Monitore, Strom, Sonstiges).
 
@@ -123,6 +128,7 @@ export const generatePlanFromPrompt = async (description: string): Promise<Gener
   const COLS = 4
   const equipment: EquipmentItem[] = []
   const byName = new Map<string, EquipmentItem>()
+  const zonen: Record<string, string> = {}
   rawDevices.forEach((d, i) => {
     const name = typeof d.name === 'string' && d.name.trim() ? d.name.trim() : `Device ${i + 1}`
     const category = typeof d.category === 'string' && d.category.trim() ? d.category.trim() : 'Other'
@@ -138,6 +144,7 @@ export const generatePlanFromPrompt = async (description: string): Promise<Gener
       y: Math.floor(i / COLS) * ROW_H + 80,
       width: 220,
       height: 60,
+      ...(typeof d.id === 'string' && d.id.trim() ? { internalNumber: d.id.trim() } : {}),
       // Dieselbe Kennzeichnung wie beim AI-Port-Vorschlag (#650): diese Ports
       // hat ein Modell aus einer Beschreibung abgeleitet, nicht aus einem
       // Datenblatt. Ohne sie stuenden sie ununterscheidbar neben geplanten,
@@ -174,6 +181,7 @@ export const generatePlanFromPrompt = async (description: string): Promise<Gener
         : {}),
     }
     equipment.push(item)
+    if (typeof d.zone === 'string' && d.zone.trim()) zonen[item.id] = d.zone.trim()
     // Erstes Vorkommen eines Namens gewinnt.
     if (!byName.has(name)) byName.set(name, item)
   })
@@ -246,5 +254,5 @@ export const generatePlanFromPrompt = async (description: string): Promise<Gener
     })
   }
 
-  return { equipment, cables, warnings }
+  return { equipment, cables, warnings, ...(Object.keys(zonen).length ? { zonen } : {}) }
 }
