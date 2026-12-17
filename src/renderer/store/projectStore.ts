@@ -439,6 +439,8 @@ export interface ProjectState {
   setGebaeude: (gebaeude: import('../haus/modell').Gebaeude | undefined, quelle?: string) => void
   /** Die LZ Camera Bridge des Raums (Adresse), oder keine. */
   setCameraBridge: (bridge: { host: string; port: number } | undefined) => void
+  /** #1407 — Gelb-Schwelle/Dynamikfaktor des Projekts; leer = Voreinstellung. */
+  setRiggingGrenzen: (grenzen: { gelbSchwelle?: number; dynamikfaktor?: number } | undefined) => void
   /**
    * #314 — Geraet auf dem Canvas durch ein anderes Library-Template
    * ersetzen. Ports werden anhand (connectorType, contentLabel/name,
