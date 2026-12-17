@@ -258,6 +258,12 @@ export interface CablePlannerProject {
    */
   gebaeude?: Gebaeude
   /**
+   * Objekte des Raummodells (Epic #1404, #1406): Traversen, Podeste, Racks ...
+   * mit Lage in Metern und hoechstens einem `traegerId`. Optional; beim Laden
+   * geheilt (`lib/raumHeilung.ts`).
+   */
+  raumObjekte?: import('./raum').RaumObjekt[]
+  /**
    * Die LZ Camera Bridge dieses Raums — der Prozess, der die PTZ-Koepfe
    * faehrt, die Mischer schaltet und die Livebilder liefert. Eine Adresse je
    * Projekt: die Bruecke steht bei den Kameras, nicht bei jedem Geraet.

@@ -385,6 +385,29 @@ export const CATEGORY_SCHEMAS: Record<string, CategoryFieldDef[]> = {
   ],
 }
 
+/**
+ * #1406 — Feldsaetze der Raumobjekte (Typ -> Feldsatz), als Schema und nicht
+ * als freie Records. Die Werte stehen am `RaumObjekt` selbst (Masse, Gewicht,
+ * Versatz); hier steht, welche Felder je Typ gefragt werden.
+ */
+export const RAUM_FELDSAETZE: Record<string, CategoryFieldDef[]> = {
+  traverse: [
+    { key: 'laengeM', label: L('Länge', 'Length'), type: 'number', unit: 'm' },
+    { key: 'gewicht', label: L('Eigengewicht', 'Weight'), type: 'number', unit: 'kg' },
+    { key: 'hoeheM', label: L('Bauhöhe', 'Depth of section'), type: 'number', unit: 'm' },
+  ],
+  kettenzug: [
+    { key: 'kettenlaengeM', label: L('Kettenlänge', 'Chain length'), type: 'number', unit: 'm' },
+    { key: 'gewicht', label: L('Eigengewicht', 'Weight'), type: 'number', unit: 'kg' },
+  ],
+  podest: [
+    { key: 'breiteM', label: L('Breite', 'Width'), type: 'number', unit: 'm' },
+    { key: 'tiefeM', label: L('Tiefe', 'Depth'), type: 'number', unit: 'm' },
+    { key: 'hoeheM', label: L('Höhe', 'Height'), type: 'number', unit: 'm' },
+  ],
+  rack: [{ key: 'he', label: L('Höheneinheiten', 'Rack units'), type: 'number', unit: 'HE' }],
+}
+
 const norm = (s: string) => s.trim().toLowerCase()
 
 const BY_LC: Record<string, CategoryFieldDef[]> = {}
