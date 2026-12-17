@@ -23,7 +23,7 @@ Instead, report them privately via either:
 1. **GitHub Security Advisories** — use the
    [*Report a vulnerability*](https://github.com/larszu/cable-planner/security/advisories/new)
    button on the repository's **Security** tab (preferred), or
-2. **Email** — **lars@zumpe.dev** with the subject line
+2. **Email** — **lizenz@zumpelars.de** with the subject line
    `SECURITY: cable-planner`.
 
 Please include:

@@ -9,7 +9,7 @@ follow, and how to get a change merged.
 
 This project ships a [Code of Conduct](CODE_OF_CONDUCT.md). By
 participating you agree to uphold it. Please report unacceptable
-behaviour to **lars@zumpe.dev**.
+behaviour to **lizenz@zumpelars.de**.
 
 ## Ways to contribute
 
