@@ -84,7 +84,7 @@ function loese(a: Mat, b: number[]): number[] {
   for (let c = 0; c < n; c++) {
     let p = c
     for (let r = c + 1; r < n; r++) if (Math.abs(m[r]![c]!) > Math.abs(m[p]![c]!)) p = r
-    if (Math.abs(m[p]![c]!) < 1e-12) throw new Error('Stabwerk ist verschieblich (singuläre Steifigkeit)')
+    if (Math.abs(m[p]![c]!) < 1e-12) throw new Error('Frame is a mechanism (singular stiffness)')
     ;[m[c], m[p]] = [m[p]!, m[c]!]
     for (let r = c + 1; r < n; r++) {
       const fk = m[r]![c]! / m[c]![c]!
@@ -160,7 +160,7 @@ export function loeseStabwerk(modell: SModell, maxIter = 50): SErgebnis {
       const q = knoten.get(s.nach)!
       const dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z
       const L = Math.hypot(dx, dy, dz)
-      if (L < 1e-9) throw new Error(`Stab ${s.id} hat die Länge 0`)
+      if (L < 1e-9) throw new Error(`Member ${s.id} has length 0`)
       const R = drehung(dx, dy, dz)
       const dofs = [...Array.from({ length: 6 }, (_, i) => FG(i, s.von, idx)), ...Array.from({ length: 6 }, (_, i) => FG(i, s.nach, idx))]
       if (s.nurZug) {

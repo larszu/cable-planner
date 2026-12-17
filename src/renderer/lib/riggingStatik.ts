@@ -138,7 +138,7 @@ function baue(
       const anschlag = k.anschlagId ? pos.get(k.anschlagId) : undefined
       const zp = pos.get(k.id)
       let h = anschlag && zp ? anschlag.pos.z - zp.pos.z : k.kettenlaengeM
-      if (h === undefined || h <= 0) { h = KETTE_LAENGE_VORGABE_M; annahmen.push(`Kettenlänge von ${k.name} unbekannt, ${KETTE_LAENGE_VORGABE_M} m angenommen`) }
+      if (h === undefined || h <= 0) { h = KETTE_LAENGE_VORGABE_M; annahmen.push(`chain length of ${k.name} unknown, ${KETTE_LAENGE_VORGABE_M} m assumed`) }
       const dn = `d_${k.id}`
       knoten.push({ id: dn, x, y: 0, z: h, fest: [true, true, true, true, true, true] })
       staebe.push({ id: k.id, von: nid, nach: dn, e: KETTE_EA_N, a: 1, iy: 1e-12, iz: 1e-12, nurZug: true })
@@ -281,8 +281,8 @@ export function protokollText(p: Rechenprotokoll): string[] {
     '', 'Ergebnisse',
   ]
   for (const e of p.ergebnisse) {
-    z.push(`${e.name}: größte Durchbiegung ${e.maxDurchbiegungMm} mm, Gleichgewichtsrest ${e.gleichgewichtsRestN.toExponential(1)} N`)
-    for (const k of e.zuege) z.push(`- ${k.name}: ${k.kg} kg${k.ausgefallen ? ' (schlaff)' : ''}${k.auslastung !== undefined ? `, ${Math.round(k.auslastung * 100)} %` : ''}, Sensitivität bis ${Math.round(k.maxKgSensitivitaet)} kg`)
+    z.push(`${e.name}: largest deflection ${e.maxDurchbiegungMm} mm, equilibrium residual ${e.gleichgewichtsRestN.toExponential(1)} N`)
+    for (const k of e.zuege) z.push(`- ${k.name}: ${k.kg} kg${k.ausgefallen ? ' (slack)' : ''}${k.auslastung !== undefined ? `, ${Math.round(k.auslastung * 100)} %` : ''}, sensitivity up to ${Math.round(k.maxKgSensitivitaet)} kg`)
   }
   z.push('', 'Befunde', ...(p.befunde.length ? p.befunde.map((b) => `- [${b.severity}] ${b.message}`) : ['keine']), '', p.satz)
   return z
