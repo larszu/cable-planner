@@ -9,6 +9,8 @@ import { APP_VERSION } from '../../lib/appInfo'
 import { mitLedGewichten, haengepunktCsv, riggingZaehlung, STANDARD_GELB_SCHWELLE, STANDARD_DYNAMIKFAKTOR } from '../../lib/rigging'
 import { RIGGING_QUERSCHNITTE } from '../../lib/riggingQuerschnitte'
 import { riggingStatik, rechenprotokoll, protokollText, pyniteSkript, RICHTWERT_SATZ } from '../../lib/riggingStatik'
+import { TraversenSeitenansicht } from './TraversenSeitenansicht'
+import { seitenansichten } from '../../lib/traversenAnsicht'
 import { NumberInput } from '../shared/NumberInput'
 import { buildLabelCsv } from '../../lib/labelPrinterCsv'
 import { anschlagZaehlung, bridleDaten, bridleSvg, einmessEtiketten, lastenUmhaengen, motorkabelZaehlung } from '../../lib/riggingListen'
@@ -35,6 +37,7 @@ export const RiggingBereich = () => {
     () => (relevant ? riggingStatik(mitLed, { querschnitte: RIGGING_QUERSCHNITTE, ...grenzen }) : undefined),
     [relevant, mitLed, grenzen],
   )
+  const ansichten = useMemo(() => (statik ? seitenansichten(statik) : []), [statik])
   if (!relevant || !statik) return null
 
   const gelb = grenzen?.gelbSchwelle ?? STANDARD_GELB_SCHWELLE
@@ -109,6 +112,14 @@ export const RiggingBereich = () => {
           {t('rigging.csv', 'Hanging points (CSV)')}
         </button>
       </div>
+      {ansichten.length > 0 && (
+        <details className="mt-2">
+          <summary className="cursor-pointer text-cp-text-secondary">{t('rigging.view.title', 'Side view')}</summary>
+          <div className="mt-1 flex flex-col gap-3">
+            {ansichten.map((a) => <TraversenSeitenansicht key={a.traegerId} ansicht={a} />)}
+          </div>
+        </details>
+      )}
       <p className="mt-1 text-cp-text-muted">
         {t('rigging.motorCables', 'Motor cables')}:{' '}
         {kabel.length === 0 ? '0' : kabel.map((k) => `${k.anzahl} \u00d7 ${k.laengeM !== undefined ? `${k.laengeM} m` : unbekannt}`).join(', ')}
