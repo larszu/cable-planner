@@ -221,6 +221,12 @@ contextBridge.exposeInMainWorld('cablePlanner', {
     getEvents: () => ipcRenderer.invoke('atem:get-events') as Promise<string[]>,
     getStatus: () =>
       ipcRenderer.invoke('atem:get-status') as Promise<{ connected: boolean; ip: string | null }>,
+    setMvWindowFlag: (args: {
+      mvIndex: number
+      windowIndex: number
+      flag: 'safeTitle' | 'audioMeter'
+      enabled: boolean
+    }) => ipcRenderer.invoke('atem:set-mv-window-flag', args) as Promise<{ ok: boolean }>,
     applyMvConfig: (config: unknown) =>
       ipcRenderer.invoke('atem:apply-mv-config', config) as Promise<{ applied: number }>,
     /** #288 — Live-MV-Setup vom verbundenen ATEM lesen. */
