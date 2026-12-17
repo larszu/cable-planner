@@ -53,6 +53,10 @@ export interface ExportPdfOptions {
   blatt?: PdfBlatt
   /** #1189 — statt eines neuen Dokuments eine Seite an dieses anhaengen. */
   anhaengenAn?: jsPDF
+  /** #1469 — nur diesen Ausschnitt (Flow-Koordinaten, z. B. eine Zone) ausgeben. */
+  bereich?: { x: number; y: number; width: number; height: number }
+  /** #1469 — Patchliste des Ausschnitts als eigene Seite hinter dem Plan. */
+  patchZeilen?: string[][]
 }
 
 export interface PdfBlattLegende {
@@ -330,7 +334,13 @@ const buildCanvasPdfAusschnitt = async (
   // v7.7.1 — padding bumped to 200 px so the exported file shows
   // generous margin AROUND the content, making the grid pattern look
   // like an extension of the live canvas instead of a tight crop.
-  const padding = 200
+  if (options?.bereich) {
+    minX = options.bereich.x
+    minY = options.bereich.y
+    maxX = options.bereich.x + options.bereich.width
+    maxY = options.bereich.y + options.bereich.height
+  }
+  const padding = options?.bereich ? 24 : 200
   const contentX = minX - padding
   const contentY = minY - padding
   const contentW = Math.ceil(maxX - minX + padding * 2)
@@ -624,6 +634,24 @@ const buildCanvasPdfAusschnitt = async (
       printedAt: new Date(),
     })
     if (zonesVisible(metadata.titleBlock)) drawZoneGrid(pdf, pageWidth, pageHeight, margin)
+  }
+
+  // #1469 — Patchliste des Ausschnitts auf einer Folgeseite: dieselben Kabel,
+  // die der Plan zeigt, damit Bild und Liste nie auseinanderlaufen.
+  if (options?.patchZeilen && options.patchZeilen.length > 0) {
+    pdf.addPage()
+    pdf.setFontSize(9)
+    pdf.setTextColor(40)
+    let y = margin + 12
+    const colX = [0, 0.3, 0.6, 0.8].map((f) => margin + f * (pageWidth - margin * 2))
+    for (const zeile of options.patchZeilen) {
+      if (y > pageHeight - margin) {
+        pdf.addPage()
+        y = margin + 12
+      }
+      zeile.slice(0, 4).forEach((zelle, i) => pdfText(pdf, zelle, colX[i], y))
+      y += 13
+    }
   }
 
   return pdf

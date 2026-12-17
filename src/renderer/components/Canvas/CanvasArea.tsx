@@ -63,6 +63,9 @@ import { EquipmentNode } from './EquipmentNode'
 import { useCanvasCableRouter } from './useCanvasCableRouter'
 import { useCanvasKeyboardShortcuts, type CanvasClipboard } from './useCanvasKeyboardShortcuts'
 import { locationForEquipment } from '../../lib/equipmentLocation'
+import { computeEquipmentLayout } from '../../lib/equipmentLayout'
+import { zonenInhalt, zoneLinksNachRechts, zoneBedarf } from '../../lib/zoneAusrichtung'
+import { exportZone, type ZonenFormat } from '../../lib/zoneAusgabe'
 import { FLOW_MIN_ZOOM, useFlowPause } from '../../hooks/useCanvasFlow'
 import { useAlleElementeRendern } from '../../lib/alleElementeRendern'
 import { CableEdge } from './CableEdge'
@@ -92,10 +95,12 @@ import {
   setCanvasSelectionClearer,
   setCanvasInteractionLockHandlers,
   setCanvasFitViewHandler,
+  setCanvasFitRectHandler,
   setCanvasDuplicateHandler,
   setCanvasZoomHandlers,
   setCanvasSelectAllHandler,
   triggerCanvasFitView,
+  triggerCanvasFitRect,
   setCanvasCenterOnHandler,
   measureOverlayFreeTop,
 } from '../../lib/canvasViewport'
@@ -302,7 +307,7 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
   // (#44) so the new device lands where the user pointed instead of always at
   // the viewport origin.
   const lastMousePosRef = useRef<{ x: number; y: number } | null>(null)
-  const { screenToFlowPosition, setViewport, fitView, getEdges, getNodes, zoomIn, zoomOut, zoomTo, setCenter } = useReactFlow()
+  const { screenToFlowPosition, setViewport, fitView, getEdges, getNodes, zoomIn, zoomOut, zoomTo, setCenter, fitBounds } = useReactFlow()
   const flowStore = useStoreApi()
   const updateCable = useProjectStore((state) => state.updateCable)
   const updateNodeInternals = useUpdateNodeInternals()
@@ -435,6 +440,15 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
     })
     return () => setCanvasFitViewHandler(null)
   }, [fitView, getNodes, setViewport])
+
+  // #1469 — auf eine Zone / ihren Inhalt zoomen.
+  useEffect(() => {
+    if (mode !== 'main') return
+    setCanvasFitRectHandler((r) => {
+      void fitBounds(r, { padding: 0.08, duration: 250 })
+    })
+    return () => setCanvasFitRectHandler(null)
+  }, [fitBounds, mode])
 
   // #ux — Canvas-Suche: auf ein Gerät zentrieren (Bridge wie fitView).
   useEffect(() => {
@@ -2875,6 +2889,58 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
             })
           }
         }
+        // #1469 — Zone: auf Inhalt zoomen, links nach rechts ausrichten, ausgeben.
+        const zonenAktionen = (() => {
+          if (!isLocation || mode !== 'main') return null
+          const zone = target as LocationFrame
+          const inhalt = zonenInhalt(zone, project.equipment)
+          const masse = (e: EquipmentItem) => computeEquipmentLayout(e, project.intercom, raster)
+          const zoomInhalt = () => {
+            setNodeContextMenu(null)
+            if (inhalt.length === 0) {
+              triggerCanvasFitRect({ x: zone.x, y: zone.y, width: zone.width, height: zone.height })
+              return
+            }
+            const boxen = inhalt.map((e) => ({ e, ...masse(e) }))
+            const x0 = Math.min(...boxen.map((b) => b.e.x))
+            const y0 = Math.min(...boxen.map((b) => b.e.y))
+            const x1 = Math.max(...boxen.map((b) => b.e.x + b.width))
+            const y1 = Math.max(...boxen.map((b) => b.e.y + b.height))
+            triggerCanvasFitRect({ x: x0, y: y0, width: x1 - x0, height: y1 - y0 })
+          }
+          const ausrichten = () => {
+            setNodeContextMenu(null)
+            const geraete = inhalt.map((e) => {
+              const { width, height } = masse(e)
+              return { id: e.id, x: e.x, y: e.y, w: width, h: height }
+            })
+            const neu = zoneLinksNachRechts(zone, geraete, project.cables, {
+              snap: (v) => (snapToGrid && gridSize > 0 ? Math.round(v / gridSize) * gridSize : Math.round(v)),
+            })
+            if (neu.size === 0) return
+            projectHistory.beginTransaction()
+            try {
+              for (const [id, pos] of neu) updateEquipment(id, pos)
+              const bedarf = zoneBedarf(zone, geraete, neu)
+              if (bedarf.width > zone.width || bedarf.height > zone.height) {
+                updateLocation(zone.id, { width: Math.max(zone.width, bedarf.width), height: Math.max(zone.height, bedarf.height) })
+              }
+            } finally {
+              projectHistory.endTransaction()
+            }
+            setRfNodes((rf) => rf.map((n) => (neu.has(n.id) ? { ...n, position: neu.get(n.id)! } : n)))
+          }
+          const ausgeben = (f: ZonenFormat) => {
+            setNodeContextMenu(null)
+            void exportZone(zone, f).catch((err) =>
+              infoDialog(t('canvas.nodeMenu.zoneExportFailed', 'Zone export failed'), {
+                body: err instanceof Error ? err.message : String(err),
+                tone: 'error',
+              }),
+            )
+          }
+          return { zoomInhalt, ausrichten, ausgeben }
+        })()
         const toggle = () => {
           if (isLocation) {
             updateLocation(nodeContextMenu.nodeId, { positionLocked: !isLocked })
@@ -2976,6 +3042,28 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
                   </svg>
                   <span>{t('steuerung.open', 'Control')}</span>
                 </button>
+                <div style={{ height: 1, background: '#334155', margin: '4px 0' }} />
+              </>
+            )}
+            {zonenAktionen && (
+              <>
+                {([
+                  ['zoomInhalt', t('canvas.nodeMenu.zoneZoom', 'Zoom to zone content'), zonenAktionen.zoomInhalt],
+                  ['ausrichten', t('canvas.nodeMenu.zoneAlign', 'Align left to right'), zonenAktionen.ausrichten],
+                  ['png', t('canvas.nodeMenu.zonePng', 'Export zone as PNG'), () => zonenAktionen.ausgeben('png')],
+                  ['jpg', t('canvas.nodeMenu.zoneJpg', 'Export zone as JPG'), () => zonenAktionen.ausgeben('jpeg')],
+                  ['pdf', t('canvas.nodeMenu.zonePdf', 'Export zone as PDF (with patch list)'), () => zonenAktionen.ausgeben('pdf')],
+                ] as Array<[string, string, () => void]>).map(([key, label, run]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    data-testid={`zone-${key}`}
+                    onClick={run}
+                    className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left hover:bg-cp-surface-3"
+                  >
+                    <span>{label}</span>
+                  </button>
+                ))}
                 <div style={{ height: 1, background: '#334155', margin: '4px 0' }} />
               </>
             )}

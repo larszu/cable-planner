@@ -14,6 +14,9 @@ import { buildExportFilename } from './exportFilename'
 import type { ProjectMetadata } from '../types/project'
 import { tr } from './i18n'
 
+/** #1469 — Ausschnitt in Flow-Koordinaten (z. B. eine Zone). */
+export interface ExportBereich { x: number; y: number; width: number; height: number }
+
 export type ImageExportFormat = 'png' | 'jpeg' | 'svg'
 
 export interface ImageExportBackgroundOptions {
@@ -35,7 +38,7 @@ interface ContentBox {
  *  that encloses every node, every edge path, and every edge label, then
  *  pads it so labels near the border aren't clipped. Mirrors the same
  *  math exportCanvasToPdf uses so PNG/JPEG/PDF outputs share the framing. */
-const computeContentBox = (viewportEl: HTMLElement): ContentBox => {
+const computeContentBox = (viewportEl: HTMLElement, bereich?: ExportBereich): ContentBox => {
   const nodeEls = Array.from(viewportEl.querySelectorAll<HTMLElement>('.react-flow__node'))
   const parseTranslate = (el: HTMLElement | SVGGraphicsElement): { x: number; y: number } => {
     const transform = el instanceof HTMLElement
@@ -104,9 +107,16 @@ const computeContentBox = (viewportEl: HTMLElement): ContentBox => {
     throw new Error(tr('export.errMeasureCanvas', 'The canvas content could not be measured'))
   }
 
+  // #1469 — Ausschnitt (Zone): genau dieser Bereich mit kleinem Rand.
+  if (bereich) {
+    minX = bereich.x
+    minY = bereich.y
+    maxX = bereich.x + bereich.width
+    maxY = bereich.y + bereich.height
+  }
   // v7.7.1 — generous padding so the exported image shows plenty of
   // background pattern around the content. Mirrors exportPdf.ts.
-  const padding = 200
+  const padding = bereich ? 24 : 200
   return {
     contentX: minX - padding,
     contentY: minY - padding,
@@ -178,12 +188,13 @@ const captureViewportAusschnitt = async (
   jpegQuality: number,
   bgOptions: ImageExportBackgroundOptions,
   metadata?: ProjectMetadata,
+  bereich?: ExportBereich,
 ): Promise<string> => {
   const viewportEl =
     (document.querySelector('.react-flow__viewport') as HTMLElement | null) ?? null
   if (!viewportEl) throw new Error(tr('err.export.noViewport', 'React Flow viewport not found'))
 
-  const box = computeContentBox(viewportEl)
+  const box = computeContentBox(viewportEl, bereich)
   const { contentX, contentY, contentW } = box
   // Das Schriftfeld bekommt ein eigenes Band unter dem Plan, damit es nie
   // auf Geraeten oder Kabeln liegt.
@@ -288,6 +299,8 @@ export const exportCanvasToImage = async (
     jpegQuality?: number
     /** Projektdaten fuer das Schriftfeld unten rechts (wie im PDF). */
     metadata?: ProjectMetadata
+    /** #1469 — nur diesen Ausschnitt ausgeben. */
+    bereich?: ExportBereich
   } & ImageExportBackgroundOptions,
 ): Promise<void> => {
   const dataUrl = await captureViewport(
@@ -302,6 +315,7 @@ export const exportCanvasToImage = async (
       customPalette: options?.customPalette,
     },
     options?.metadata,
+    options?.bereich,
   )
   // v7.9.116 — Einheitlicher Stempel: YYYYMMDD_<name>_NNN.{png|jpg}
   triggerDownload(dataUrl, buildExportFilename(projectName, format === 'png' ? 'png' : format === 'svg' ? 'svg' : 'jpg'))
