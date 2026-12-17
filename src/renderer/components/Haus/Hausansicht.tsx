@@ -18,6 +18,8 @@ import { raumSzene } from '../../lib/raumSzene'
 import { regieplaetze } from '../../lib/raumPlaetze'
 import { zoomSicht, ZOOMSTUFEN, type Zoomstufe, type ZoomAuswahl } from '../../lib/zoomSicht'
 import { triggerCanvasCenterOn } from '../../lib/canvasViewport'
+import { downloadBlob } from '../../lib/downloadBlob'
+import { APP_VERSION } from '../../lib/appInfo'
 import { Arbeitsplaetze } from './Arbeitsplaetze'
 
 const Haus3D = lazyMitWiederholung(() => import('../Rack/Haus3D').then((m) => ({ default: m.Haus3D })))
@@ -128,6 +130,20 @@ export function Hausansicht() {
         </Suspense>
       </div>
       <Arbeitsplaetze gewaehltId={objektId} onGewaehlt={setObjektId} {...(auswahl.raumId ? { raumId: auswahl.raumId } : {})} />
+      {objekte.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 text-cp-xs">
+          <button
+            type="button"
+            className={KNOPF}
+            onClick={async () => {
+              const { mvrExport } = await import('../../lib/gdtf/mvrExport')
+              downloadBlob('raum.mvr', mvrExport(objekte, { version: APP_VERSION }), 'application/zip')
+            }}
+          >
+            {t('geb.obj.mvr', 'Export scene (MVR)')}
+          </button>
+        </div>
+      )}
       {gewaehlt && (
         <div className="rounded-cp-card border border-cp-border p-2 text-cp-xs" aria-live="polite">
           <p className="font-semibold">{gewaehlt.name}</p>
