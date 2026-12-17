@@ -1,3 +1,5 @@
+// Quelle der Icons ist larszu/lz-icons (python3 erzeugen.py); die fertigen Dateien
+// werden von dort kopiert. Dieses Skript nur als Notbehelf ohne lz-icons.
 // Generate the app icon set from build/icon.svg (master, with signet "lz.")
 // and public/favicon.svg (pictogram only). Run after editing either SVG:
 //   node scripts/generate-icon.mjs
