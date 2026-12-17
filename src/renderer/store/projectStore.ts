@@ -72,6 +72,7 @@ import type { GreenGoConfig } from '../types/greengo'
 import type { IntercomPlan } from '../types/intercomPlan'
 import { planFromGreengo } from '../lib/intercomPlan'
 import { heileGebaeude } from '../haus/modell'
+import { raumObjekteHeilen } from '../lib/raumHeilung'
 import { auskunftAusGebaeude } from '../haus/uebernahme'
 
 type CableDraft = Pick<Cable, 'name' | 'type' | 'length' | 'color' | 'notes'> &
@@ -1407,6 +1408,8 @@ const healProjectPositions = (
     // Ableitung. Beim Laden neu gerechnet, damit eine von Hand bearbeitete
     // oder aeltere Datei nicht zwei Staende traegt.
     ...(project.gebaeude ? gebaeudeGeheilt(project) : {}),
+    // #1406 — Raummodell: nur optional, beim Laden geheilt.
+    ...(project.raumObjekte ? { raumObjekte: raumObjekteHeilen(project.raumObjekte) } : {}),
     equipment: project.equipment.map((item) => {
       item = clearDanglingIdentity(item, identityIds)
       // #1228 — die Port-Art steht nur noch an einer Stelle (lib/portArt).
