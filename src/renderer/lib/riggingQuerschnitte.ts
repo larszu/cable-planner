@@ -27,16 +27,16 @@ type UsZeile = readonly [spanM: number, udlLbProFt: number, cplLb: number]
 
 const runde = (kg: number) => Number(kg.toFixed(1))
 
-function ausMetrisch(zeilen: readonly MetrischeZeile[]): Pick<Querschnitt, 'udl' | 'cpl'> {
+function ausMetrisch(zeilen: readonly MetrischeZeile[], durchMm: readonly number[]): Pick<Querschnitt, 'udl' | 'cpl' | 'cplDurchbiegungMm'> {
   const udl: Stuetzstelle[] = zeilen.map(([spanM, u]) => ({ spanM, kg: runde(u * spanM) }))
   const cpl: Stuetzstelle[] = zeilen.map(([spanM, , c]) => ({ spanM, kg: c }))
-  return { udl, cpl }
+  return { udl, cpl, cplDurchbiegungMm: zeilen.map(([spanM], i) => ({ spanM, mm: durchMm[i]! })) }
 }
 
-function ausUs(zeilen: readonly UsZeile[]): Pick<Querschnitt, 'udl' | 'cpl'> {
+function ausUs(zeilen: readonly UsZeile[], durchIn: readonly number[]): Pick<Querschnitt, 'udl' | 'cpl' | 'cplDurchbiegungMm'> {
   const udl: Stuetzstelle[] = zeilen.map(([spanM, u]) => ({ spanM, kg: runde(u * (LB_KG / FT_M) * spanM) }))
   const cpl: Stuetzstelle[] = zeilen.map(([spanM, , c]) => ({ spanM, kg: runde(c * LB_KG) }))
-  return { udl, cpl }
+  return { udl, cpl, cplDurchbiegungMm: zeilen.map(([spanM], i) => ({ spanM, mm: runde(durchIn[i]! * 25.4) })) }
 }
 
 // Prolyte H30V, „H30V - Allowable Loading" (UDL kg/m, CPL kg), 3 bis 20 m.
@@ -75,30 +75,37 @@ const F33: UsZeile[] = [
   [11, 9, 185], [11.5, 7, 160], [12, 6, 135],
 ]
 
+// Durchbiegung unter der CPL der Tabelle (Feld „DEFLECTION" neben CPL); mm bzw. Zoll wie dort.
+const H30V_MM = [8, 15, 23, 33, 45, 58, 74, 91, 110, 131, 154, 178, 205, 233, 263, 295, 328, 364]
+const X30D_MM = [10, 19, 29, 42, 57, 75, 94, 117, 141, 168, 197, 228, 262, 298]
+const FD34_MM = [28, 63, 114, 157, 181, 208]
+const F34_IN = [0.10, 0.17, 0.23, 0.29, 0.36, 0.46, 0.56, 0.66, 0.76, 0.90, 1.05, 1.19, 1.33, 1.55, 1.76, 1.97, 2.19, 2.30, 2.41, 2.52, 2.63]
+const F33_IN = [0.17, 0.25, 0.32, 0.39, 0.47, 0.59, 0.71, 0.83, 0.96, 1.15, 1.35, 1.55, 1.75, 1.86, 1.97, 2.08, 2.19, 2.30, 2.41, 2.52, 2.63]
+
 export const RIGGING_QUERSCHNITTE: readonly Querschnitt[] = [
   {
     id: 'H30V', name: 'Prolyte H30V (Vierpunkt)',
     quelle: 'https://www.prolyte.com/getmedia/b6bcb893-6107-46d3-884c-b8f8215f10f0/LOADING-TABLE-TRUSS-TYPE-H30V-LENGTHS-EN-20153_1.pdf.aspx?ext=.pdf',
-    ...ausMetrisch(H30V),
+    ...ausMetrisch(H30V, H30V_MM),
   },
   {
     id: 'X30D', name: 'Prolyte X30D (Dreipunkt)',
     quelle: 'https://www.prolyte.com/getmedia/ad384ac9-ef69-4b22-95cd-0e9dd5c6c9e0/LOADING-TABLE-TRUSS-TYPE-X30D-LENGTHS-EN-20153.pdf.aspx?ext=.pdf',
-    ...ausMetrisch(X30D),
+    ...ausMetrisch(X30D, X30D_MM),
   },
   {
     id: 'FD34', name: 'Eurotruss FD34 (Vierpunkt, 290 mm)',
     quelle: 'https://cdn.menziebz.ch/media/9f/d9/e5/1725181728/Eurotruss-FD34.pdf?ts=1725306377',
-    ...ausMetrisch(FD34),
+    ...ausMetrisch(FD34, FD34_MM),
   },
   {
     id: 'F34', name: 'Global Truss F34 (Vierpunkt, Tabelle Festigkeit und L/180)',
     quelle: 'https://www.globaltruss.com/pub/media/categorycustomlink/pdf/F34_Truss_Load_Span_Tables.pdf',
-    ...ausUs(F34),
+    ...ausUs(F34, F34_IN),
   },
   {
     id: 'F33', name: 'Global Truss F33 (Dreipunkt, Tabelle Festigkeit und L/180)',
     quelle: 'https://www.globaltruss.com/pub/media/cpsdownloads/downloads/f/3/f33_load_tables.pdf',
-    ...ausUs(F33),
+    ...ausUs(F33, F33_IN),
   },
 ]

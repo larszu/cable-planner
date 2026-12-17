@@ -39,6 +39,8 @@ export interface Querschnitt {
   udl?: Stuetzstelle[]
   /** Zulaessige Einzellast in Feldmitte (CPL). */
   cpl?: Stuetzstelle[]
+  /** Durchbiegung in Feldmitte unter der CPL-Last der Tabelle (Spannweite -> mm); daraus folgt E·I. */
+  cplDurchbiegungMm?: Array<{ spanM: number; mm: number }>
 }
 
 export interface RiggingOptionen {

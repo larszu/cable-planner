@@ -35,6 +35,7 @@ import { breakoutBefunde, polaritaetsBefunde } from '../types/fiber'
 import { wandSumme } from './ledWall'
 import { rigging, mitLedGewichten } from './rigging'
 import { RIGGING_QUERSCHNITTE } from './riggingQuerschnitte'
+import { riggingStatik } from './riggingStatik'
 import { beurteileBild } from '../types/displayCapability'
 import { gruppenBefunde } from './portGroups'
 import { durchBlenden, gegenendenJePort } from './patchPanel'
@@ -1828,6 +1829,7 @@ export const runDrawingChecks = (
   if (raumObjekte && raumObjekte.length > 0) {
     const r = rigging(mitLedGewichten(raumObjekte, ledWalls, ledPanelTypes), { querschnitte: RIGGING_QUERSCHNITTE })
     findings.push(...r.befunde)
+    findings.push(...riggingStatik(mitLedGewichten(raumObjekte, ledWalls, ledPanelTypes), { querschnitte: RIGGING_QUERSCHNITTE }).befunde)
   }
 
   // Sortierung: error → warning → info, innerhalb stabil nach category.
