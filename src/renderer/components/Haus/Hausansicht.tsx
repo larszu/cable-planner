@@ -34,7 +34,7 @@ export function Hausansicht() {
           )}
         </p>
       )}
-      <div className="min-h-[26rem] flex-1 rounded-cp-md border border-cp-border">
+      <div className="min-h-[26rem] flex-1 rounded-cp-card border border-cp-border">
         <Suspense fallback={null}>
           <Haus3D szene={szene} />
         </Suspense>
