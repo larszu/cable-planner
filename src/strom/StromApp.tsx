@@ -5,6 +5,7 @@ import {
   POWER_SUPPLY_PRESETS,
   powerStandardById,
 } from '../renderer/types/powerStandard'
+import { formatRuntime, powerStationReading, POWER_STATION_HINWEIS } from '../renderer/lib/powerStation'
 import { eingabeZuHash, hashZuEingabe, type StromEingabe } from './stromState'
 import { format, uebersetzer } from './i18n'
 
@@ -46,6 +47,10 @@ export const StromApp = () => {
   }, [e.rows, e.pf, supply, std.voltage])
 
   const gesamt = ergebnis.perPhaseWatts.reduce((a, b) => a + b, 0)
+  const akku = useMemo(
+    () => (e.akkuWh > 0 ? powerStationReading({ energyWh: e.akkuWh, continuousW: e.akkuW }, gesamt) : undefined),
+    [e.akkuWh, e.akkuW, gesamt],
+  )
   const setRow = (i: number, patch: Partial<StromEingabe['rows'][number]>) =>
     setE({ ...e, rows: e.rows.map((r, k) => (k === i ? { ...r, ...patch } : r)) })
   const satz: Record<Ampel, string> = {
@@ -171,6 +176,62 @@ export const StromApp = () => {
             </div>
           </div>
         ))}
+      </section>
+
+      <section className="space-y-3 rounded-cp-card border border-cp-border bg-cp-surface p-4" aria-live="polite">
+        <h2 className="font-semibold">{t('strom.battery', 'Battery runtime')}</h2>
+        <p className="text-cp-sm text-cp-text-secondary">
+          {t('strom.batteryIntro', 'Optional: enter a power station to see how long it runs the devices above.')}
+        </p>
+        <div className="flex gap-2">
+          <label className="flex flex-1 flex-col gap-1">
+            {t('strom.wh', 'Energy (Wh)')}
+            <input
+              className={feld}
+              type="number"
+              min={0}
+              inputMode="numeric"
+              value={e.akkuWh || ''}
+              onChange={(ev) => setE({ ...e, akkuWh: Math.max(0, Number(ev.target.value) || 0) })}
+            />
+          </label>
+          <label className="flex flex-1 flex-col gap-1">
+            {t('strom.contW', 'Continuous (W)')}
+            <input
+              className={feld}
+              type="number"
+              min={0}
+              inputMode="numeric"
+              value={e.akkuW || ''}
+              onChange={(ev) => setE({ ...e, akkuW: Math.max(0, Number(ev.target.value) || 0) })}
+            />
+          </label>
+        </div>
+        {akku && (
+          <>
+            <div className="flex items-center gap-3">
+              <span
+                className={`h-4 w-4 rounded-cp-full ${AMPEL_KLASSE[{ green: 'gruen', yellow: 'gelb', red: 'rot' }[akku.ampel] as Ampel]}`}
+                aria-hidden
+              />
+              <span>
+                {akku.runtimeMin !== undefined
+                  ? `${t('strom.runtime', 'Runtime')}: ${formatRuntime(akku.runtimeMin)}`
+                  : t('strom.noLoad', 'Enter a load to see the runtime.')}
+              </span>
+            </div>
+            {e.akkuW > 0 && akku.ampel !== 'green' && (
+              <p className="text-cp-sm">
+                {akku.ampel === 'red'
+                  ? t('strom.stationRed', 'Above the continuous rating: the station trips before the battery is empty.')
+                  : t('strom.stationYellow', 'Close to the continuous rating. Plan some reserve.')}
+              </p>
+            )}
+          </>
+        )}
+        <p className="text-cp-sm text-cp-text-muted">
+          {t('strom.batteryHint', POWER_STATION_HINWEIS)}
+        </p>
       </section>
 
       <div className="flex flex-wrap gap-2">
