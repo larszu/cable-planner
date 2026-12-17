@@ -155,10 +155,14 @@ describe('Cloud-Sync mit zwei Geraeten ueber echtes HTTP (#1350)', () => {
     const a0 = await pushToCloud(api, base, plan([eq('A', 'Kamera')]))
     const ipad = { ...(await oeffnen(api, a0.binding.projectId)), equipment: [eq('A', 'Cam iPad')] }
     const laptop = { ...plan([eq('A', 'Cam Laptop')]), cloud: a0.binding }
-    await pushToCloud(api, base, ipad)
+    const ri1 = await pushToCloud(api, base, ipad)
     const rl = await pushToCloud(api, base, laptop)
-    const ri = await pushToCloud(api, base, { ...ipad, cloud: { ...a0.binding } })
-    expect(stand(ri.merged ?? ipad)).toEqual(stand(rl.merged!))
+    // Gleichzeitig am selben Feld: der Gewinner ist Zufall (Yjs, Client-Id), aber es
+    // bleibt genau ein Element, und die Cloud traegt genau das zusammengefuehrte Ergebnis.
+    const gemerged = stand(rl.merged!)
+    expect(gemerged.equipment).toHaveLength(1)
+    expect(['A:Cam iPad', 'A:Cam Laptop']).toContain(gemerged.equipment[0])
+    expect(stand(projectFromCloud(base, await api.revision(base, ri1.binding.projectId, 'head')))).toEqual(gemerged)
   })
 
   it('falsches Token und fehlender Server sind benannte Fehler, kein Absturz', async () => {
