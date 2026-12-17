@@ -9210,4 +9210,7 @@ export const de: Dict = {
   'pdu.circuit': 'Kreis',
   'pdu.phase': 'Eingangsphase der PDU',
   'pdu.limit': 'Kreis-Limit (A)',
+  'rack.patchPanel.columns': 'Spalten je Reihe',
+  'rack.patchPanel.prefix': 'Etikett-Präfix',
+  'rack.patchPanel.startNr': 'Startnummer',
 }
