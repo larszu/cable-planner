@@ -3050,8 +3050,8 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
                 {([
                   ['zoomInhalt', t('canvas.nodeMenu.zoneZoom', 'Zoom to zone content'), zonenAktionen.zoomInhalt],
                   ['ausrichten', t('canvas.nodeMenu.zoneAlign', 'Align left to right'), zonenAktionen.ausrichten],
-                  ['png', t('canvas.nodeMenu.zonePng', 'Export zone as PNG'), () => zonenAktionen.ausgeben('png')],
-                  ['jpg', t('canvas.nodeMenu.zoneJpg', 'Export zone as JPG'), () => zonenAktionen.ausgeben('jpeg')],
+                  ['png', t('canvas.nodeMenu.zonePng', 'Export zone as PNG (+ patch list CSV)'), () => zonenAktionen.ausgeben('png')],
+                  ['jpg', t('canvas.nodeMenu.zoneJpg', 'Export zone as JPG (+ patch list CSV)'), () => zonenAktionen.ausgeben('jpeg')],
                   ['pdf', t('canvas.nodeMenu.zonePdf', 'Export zone as PDF (with patch list)'), () => zonenAktionen.ausgeben('pdf')],
                 ] as Array<[string, string, () => void]>).map(([key, label, run]) => (
                   <button
