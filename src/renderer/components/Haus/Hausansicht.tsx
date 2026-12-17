@@ -144,6 +144,16 @@ export function Hausansicht() {
           >
             {t('geb.obj.mvr', 'Export scene (MVR)')}
           </button>
+          <button
+            type="button"
+            className={KNOPF}
+            onClick={async () => {
+              const { glbVonSicht } = await import('../../lib/glbExport')
+              downloadBlob('raum.glb', glbVonSicht({ raeume: sicht.raeume, objekte: sicht.objekte }), 'model/gltf-binary')
+            }}
+          >
+            {t('geb.obj.glb', 'AR model (GLB)')}
+          </button>
         </div>
       )}
       {gewaehlt && (
