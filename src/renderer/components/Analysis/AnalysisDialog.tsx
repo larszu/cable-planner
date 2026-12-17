@@ -12,6 +12,7 @@
 
 import { befundText, satzText } from '../../lib/satz'
 import { useMemo, useState } from 'react'
+import { acceptFuerGeraet } from '../../lib/pickFile'
 import { BarChart3, Calculator, Download, FileInput, Plus, Trash2 } from 'lucide-react'
 import { useUiStore } from '../../store/uiStore'
 import { useProjectStore } from '../../store/projectStore'
@@ -1387,7 +1388,7 @@ const NetworkTab = ({ projectName }: { projectName: string }) => {
               {t('analysis.mc.compare', 'Compare with capture or IGMP table\u2026')}
               <input
                 type="file"
-                accept=".pcap,.txt,.log,.csv"
+                accept={acceptFuerGeraet('.pcap,.txt,.log,.csv')}
                 className="hidden"
                 onChange={(e) => {
                   void abgleichLesen(e.target.files?.[0])
