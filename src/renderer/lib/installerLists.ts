@@ -71,7 +71,7 @@ const laengenQuelle = (c: Cable, wege: CablePlannerProject['kabelwege']): string
   if (c.wireless) return ''
   const h = laengenHerkunft(c, wege)
   if (h === 'weg') return `Kabelweg ${kabelwegVon(c, wege)?.name ?? ''}`.trim()
-  return h === 'fuehrung' ? 'Eigene Führung' : 'Schaltbild (Untergrenze)'
+  return h === 'fuehrung' ? 'Eigene Stuetzpunkte' : 'Schaltbild (Untergrenze)'
 }
 
 /** Index Equipment-ID → Item für schnelle Endpunkt-Auflösung. */

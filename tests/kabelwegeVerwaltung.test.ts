@@ -18,7 +18,7 @@ describe('Laengenquelle in Listen (#1458)', () => {
     for (const t of [pullListTable(projekt()), cableScheduleTable(projekt())]) {
       const i = t.headers.indexOf('Längenquelle')
       expect(i).toBeGreaterThan(-1)
-      expect(t.rows.map((r) => r[i])).toEqual(['Kabelweg Traverse A', 'Schaltbild (Untergrenze)', 'Eigene Führung'])
+      expect(t.rows.map((r) => r[i])).toEqual(['Kabelweg Traverse A', 'Schaltbild (Untergrenze)', 'Eigene Stuetzpunkte'])
     }
   })
 })
