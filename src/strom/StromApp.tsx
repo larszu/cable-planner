@@ -8,6 +8,7 @@ import {
 import { formatRuntime, powerStationReading, POWER_STATION_HINWEIS } from '../renderer/lib/powerStation'
 import { eingabeZuHash, hashZuEingabe, type StromEingabe } from './stromState'
 import { format, uebersetzer } from './i18n'
+import { sucheStromGeraete, type StromGeraet } from '../renderer/lib/stromSuche'
 
 const t = uebersetzer()
 
@@ -23,6 +24,13 @@ const feld =
 export const StromApp = () => {
   const [e, setE] = useState<StromEingabe>(() => hashZuEingabe(window.location.hash))
   const [kopiert, setKopiert] = useState(false)
+  // Die Bibliothek ist gross: erst laden, wenn jemand sucht (eigener Chunk).
+  const [bibliothek, setBibliothek] = useState<StromGeraet[] | null>(null)
+  const [suche, setSuche] = useState('')
+  const treffer = useMemo(() => (bibliothek ? sucheStromGeraete(bibliothek, suche) : []), [bibliothek, suche])
+  const sucheLaden = () => {
+    if (!bibliothek) void import('../renderer/lib/stromGeraete').then((m) => setBibliothek(m.stromGeraete()))
+  }
 
   // Link teilen = aktuelle Adresse; der Hash traegt die Eingaben.
   useEffect(() => {
@@ -142,6 +150,46 @@ export const StromApp = () => {
             </button>
           </div>
         ))}
+        <div className="relative">
+          <input
+            className={`${feld} w-full`}
+            type="search"
+            aria-label={t('strom.library', 'Pick from the device library')}
+            placeholder={t('strom.library', 'Pick from the device library')}
+            value={suche}
+            onFocus={sucheLaden}
+            onChange={(ev) => {
+              sucheLaden()
+              setSuche(ev.target.value)
+            }}
+          />
+          {suche.trim().length >= 2 && bibliothek && (
+            <ul className="mt-1 divide-y divide-cp-border rounded-cp-control border border-cp-border bg-cp-surface" data-testid="strom-treffer">
+              {treffer.length === 0 && (
+                <li className="px-3 py-2 text-cp-sm text-cp-text-muted">
+                  {t('strom.libraryNone', 'No device with a power rating found. Enter the watts yourself.')}
+                </li>
+              )}
+              {treffer.map((g) => (
+                <li key={g.id}>
+                  <button
+                    type="button"
+                    className="flex min-h-[var(--ziel,32px)] w-full items-center justify-between gap-3 px-3 text-left"
+                    onClick={() => {
+                      const leer = e.rows.length === 1 && !e.rows[0].name && !e.rows[0].watts
+                      const neu = { name: g.name, watts: g.watts, count: 1 }
+                      setE({ ...e, rows: leer ? [neu] : [...e.rows, neu] })
+                      setSuche('')
+                    }}
+                  >
+                    <span className="truncate">{g.name}</span>
+                    <span className="font-mono text-cp-sm text-cp-text-secondary">{g.watts} W</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <button
           type="button"
           className={feld}
