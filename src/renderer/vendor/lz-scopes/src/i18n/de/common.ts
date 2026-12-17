@@ -14,4 +14,6 @@ export default {
   'lang.auto': 'Automatisch ({lang})',
   'lang.title': 'Sprache der Bedienoberfläche',
   'lang.hint': 'Automatisch folgt der Systemsprache; alles außer Deutsch zeigt Englisch. Beim Umschalten lädt das Fenster neu: Quellen und Layout bleiben, eine laufende Kamera- oder Bildschirmaufnahme muss man neu starten.',
+  'boot.failed': 'LZ Scopes konnte sein Fenster nicht starten.',
+  'boot.reload': 'Neu laden',
 } satisfies Translation<typeof en>;
