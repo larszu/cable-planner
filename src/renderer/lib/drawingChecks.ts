@@ -36,6 +36,7 @@ import { wandSumme } from './ledWall'
 import { rigging, mitLedGewichten } from './rigging'
 import { RIGGING_QUERSCHNITTE } from './riggingQuerschnitte'
 import { riggingStatik } from './riggingStatik'
+import { kabelLast } from './kabelLast'
 import { beurteileBild } from '../types/displayCapability'
 import { gruppenBefunde } from './portGroups'
 import { durchBlenden, gegenendenJePort } from './patchPanel'
@@ -1864,7 +1865,7 @@ export const runDrawingChecks = (
   // — Rigging (#1407): Struktur-Check und Lastsummen als Richtwert, keine Freigabe.
   if (raumObjekte && raumObjekte.length > 0) {
     const mitLed = mitLedGewichten(raumObjekte, ledWalls, ledPanelTypes)
-    const opt = { querschnitte: RIGGING_QUERSCHNITTE, ...riggingGrenzen }
+    const opt = { querschnitte: RIGGING_QUERSCHNITTE, kabelKg: kabelLast(raumObjekte, cables).kabelKg, ...riggingGrenzen }
     findings.push(...rigging(mitLed, opt).befunde)
     findings.push(...riggingStatik(mitLed, opt).befunde)
   }

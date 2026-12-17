@@ -21,6 +21,9 @@ import { triggerCanvasCenterOn } from '../../lib/canvasViewport'
 import { downloadBlob } from '../../lib/downloadBlob'
 import { APP_VERSION } from '../../lib/appInfo'
 import { Arbeitsplaetze } from './Arbeitsplaetze'
+import { Raumwerkzeuge } from './Raumwerkzeuge'
+import { Raumuebersicht } from './Raumuebersicht'
+import { RAUM_VORLAGEN, raumVorlage, type RaumVorlageArt } from '../../lib/raumVorlagen'
 
 const Haus3D = lazyMitWiederholung(() => import('../Rack/Haus3D').then((m) => ({ default: m.Haus3D })))
 
@@ -32,6 +35,7 @@ export function Hausansicht() {
   const raumObjekte = useProjectStore((s) => s.project.raumObjekte)
   const equipment = useProjectStore((s) => s.project.equipment)
   const cables = useProjectStore((s) => s.project.cables)
+  const setRaumObjekte = useProjectStore((s) => s.setRaumObjekte)
   const setSelection = useProjectStore((s) => s.setSelection)
   const schliesse = useUiStore((s) => s.closeHausDialog)
   const addNotiz = useProjectStore((s) => s.addNotiz)
@@ -46,10 +50,23 @@ export function Hausansicht() {
   const sicht = useMemo(() => zoomSicht(szene, raum, objekte, stufe, auswahl), [szene, raum, objekte, stufe, auswahl])
   const plaetze = useMemo(() => regieplaetze(objekte, cables), [objekte, cables])
 
+  const vorlagenName: Record<RaumVorlageArt, string> = {
+    traverse: t('geb.tpl.truss', 'Truss with 3 hoists'),
+    buehne: t('geb.tpl.stage', 'Stage platform'),
+    rackPodest: t('geb.tpl.rack', 'Rack on a platform'),
+  }
   if (gebaeude.raeume.length === 0 && objekte.length === 0) {
     return (
       <div className="flex flex-col gap-2">
         <p className="leise">{t('geb.view.empty', 'No rooms yet. Add rooms under "Rooms" and they appear here.')}</p>
+        <div className="flex flex-wrap items-center gap-1 text-cp-xs">
+          <span className="leise">{t('geb.tpl.title', 'Start with a template:')}</span>
+          {RAUM_VORLAGEN.map((a) => (
+            <button key={a} type="button" className={KNOPF} onClick={() => setRaumObjekte([...objekte, ...raumVorlage(a)])}>
+              {vorlagenName[a]}
+            </button>
+          ))}
+        </div>
         <Arbeitsplaetze gewaehltId={objektId} onGewaehlt={setObjektId} />
       </div>
     )
@@ -132,6 +149,7 @@ export function Hausansicht() {
         </Suspense>
       </div>
       <Arbeitsplaetze gewaehltId={objektId} onGewaehlt={setObjektId} {...(auswahl.raumId ? { raumId: auswahl.raumId } : {})} />
+      <Raumuebersicht />
       {objekte.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-cp-xs">
           <button
@@ -159,6 +177,7 @@ export function Hausansicht() {
       {gewaehlt && (
         <div className="rounded-cp-card border border-cp-border p-2 text-cp-xs" aria-live="polite">
           <p className="font-semibold">{gewaehlt.name}</p>
+          <Raumwerkzeuge objektId={gewaehlt.id} />
           {summe && (
             <p className="leise">
               {summe.mindestens

@@ -7,6 +7,7 @@ import { useTranslation } from '../../lib/i18n'
 import { downloadBlob } from '../../lib/downloadBlob'
 import { APP_VERSION } from '../../lib/appInfo'
 import { mitLedGewichten, haengepunktCsv, riggingZaehlung, STANDARD_GELB_SCHWELLE, STANDARD_DYNAMIKFAKTOR } from '../../lib/rigging'
+import { kabelLast, KABEL_LAST_ANNAHME } from '../../lib/kabelLast'
 import { RIGGING_QUERSCHNITTE } from '../../lib/riggingQuerschnitte'
 import { riggingStatik, rechenprotokoll, protokollText, pyniteSkript, RICHTWERT_SATZ } from '../../lib/riggingStatik'
 import { TraversenSeitenansicht } from './TraversenSeitenansicht'
@@ -20,6 +21,7 @@ const KNOPF = 'border border-cp-border bg-cp-surface-1 px-2 py-1 text-cp-xs hove
 export const RiggingBereich = () => {
   const t = useTranslation()
   const objekte = useProjectStore((s) => s.project.raumObjekte)
+  const cables = useProjectStore((s) => s.project.cables)
   const ledWalls = useProjectStore((s) => s.project.ledWalls)
   const ledPanelTypes = useProjectStore((s) => s.project.ledPanelTypes)
   const grenzen = useProjectStore((s) => s.project.riggingGrenzen)
@@ -33,9 +35,10 @@ export const RiggingBereich = () => {
     () => (objekte ? mitLedGewichten(objekte, ledWalls, ledPanelTypes) : []),
     [objekte, ledWalls, ledPanelTypes],
   )
+  const kabelGewicht = useMemo(() => kabelLast(objekte ?? [], cables), [objekte, cables])
   const statik = useMemo(
-    () => (relevant ? riggingStatik(mitLed, { querschnitte: RIGGING_QUERSCHNITTE, ...grenzen }) : undefined),
-    [relevant, mitLed, grenzen],
+    () => (relevant ? riggingStatik(mitLed, { querschnitte: RIGGING_QUERSCHNITTE, kabelKg: kabelGewicht.kabelKg, ...grenzen }) : undefined),
+    [relevant, mitLed, grenzen, kabelGewicht],
   )
   const ansichten = useMemo(() => (statik ? seitenansichten(statik) : []), [statik])
   if (!relevant || !statik) return null
@@ -159,6 +162,13 @@ export const RiggingBereich = () => {
           </>
         )}
       </div>
+      {(Object.keys(kabelGewicht.kabelKg).length > 0 || kabelGewicht.ohneGewicht > 0) && (
+        <p className="mt-1 text-cp-text-muted" title={KABEL_LAST_ANNAHME}>
+          {t('rigging.cableLoad', 'Cable load in the sums: {kg} kg (guide value); {n} cables without length or weight are not counted.')
+            .replace('{kg}', String(Math.round(Object.values(kabelGewicht.kabelKg).reduce((a, b) => a + b, 0) * 10) / 10))
+            .replace('{n}', String(kabelGewicht.ohneGewicht))}
+        </p>
+      )}
       <p className="mt-1 text-cp-text-muted">
         {hatStatik
           ? RICHTWERT_SATZ
