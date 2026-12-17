@@ -12,6 +12,8 @@ const de: Record<string, string> = {
   'strom.watts': 'Watt',
   'strom.count': 'Anzahl',
   'strom.add': 'Gerät hinzufügen',
+  'strom.library': 'Aus der Geräte-Bibliothek wählen',
+  'strom.libraryNone': 'Kein Gerät mit Leistungsangabe gefunden. Watt selbst eintragen.',
   'strom.remove': 'Entfernen',
   'strom.total': 'Gesamt',
   'strom.phase': 'Phase',

@@ -14,3 +14,18 @@ describe('strom Akku-Felder', () => {
     expect(hashZuEingabe('wh=-5&aw=abc').akkuW).toBe(0)
   })
 })
+
+describe('strom Bibliothek (#1460)', () => {
+  it('liefert nur Geraete mit Leistung und findet per Teilwort', async () => {
+    const { stromGeraete } = await import('../src/renderer/lib/stromGeraete')
+    const { sucheStromGeraete } = await import('../src/renderer/lib/stromSuche')
+    const alle = stromGeraete()
+    expect(alle.length).toBeGreaterThan(10)
+    expect(alle.every((g) => g.watts > 0 && g.name)).toBe(true)
+    const erstes = alle[0]
+    const t = sucheStromGeraete(alle, erstes.name.slice(0, 4).toUpperCase())
+    expect(t.length).toBeGreaterThan(0)
+    expect(sucheStromGeraete(alle, 'a')).toEqual([])
+    expect(sucheStromGeraete(alle, 'qqqqzzzz')).toEqual([])
+  })
+})
