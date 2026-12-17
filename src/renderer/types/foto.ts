@@ -50,6 +50,8 @@ export interface FotoZiel {
    * auf dem Canvas, ein Klick oeffnet das Foto.
    */
   punkt?: { x: number; y: number }
+  /** #1410 — das Raumobjekt (`RaumObjekt.id`): der Mangel haengt am Traeger, am Tisch, am Zug. */
+  raumObjektId?: string
   /** #1356 — die Notiz (`Notiz.id`), deren Bild es ist: „so sieht der Mangel aus". */
   notizId?: string
 }

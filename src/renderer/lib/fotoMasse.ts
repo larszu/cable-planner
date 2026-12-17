@@ -149,7 +149,7 @@ export const heileFotoZiel = (z: unknown): FotoZiel | undefined => {
   if (!z || typeof z !== 'object') return undefined
   const r = z as Record<string, unknown>
   const out: FotoZiel = {}
-  for (const k of ['equipmentId', 'cableId', 'deviceTypeId', 'locationId', 'notizId'] as const) {
+  for (const k of ['equipmentId', 'cableId', 'deviceTypeId', 'locationId', 'notizId', 'raumObjektId'] as const) {
     const v = r[k]
     if (typeof v === 'string' && v !== '') out[k] = v
   }

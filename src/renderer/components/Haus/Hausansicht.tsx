@@ -34,6 +34,8 @@ export function Hausansicht() {
   const cables = useProjectStore((s) => s.project.cables)
   const setSelection = useProjectStore((s) => s.setSelection)
   const schliesse = useUiStore((s) => s.closeHausDialog)
+  const addNotiz = useProjectStore((s) => s.addNotiz)
+  const openNotizen = useUiStore((s) => s.openNotizen)
   const [stufe, setStufe] = useState<Zoomstufe>('haus')
   const [auswahl, setAuswahl] = useState<ZoomAuswahl>({})
   const [objektId, setObjektId] = useState<string | null>(null)
@@ -161,6 +163,18 @@ export function Hausansicht() {
               {format(t('geb.obj.deskSummary', '{d} devices, {c} cables'), { d: platz.equipmentIds.length, c: platz.cableIds.length })}
             </p>
           )}
+          <button
+            type="button"
+            className={KNOPF}
+            onClick={() => {
+              const eqId = objekte.find((x) => x.id === gewaehlt.id)?.equipmentId
+              const id = addNotiz({ zeigtAuf: { raumObjektId: gewaehlt.id, ...(eqId ? { equipmentId: eqId } : {}) } })
+              schliesse()
+              openNotizen(id)
+            }}
+          >
+            {t('geb.obj.note', 'Add defect or note here')}
+          </button>
           {geraete.length > 0 && (
             <ul>
               {geraete.map((e) => (

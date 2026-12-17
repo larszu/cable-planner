@@ -60,6 +60,8 @@ export const NotizenDialog = () => {
     const z = n.zeigtAuf
     const e = z?.equipmentId && project.equipment.find((x) => x.id === z.equipmentId)
     if (e) return e.name
+    const ro = z?.raumObjektId && project.raumObjekte?.find((x) => x.id === z.raumObjektId)
+    if (ro) return ro.name
     const c = z?.cableId && project.cables.find((x) => x.id === z.cableId)
     if (c) return c.cableNumber || c.name || t('notizen.cable', 'Cable')
     const raum = notizRaum(n, notizOrt(n, project), project.locations ?? [])

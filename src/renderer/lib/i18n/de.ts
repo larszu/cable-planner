@@ -7808,6 +7808,7 @@ export const de: Dict = {
   'geb.desk.release': 'Geräte abnehmen',
   'geb.desk.remove': 'Platz entfernen',
   'geb.obj.mvr': 'Szene exportieren (MVR)',
+  'geb.obj.note': 'Mangel oder Notiz hier anlegen',
   'geb.obj.weight': '{kg} kg',
   'geb.obj.deskSummary': '{d} Geräte, {c} Kabel',
   'geb.obj.toCanvas': 'Im Signal-Canvas zeigen',

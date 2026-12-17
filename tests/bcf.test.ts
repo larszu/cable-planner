@@ -200,3 +200,25 @@ describe('heileNotizen', () => {
     expect(h).toEqual([{ id: ID, angelegtAm: 'x' }])
   })
 })
+
+describe('Mangel an Raumobjekt oder Geraet (#1410)', () => {
+  const objekte = [{ id: 'tr', typ: 'traverse' as const, name: 'Traverse 1', lage: { xM: 2, yM: 3, zM: 6 } }]
+  const notiz: Notiz = { id: ID, titel: 'Traverse verbogen', angelegtAm: '2026-12-01T10:00:00Z', zeigtAuf: { raumObjektId: 'tr', equipmentId: 'e1' } }
+
+  it('Export: Viewpoint zielt auf die Lage des Objekts, Auswahl traegt die eigene Id', () => {
+    const f = dateien(bcfExport(projekt([notiz], { raumObjekte: objekte }), { metersPer100px: 1 }))
+    const vp = f[`${ID}/viewpoint.bcfv`]!
+    expect(vp).toContain('<AuthoringToolId>tr</AuthoringToolId>')
+    expect(vp).toContain('<AuthoringToolId>e1</AuthoringToolId>')
+    expect(f[`${ID}/markup.bcf`]).toContain('viewpoint.bcfv')
+  })
+  it('ohne Raumobjekt in der Liste: kein erfundener Viewpoint', () => {
+    const f = dateien(bcfExport(projekt([{ ...notiz, zeigtAuf: { raumObjektId: 'tr' } }]), { metersPer100px: 1 }))
+    expect(f[`${ID}/viewpoint.bcfv`]).toBeUndefined()
+  })
+  it('Rueckweg in ein Projekt ohne die Notiz: Ziel kommt ueber die eigene Id zurueck', () => {
+    const daten = bcfExport(projekt([notiz], { raumObjekte: objekte }), { metersPer100px: 1 })
+    const e = bcfImport(daten, projekt([], { raumObjekte: objekte }))
+    expect(e.notizen[0]!.zeigtAuf).toEqual({ raumObjektId: 'tr', equipmentId: 'e1' })
+  })
+})
