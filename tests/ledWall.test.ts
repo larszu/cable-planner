@@ -13,6 +13,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   ausgangsFelder,
+  kabelSchlange,
   pixelMap,
   pixelMapSvg,
   portUrteil,
@@ -215,5 +216,26 @@ describe('Ausgangsfelder (#1427)', () => {
   it('faerbt die Pixelmap und beschriftet die Ausgaenge', () => {
     const svg = pixelMapSvg(panel(), 2, 2, ausgangsFelder(panel(), 2, 2, 4))
     expect(svg).toContain('OUT 4')
+  })
+})
+
+describe('Verkabelungsschlange je Ausgang (#1427)', () => {
+  it('laeuft zeilenweise, jede zweite Reihe rueckwaerts', () => {
+    const f = ausgangsFelder(panel(), 4, 4, 4)
+    // Ausgang 2 = Spalten 3-4, Reihen 1-2: Kacheln 3,4 / 8,7
+    expect(kabelSchlange(f[1], 4)).toEqual([3, 4, 8, 7])
+    // Ausgang 3 = Spalten 1-2, Reihen 3-4: 9,10 / 14,13
+    expect(kabelSchlange(f[2], 4)).toEqual([9, 10, 14, 13])
+  })
+  it('besucht jede Kachel des Feldes genau einmal', () => {
+    for (const f of ausgangsFelder(panel(), 7, 5, 6)) {
+      const s = kabelSchlange(f, 7)
+      expect(new Set(s).size).toBe(f.columns * f.rows)
+      expect(s).toHaveLength(f.columns * f.rows)
+    }
+  })
+  it('zeichnet die Schlange in die Pixelmap', () => {
+    const svg = pixelMapSvg(panel(), 4, 4, ausgangsFelder(panel(), 4, 4, 4))
+    expect(svg.split('<polyline').length - 1).toBe(4)
   })
 })

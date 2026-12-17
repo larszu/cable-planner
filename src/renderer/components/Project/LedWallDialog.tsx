@@ -35,7 +35,7 @@ import { useUiStore } from '../../store/uiStore'
 import { format, useTranslation } from '../../lib/i18n'
 import { downloadBlob } from '../../lib/downloadBlob'
 import { buildExportFilenameWithSuffix } from '../../lib/exportFilename'
-import { ausgangsFelder, pixelMapSvg, portUrteil, rasterFuer, wandSumme, zuschnitt } from '../../lib/ledWall'
+import { ausgangsFelder, kabelSchlange, pixelMapSvg, portUrteil, rasterFuer, wandSumme, zuschnitt } from '../../lib/ledWall'
 import type { LedPanelType, LedWall } from '../../types/ledWall'
 
 const neueId = (prefix: string): string =>
@@ -603,10 +603,25 @@ export const LedWallDialog = () => {
                           },
                         )}
                         {zuviel ? ` - ${t('led.ports.fieldOver', 'over the port limit')}` : ''}
+                        {(() => {
+                          const reihe = kabelSchlange(f, wand.columns)
+                          return reihe.length > 1
+                            ? ` - ${format(t('led.ports.snake', 'cabling tile {a} to {b}'), { a: reihe[0], b: reihe[reihe.length - 1] })}`
+                            : ''
+                        })()}
                       </li>
                     )
                   })}
                 </ul>
+              )}
+              {felder.length > 0 && (
+                <PanelHint
+                  className="mt-1 text-cp-text-muted"
+                  text={t(
+                    'led.ports.snakeHint',
+                    'Cabling order per output: the usual snake, row by row from top left, every second row backwards (the white line in the pixel map). It is a preset, not a finding: how it is really plugged is decided on site.',
+                  )}
+                />
               )}
             </div>
 
