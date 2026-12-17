@@ -118,6 +118,8 @@ export interface RaumObjekt {
   wllKg?: number
   /** Querschnittstyp der Traverse (`Querschnitt.id`); fehlt er, ist er nicht angegeben. */
   profilId?: string
+  /** LED-Wand (#881) dieses Objekts: Gewicht kommt aus Panel-Typ x Kacheln, nur wenn der Typ eines nennt. */
+  ledWandId?: string
   /** Traverse mit Ecke oder Bogen: braucht mindestens drei Auflager. */
   ecke?: boolean
   /** Streckenlast: Laenge der Last entlang der Achse ab `versatz.entlangM`, in m. */
