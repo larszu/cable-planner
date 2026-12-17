@@ -4,6 +4,7 @@ import { useTranslation } from '../../../lib/i18n'
 import type { EquipmentItem } from '../../../types/equipment'
 import { PropertySection } from '../PropertySection'
 import { Icon } from '../../shared/Icon'
+import { PduSlotsEditor } from '../../Rack/PduSlotsEditor'
 import { PanelHint } from '../../shared/PanelHint'
 
 /**
@@ -148,6 +149,7 @@ export const PowerConsumptionSection = ({ equipment }: { equipment: EquipmentIte
           </label>
         ))}
       </div>
+      <PduSlotsEditor equipment={equipment} />
       <PanelHint
         className="mt-2 text-cp-xs text-cp-text-muted"
         text={t(

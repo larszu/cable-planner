@@ -9192,4 +9192,11 @@ export const de: Dict = {
   'sonne.toggleTitle': 'Wann fällt Sonne auf einen Bildschirm oder in eine Kamera? Datum, Uhrzeit und die Fenster der Räume.',
   'sonne.windowCamera': '{name}: Sonne im Bild {from}–{to} (Fenster {side})',
   'sonne.windowScreen': '{name}: Sonne darauf {from}–{to} (Fenster {side})',
+  'pdu.title': 'PDU-Steckdosen',
+  'pdu.add': 'Hinzufügen',
+  'pdu.name': 'PDU',
+  'pdu.slot': 'Dose',
+  'pdu.circuit': 'Kreis',
+  'pdu.phase': 'Eingangsphase der PDU',
+  'pdu.limit': 'Kreis-Limit (A)',
 }
