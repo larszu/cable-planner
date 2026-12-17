@@ -422,6 +422,11 @@ export const de: Dict = {
   'analysis.mc.export': 'Multicast-Adressplan',
   'analysis.mc.intro':
     'Jede Essenz ist eine eigene Gruppe, und die Gruppe gehört dem Sender — fünf Empfänger an einer Kamera abonnieren eine, nicht fünf. Zwei Regeln sieht man einer Tabelle nicht an: Adresse und Port müssen zusammen eindeutig sein, und 32 Gruppen fallen auf dieselbe L2-Adresse. Die MAC steht deshalb im Blatt.',
+  'analysis.mc.compare': 'Mit Mitschnitt oder IGMP-Tabelle abgleichen…',
+  'analysis.mc.compareN': '{n} Abweichung(en) zum Plan',
+  'analysis.mc.compareNone':
+    'In dieser Datei wurden keine Multicast-Gruppen gefunden (erwartet: klassisches pcap oder Texttabelle).',
+  'analysis.mc.compareOk': 'Netz und Plan stimmen überein.',
   'analysis.mc.noPool':
     'Kein Pool erklärt — es wird nichts vergeben. Ein Pool mit /9 oder enger kann mit sich selbst nicht kollidieren; erst ein weiterer lässt das Bit los, das die 32 Gruppen auf eine MAC fallen lässt.',
   'analysis.mc.open': 'offen',
