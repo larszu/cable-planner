@@ -253,6 +253,25 @@ export function ausgangsFelder(panel: LedPanelType, columns: number, rows: numbe
   return felder
 }
 
+/**
+ * Die uebliche Verkabelungsreihenfolge innerhalb eines Ausgangsfeldes (#1427):
+ * eine Schlange, zeilenweise von oben links, jede zweite Reihe rueckwaerts.
+ * Das ist die verbreitete Voreinstellung (kurze Patchkabel zwischen den
+ * Kacheln), kein Befund ueber diese Wand: wie wirklich gesteckt wird,
+ * entscheidet der Aufbau. Liefert die Kachelnummern der Pixelmap (zeilenweise
+ * ab oben links) in Steckreihenfolge.
+ */
+export function kabelSchlange(feld: AusgangsFeld, wandColumns: number): number[] {
+  const nummern: number[] = []
+  for (let i = 0; i < feld.rows; i += 1) {
+    const reihe = feld.row + i
+    const spalten = Array.from({ length: feld.columns }, (_, k) => feld.column + k)
+    if (i % 2 === 1) spalten.reverse()
+    for (const c of spalten) nummern.push((reihe - 1) * Math.max(1, Math.floor(wandColumns)) + c)
+  }
+  return nummern
+}
+
 const AUSGANGSFARBEN = ['#2E6BE6', '#2FA36B', '#D98A1F', '#B04AC9', '#D6455D', '#2AA7B8', '#8A8F2A', '#7A63D1']
 
 /**
@@ -278,6 +297,18 @@ export function pixelMapSvg(panel: LedPanelType, columns: number, rows: number, 
   const tint = felder
     .map((f) => `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${farbe(f)}" fill-opacity="0.35"/>`)
     .join('')
+  const mitte = new Map(kacheln.map((k) => [k.nummer, `${k.x + k.w / 2},${k.y + k.h / 2}`]))
+  const schlangen = felder
+    .map((f) => {
+      const punkte = kabelSchlange(f, columns).map((n) => mitte.get(n)).filter(Boolean)
+      if (punkte.length < 2) return ''
+      const [sx, sy] = (punkte[0] as string).split(',')
+      return (
+        `<polyline points="${punkte.join(' ')}" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="${Math.max(2, Math.round(grad / 4))}" stroke-linejoin="round"/>` +
+        `<circle cx="${sx}" cy="${sy}" r="${Math.max(4, Math.round(grad / 2))}" fill="#FFFFFF"/>`
+      )
+    })
+    .join('')
   const etiketten = felder
     .map(
       (f) =>
@@ -287,7 +318,7 @@ export function pixelMapSvg(panel: LedPanelType, columns: number, rows: number, 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${summe.pixels.x}" height="${summe.pixels.y}" ` +
     `viewBox="0 0 ${summe.pixels.x} ${summe.pixels.y}">` +
-    `<rect width="${summe.pixels.x}" height="${summe.pixels.y}" fill="#132040"/>${tint}${rahmen}${etiketten}</svg>`
+    `<rect width="${summe.pixels.x}" height="${summe.pixels.y}" fill="#132040"/>${tint}${rahmen}${schlangen}${etiketten}</svg>`
   )
 }
 

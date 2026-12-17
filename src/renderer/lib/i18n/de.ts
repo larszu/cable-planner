@@ -8134,6 +8134,9 @@ export const de: Dict = {
   'led.ports.capacity': 'Pixel je Port',
   'led.ports.field': 'Ausgang {n}: Spalten {c}, Reihen {r} ({cols}×{rws} Kacheln), {px} px',
   'led.ports.fieldOver': 'über der Portgrenze',
+  'led.ports.snake': 'Verkabelung von Kachel {a} bis {b}',
+  'led.ports.snakeHint':
+    'Verkabelungsreihenfolge je Ausgang: die übliche Schlange, Reihe für Reihe von oben links, jede zweite Reihe rückwärts (weiße Linie in der Pixelmap). Das ist eine Voreinstellung, kein Befund: wie wirklich gesteckt wird, entscheidet der Aufbau.',
   'led.ports.ok': '{need} von {have} Ports tragen sie',
   'led.ports.short': 'Reicht nicht — {need} Ports nötig, {have} vorhanden',
   'led.ports.unknown':
