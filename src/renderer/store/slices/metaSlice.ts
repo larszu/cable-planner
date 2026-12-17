@@ -43,6 +43,7 @@ export type MetaSlice = Pick<
   | 'setHausAuskunft'
   | 'setGebaeude'
   | 'setCameraBridge'
+  | 'setRiggingGrenzen'
   | 'setTransmissionRecord'
   | 'setCostPlan'
   | 'setNamingScheme'
@@ -390,6 +391,13 @@ export const createMetaSlice: StateCreator<ProjectState, [], [], MetaSlice> = (s
     }),
   // Die Bruecke des Raums: Adresse leer heisst keine. Der Port faellt auf
   // 9700, den Port der LZ Camera Bridge.
+  setRiggingGrenzen: (grenzen) =>
+    set((state) => {
+      const g = grenzen && (grenzen.gelbSchwelle !== undefined || grenzen.dynamikfaktor !== undefined) ? grenzen : undefined
+      const updated = { ...state.project, riggingGrenzen: g }
+      scheduleProjectAutosave(updated)
+      return { project: updated }
+    }),
   setCameraBridge: (bridge) =>
     set((state) => {
       const host = bridge?.host.trim() ?? ''

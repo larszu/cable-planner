@@ -128,6 +128,8 @@ export interface DrawingCheckInput {
   multicast?: import('../types/multicast').MulticastConfig
   /** #1407 — Raumobjekte (Traversen, Zuege, Lasten); ohne sie keine Rigging-Befunde. */
   raumObjekte?: import('../types/raum').RaumObjekt[]
+  /** #1407 — Gelb-Schwelle/Dynamikfaktor des Projekts. */
+  riggingGrenzen?: { gelbSchwelle?: number; dynamikfaktor?: number }
 }
 
 /**
@@ -151,6 +153,7 @@ export const drawingCheckInput = (project: Readonly<CablePlannerProject>): Drawi
   pathwayDuctMm: project.pathwayDuctMm,
   multicast: project.multicast,
   raumObjekte: project.raumObjekte,
+  riggingGrenzen: project.riggingGrenzen,
 })
 
 export interface DrawingCheckResult {
@@ -181,6 +184,7 @@ export const runDrawingChecks = (
     pathwayDuctMm,
     multicast,
     raumObjekte,
+    riggingGrenzen,
   }: DrawingCheckInput,
 ): DrawingCheckResult => {
   const findings: CheckFinding[] = []
@@ -1827,9 +1831,10 @@ export const runDrawingChecks = (
 
   // — Rigging (#1407): Struktur-Check und Lastsummen als Richtwert, keine Freigabe.
   if (raumObjekte && raumObjekte.length > 0) {
-    const r = rigging(mitLedGewichten(raumObjekte, ledWalls, ledPanelTypes), { querschnitte: RIGGING_QUERSCHNITTE })
-    findings.push(...r.befunde)
-    findings.push(...riggingStatik(mitLedGewichten(raumObjekte, ledWalls, ledPanelTypes), { querschnitte: RIGGING_QUERSCHNITTE }).befunde)
+    const mitLed = mitLedGewichten(raumObjekte, ledWalls, ledPanelTypes)
+    const opt = { querschnitte: RIGGING_QUERSCHNITTE, ...riggingGrenzen }
+    findings.push(...rigging(mitLed, opt).befunde)
+    findings.push(...riggingStatik(mitLed, opt).befunde)
   }
 
   // Sortierung: error → warning → info, innerhalb stabil nach category.

@@ -263,6 +263,8 @@ export interface CablePlannerProject {
    * geheilt (`lib/raumHeilung.ts`).
    */
   raumObjekte?: import('./raum').RaumObjekt[]
+  /** Rigging-Grenzwerte dieses Projekts (#1407); fehlt ein Wert, gilt die Voreinstellung 80 % / 1,2. */
+  riggingGrenzen?: { gelbSchwelle?: number; dynamikfaktor?: number }
   /**
    * Die LZ Camera Bridge dieses Raums — der Prozess, der die PTZ-Koepfe
    * faehrt, die Mischer schaltet und die Livebilder liefert. Eine Adresse je

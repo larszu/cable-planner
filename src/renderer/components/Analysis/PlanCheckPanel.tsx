@@ -16,6 +16,7 @@ import { useTranslation, format } from '../../lib/i18n'
 import { runDrawingChecks, type CheckFinding, type CheckSeverity } from '../../lib/drawingChecks'
 import { triggerCanvasCenterOn } from '../../lib/canvasViewport'
 import { checkCategoryLabel } from '../../lib/checkCategoryLabel'
+import { RiggingBereich } from './RiggingBereich'
 
 const SEVERITY_META: Record<
   CheckSeverity,
@@ -130,6 +131,7 @@ export const PlanCheckPanel = () => {
             </ul>
           )}
         </div>
+        <RiggingBereich />
         <p className="border-t border-cp-border-muted py-1.5 text-cp-xs text-cp-text-muted">
           {t(
             'planCheck.footerHint',
