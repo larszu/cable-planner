@@ -40,6 +40,7 @@ import { renameSetTable } from './namingScheme'
 import { signalwegeTable } from './signalwegListe'
 import { hausStreckenTable } from './hausStrecken'
 import { durchgaengeTable, trassenplanStandTable } from './trassenplan'
+import { glasfaserTable } from './glasfaser'
 import { abnahmeStandTable, maengelTable } from './abnahme'
 import { wartungsplanTable } from './wartungsplan'
 import { packlisteZoneTable } from './packlisteZone'
@@ -194,6 +195,8 @@ export const DOCUMENT_STANDS: Record<string, (project: CablePlannerProject) => s
   // aus Geraeten, Kabeln, Rahmen, Etagen und der Hausauskunft folgen.
   signalwege: ofTable(signalwegeTable),
   hausstrecken: ofTable(hausStreckenTable),
+  glasfaser: ofTable(glasfaserTable),
+  'glasfaser-diagramm': ofTable(glasfaserTable),
   durchgaenge: ofTable(durchgaengeTable),
   trassenplan: ofTable(trassenplanStandTable),
   // Festinstallation — die Betreiber-Blätter der Übergabe. Jedes führt als
@@ -287,6 +290,8 @@ export const DOCUMENT_LABELS: Record<string, string> = {
   stueckliste: 'Bill of materials',
   signalwege: 'Signal paths',
   hausstrecken: 'House tie-line allocation',
+  glasfaser: 'Fibre runs',
+  'glasfaser-diagramm': 'Fibre run diagram',
   durchgaenge: 'Penetrations (fire safety)',
   trassenplan: 'Cable route plan',
   abnahmeprotokoll: 'Acceptance report',

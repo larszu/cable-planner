@@ -155,6 +155,12 @@ const leseStrecke = (roh: unknown): HausStrecke | null => {
   const bezeichnung = text(s.bezeichnung)
   if (!id || !bezeichnung) return null
   const adern = liste(s.adern, leseAder)
+  const verlauf = liste(s.verlauf, (r) => {
+    const o = r as { lat?: unknown; lon?: unknown } | null
+    return o && typeof o.lat === 'number' && typeof o.lon === 'number' && Math.abs(o.lat) <= 90 && Math.abs(o.lon) <= 180
+      ? { lat: o.lat, lon: o.lon }
+      : null
+  })
   return {
     id,
     bezeichnung,
@@ -163,6 +169,9 @@ const leseStrecke = (roh: unknown): HausStrecke | null => {
     ...(text(s.vonBlende) ? { vonBlende: text(s.vonBlende) } : {}),
     ...(text(s.nachBlende) ? { nachBlende: text(s.nachBlende) } : {}),
     ...(adern.length > 0 ? { adern } : {}),
+    ...(text(s.typ) ? { typ: text(s.typ) } : {}),
+    ...(typeof s.laengeM === 'number' && Number.isFinite(s.laengeM) && s.laengeM >= 0 ? { laengeM: s.laengeM } : {}),
+    ...(verlauf.length >= 2 ? { verlauf } : {}),
   }
 }
 

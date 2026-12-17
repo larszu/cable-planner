@@ -84,6 +84,63 @@ export const HausStreckeSection = ({ cable }: { cable: Cable }) => {
           </label>
         )}
       </div>
+      {cable.hausStreckeId && (
+        <div className="mt-1 flex flex-col gap-1">
+          {(cable.hausKette ?? []).map((k, i) => (
+            <div key={i} className="grid grid-cols-[1fr_5rem_auto] gap-1">
+              <select
+                aria-label={t('hausStrecke.chainRun', 'Next run')}
+                value={k.streckeId}
+                onChange={(e) =>
+                  updateCable(cable.id, {
+                    hausKette: (cable.hausKette ?? []).map((x, j) => (j === i ? { streckeId: e.target.value } : x)),
+                  })
+                }
+                className="border border-cp-border bg-cp-surface-3 p-1"
+              >
+                {auskunft.strecken.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.bezeichnung}
+                  </option>
+                ))}
+              </select>
+              <input
+                aria-label={t('hausStrecke.chainCore', 'Core / port')}
+                placeholder={t('hausStrecke.core', 'Core / port')}
+                value={k.ader ?? ''}
+                onChange={(e) =>
+                  updateCable(cable.id, {
+                    hausKette: (cable.hausKette ?? []).map((x, j) => (j === i ? { ...x, ader: e.target.value || undefined } : x)),
+                  })
+                }
+                className="border border-cp-border bg-cp-surface-3 p-1"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const rest = (cable.hausKette ?? []).filter((_, j) => j !== i)
+                  updateCable(cable.id, { hausKette: rest.length > 0 ? rest : undefined })
+                }}
+                className="px-2 text-cp-text-muted"
+                aria-label={t('hausStrecke.chainRemove', 'Remove run')}
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() =>
+              updateCable(cable.id, {
+                hausKette: [...(cable.hausKette ?? []), { streckeId: auskunft.strecken[0].id }],
+              })
+            }
+            className="self-start text-cp-accent"
+          >
+            {t('hausStrecke.chainAdd', '+ Continue over another run')}
+          </button>
+        </div>
+      )}
       {cable.hausStreckeId && !belegung && (
         <p className="mt-1 text-cp-danger">
           {format(

@@ -48,6 +48,7 @@ import { assetRegisterCsv, assetRegisterTable } from '../../lib/assetRegister'
 import { csvFromTable, stampForRows, stampLine } from '../../lib/documentStamp'
 import { signalwegeTable } from '../../lib/signalwegListe'
 import { hausStreckenTable } from '../../lib/hausStrecken'
+import { glasfaserHtml, glasfaserTable } from '../../lib/glasfaser'
 import { durchgaengeTable, trassenplanHtml, trassenplanStandTable } from '../../lib/trassenplan'
 import { abnahmeprotokollHtml, abnahmeStandTable, maengelTable } from '../../lib/abnahme'
 import { wartungsplanTable } from '../../lib/wartungsplan'
@@ -457,6 +458,28 @@ export const InstallationDocsDialog = () => {
       ...(project.hausAuskunft?.strecken.length
         ? [
             {
+              key: 'glasfaser',
+              label: t('docs.fiberRuns', 'Fibre runs and quantities'),
+              hint: t('docs.fiberRuns.hint', 'Per fibre: run, signal path across all distributors, double use; lengths per type (CSV)'),
+              build: () => ({
+                content: csvFromTable(glasfaserTable(project), stampForRows(project, glasfaserTable, new Date()), 'glasfaser'),
+                suffix: 'glasfaser',
+                ext: 'csv',
+                mime: 'text/csv',
+              }),
+            },
+            {
+              key: 'glasfaser-diagramm',
+              label: t('docs.fiberDiagram', 'Fibre run diagram'),
+              hint: t('docs.fiberDiagram.hint', 'Rooms per floor with the runs between them (HTML, print to PDF)'),
+              build: () => ({
+                content: glasfaserHtml(project, t('docs.fiberDiagram', 'Fibre run diagram')),
+                suffix: 'glasfaser-diagramm',
+                ext: 'html',
+                mime: 'text/html',
+              }),
+            },
+            {
               key: 'hausstrecken',
               label: t('docs.houseRuns', 'House run occupancy'),
               hint: t('docs.houseRuns.hint', 'Per core of every house run: which cable uses it, which are free (CSV)'),
@@ -496,6 +519,7 @@ export const InstallationDocsDialog = () => {
       signalwege: signalwegeTable,
       durchgaenge: durchgaengeTable,
       hausstrecken: hausStreckenTable,
+      glasfaser: glasfaserTable,
       packzone: (p) => packlisteZoneTable(p, pf),
     }),
     [reserve, pf],

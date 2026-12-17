@@ -171,6 +171,13 @@ export interface HausStrecke {
   nachBlende?: string
   /** v2 — die Adern/Ports der Strecke. Fehlt: das Haus nennt keine. */
   adern?: HausStreckenAder[]
+  /** #1466 — Art der Leitung als Freitext („OS2 12-fach", „Cat6A"). */
+  typ?: string
+  /** #1466 — Laenge in m, wenn das Haus sie nennt. Fehlt sie, rechnet der Plan
+   *  sie aus `verlauf`, sonst bleibt sie unbekannt (nie geschaetzt). */
+  laengeM?: number
+  /** #1466 — Aussenstrecke: Verlauf als WGS84-Punkte (z. B. aus Karte/GeoJSON). */
+  verlauf?: Array<{ lat: number; lon: number }>
 }
 
 /**
