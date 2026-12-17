@@ -9,14 +9,15 @@
 // Texten nicht vor.
 //
 // Stufe 1 braucht keine Herstellerdaten. Stufe 2 braucht fuer die Feldpruefung
-// Querschnittsdaten (`Querschnitt`); die liefert der Aufrufer — in diesem
-// Stand sind KEINE Herstellerwerte im Repo (sie werden aus den Tabellen
-// erfasst, je Wert mit Quellenlink, nicht erfunden).
+// Querschnittsdaten (`Querschnitt`); die erfassten Hersteller-Typen stehen in
+// `riggingQuerschnitte.ts`, je Tabelle mit Quellenlink, nichts geschaetzt.
 // ───────────────────────────────────────────────────────────────────────────
 import type { CheckFinding } from '../types/checkFinding'
 import type { RaumObjekt } from '../types/raum'
 import { raumSzene, type Gewichtssumme, type RaumSzene } from './raumSzene'
 import { einsetzen } from './platzhalter'
+import { wandSumme } from './ledWall'
+import type { LedPanelType, LedWall } from '../types/ledWall'
 
 export const STANDARD_GELB_SCHWELLE = 0.8
 export const STANDARD_DYNAMIKFAKTOR = 1.2
@@ -246,6 +247,9 @@ export function rigging(objekte: readonly RaumObjekt[], opt: RiggingOptionen = {
     })
     // Felder zwischen zwei Zuegen, als Einfeldtraeger gegen die Tabelle.
     const q = t.profilId ? opt.querschnitte?.find((x) => x.id === t.profilId) : undefined
+    if (t.profilId && opt.querschnitte && !q) {
+      befunde.push(f(`rigging-ohne-querschnitt:${t.id}`, 'info', 'Rigging', 'rigging.noSection', 'Truss "{name}": no table for cross section "{profil}"; the fields cannot be compared.', { name: t.name, profil: t.profilId }, t.id))
+    }
     for (let i = 1; i < zugListe.length; i++) {
       const a = s[i - 1]!
       const b = s[i]!
@@ -268,6 +272,24 @@ export function rigging(objekte: readonly RaumObjekt[], opt: RiggingOptionen = {
     }
   }
   return { befunde, summen, zuege, felder, annahmen: { gelbSchwelle: gelb, dynamikfaktor: dyn, anschlagToleranzM: tol } }
+}
+
+/**
+ * LED-Waende (#881) als Last: Gewicht = Panel-Typ x Kacheln, aber nur, wenn der
+ * Typ ein Gewicht nennt und das Objekt keines hat. Fehlt es, bleibt es
+ * unbekannt (Summen sagen „mindestens"), nie 0 kg.
+ */
+export function mitLedGewichten(
+  objekte: readonly RaumObjekt[], waende: readonly LedWall[] = [], typen: readonly LedPanelType[] = [],
+): RaumObjekt[] {
+  return objekte.map((o) => {
+    if (!o.ledWandId || o.gewicht?.kg !== undefined) return o
+    const wand = waende.find((w) => w.id === o.ledWandId)
+    const typ = wand ? typen.find((t) => t.id === wand.panelTypeId) : undefined
+    const kg = wand && typ ? wandSumme(typ, wand.columns, wand.rows).weightKg : undefined
+    if (kg === undefined) return o
+    return { ...o, gewicht: { kg, herkunft: 'planned', ...(typ?.manufacturerUrl ? { quelle: typ.manufacturerUrl } : {}) } }
+  })
 }
 
 /** Haengepunkt-Liste fuer den Einmesslaser (#1366): ein Zug je Zeile, x/y in m. */

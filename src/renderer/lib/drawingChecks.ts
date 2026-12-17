@@ -33,6 +33,8 @@ import { beurteileAdapter } from '../types/adapter'
 import { anschlussBefunde, type AnschlussLeitung } from '../types/conductor'
 import { breakoutBefunde, polaritaetsBefunde } from '../types/fiber'
 import { wandSumme } from './ledWall'
+import { rigging, mitLedGewichten } from './rigging'
+import { RIGGING_QUERSCHNITTE } from './riggingQuerschnitte'
 import { beurteileBild } from '../types/displayCapability'
 import { gruppenBefunde } from './portGroups'
 import { durchBlenden, gegenendenJePort } from './patchPanel'
@@ -123,6 +125,8 @@ export interface DrawingCheckInput {
   pathwayDuctMm?: Record<string, number>
   /** #1372 — der Multicast-Adressplan. */
   multicast?: import('../types/multicast').MulticastConfig
+  /** #1407 — Raumobjekte (Traversen, Zuege, Lasten); ohne sie keine Rigging-Befunde. */
+  raumObjekte?: import('../types/raum').RaumObjekt[]
 }
 
 /**
@@ -145,6 +149,7 @@ export const drawingCheckInput = (project: Readonly<CablePlannerProject>): Drawi
   hausAuskunft: project.hausAuskunft,
   pathwayDuctMm: project.pathwayDuctMm,
   multicast: project.multicast,
+  raumObjekte: project.raumObjekte,
 })
 
 export interface DrawingCheckResult {
@@ -174,6 +179,7 @@ export const runDrawingChecks = (
     hausAuskunft,
     pathwayDuctMm,
     multicast,
+    raumObjekte,
   }: DrawingCheckInput,
 ): DrawingCheckResult => {
   const findings: CheckFinding[] = []
@@ -1816,6 +1822,12 @@ export const runDrawingChecks = (
         equipmentId: e.id,
       })
     }
+  }
+
+  // — Rigging (#1407): Struktur-Check und Lastsummen als Richtwert, keine Freigabe.
+  if (raumObjekte && raumObjekte.length > 0) {
+    const r = rigging(mitLedGewichten(raumObjekte, ledWalls, ledPanelTypes), { querschnitte: RIGGING_QUERSCHNITTE })
+    findings.push(...r.befunde)
   }
 
   // Sortierung: error → warning → info, innerhalb stabil nach category.
