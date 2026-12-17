@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react'
 import {
   ClipboardList, Palette, Pencil, Keyboard, Plug, Database, RefreshCw, Settings, Blocks, X, ListPlus, Bot,
-  BadgeCheck, Cable, ListChecks, Library,
+  BadgeCheck, Cable, ListChecks, Library, KeyRound,
   type LucideIcon,
 } from 'lucide-react'
 import { Icon } from '../shared/Icon'
@@ -25,6 +25,7 @@ import { SchemaBuilderTab } from './tabs/SchemaBuilderTab'
 import { NachweiseTab } from './tabs/NachweiseTab'
 import { CableTypesTab } from './tabs/CableTypesTab'
 import { StammdatenTab } from './tabs/StammdatenTab'
+import { LizenzTab } from './tabs/LizenzTab'
 import { useTranslation } from '../../lib/i18n'
 
 export type SettingsSection =
@@ -42,6 +43,7 @@ export type SettingsSection =
   | 'schema'
   | 'sync'
   | 'nachweise'
+  | 'lizenz'
   | 'advanced'
 
 const TAB_ICONS: Record<SettingsSection, LucideIcon> = {
@@ -59,6 +61,7 @@ const TAB_ICONS: Record<SettingsSection, LucideIcon> = {
   schema: ListPlus,
   sync: RefreshCw,
   nachweise: BadgeCheck,
+  lizenz: KeyRound,
   advanced: Settings,
 }
 
@@ -78,6 +81,7 @@ const tabLabels = (t: (key: string, fallback: string) => string): Record<Setting
   schema: t('settings.tab.schema', 'Categories & fields'),
   sync: t('settings.tab.sync', 'Network sync'),
   nachweise: t('settings.tab.nachweise', 'Credentials'),
+  lizenz: t('settings.tab.lizenz', 'Licence'),
   advanced: t('settings.tab.advanced', 'Advanced'),
 })
 
@@ -96,6 +100,7 @@ const tabTitles = (t: (key: string, fallback: string) => string): Record<Setting
   schema: t('settings.tabTitle.schema', 'Categories & fields (field builder)'),
   sync: t('settings.tabTitle.sync', 'Network sync'),
   nachweise: t('settings.tabTitle.nachweise', 'Credentials (qualifications, insurance)'),
+  lizenz: t('settings.tabTitle.lizenz', 'Licence (Free and Pro)'),
   advanced: t('settings.tabTitle.advanced', 'Advanced'),
 })
 
@@ -188,6 +193,7 @@ export const SettingsBody = ({ onClose, initialSection, onTitel }: SettingsBodyP
           {section === 'schema' && <SchemaBuilderTab />}
           {section === 'sync' && <SyncTab />}
           {section === 'nachweise' && <NachweiseTab />}
+          {section === 'lizenz' && <LizenzTab />}
           {section === 'advanced' && <AdvancedTab />}
         </div>
       </main>

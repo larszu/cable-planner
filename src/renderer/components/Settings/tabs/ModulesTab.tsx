@@ -5,7 +5,9 @@
  * Module steuern NUR die UI-Sichtbarkeit; Projektdaten bleiben unberührt.
  * Siehe `docs/modular-ui-concept.md`.
  */
-import { useSettingsStore } from '../../../store/settingsStore'
+import { modulAktiv, modulProFunktion, useSettingsStore } from '../../../store/settingsStore'
+import { useLizenzStand } from '../../../lib/lizenz'
+import { ProEtikett } from '../../shared/ProSchloss'
 import { useTranslation } from '../../../lib/i18n'
 import { MODULES } from '../../../lib/modules'
 import { SettingsCard } from '../SettingsCard'
@@ -15,6 +17,7 @@ export const ModulesTab = () => {
   const t = useTranslation()
   const enabledModules = useSettingsStore((s) => s.enabledModules)
   const setModuleEnabled = useSettingsStore((s) => s.setModuleEnabled)
+  useLizenzStand()
 
   return (
     <div className="space-y-3">
@@ -34,10 +37,12 @@ export const ModulesTab = () => {
           <label className="flex items-center gap-2 text-cp-base text-cp-text-bright">
             <input
               type="checkbox"
-              checked={enabledModules[m.id]}
+              checked={modulAktiv(enabledModules, m.id)}
+              disabled={!modulAktiv({ ...enabledModules, [m.id]: true }, m.id)}
               onChange={(e) => setModuleEnabled(m.id, e.target.checked)}
             />
             {t('settings.modules.enable', 'Module enabled')}
+            {modulProFunktion(m.id) && <ProEtikett funktion={modulProFunktion(m.id)!} />}
           </label>
         </SettingsCard>
       ))}

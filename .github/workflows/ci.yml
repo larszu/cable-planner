@@ -111,6 +111,11 @@ jobs:
       - name: Actions laufen auf einer unterstuetzten Node-Version
         run: npm run actions:check
 
+      # Free/Pro (#1485): nur der oeffentliche Produktivschluessel aus lz-lizenz,
+      # nie der Testschluessel. Derselbe Lauf sperrt den Release-Bau.
+      - name: Lizenzschluessel (kein Testschluessel)
+        run: npm run lizenz:check
+
   # ---------------------------------------------------------------------------
   # UI-Smoke: startet die gebaute Electron-App headless, oeffnet jedes Top-Menu
   # und meldet ein Menu ohne Eintraege. Mit genau diesem Harness wurde #549

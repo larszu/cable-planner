@@ -36,6 +36,8 @@ import { venueScopeDialog } from '../../lib/venueScopeDialog'
 import { JOB_BASIS_LABEL, latestAsBuilt } from '../../lib/jobHandover'
 import { PanelHint } from '../shared/PanelHint'
 import { satzText } from '../../lib/satz'
+import { darfNeuAnlegen, merkeNeuAngelegt } from '../../lib/lizenz'
+import { zeigeProHinweis } from '../../lib/proHinweis'
 
 export const TemplatesDialog = () => {
   const t = useTranslation()
@@ -59,6 +61,11 @@ export const TemplatesDialog = () => {
     })
 
   const applyTemplate = async (tpl: ProjectTemplate) => {
+    // Free/Pro (#1485): „Neu aus Vorlage“ ist ein „Neu anlegen“ und zaehlt mit.
+    if (!darfNeuAnlegen()) {
+      zeigeProHinweis('projekte-unbegrenzt')
+      return
+    }
     const hasContent =
       useProjectStore.getState().project.equipment.length > 0 ||
       useProjectStore.getState().project.cables.length > 0 ||
@@ -97,6 +104,7 @@ export const TemplatesDialog = () => {
       label(tpl),
     )
     if (name === null) return
+    merkeNeuAngelegt(crypto.randomUUID())
     loadProject(instantiateTemplate(tpl, name))
     projectHistory.reset()
     close()

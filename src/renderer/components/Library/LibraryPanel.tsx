@@ -29,6 +29,9 @@ import { RacksTab } from './tabs/RacksTab'
 import { LocalEquipmentTab } from './tabs/LocalEquipmentTab'
 import { RentmanTab } from './tabs/RentmanTab'
 import { DeviceLibrarySourceTab } from './tabs/DeviceLibrarySourceTab'
+import { ProEtikett, ProHinweis } from '../shared/ProSchloss'
+import { zeigeProHinweis } from '../../lib/proHinweis'
+import { istGesperrt, useGesperrt } from '../../lib/lizenz'
 import { useDeviceLibraryStore } from '../../store/deviceLibraryStore'
 import { parseLibraryItemFile } from '../../lib/itemExport'
 import { pickTextFile } from '../../lib/pickFile'
@@ -118,6 +121,12 @@ export const LibraryPanel = () => {
   const newRackBuilderTrigger = useUiStore((s) => s.newRackBuilderTrigger)
   useEffect(() => {
     if (!rackBuilderSeedTrigger || rackBuilderSeedTrigger.length === 0) return
+    // Free/Pro (#1485): ein Rack aus der Auswahl ist ein EIGENES Rack.
+    if (istGesperrt('eigene-racks')) {
+      clearRackBuilderSeedTrigger()
+      zeigeProHinweis('eigene-racks')
+      return
+    }
     // Die markierten Geraete zu einem Rack-Preset stapeln. Die Umwandlung
     // steht in lib/rackPreset.ts neben der Gegenrichtung — hier stand sie
     // frueher als eigene Aufzaehlung und liess dabei Tiefe, STL-Geometrie,
@@ -148,6 +157,12 @@ export const LibraryPanel = () => {
   // feuert auch wenn der vorherige schon abgewickelt ist.
   useEffect(() => {
     if (!newRackBuilderTrigger) return
+    // Free/Pro (#1485): ein neues Rack bauen ist Pro; vorhandene Racks
+    // bleiben ueber „Bearbeiten“ an der Karte offen.
+    if (istGesperrt('eigene-racks')) {
+      zeigeProHinweis('eigene-racks')
+      return
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- One-shot Store-Trigger (leeren Rack-Builder öffnen), danach clearen
     setSeedPreset(null)
     setEditingRackPresetId(null)
@@ -231,6 +246,7 @@ export const LibraryPanel = () => {
   // auf „Keine Rentman-Geräte importiert" statt auf den 150+ Vorlagen.
   const deviceLibraryCount = useDeviceLibraryStore((s) => s.cache.entries.length)
   const [equipmentSection, setEquipmentSection] = useState<'local' | 'rentman' | 'deviceLibrary'>('local')
+  const deviceLibraryGesperrt = useGesperrt('device-library')
   const [netBoxQuery, setNetBoxQuery] = useState('')
   const [netBoxResults, setNetBoxResults] = useState<NetBoxDeviceTypeSearchResult[]>([])
   const [netBoxBusy, setNetBoxBusy] = useState(false)
@@ -603,6 +619,7 @@ export const LibraryPanel = () => {
               title={`${t('library.section.deviceLibraryTitle', 'Shared device library (devices.zumpelars.de), read-only')} (${deviceLibraryCount})`}
             >
               <span className="truncate">{t('library.section.deviceLibrary', 'Shared')}</span>
+              <ProEtikett funktion="device-library" kompakt />
             </button>
             {rentmanEnabled && (
             <button
@@ -630,7 +647,8 @@ export const LibraryPanel = () => {
 
       {tab === 'cables' && <CableLibraryPanel />}
 
-      {tab === 'equipment' && equipmentSection === 'deviceLibrary' && <DeviceLibrarySourceTab />}
+      {tab === 'equipment' && equipmentSection === 'deviceLibrary' &&
+        (deviceLibraryGesperrt ? <ProHinweis funktion="device-library" /> : <DeviceLibrarySourceTab />)}
 
       {tab === 'equipment' && equipmentSection === 'rentman' && rentmanEnabled && (
         <RentmanTab />
@@ -640,7 +658,13 @@ export const LibraryPanel = () => {
 
       {tab === 'racks' && (
         <RacksTab
-          onCreateRack={() => setShowRackBuilderDialog(true)}
+          onCreateRack={() => {
+            if (istGesperrt('eigene-racks')) {
+              zeigeProHinweis('eigene-racks')
+              return
+            }
+            setShowRackBuilderDialog(true)
+          }}
           onEditRack={(presetId) => {
             setEditingRackPresetId(presetId)
             setShowRackBuilderDialog(true)

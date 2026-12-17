@@ -184,6 +184,8 @@ import { useLabelFollowSync } from './components/Properties/sections/useLabelFol
 import { BodyPortal } from './components/shared/BodyPortal'
 import { DialogActions, ModalShell } from './components/shared/ModalShell'
 import { Button } from './components/shared/Button'
+import { darfNeuAnlegen, merkeNeuAngelegt } from './lib/lizenz'
+import { zeigeProHinweis } from './lib/proHinweis'
 
 // ───────────────────────────────────────────────────────────────────────────
 // ADR-005, Regel 3 — die Beschriftung des Ladeberichts.
@@ -1002,6 +1004,12 @@ export default function App() {
   useHotkeys(hotkeys, hotkeyHandlers)
 
   const handleNewProject = async () => {
+    // Free/Pro (#1485): Free hat genau ein „Neu anlegen“; Öffnen, Importieren
+    // und Bearbeiten vorhandener Projekte bleiben immer frei (lib/lizenz.ts).
+    if (!darfNeuAnlegen()) {
+      zeigeProHinweis('projekte-unbegrenzt')
+      return
+    }
     // Only *open* the dialog here. The actual project reset happens when the
     // user confirms the dialog (see `handleMetaConfirm`). Clearing the project
     // up-front made the canvas look blank the moment "Neues Projekt" was
@@ -1020,6 +1028,7 @@ export default function App() {
   const handleMetaConfirm = async (patch: Partial<ProjectMetadata>) => {
     if (!metaDialog) return
     if (metaDialog.mode === 'new') {
+      merkeNeuAngelegt(crypto.randomUUID())
       // Reset the canvas synchronously via the store's `clear()`. We avoid
       // `await newProject()` here because that also awaits IPC + recent-list
       // refresh; if any of those hang or throw on a fresh install, the dialog
@@ -1617,7 +1626,7 @@ export default function App() {
       <OnboardingTour open={tourOpen && !welcomeOpen} onClose={() => setTourOpen(false)} />
       <StartDialog
         open={welcomeOpen}
-        onNew={() => setMetaDialog({ mode: 'new' })}
+        onNew={() => void handleNewProject()}
         onOpen={() => void openProject()}
         onDemo={() => {
           useProjectStore.getState().loadDemoProject()

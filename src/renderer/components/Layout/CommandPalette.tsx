@@ -23,7 +23,7 @@ import { format, useTranslation } from '../../lib/i18n'
 import { infoDialog } from '../../lib/infoDialog'
 import { Icon } from '../shared/Icon'
 import { searchCommands } from '../../lib/commandSearch'
-import { useSettingsStore } from '../../store/settingsStore'
+import { modulAktiv, useSettingsStore } from '../../store/settingsStore'
 import type { ModuleId } from '../../lib/modules'
 import { useDialogA11y } from '../../hooks/useDialogA11y'
 import { useBackdropClose } from '../../hooks/useBackdropClose'
@@ -183,7 +183,7 @@ export const CommandPalette = () => {
   const filtered = useMemo(
     () =>
       searchCommands(
-        commands.filter((c) => !c.module || enabledModules[c.module]),
+        commands.filter((c) => !c.module || modulAktiv(enabledModules, c.module)),
         query,
       ),
     [query, commands, enabledModules],

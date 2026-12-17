@@ -30,7 +30,13 @@ Die Mindestversionen von macOS und Windows folgen aus der eingebauten Electron-V
 
 ### Lizenz und Edition
 
-Die veröffentlichten Builds sind kostenlos nutzbar, auch für gewerbliche Arbeit. Es gibt in der App keine Free- und Pro-Edition und keine Lizenzdatei. Kostenpflichtig ist nur das Pro-Paket „Cloud“ der Gerätebibliothek (Kapitel Export, Abschnitt „Cloud & Lese-Link“). Die Lizenzbedingungen stehen in `LICENSE`; das Windows-Installationsprogramm zeigt eine Lizenzseite mit einem als Entwurf gekennzeichneten Text. Die Lizenzen der mitgelieferten Fremdpakete stehen in `THIRD_PARTY_NOTICES.md` im Programmordner (`resources/`, auf dem Mac `LZ Cable Planner.app/Contents/Resources/`).
+Die veröffentlichten Builds sind kostenlos nutzbar, auch für gewerbliche Arbeit. **Zurzeit sind alle Funktionen bis zum Verkaufsstart frei nutzbar**; die App kennt aber schon die Grenze zwischen Free und Pro und zeigt Pro-Funktionen mit einem leisen Etikett „Pro“.
+
+- **Free:** Zeichnen, eingebauter Katalog, Kabelliste und **ein Projekt**. Gezählt wird beim Anlegen: einmal „Neues Projekt“ (Menü Datei, Strg+N, Startdialog) oder „Neu aus Vorlage“ und darin einen Plan gestalten. Öffnen, Importieren, das Beispielprojekt, Speichern, Speichern unter und Exportieren zählen nie mit.
+- **Pro:** jedes weitere „Neue Projekt“, die gemeinsame Gerätebibliothek (devices.zumpelars.de), eigene Racks bauen und die Rentman-Anbindung. Weitere Pro-Funktionen (PDF ohne Wasserzeichen, Stromkreise, ATEM/Videohub, Gerätesteuerung, KI, MCP, Bündel) fragt diese Version noch nicht ab.
+- **Vorhandene Daten bleiben immer:** Projekte – auch mehrere aus älteren Versionen – öffnen, bearbeiten und exportieren funktioniert in jeder Edition. Vorhandene Racks bleiben bearbeitbar, Rentman-Daten im Projekt bleiben erhalten.
+
+Die Lizenz ist eine Datei (`.lzlizenz`). Unter **Hilfe → Lizenz…** (Einstellungen → Lizenz) spielst du sie ein oder entfernst sie; dort stehen auch die Edition und der Link „Pro kaufen“. Geprüft wird offline über die Signatur, ohne Konto und ohne Verbindung. Unabhängig davon ist das Pro-Paket „Cloud“ der Gerätebibliothek (Kapitel Export, Abschnitt „Cloud & Lese-Link“). Die Lizenzbedingungen stehen in `LICENSE`; das Windows-Installationsprogramm zeigt eine Lizenzseite mit einem als Entwurf gekennzeichneten Text. Die Lizenzen der mitgelieferten Fremdpakete stehen in `THIRD_PARTY_NOTICES.md` im Programmordner (`resources/`, auf dem Mac `LZ Cable Planner.app/Contents/Resources/`).
 
 ### Wenn die App abstürzt
 
