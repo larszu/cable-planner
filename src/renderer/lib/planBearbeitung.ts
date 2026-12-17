@@ -56,8 +56,10 @@ export type Bearbeitung =
   | { op: 'rename_device'; device: string; name: string }
   | { op: 'delete_cable'; cable: string }
   | { op: 'add_cable'; from: string; fromPort: string; to: string; toPort: string; type?: string; length?: number }
+  | { op: 'set_zone'; device: string; zone: string }
+  | { op: 'set_own_id'; device: string; id: string }
 
-export const BEARBEITUNG_OPS = ['route_along', 'reconnect', 'move_device', 'rename_device', 'delete_cable', 'add_cable'] as const
+export const BEARBEITUNG_OPS = ['route_along', 'reconnect', 'move_device', 'rename_device', 'delete_cable', 'add_cable', 'set_zone', 'set_own_id'] as const
 
 /** Hoechstens so viele Bearbeitungen je Vorschlag. */
 export const BEARBEITUNG_MAX = 200
@@ -65,7 +67,7 @@ export const BEARBEITUNG_MAX = 200
 type Schritt =
   | { art: 'wege'; wege: Map<string, Punkt[]> }
   | { art: 'umstecken'; kabelId: string; ende: 'source' | 'target'; geraetId: string; portId: string }
-  | { art: 'geraet'; id: string; patch: Partial<Pick<EquipmentItem, 'x' | 'y' | 'name'>> }
+  | { art: 'geraet'; id: string; patch: Partial<Pick<EquipmentItem, 'x' | 'y' | 'name' | 'internalNumber'>> }
   | { art: 'loeschen'; kabelId: string }
   | { art: 'neu'; args: Record<string, unknown> }
 
@@ -83,7 +85,7 @@ export interface Vorschlag {
   hinweise: string[]
 }
 
-type Plan = Pick<CablePlannerProject, 'cables' | 'equipment' | 'intercom'>
+type Plan = Pick<CablePlannerProject, 'cables' | 'equipment' | 'intercom'> & Partial<Pick<CablePlannerProject, 'locations'>>
 
 const SELECTED = 'selected'
 
@@ -147,7 +149,7 @@ export const planeBearbeitung = (
   raster: Raster,
   auswahl: Auswahl = { kabelIds: [] },
 ): Vorschlag => {
-  let plan: Plan = { cables: projekt.cables, equipment: projekt.equipment, intercom: projekt.intercom }
+  let plan: Plan = { cables: projekt.cables, equipment: projekt.equipment, intercom: projekt.intercom, locations: projekt.locations }
   const aenderungen: Aenderung[] = []
   const abgelehnt: string[] = []
   const hinweise: string[] = []
@@ -367,6 +369,48 @@ export const planeBearbeitung = (
             { id: `neu-${i}`, name: '', type: 'Custom', fromEquipmentId: von.wert.id, fromPortId: pv.wert.port.id, toEquipmentId: nach.wert.id, toPortId: pn.wert.port.id } as Cable,
           ],
         }
+        return
+      }
+
+      case 'set_zone': {
+        const g = findeGeraetMitAuswahl(plan, b.device, auswahl)
+        if (!g.ok) return nein(i, g.fehler)
+        const name = typeof b.zone === 'string' ? b.zone.trim() : ''
+        const rahmen = (plan.locations ?? []).filter((l) => l.name.trim().toLowerCase() === name.toLowerCase())
+        if (!name || rahmen.length === 0) {
+          return nein(i, format(tr('kiEdit.noZone', 'No zone "{zone}" in the plan.'), { zone: name }))
+        }
+        if (rahmen.length > 1) return nein(i, format(tr('kiEdit.zoneAmbiguous', '"{zone}" names {n} zones.'), { zone: name, n: rahmen.length }))
+        const z = rahmen[0]
+        const mx = g.wert.x + (g.wert.width ?? 0) / 2
+        const my = g.wert.y + (g.wert.height ?? 0) / 2
+        if (mx >= z.x && mx <= z.x + z.width && my >= z.y && my <= z.y + z.height) {
+          return nein(i, format(tr('kiEdit.alreadyInZone', '{device} is already in zone {zone}.'), { device: g.wert.name, zone: z.name }))
+        }
+        const patch = { x: Math.round(z.x + 24), y: Math.round(z.y + 48) }
+        aenderungen.push({
+          text: format(tr('kiEdit.line.zone', 'Move {device} into zone {zone}'), { device: g.wert.name, zone: z.name }),
+          schritt: { art: 'geraet', id: g.wert.id, patch },
+        })
+        plan = { ...plan, equipment: plan.equipment.map((e) => (e.id === g.wert.id ? { ...e, ...patch } : e)) }
+        return
+      }
+
+      case 'set_own_id': {
+        const g = findeGeraetMitAuswahl(plan, b.device, auswahl)
+        if (!g.ok) return nein(i, g.fehler)
+        const kennung = typeof b.id === 'string' ? b.id.trim() : ''
+        if (!kennung) return nein(i, tr('kiEdit.emptyOwnId', 'An own ID must not be empty.'))
+        if (kennung === g.wert.internalNumber) return nein(i, format(tr('kiEdit.sameOwnId', '{device} already has that ID.'), { device: g.wert.name }))
+        const doppelt = plan.equipment.find((e) => e.id !== g.wert.id && e.internalNumber?.trim().toLowerCase() === kennung.toLowerCase())
+        if (doppelt) {
+          hinweise.push(format(tr('kiEdit.ownIdTwice', 'ID "{id}" is also used by {device}.'), { id: kennung, device: doppelt.name }))
+        }
+        aenderungen.push({
+          text: format(tr('kiEdit.line.ownId', 'Set ID of {device} to "{id}"'), { device: g.wert.name, id: kennung }),
+          schritt: { art: 'geraet', id: g.wert.id, patch: { internalNumber: kennung } },
+        })
+        plan = { ...plan, equipment: plan.equipment.map((e) => (e.id === g.wert.id ? { ...e, internalNumber: kennung } : e)) }
         return
       }
 

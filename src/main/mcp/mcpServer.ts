@@ -305,14 +305,14 @@ const baueServer = (): McpServer => {
       {
         title: 'Propose edits to the plan',
         description:
-          'Propose edits to the open plan. Nothing changes until the user confirms in the planner; applied edits are one undo step. Devices and cables by id, exact name or cable number; "selected" means the canvas selection (see get_selection). Ops: route_along {leadCable, cables?, from?, to?, offset?} lays cables parallel along the path of the lead cable (without cables: every cable running between the devices named in from and to, default the two devices of the lead cable; offset in px, default 8 = slightly apart); reconnect {cable, end: "from"|"to", device, port}; move_device {device, x?, y? | dx?, dy?}; rename_device {device, name}; delete_cable {cable}; add_cable {from, fromPort, to, toPort, type?, length?} between existing devices. Example: "lay all cables from X to Y along the selected cable" = [{op:"route_along", leadCable:"selected", from:"X", to:"Y"}].',
+          'Propose edits to the open plan. Nothing changes until the user confirms in the planner; applied edits are one undo step. Devices and cables by id, exact name or cable number; "selected" means the canvas selection (see get_selection). Ops: route_along {leadCable, cables?, from?, to?, offset?} lays cables parallel along the path of the lead cable (without cables: every cable running between the devices named in from and to, default the two devices of the lead cable; offset in px, default 8 = slightly apart); reconnect {cable, end: "from"|"to", device, port}; move_device {device, x?, y? | dx?, dy?}; rename_device {device, name}; delete_cable {cable}; add_cable {from, fromPort, to, toPort, type?, length?} between existing devices; set_zone {device, zone} moves a device into the named zone (room frame); set_own_id {device, id} sets the own ID (internal number) of the device. Example: "lay all cables from X to Y along the selected cable" = [{op:"route_along", leadCable:"selected", from:"X", to:"Y"}].',
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
         inputSchema: {
           edits: z
             .array(
               z
                 .object({
-                  op: z.enum(['route_along', 'reconnect', 'move_device', 'rename_device', 'delete_cable', 'add_cable']),
+                  op: z.enum(['route_along', 'reconnect', 'move_device', 'rename_device', 'delete_cable', 'add_cable', 'set_zone', 'set_own_id']),
                 })
                 .passthrough(),
             )

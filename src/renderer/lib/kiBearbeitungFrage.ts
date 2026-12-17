@@ -63,6 +63,8 @@ Edit ops:
 - {"op":"rename_device","device":ref,"name":text}
 - {"op":"delete_cable","cable":ref}
 - {"op":"add_cable","from":ref,"fromPort":portName,"to":ref,"toPort":portName}
+- {"op":"set_zone","device":ref,"zone":zoneName} moves a device into a zone (room frame) that exists in the plan
+- {"op":"set_own_id","device":ref,"id":text} sets the device's own ID
 "this cable", "the marked cable" and similar mean "selected". If the instruction needs devices that are not in the plan,
 answer {"edits": [], "newDevices": true}. Never invent refs.`
 
