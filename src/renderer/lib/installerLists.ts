@@ -26,6 +26,7 @@ import { portDisplayLabel } from './portLabel'
 import type { CsvCell, CsvTable } from './csv'
 import { csvFromTable, type DocumentStamp } from './documentStamp'
 import { kanonisch } from './kanonisch'
+import { kabelwegVon, laengenHerkunft } from './kabelweg'
 
 /**
  * ADR-001 Inkrement 2 — hier stand die Aufloesung ein zweites Mal von Hand.
@@ -65,6 +66,14 @@ const testLabel = (c: Cable): string => {
   return `${r}${m}`
 }
 
+/** #1458 — Herkunft der Kabellaenge als Listenwort. */
+const laengenQuelle = (c: Cable, wege: CablePlannerProject['kabelwege']): string => {
+  if (c.wireless) return ''
+  const h = laengenHerkunft(c, wege)
+  if (h === 'weg') return `Kabelweg ${kabelwegVon(c, wege)?.name ?? ''}`.trim()
+  return h === 'fuehrung' ? 'Eigene Stuetzpunkte' : 'Schaltbild (Untergrenze)'
+}
+
 /** Index Equipment-ID → Item für schnelle Endpunkt-Auflösung. */
 const indexEquipment = (project: CablePlannerProject) =>
   new Map(project.equipment.map((e) => [e.id, e]))
@@ -86,6 +95,8 @@ export interface PullListRow {
   toPort: string
   type: string
   lengthM: number
+  /** #1458 — woher die Laenge stammt (Kabelweg, eigene Fuehrung, Schaltbild). */
+  lengthSource: string
   /**
    * B-45 — welche Leiter diese Leitung fuehrt, mit Farbe: „L1 (braun)".
    *
@@ -174,6 +185,7 @@ export const buildPullListRows = (project: CablePlannerProject): PullListRow[] =
       toPort: portName(to, c.toPortId),
       type: c.type,
       lengthM: c.length ?? 0,
+      lengthSource: laengenQuelle(c, project.kabelwege),
       adern: (c.adern ?? [])
         .map((a) => aderKurz(a, normFuer(c.anschlussId)))
         .join(' · '),
@@ -207,6 +219,7 @@ export const pullListTable = (project: CablePlannerProject): CsvTable => {
     'Nach Port',
     'Typ',
     'Länge (m)',
+    'Längenquelle',
     'Adern',
     'Faser',
     'Bündel',
@@ -233,6 +246,7 @@ export const pullListTable = (project: CablePlannerProject): CsvTable => {
     r.toPort,
     r.type,
     r.lengthM,
+    r.lengthSource,
     r.adern,
     r.fasern,
     r.anschluss,
@@ -327,6 +341,7 @@ export const cableScheduleTable = (project: CablePlannerProject): CsvTable => {
     'Typ',
     'Standard',
     'Länge (m)',
+    'Längenquelle',
     'Von Etage',
     'Von Raum',
     'Von Gerät',
@@ -353,6 +368,7 @@ export const cableScheduleTable = (project: CablePlannerProject): CsvTable => {
       c.type,
       c.standard ?? '',
       c.length ?? 0,
+      laengenQuelle(c, project.kabelwege),
       vonOrt.etage ?? '',
       vonOrt.raum ?? '',
       from?.name ?? '—',
