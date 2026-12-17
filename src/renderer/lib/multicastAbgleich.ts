@@ -27,6 +27,7 @@ import type { MulticastAssignment } from '../types/multicast'
 import { intToIp, ipToInt, isMulticastAddress } from './multicastPlan'
 import { buildMediaTopology, type MediaTopology } from './mediaNetwork'
 import { portDisplayLabel } from './portLabel'
+import { befund, satz, type Satz } from './satz'
 
 export interface BeobachteteGruppe {
   address: string
@@ -205,6 +206,7 @@ export interface AbgleichBefund {
   address: string
   /** Fluss-Schluessel aus dem Plan, falls die Gruppe dort steht. */
   flowKey?: string
+  satz: Satz
   text: string
 }
 
@@ -291,7 +293,12 @@ export function gleicheAb(beobachtung: NetzBeobachtung, plan: readonly PlanGrupp
       befunde.push({
         art: 'nicht-im-plan',
         address: g.address,
-        text: `${g.address} ist im Netz zu sehen${g.ports.length ? ` (Ports ${g.ports.join(', ')})` : ''}, steht aber in keiner Vergabe des Plans.`,
+        ...befund(
+          satz('multicast.abgleich.nichtImPlan', '{address} is visible in the network{ports}, but is in no assignment of the plan.', {
+            address: g.address,
+            ports: g.ports.length ? ` (${g.ports.join(', ')})` : '',
+          }),
+        ),
       })
       continue
     }
@@ -300,7 +307,14 @@ export function gleicheAb(beobachtung: NetzBeobachtung, plan: readonly PlanGrupp
         art: 'anderer-udp-port',
         address: g.address,
         flowKey: p.flowKey,
-        text: `${g.address} (${p.label}): geplant ist UDP-Port ${p.port}, im Mitschnitt ${g.udpPorts.join(', ')}.`,
+        ...befund(
+          satz('multicast.abgleich.udpPort', '{address} ({label}): UDP port {geplant} is planned, the capture shows {gesehen}.', {
+            address: g.address,
+            label: p.label,
+            geplant: p.port,
+            gesehen: g.udpPorts.join(', '),
+          }),
+        ),
       })
     }
     // Port-Vergleich nur, wenn Tabelle UND Plan Ports kennen.
@@ -312,9 +326,14 @@ export function gleicheAb(beobachtung: NetzBeobachtung, plan: readonly PlanGrupp
           art: 'anderer-port',
           address: g.address,
           flowKey: p.flowKey,
-          text: `${g.address} (${p.label}): geplant ${fehlend
-            .map((e) => `${e.geraet} an ${e.switchName} ${e.portLabel}`)
-            .join(', ')}; in der Tabelle stehen ${g.ports.join(', ')}.`,
+          ...befund(
+            satz('multicast.abgleich.port', '{address} ({label}): planned {geplant}; the table lists {gesehen}.', {
+              address: g.address,
+              label: p.label,
+              geplant: fehlend.map((e) => `${e.geraet} @ ${e.switchName} ${e.portLabel}`).join(', '),
+              gesehen: g.ports.join(', '),
+            }),
+          ),
         })
       }
     }
@@ -329,7 +348,12 @@ export function gleicheAb(beobachtung: NetzBeobachtung, plan: readonly PlanGrupp
         art: 'ohne-mitglied',
         address: p.address,
         flowKey: p.flowKey,
-        text: `${p.address} (${p.label}) ist geplant, hat im Netz aber kein Mitglied.`,
+        ...befund(
+          satz('multicast.abgleich.ohneMitglied', '{address} ({label}) is planned, but has no member in the network.', {
+            address: p.address,
+            label: p.label,
+          }),
+        ),
       })
     }
   }

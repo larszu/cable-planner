@@ -1408,7 +1408,7 @@ const NetworkTab = ({ projectName }: { projectName: string }) => {
           {abgleich && abgleich.befunde.length > 0 && (
             <ul className="mb-2 flex flex-col gap-0.5 text-cp-xs text-amber-300/90">
               {abgleich.befunde.map((b, i) => (
-                <li key={`${b.art}-${b.address}-${i}`}>{b.text}</li>
+                <li key={`${b.art}-${b.address}-${i}`}>{befundText(b, t)}</li>
               ))}
             </ul>
           )}
