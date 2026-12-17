@@ -1297,6 +1297,8 @@ export const de: Dict = {
   'atem.mv.status.transmitted': 'An ATEM übertragen ({n} Fenster).',
   'atem.mv.status.transmitting': 'Übertrage an ATEM…',
   'atem.mv.windowHint': '{n} MV — Klick auf ein Fenster ändert die Quelle.',
+  'atem.mvLayout.audioMeter': 'Audio',
+  'atem.mvLayout.safeTitle': 'Safe-Title',
   'atem.mvLayout.aux': 'AUX',
   'atem.mvLayout.camera': 'Kamera',
   'atem.mvLayout.close': 'Schließen',

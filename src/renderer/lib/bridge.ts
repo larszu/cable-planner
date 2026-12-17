@@ -190,6 +190,9 @@ export interface AtemMultiviewerWindow {
   portType?: number
   safeTitle?: boolean
   audioMeter?: boolean
+  /** #1457 — Fenster kennt den Schalter (ATEM Mini: nein). */
+  supportsSafeTitle?: boolean
+  supportsAudioMeter?: boolean
 }
 
 export interface AtemMultiviewer {
@@ -460,6 +463,13 @@ export type CablePlannerApi = {
     }) => Promise<{ count: number }>
     getEvents: () => Promise<string[]>
     getStatus: () => Promise<{ connected: boolean; ip: string | null }>
+    /** #1457 — Safe-Title/Audiometer eines Multiviewer-Fensters schalten (ATEM-Fensterindex). */
+    setMvWindowFlag: (args: {
+      mvIndex: number
+      windowIndex: number
+      flag: 'safeTitle' | 'audioMeter'
+      enabled: boolean
+    }) => Promise<{ ok: boolean }>
     applyMvConfig: (config: {
       multiViewers: {
         index: number
@@ -1451,6 +1461,9 @@ const webFallbackApi: CablePlannerApi = {
     },
     getEvents: async () => [],
     getStatus: async () => ({ connected: false, ip: null }),
+    setMvWindowFlag: async () => {
+      throw new Error('ATEM control requires the desktop app.')
+    },
     applyMvConfig: async () => {
       throw new Error('ATEM control requires the desktop app.')
     },

@@ -155,9 +155,28 @@ interface TileProps {
   short: string
   category: ReturnType<typeof categorize>
   highlight?: 'pgm' | 'prv'
+  /** #1457 — Schalter, nur wenn das Fenster sie kennt. */
+  flags?: { safeTitle?: FlagState; audioMeter?: FlagState }
 }
 
-const SourceTile = ({ long, short, category, highlight }: TileProps) => {
+interface FlagState {
+  on: boolean
+  onToggle: () => void
+}
+
+const FlagChip = ({ label, state }: { label: string; state: FlagState }) => (
+  <button
+    type="button"
+    aria-pressed={state.on}
+    onClick={state.onToggle}
+    className={`rounded-cp-s px-1 text-cp-xs ${state.on ? 'bg-white/30 font-semibold' : 'bg-black/30 opacity-60'}`}
+  >
+    {label}
+  </button>
+)
+
+const SourceTile = ({ long, short, category, highlight, flags }: TileProps) => {
+  const t = useTranslation()
   const style = CATEGORY_STYLE[category]
   return (
     <div
@@ -183,11 +202,39 @@ const SourceTile = ({ long, short, category, highlight }: TileProps) => {
       {short && long !== short && (
         <div className="truncate text-cp-xs opacity-60">{short}</div>
       )}
+      {(flags?.safeTitle || flags?.audioMeter) && (
+        <div className="mt-0.5 flex gap-1">
+          {flags.safeTitle && (
+            <FlagChip label={t('atem.mvLayout.safeTitle', 'Safe')} state={flags.safeTitle} />
+          )}
+          {flags.audioMeter && (
+            <FlagChip label={t('atem.mvLayout.audioMeter', 'Audio')} state={flags.audioMeter} />
+          )}
+        </div>
+      )}
     </div>
   )
 }
 
-const MultiviewerPanel = ({ mv }: { mv: AtemMultiviewer }) => {
+const MultiviewerPanel = ({
+  mv,
+  onFlag,
+}: {
+  mv: AtemMultiviewer
+  onFlag: (mvIndex: number, windowIndex: number, flag: 'safeTitle' | 'audioMeter', enabled: boolean) => void
+}) => {
+  const flagsFor = (windowIndex: number) => {
+    const w = mv.windows[windowIndex]
+    if (!w) return undefined
+    return {
+      safeTitle: w.supportsSafeTitle
+        ? { on: !!w.safeTitle, onToggle: () => onFlag(mv.index, windowIndex, 'safeTitle', !w.safeTitle) }
+        : undefined,
+      audioMeter: w.supportsAudioMeter
+        ? { on: !!w.audioMeter, onToggle: () => onFlag(mv.index, windowIndex, 'audioMeter', !w.audioMeter) }
+        : undefined,
+    }
+  }
   const spec = getGridSpec(mv.layout)
   const pgmIndex = mv.programPreviewSwapped ? 0 : 1
   const prvIndex = mv.programPreviewSwapped ? 1 : 0
@@ -221,6 +268,7 @@ const MultiviewerPanel = ({ mv }: { mv: AtemMultiviewer }) => {
                 short={window.shortName}
                 category={categorize(window.portType, window.longName)}
                 highlight={highlight}
+                flags={flagsFor(big.window)}
               />
             </div>
           )
@@ -241,6 +289,7 @@ const MultiviewerPanel = ({ mv }: { mv: AtemMultiviewer }) => {
                 long={window.longName}
                 short={window.shortName}
                 category={categorize(window.portType, window.longName)}
+                flags={flagsFor(windowIndex)}
               />
             </div>
           )
@@ -269,6 +318,21 @@ export const MultiviewerLayoutView = ({ onClose, deviceId }: MultiviewerLayoutVi
       const fresh = await cablePlannerApi.atem.getState()
       setState(fresh)
       setError(null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
+  }
+
+  const setFlag = async (
+    mvIndex: number,
+    windowIndex: number,
+    flag: 'safeTitle' | 'audioMeter',
+    enabled: boolean,
+  ) => {
+    try {
+      await cablePlannerApi.atem.setMvWindowFlag({ mvIndex, windowIndex, flag, enabled })
+      setError(null)
+      await refresh()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     }
@@ -338,7 +402,7 @@ export const MultiviewerLayoutView = ({ onClose, deviceId }: MultiviewerLayoutVi
               }}
             >
               {mvs.map((mv) => (
-                <MultiviewerPanel key={mv.index} mv={mv} />
+                <MultiviewerPanel key={mv.index} mv={mv} onFlag={(a, b, c, d) => void setFlag(a, b, c, d)} />
               ))}
             </div>
           )}

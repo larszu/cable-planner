@@ -1,6 +1,7 @@
 import { ipcMain } from 'electron'
 import { Bonjour, type Service } from 'bonjour-service'
 import { mapAtemWindowIndexToCp, mapCpWindowIndexToAtem } from '../util/mvWindowMapping.js'
+import { mvWindowSupports, writeMvWindowFlag, type MvWindowFlag } from '../util/mvWindowFlag.js'
 import {
   atemEvents,
   atemStatus,
@@ -72,6 +73,9 @@ const summarizeState = () => {
           ...resolveSource(window.source),
           safeTitle: window.safeTitle ?? false,
           audioMeter: window.audioMeter ?? false,
+          // #1457 — Schalter nur anbieten, wo das Fenster sie kennt.
+          supportsSafeTitle: mvWindowSupports(window, 'safeTitle'),
+          supportsAudioMeter: mvWindowSupports(window, 'audioMeter'),
         }
       }),
     }
@@ -218,6 +222,30 @@ export const registerAtemIpc = () => {
           `${result.reduce((s, m) => s + m.windows.length, 0)} window-assignments`,
       )
       return { multiViewers: result }
+    },
+  )
+
+  // #1457 — Safe-Title / Audiometer je Multiviewer-Fenster schalten.
+  // windowIndex ist der ATEM-Index (wie ihn atem:get-state liefert).
+  ipcMain.handle(
+    'atem:set-mv-window-flag',
+    async (
+      _event,
+      args: { mvIndex: number; windowIndex: number; flag: MvWindowFlag; enabled: boolean },
+    ) => {
+      const atem = connectedAtem()
+      if (!atem) {
+        throw new Error('ATEM not connected')
+      }
+      if (args.flag !== 'safeTitle' && args.flag !== 'audioMeter') {
+        throw new Error(`Unbekannter Schalter: ${String(args.flag)}`)
+      }
+      const window = atem.state?.settings?.multiViewers?.[args.mvIndex]?.windows?.[args.windowIndex]
+      await writeMvWindowFlag(atem, window, args.mvIndex, args.windowIndex, args.flag, !!args.enabled)
+      pushEvent(
+        `MV ${args.mvIndex} window ${args.windowIndex} ${args.flag} = ${args.enabled ? 'on' : 'off'}`,
+      )
+      return { ok: true }
     },
   )
 
