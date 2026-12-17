@@ -108,6 +108,20 @@ export interface RaumObjekt {
   quelle?: RaumQuelle
   /** Artikel im Inventar, falls verknuepft. */
   artikelId?: string
+  /**
+   * Oberes Ende einer Verbindung (Kettenzug, Dead Hang, Bridle): der
+   * Anschlagpunkt (`typ: 'anschlusspunkt'`), an dem sie haengt. Die EINE
+   * Beziehung `traegerId` bleibt die nach unten (was die Verbindung traegt).
+   */
+  anschlagId?: string
+  /** Zulaessige Last (WLL) in kg, aus dem Datenblatt: Kettenzug, Anschlagpunkt. */
+  wllKg?: number
+  /** Querschnittstyp der Traverse (`Querschnitt.id`); fehlt er, ist er nicht angegeben. */
+  profilId?: string
+  /** Traverse mit Ecke oder Bogen: braucht mindestens drei Auflager. */
+  ecke?: boolean
+  /** Streckenlast: Laenge der Last entlang der Achse ab `versatz.entlangM`, in m. */
+  lastLaengeM?: number
 }
 
 /** Die Rolle ergibt sich aus den anderen Objekten, nie aus einem Feld. */
