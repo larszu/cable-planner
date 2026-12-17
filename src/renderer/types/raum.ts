@@ -114,6 +114,10 @@ export interface RaumObjekt {
    * Beziehung `traegerId` bleibt die nach unten (was die Verbindung traegt).
    */
   anschlagId?: string
+  /** Zweiter Anschlagpunkt einer Bridle (`typ: 'anschlusspunkt'`); mit `anschlagId` die beiden Straenge. */
+  anschlag2Id?: string
+  /** Laenge des Motorkabels eines Kettenzugs in m (nur fuer die Zaehlung). */
+  motorkabelM?: number
   /** Zulaessige Last (WLL) in kg, aus dem Datenblatt: Kettenzug, Anschlagpunkt. */
   wllKg?: number
   /** Querschnittstyp der Traverse (`Querschnitt.id`); fehlt er, ist er nicht angegeben. */

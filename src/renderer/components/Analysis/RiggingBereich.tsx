@@ -1,7 +1,7 @@
 // Rigging im Plan-Check (#1407/#1408): Grenzwerte des Projekts und die
 // Ausgaben (Rechenprotokoll, PyNite-Skript, Haengepunkt-CSV). Erscheint nur,
 // wenn das Projekt Traversen oder Kettenzuege hat. Richtwert, keine Freigabe.
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useProjectStore } from '../../store/projectStore'
 import { useTranslation } from '../../lib/i18n'
 import { downloadBlob } from '../../lib/downloadBlob'
@@ -10,6 +10,8 @@ import { mitLedGewichten, haengepunktCsv, riggingZaehlung, STANDARD_GELB_SCHWELL
 import { RIGGING_QUERSCHNITTE } from '../../lib/riggingQuerschnitte'
 import { riggingStatik, rechenprotokoll, protokollText, pyniteSkript, RICHTWERT_SATZ } from '../../lib/riggingStatik'
 import { NumberInput } from '../shared/NumberInput'
+import { buildLabelCsv } from '../../lib/labelPrinterCsv'
+import { anschlagZaehlung, bridleDaten, bridleSvg, einmessEtiketten, lastenUmhaengen, motorkabelZaehlung } from '../../lib/riggingListen'
 
 const KNOPF = 'border border-cp-border bg-cp-surface-1 px-2 py-1 text-cp-xs hover:bg-cp-surface-2 disabled:opacity-40'
 
@@ -20,6 +22,9 @@ export const RiggingBereich = () => {
   const ledPanelTypes = useProjectStore((s) => s.project.ledPanelTypes)
   const grenzen = useProjectStore((s) => s.project.riggingGrenzen)
   const setGrenzen = useProjectStore((s) => s.setRiggingGrenzen)
+  const setObjekte = useProjectStore((s) => s.setRaumObjekte)
+  const [von, setVon] = useState('')
+  const [nach, setNach] = useState('')
 
   const relevant = !!objekte?.some((o) => o.typ === 'traverse' || o.typ === 'kettenzug')
   const mitLed = useMemo(
@@ -37,6 +42,11 @@ export const RiggingBereich = () => {
   const protokoll = () => rechenprotokoll(mitLed, statik, { version: APP_VERSION })
   const z = riggingZaehlung(objekte ?? [])
   const hatStatik = statik.traeger.length > 0
+  const traversen = (objekte ?? []).filter((o) => o.typ === 'traverse')
+  const kabel = motorkabelZaehlung(objekte ?? [])
+  const anschlag = anschlagZaehlung(objekte ?? [])
+  const bridles = bridleDaten(mitLed)
+  const unbekannt = t('rigging.unknown', 'unknown')
   const setze = (neu: { gelbSchwelle?: number; dynamikfaktor?: number }) => {
     const gelbNeu = neu.gelbSchwelle ?? gelb
     const dynNeu = neu.dynamikfaktor ?? dyn
@@ -98,6 +108,45 @@ export const RiggingBereich = () => {
           onClick={() => downloadBlob('haengepunkte.csv', haengepunktCsv(mitLed), 'text/csv')}>
           {t('rigging.csv', 'Hanging points (CSV)')}
         </button>
+      </div>
+      <p className="mt-1 text-cp-text-muted">
+        {t('rigging.motorCables', 'Motor cables')}:{' '}
+        {kabel.length === 0 ? '0' : kabel.map((k) => `${k.anzahl} \u00d7 ${k.laengeM !== undefined ? `${k.laengeM} m` : unbekannt}`).join(', ')}
+        {anschlag.length > 0 && (
+          <>
+            {' \u00b7 '}{t('rigging.rigMaterial', 'Rigging material')}:{' '}
+            {anschlag.map((a) => `${a.anzahl} \u00d7 ${a.art}${a.wllKg !== undefined ? ` ${a.wllKg} kg` : ''}`).join(', ')}
+          </>
+        )}
+      </p>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <button type="button" className={KNOPF} onClick={() => {
+          const f = buildLabelCsv(einmessEtiketten(mitLed), 'generic')
+          downloadBlob(`einmessetiketten.${f.ext}`, f.body, f.mime)
+        }}>
+          {t('rigging.labels', 'Survey labels (CSV)')}
+        </button>
+        {bridles.map((b) => (
+          <button key={b.id} type="button" className={KNOPF} onClick={() => downloadBlob(`bridle-${b.name || b.id}.svg`, bridleSvg(b), 'image/svg+xml')}>
+            {t('rigging.bridleDrawing', 'Bridle drawing')}: {b.name || b.id}
+          </button>
+        ))}
+        {traversen.length > 1 && (
+          <>
+            <select className="border border-cp-border bg-cp-surface-1 px-1 py-0.5" value={von} aria-label={t('rigging.swapFrom', 'Loads from truss')} onChange={(e) => setVon(e.target.value)}>
+              <option value="">{t('rigging.swapFrom', 'Loads from truss')}</option>
+              {traversen.map((x) => <option key={x.id} value={x.id}>{x.name || x.id}</option>)}
+            </select>
+            <select className="border border-cp-border bg-cp-surface-1 px-1 py-0.5" value={nach} aria-label={t('rigging.swapTo', 'to truss')} onChange={(e) => setNach(e.target.value)}>
+              <option value="">{t('rigging.swapTo', 'to truss')}</option>
+              {traversen.filter((x) => x.id !== von).map((x) => <option key={x.id} value={x.id}>{x.name || x.id}</option>)}
+            </select>
+            <button type="button" className={KNOPF} disabled={!von || !nach}
+              onClick={() => { setObjekte(lastenUmhaengen(objekte ?? [], von, nach)); setVon(''); setNach('') }}>
+              {t('rigging.swap', 'Move loads')}
+            </button>
+          </>
+        )}
       </div>
       <p className="mt-1 text-cp-text-muted">
         {hatStatik
