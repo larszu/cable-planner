@@ -65,6 +65,8 @@ import {
   ClipboardList,
   FileStack,
   GitBranch,
+  Lock,
+  KeyRound,
 } from 'lucide-react'
 import { Icon } from '../shared/Icon'
 import { setThemeChoice, useThemeChoice } from '../../lib/themeChoice'
@@ -111,6 +113,8 @@ import { updaterUiAction } from '../../lib/updaterStatus'
 import { LzmLogo } from '../Brand/LzmLogo'
 import { satzText } from '../../lib/satz'
 import { acceptFuerGeraet } from '../../lib/pickFile'
+import { darfNeuAnlegen, useGesperrt, useLizenzStand } from '../../lib/lizenz'
+import { zeigeProHinweis } from '../../lib/proHinweis'
 
 interface MenuBarProps {
   onNewProject: () => void
@@ -702,6 +706,10 @@ export const MenuBar = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [t])
   const rentmanEnabled = useModule('rentman')
+  // Free/Pro (#1485): gesperrte Eintraege bleiben sichtbar, mit Schloss und „In Pro“.
+  useLizenzStand()
+  const neuGesperrt = !darfNeuAnlegen()
+  const racksGesperrt = useGesperrt('eigene-racks')
   const netboxEnabled = useModule('netbox')
   const gebaeudeEnabled = useModule('gebaeude')
   // Modulares UI — Festinstallations-Doku nur zeigen, wenn das Modul an ist.
@@ -774,10 +782,22 @@ export const MenuBar = ({
             `.tb-menubar` im `light-planner`. */}
         <div className="cp-menubar">
         <Menu label={t('app.menu.file', 'File')}>
-          <MenuItem onClick={onNewProject} icon={<Icon icon={FileText} size="sm" />} shortcut={t('shortcut.ctrlN', 'Ctrl+N')}>
+          <MenuItem
+            onClick={onNewProject}
+            icon={<Icon icon={neuGesperrt ? Lock : FileText} size="sm" />}
+            shortcut={t('shortcut.ctrlN', 'Ctrl+N')}
+            note={neuGesperrt ? t('lizenz.inPro', 'In Pro') : undefined}
+          >
             {t('app.menu.file.new', 'New project')}
           </MenuItem>
-          <MenuItem onClick={() => useUiStore.getState().openTemplates()} icon={<Icon icon={Clapperboard} size="sm" />}>
+          <MenuItem
+            onClick={() => {
+              if (neuGesperrt) zeigeProHinweis('projekte-unbegrenzt')
+              else useUiStore.getState().openTemplates()
+            }}
+            icon={<Icon icon={neuGesperrt ? Lock : Clapperboard} size="sm" />}
+            note={neuGesperrt ? t('lizenz.inPro', 'In Pro') : undefined}
+          >
             {t('app.menu.file.newFromTemplate', 'New from template…')}
           </MenuItem>
           <MenuItem onClick={onOpenProject} icon={<Icon icon={FolderOpen} size="sm" />} shortcut={t('shortcut.ctrlO', 'Ctrl+O')}>
@@ -1231,7 +1251,8 @@ export const MenuBar = ({
           </MenuItem>
           <MenuItem
             onClick={() => useUiStore.getState().triggerNewRackBuilder()}
-            icon={<Icon icon={Server} size="sm" />}
+            icon={<Icon icon={racksGesperrt ? Lock : Server} size="sm" />}
+            note={racksGesperrt ? t('lizenz.inPro', 'In Pro') : undefined}
           >
             {t('app.menu.tools.newRack', 'Create new rack…')}
           </MenuItem>
@@ -1478,6 +1499,12 @@ export const MenuBar = ({
             icon={<Icon icon={Info} size="sm" />}
           >
             {t('app.menu.help.about', 'About LZ Cable Planner…')}
+          </MenuItem>
+          <MenuItem
+            onClick={() => useUiStore.getState().openSettings('lizenz')}
+            icon={<Icon icon={KeyRound} size="sm" />}
+          >
+            {t('app.menu.help.licence', 'Licence…')}
           </MenuItem>
         </Menu>
         </div>

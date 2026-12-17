@@ -466,7 +466,7 @@
 
 | | **LZ Cable Planner** | WireCAD | D-Tools SI | Visio / draw.io |
 | --- | --- | --- | --- | --- |
-| Price | **Free to use** | ~$1,500–4,500 | $1,000s / yr | Subscription / free |
+| Price | **Free to use** (Pro edition planned) | ~$1,500–4,500 | $1,000s / yr | Subscription / free |
 | Platforms | **macOS + Windows + web** | Windows | Windows + SQL Server | Windows / web |
 | File format | **JSON, git-diffable** | Proprietary | Proprietary | VSDX / XML |
 | Broadcast-aware (connectors, BOM, patch sheets) | **Yes** | Yes | Partial | No |
@@ -555,6 +555,9 @@ free to use.
 
 **Is LZ Cable Planner free?**  
 Using the officially published builds is free, including for commercial work such as planning your own productions. The licence is proprietary: redistribution and derived works are not permitted, and the source code is public to read but not open source.
+
+**Is there a Free and a Pro edition?**  
+The app already knows the line, but **every function is free to use until sales start** — nothing is locked today; Pro functions only carry a quiet "Pro" label. Free will be drawing, the built-in catalogue, cable list and one project (one "New project" or "New from template"; opening, importing, saving and exporting never count). Pro adds every further new project, the shared device library, building your own racks and the Rentman link; more Pro functions follow. Existing projects always stay open, editable and exportable. The licence is an offline-checked file (Help → Licence…), no account; details in the manual, chapter "Licence and edition". Developers preview the later behaviour with `LZ_LIZENZPFLICHT=1 npm run dev`.
 
 **How is it different from drawing in Visio or CAD?**  
 LZ Cable Planner plans in signal flow instead of drawings: devices carry real ports from a catalogue, cables run from output to input with real lengths, and patch lists, BOM and labels are generated from the same plan. It also controls ATEM multiviewers and Blackmagic Videohub routing, which general drawing tools do not.

@@ -13,6 +13,7 @@ import { initPanelPopoutSync, popoutPanel } from './lib/panelPopout'
 import { initSettingsSync } from './lib/settingsSync'
 import { startDeviceLibraryAutoSync } from './lib/deviceLibraryAuto'
 import { startCloudAutoSync } from './lib/cloudAutoSync'
+import { ladeGespeicherte } from './lib/lizenz'
 
 // v7.8.2 — Emergency escape hatch: launch with ?reset (or hash #reset)
 // to wipe all cable-planner localStorage entries before any module
@@ -109,8 +110,12 @@ initSettingsSync()
 // #427 — Ist dies ein ausgelagertes Panel-Fenster (?popout=…), nur das Panel
 // rendern statt der vollen App.
 const popout = popoutPanel()
+// Free/Pro (#1485): gespeicherte Lizenz offline pruefen — in jedem Fenster,
+// ausgelagerte Panels fragen dieselben Grenzen ab. Die Geraetebibliothek ist
+// Pro; ihr Abgleich startet erst, wenn die Lizenz gelesen ist.
+const lizenzGelesen = ladeGespeicherte().catch(() => undefined)
 // Geraetebibliothek: eigene Vorlagen hoch, Katalog runter — nur im Hauptfenster.
-if (!popout) startDeviceLibraryAutoSync()
+if (!popout) void lizenzGelesen.then(() => startDeviceLibraryAutoSync())
 if (!popout) startCloudAutoSync()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

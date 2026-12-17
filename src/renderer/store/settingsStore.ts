@@ -18,6 +18,7 @@ import {
   type CategoryFieldDef,
 } from '../lib/categorySchemas'
 import { UPLOAD_CONSENT_VERSION, type UploadConsent } from '../lib/deviceLibraryConsent'
+import { istGesperrt, useLizenzStand, type ProFunktion } from '../lib/lizenz'
 
 const SETTINGS_KEY = STORAGE_KEYS.settings
 
@@ -521,6 +522,25 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     }),
 }))
 
+/**
+ * Free/Pro (#1485): Module, die eine Pro-Funktion sind. Gesperrt gilt das
+ * Modul als aus, egal was eingestellt ist — die Einstellung selbst bleibt
+ * stehen und greift wieder, sobald eine Lizenz da ist. Projektdaten (z. B.
+ * Rentman-IDs) bleiben unberuehrt.
+ */
+const MODUL_PRO: Partial<Record<ModuleId, ProFunktion>> = { rentman: 'rentman' }
+
+/** Pro-Funktion eines Moduls, falls es eine ist. */
+export const modulProFunktion = (id: ModuleId): ProFunktion | undefined => MODUL_PRO[id]
+
+/** Ist das Modul eingeschaltet UND nicht von Free/Pro gesperrt? */
+export const modulAktiv = (enabled: Record<ModuleId, boolean>, id: ModuleId): boolean => {
+  const f = MODUL_PRO[id]
+  return enabled[id] && !(f && istGesperrt(f))
+}
+
 /** Hook für konditionales Rendern: ist dieses Modul aktiv? */
-export const useModule = (id: ModuleId): boolean =>
-  useSettingsStore((s) => s.enabledModules[id])
+export const useModule = (id: ModuleId): boolean => {
+  useLizenzStand()
+  return modulAktiv(useSettingsStore((s) => s.enabledModules), id)
+}

@@ -101,6 +101,10 @@ export const STORAGE_KEYS = {
    * erst recht nicht.
    */
   nachweise: 'cable-planner:nachweise',
+  /** Free/Pro: die eingespielte Lizenzdatei (lz-lizenz/1, signiert, nichts Geheimes). */
+  lizenz: 'cable-planner:lizenz',
+  /** Free/Pro: Kennungen der Projekte, die hier mit „Neu anlegen“ entstanden sind (Zähler für `ein-projekt`). */
+  lizenzNeuAngelegt: 'cable-planner:lizenz:neu-angelegt:v1',
 } as const
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS]

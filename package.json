@@ -83,6 +83,7 @@
     "dist:linux": "npm run build && electron-builder --config electron-builder.js --linux --publish never",
     "notices": "node scripts/generate-notices.mjs",
     "actions:check": "node scripts/actions-node-runtime.mjs",
+    "lizenz:check": "node scripts/lizenz-schluessel.mjs",
     "library:publish": "node scripts/library-publish.mjs",
     "library:fetch": "node --experimental-strip-types --import ./scripts/register-endungen.mjs scripts/library-fetch.mjs",
     "ui:overflow": "node scripts/ui-overflow.mjs",

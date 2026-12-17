@@ -22,6 +22,7 @@ import { consentCurrent } from './deviceLibraryConsent'
 import { useSettingsStore } from '../store/settingsStore'
 import { useProjectStore } from '../store/projectStore'
 import { useDeviceLibraryStore } from '../store/deviceLibraryStore'
+import { istGesperrt } from './lizenz'
 
 /** Lang genug, dass eine Reihe von Aenderungen (Ports anlegen, umbenennen)
  *  ein einziges Hochladen ergibt; der Server zaehlt Anfragen je Stunde. */
@@ -55,6 +56,9 @@ export function darfHochladen(): boolean {
  */
 export function autoSyncJetzt(): Promise<void> {
   if (!angemeldet()) return Promise.resolve()
+  // Free/Pro (#1485): die Geraetebibliothek ist Pro. Gesperrt bleibt der
+  // gespeicherte Stand liegen; nichts geht hinaus, nichts kommt herein.
+  if (istGesperrt('device-library')) return Promise.resolve()
   const store = useDeviceLibraryStore.getState()
   const server = effectiveServer(useSettingsStore.getState().deviceLibraryUrl)
   if (!darfHochladen()) return store.sync(server)
@@ -68,10 +72,12 @@ export function startDeviceLibraryAutoSync(): () => void {
   gestartet = true
   let timer: ReturnType<typeof setTimeout> | undefined
   const server = effectiveServer(useSettingsStore.getState().deviceLibraryUrl)
-  void useDeviceLibraryStore
-    .getState()
-    .refreshSession(server)
-    .then(autoSyncJetzt)
+  if (!istGesperrt('device-library')) {
+    void useDeviceLibraryStore
+      .getState()
+      .refreshSession(server)
+      .then(autoSyncJetzt)
+  }
 
   // Eine Aenderung an der eigenen Bibliothek loest einen Lauf aus — aber nur,
   // wenn ueberhaupt hochgeladen werden darf. Ohne Zustimmung waere es ein

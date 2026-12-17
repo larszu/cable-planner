@@ -184,7 +184,13 @@ The minimum macOS and Windows versions follow from the bundled Electron version 
 
 ### Licence and edition
 
-The published builds are free to use, including for commercial work. The app has no Free or Pro edition and no licence file. Only the Pro package “Cloud” of the device library is paid (chapter Export, section “Cloud & share link”). The licence terms are in `LICENSE`; the Windows installer shows a licence page with a text marked as a draft. The licences of the bundled third-party packages are in `THIRD_PARTY_NOTICES.md` in the program folder (`resources/`, on the Mac `LZ Cable Planner.app/Contents/Resources/`).
+The published builds are free to use, including for commercial work. **For now every function is free to use until sales start**; the app already knows the line between Free and Pro and marks Pro functions with a quiet “Pro” label.
+
+- **Free:** drawing, the built-in catalogue, cable list and **one project**. It is counted on creation: once “New project” (File menu, Ctrl+N, start dialog) or “New from template”, and a plan designed in it. Opening, importing, the example project, Save, Save as and exporting never count.
+- **Pro:** every further “New project”, the shared device library (devices.zumpelars.de), building your own racks and the Rentman link. Further Pro functions (PDF without watermark, power circuits, ATEM/Videohub, device control, AI, MCP, bundles) are not checked by this version yet.
+- **Existing data always stays:** projects – including several from older versions – open, edit and export in every edition. Existing racks stay editable, Rentman data in the project is kept.
+
+The licence is a file (`.lzlizenz`). Under **Help → Licence…** (Settings → Licence) you load or remove it; the edition and the “Buy Pro” link are there too. It is checked offline by its signature, without an account or connection. The device library's Pro package “Cloud” is separate (chapter Export, section “Cloud & share link”). The licence terms are in `LICENSE`; the Windows installer shows a licence page with a text marked as a draft. The licences of the bundled third-party packages are in `THIRD_PARTY_NOTICES.md` in the program folder (`resources/`, on the Mac `LZ Cable Planner.app/Contents/Resources/`).
 
 ### If the app crashes
 
