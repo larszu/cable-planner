@@ -69,7 +69,15 @@ export interface PanelLabelCell {
   portName: string
   /** Was hinter dieser Position haengt. Leer: unbeschaltet. */
   text: string
+  /** Buchsen-ID der Plattenseite (bleibt bei gespiegelter Rueckansicht gleich). */
+  jackId?: string
+  /** Gegenstelle direkt an der vorderen / hinteren Buchse (Zielbezug je Seite). */
+  front?: string
+  back?: string
 }
+
+/** Ansicht des Streifens: von vorn, oder von hinten (Reihenfolge gespiegelt). */
+export type PanelView = 'front' | 'back'
 
 export interface PanelLabelSheet {
   panelId: string
@@ -87,9 +95,17 @@ export const panelLabelSheets = (
   equipment: readonly EquipmentItem[],
   cables: readonly Cable[],
   choice: StripTemplateChoice = 'auto',
+  view: PanelView = 'front',
 ): PanelLabelSheet[] => {
   const eqById = new Map(equipment.map((e) => [e.id, e]))
   const enden = gegenendenJePort(cables)
+  const nearEnd = (dev: EquipmentItem, port: Port | null | undefined): string => {
+    if (!port) return ''
+    const e = enden.get(port.id)?.find((x) => x.equipmentId !== dev.id)
+    const d = e ? eqById.get(e.equipmentId) : undefined
+    const p = d ? [...d.inputs, ...d.outputs].find((x) => x.id === e?.portId) : undefined
+    return d ? (p ? `${d.name} ${p.name}` : d.name) : ''
+  }
   const farEnd = (dev: EquipmentItem, port: Port | null | undefined): string => {
     if (!port) return ''
     const start = enden.get(port.id)?.find((e) => e.equipmentId !== dev.id)
@@ -109,10 +125,21 @@ export const panelLabelSheets = (
     const cells = ports.map((p, i) => {
       const back = patchPanelCounterpart(dev, p)
       const text = isBlank(p) ? '' : farEnd(dev, back) || farEnd(dev, p)
-      return { position: i + 1, portName: p.name, text }
+      const blank = isBlank(p)
+      return {
+        position: i + 1,
+        portName: p.name,
+        text,
+        jackId: p.id,
+        front: blank ? '' : nearEnd(dev, p),
+        back: blank ? '' : nearEnd(dev, back),
+      }
     })
     const strips: PanelLabelCell[][] = []
-    for (let i = 0; i < cells.length; i += template.cells) strips.push(cells.slice(i, i + template.cells))
+    for (let i = 0; i < cells.length; i += template.cells) {
+      const strip = cells.slice(i, i + template.cells)
+      strips.push(view === 'back' ? strip.reverse() : strip)
+    }
     sheets.push({
       panelId: dev.id,
       panelName: dev.name,
@@ -129,6 +156,28 @@ export const panelLabelSheets = (
 export const panelLabelRows = (sheets: readonly PanelLabelSheet[]): LabelRow[] =>
   sheets.flatMap((s) =>
     s.strips.flat().filter((c) => c.text).map((c) => ({ label1: `${s.panelName} ${c.position}`, label2: c.text })),
+  )
+
+/**
+ * Etiketten fuer BEIDE Seiten je Buchse: Quelle (Feld + Position + Seite) und
+ * Ziel (Gegenstelle am Kabel). Dieselbe Buchsen-ID, dieselbe Nummer vorn und
+ * hinten; unbeschaltete Seiten entfallen.
+ */
+export const panelSideLabelRows = (sheets: readonly PanelLabelSheet[]): LabelRow[] =>
+  sheets.flatMap((s) =>
+    s.strips
+      .flat()
+      .sort((a, b) => a.position - b.position)
+      .flatMap((c) =>
+        (
+          [
+            ['V', c.front],
+            ['H', c.back],
+          ] as const
+        )
+          .filter(([, t]) => t)
+          .map(([side, t]) => ({ label1: `${s.panelName} ${c.position} ${side}`, label2: `-> ${t}` })),
+      ),
   )
 
 const esc = (s: string): string =>
@@ -181,6 +230,7 @@ export type LabelIssueKind =
   | 'sidesMismatch'
   | 'blankCabled'
   | 'portWithoutPanel'
+  | 'jackConflict'
 
 export interface LabelIssue {
   kind: LabelIssueKind
@@ -203,6 +253,16 @@ export const labelCrossCheck = (
   }
   const portById = new Map<string, { dev: EquipmentItem; port: Port }>()
   for (const dev of equipment) for (const port of [...dev.inputs, ...dev.outputs]) portById.set(port.id, { dev, port })
+
+  // Eine Buchse traegt ein Kabel; zwei sind eine Doppelbelegung.
+  const perPort = new Map<string, number>()
+  for (const c of cables) for (const id of [c.fromPortId, c.toPortId]) perPort.set(id, (perPort.get(id) ?? 0) + 1)
+  for (const dev of equipment) {
+    if (!isPatchPanelDevice(dev)) continue
+    for (const p of [...dev.inputs, ...dev.outputs]) {
+      if ((perPort.get(p.id) ?? 0) > 1) issues.push({ kind: 'jackConflict', device: dev.name, detail: p.name })
+    }
+  }
 
   const racksWithPanel = new Set<string>()
   for (const dev of equipment) {

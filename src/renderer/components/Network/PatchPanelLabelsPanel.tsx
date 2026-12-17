@@ -13,7 +13,8 @@ import { buildLabelCsv, LABEL_CSV_FORMATS, type LabelCsvFormat } from '../../lib
 import {
   buildPanelLabelHtml,
   labelCrossCheck,
-  panelLabelRows,
+  panelSideLabelRows,
+  type PanelView,
   panelLabelSheets,
   STRIP_TEMPLATES,
   type LabelIssue,
@@ -29,11 +30,12 @@ export const PatchPanelLabelsPanel = ({ projectName }: { projectName: string }) 
   const equipment = useProjectStore((s) => s.project.equipment)
   const cables = useProjectStore((s) => s.project.cables)
   const [template, setTemplate] = useState<StripTemplateChoice>('auto')
+  const [view, setView] = useState<PanelView>('front')
   const [printer, setPrinter] = useState<LabelCsvFormat>('generic')
 
-  const sheets = useMemo(() => panelLabelSheets(equipment, cables, template), [equipment, cables, template])
+  const sheets = useMemo(() => panelLabelSheets(equipment, cables, template, view), [equipment, cables, template, view])
   const issues = useMemo(() => labelCrossCheck(equipment, cables), [equipment, cables])
-  const rows = useMemo(() => panelLabelRows(sheets), [sheets])
+  const rows = useMemo(() => panelSideLabelRows(sheets), [sheets])
 
   const issueText = (i: LabelIssue): string => {
     const v = { device: i.device, detail: i.detail ?? '' }
@@ -49,6 +51,8 @@ export const PatchPanelLabelsPanel = ({ projectName }: { projectName: string }) 
         )
       case 'blankCabled':
         return format(t('panelLabels.issue.blank', '{device}: a cable ends on the blank {detail}.'), v)
+      case 'jackConflict':
+        return format(t('panelLabels.issue.conflict', '{device}: jack {detail} carries more than one cable.'), v)
       case 'portWithoutPanel':
         return format(
           t('panelLabels.issue.bypass', '{device}: port {detail} leaves the rack without going through its patch panel.'),
@@ -102,6 +106,15 @@ export const PatchPanelLabelsPanel = ({ projectName }: { projectName: string }) 
                 {templateLabel[tp.id]}
               </option>
             ))}
+          </select>
+          <select
+            value={view}
+            onChange={(e) => setView(e.target.value as PanelView)}
+            title={t('panelLabels.view', 'Strip view')}
+            className={sel}
+          >
+            <option value="front">{t('panelLabels.view.front', 'View: front')}</option>
+            <option value="back">{t('panelLabels.view.back', 'View: rear (mirrored)')}</option>
           </select>
           <button type="button" onClick={print} className={btn}>
             <Icon icon={Printer} size="xs" /> {t('panelLabels.print', 'Print strips')}
