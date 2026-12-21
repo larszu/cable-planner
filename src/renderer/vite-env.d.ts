@@ -7,3 +7,7 @@ declare const __APP_VERSION__: string
 declare const __APP_DESCRIPTION__: string
 declare const __APP_AUTHOR__: string
 declare const __APP_BUILD_DATE__: string
+/** Free/Pro (lib/lizenz.ts): Erscheinungsdatum dieser Version (JJJJ-MM-TT). */
+declare const __LZ_RELEASE_DATUM__: string | undefined
+/** Free/Pro: '1' schaltet die Lizenzpflicht zum Ausprobieren vorab ein (LZ_LIZENZPFLICHT=1). */
+declare const __LZ_LIZENZPFLICHT__: string | undefined

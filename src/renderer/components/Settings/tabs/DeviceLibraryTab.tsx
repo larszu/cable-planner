@@ -17,12 +17,20 @@ import { SettingsCard } from '../SettingsCard'
 import { DeviceLibraryUploads } from '../DeviceLibraryUploads'
 import { autoSyncJetzt } from '../../../lib/deviceLibraryAuto'
 import { Icon } from '../../shared/Icon'
+import { ProHinweis } from '../../shared/ProSchloss'
+import { useGesperrt } from '../../../lib/lizenz'
 
 const knopf =
   'inline-flex items-center gap-1 bg-cp-surface-3 px-2 py-1 text-cp-xs hover:bg-cp-surface-4 disabled:opacity-40'
 const feld = 'w-full border border-cp-border bg-cp-surface-3 p-2 text-cp-xs'
 
+/** Free/Pro (#1485): die Geraetebibliothek ist Pro. Gesperrt steht hier der Hinweis statt der Anmeldung. */
 export const DeviceLibraryTab = () => {
+  const zu = useGesperrt('device-library')
+  return zu ? <ProHinweis funktion="device-library" /> : <DeviceLibraryTabInhalt />
+}
+
+const DeviceLibraryTabInhalt = () => {
   const t = useTranslation()
   const setting = useSettingsStore((s) => s.deviceLibraryUrl)
   const setSetting = useSettingsStore((s) => s.setDeviceLibraryUrl)

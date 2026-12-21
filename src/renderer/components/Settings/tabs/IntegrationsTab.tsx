@@ -45,6 +45,8 @@ import {
 import { greengoFromPlan } from '../../../lib/intercomPlan'
 import { SettingsCard } from '../SettingsCard'
 import { imBrowser, nurDesktop } from '../../../lib/nurDesktop'
+import { ProEtikett, ProHinweis } from '../../shared/ProSchloss'
+import { useGesperrt } from '../../../lib/lizenz'
 
 /**
  * #307 — Integrations-Tab aus SettingsDialog ausgelagert. Rentman-API-
@@ -989,6 +991,7 @@ export const IntegrationsTab = ({ onClose }: { onClose: () => void }) => {
   const openRentmanImport = useUiStore((s) => s.openRentmanImport)
   // Modulares UI — Rentman ist jetzt ein Modul (settingsStore).
   const rentmanEnabled = useModule('rentman')
+  const rentmanGesperrt = useGesperrt('rentman')
   const setModuleEnabled = useSettingsStore((s) => s.setModuleEnabled)
   const [busy, setBusy] = useState(false)
   const t = useTranslation()
@@ -1069,6 +1072,7 @@ export const IntegrationsTab = ({ onClose }: { onClose: () => void }) => {
           <input
             type="checkbox"
             checked={rentmanEnabled}
+            disabled={rentmanGesperrt}
             onChange={(e) => setModuleEnabled('rentman', e.target.checked)}
             className="h-4 w-4 accent-sky-500"
           />
@@ -1078,7 +1082,13 @@ export const IntegrationsTab = ({ onClose }: { onClose: () => void }) => {
               ({rentmanEnabled ? t('common.on', 'on') : t('common.off', 'off')})
             </span>
           </span>
+          <ProEtikett funktion="rentman" />
         </label>
+        {rentmanGesperrt && (
+          <div className="mt-2">
+            <ProHinweis funktion="rentman" />
+          </div>
+        )}
       </SettingsCard>
 
       {rentmanEnabled && (

@@ -11,6 +11,7 @@ import { format, useTranslation } from '../../../lib/i18n'
 import { downloadBlob } from '../../../lib/downloadBlob'
 import { planRacks } from '../../../lib/rackBelegung'
 import { serializeRackBelegung } from '../../../lib/rackBelegungFormat'
+import { ProEtikett } from '../../shared/ProSchloss'
 
 interface RacksTabProps {
   onCreateRack: () => void
@@ -84,9 +85,11 @@ export const RacksTab = ({ onCreateRack, onEditRack }: RacksTabProps) => {
           <button
             type="button"
             onClick={onCreateRack}
-            className="rounded-cp-control bg-cp-accent-soft text-cp-text-bright px-2 py-1 text-cp-xs hover:bg-cp-surface-4"
+            className="inline-flex items-center gap-1 rounded-cp-control bg-cp-accent-soft text-cp-text-bright px-2 py-1 text-cp-xs hover:bg-cp-surface-4"
+            data-testid="rack-neu"
           >
             {t('library.tabs.racks.new', '+ New rack')}
+            <ProEtikett funktion="eigene-racks" />
           </button>
         </div>
       </div>

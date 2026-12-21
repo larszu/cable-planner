@@ -48,6 +48,23 @@ const resolveAppVersion = (): string => {
 
 const appVersion = resolveAppVersion()
 
+// Free/Pro (src/renderer/lib/lizenz.ts): Erscheinungsdatum dieser Version.
+// Lizenzen mit Updates bis mindestens zu diesem Tag schalten sie frei. Im
+// Release-Lauf ist das der Commit des Tags; `LZ_RELEASE_DATUM` uebersteuert.
+const resolveReleaseDatum = (): string => {
+  const env = process.env.LZ_RELEASE_DATUM
+  if (env && /^\d{4}-\d{2}-\d{2}$/.test(env)) return env
+  try {
+    const d = execSync('git log -1 --format=%cs HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim()
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return d
+  } catch {
+    /* kein git — Baudatum */
+  }
+  return new Date().toISOString().slice(0, 10)
+}
+
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
@@ -56,6 +73,9 @@ export default defineConfig({
       typeof pkg.author === 'string' ? pkg.author : pkg.author?.name ?? '',
     ),
     __APP_BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+    __LZ_RELEASE_DATUM__: JSON.stringify(resolveReleaseDatum()),
+    // Entwickler-Schalter: `LZ_LIZENZPFLICHT=1 npm run dev` zeigt die spaetere Free/Pro-Grenze.
+    __LZ_LIZENZPFLICHT__: JSON.stringify(process.env.LZ_LIZENZPFLICHT ?? ''),
   },
   plugins: [
     react(),

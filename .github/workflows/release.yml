@@ -82,6 +82,11 @@ jobs:
           npm version "$TAG_VERSION" --no-git-tag-version --allow-same-version
           node -e "console.log('package.json after sync:', require('./package.json').version)"
 
+      # Free/Pro (#1485): ohne Produktivschluessel oder mit dem Testschluessel
+      # aus lz-lizenz/testvektoren wird nichts ausgeliefert.
+      - name: Lizenzschluessel pruefen
+        run: npm run lizenz:check
+
       - name: Build renderer + main
         run: npm run build
 
