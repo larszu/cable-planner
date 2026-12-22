@@ -1,0 +1,13 @@
+{
+  "appId": "de.zumpelars.cableplanner",
+  "appName": "LZ Cable Planner",
+  "webDir": "dist/renderer",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#132040",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "android": {
+    "backgroundColor": "#132040"
+  }
+}

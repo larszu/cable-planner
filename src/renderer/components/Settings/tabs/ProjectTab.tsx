@@ -17,6 +17,9 @@ import type { CableNumberingScheme, LengthEstimationScheme } from '../../../type
 import type { CableStockEntry } from '../../../types/cable'
 import type { PowerStandardId } from '../../../types/powerStandard'
 import { NumberInput } from '../../shared/NumberInput'
+import { downloadBlob } from '../../../lib/downloadBlob'
+import { countCredentialBearers, stripCredentials } from '../../../lib/credentialKeys'
+import { credentialChoiceDialog, type CredentialChoice } from '../../../lib/credentialChoiceDialog'
 
 /**
  * #307 — Project-Tab aus SettingsDialog ausgelagert. Enthaelt
@@ -51,27 +54,43 @@ const LibraryExportSection = () => {
   const addKnownCategories = useProjectStore((s) => s.addKnownCategories)
   const [importBusy, setImportBusy] = useState(false)
 
-  const handleExport = () => {
+  // #1171 — Diese Datei geht aus der Hand: Dropbox, Team-Ordner, Mail an
+  // einen Kollegen. Eine eigene Vorlage kann die Werks-Zugangsdaten des
+  // Geraets tragen, und die gehoeren nicht mit, nur weil jemand „Bibliothek
+  // exportieren" gedrueckt hat.
+  //
+  // Dass dieser Ausgang als EINZIGER nicht fragte, fiel erst 2026-12-22 auf:
+  // `tests/credentialExits.test.ts` erkennt einen Ausgang an
+  // `downloadBlob(… JSON.stringify(payload …))`, und hier stand bis dahin ein
+  // von Hand gebautes `new Blob([...])` davor — der Waechter sah ihn nicht.
+  // Der Export ueber `itemExport.ts` (eine Vorlage) und der Push in den
+  // geteilten Ordner (`sharedLibrarySync.ts`) fragten laengst.
+  const handleExport = async () => {
+    const traeger = countCredentialBearers([...customLibrary, ...groupPresets])
+    let wahl: CredentialChoice = 'strip'
+    if (traeger > 0) {
+      const antwort = await credentialChoiceDialog(
+        traeger,
+        t(
+          'cred.dest.libraryExport',
+          'The library file is meant to be passed on — Dropbox, team backup, another installation.',
+        ),
+      )
+      // Abbruch heisst abbrechen, nicht „dann eben mitschicken".
+      if (antwort === null) return
+      wahl = antwort
+    }
+    const raus = <T,>(wert: T): T => (wahl === 'strip' ? stripCredentials(wert) : wert)
     const payload: LibraryExportFile = {
       type: 'cable-planner-library',
       version: 1,
       exportedAt: new Date().toISOString(),
-      customLibrary,
-      groupPresets,
+      customLibrary: raus(customLibrary),
+      groupPresets: raus(groupPresets),
       knownCategories,
     }
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: 'application/json',
-    })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
     const ts = new Date().toISOString().slice(0, 10)
-    a.download = `cable-planner-library-${ts}.json`
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
+    downloadBlob(`cable-planner-library-${ts}.json`, JSON.stringify(payload, null, 2), 'application/json')
   }
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -161,7 +180,7 @@ const LibraryExportSection = () => {
       <div className="flex flex-wrap items-center gap-2 text-cp-xs text-cp-text-bright">
         <button
           type="button"
-          onClick={handleExport}
+          onClick={() => void handleExport()}
           className="bg-cp-ok text-white px-3 py-1.5 hover:brightness-110"
           title={`${customLibrary.length} ${t('settings.project.libExport.devicesWord', 'devices')} + ${groupPresets.length} ${t('settings.project.libExport.groupsWord', 'groups')} ${t('settings.project.libExport.exportVerb', 'export')}`}
         >

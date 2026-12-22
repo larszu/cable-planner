@@ -14,6 +14,7 @@ import { initSettingsSync } from './lib/settingsSync'
 import { startDeviceLibraryAutoSync } from './lib/deviceLibraryAuto'
 import { startCloudAutoSync } from './lib/cloudAutoSync'
 import { ladeGespeicherte } from './lib/lizenz'
+import { prepareNative } from './native/ios'
 
 // v7.8.2 — Emergency escape hatch: launch with ?reset (or hash #reset)
 // to wipe all cable-planner localStorage entries before any module
@@ -117,6 +118,9 @@ const lizenzGelesen = ladeGespeicherte().catch(() => undefined)
 // Geraetebibliothek: eigene Vorlagen hoch, Katalog runter — nur im Hauptfenster.
 if (!popout) void lizenzGelesen.then(() => startDeviceLibraryAutoSync())
 if (!popout) startCloudAutoSync()
+// iPhone/iPad app (ios/, docs/ios.md): safe margins and gestures, BEFORE the
+// first render. A no-op in the browser and in Electron.
+prepareNative()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>{popout ? <PopoutApp panel={popout} /> : <App />}</ErrorBoundary>

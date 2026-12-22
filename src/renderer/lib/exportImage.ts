@@ -13,6 +13,7 @@ import { composeExportBackground, type ExportBgVariant } from './exportBackgroun
 import { buildExportFilename } from './exportFilename'
 import type { ProjectMetadata } from '../types/project'
 import { tr } from './i18n'
+import { downloadDataUrl } from './downloadBlob'
 
 /** #1469 — Ausschnitt in Flow-Koordinaten (z. B. eine Zone). */
 export interface ExportBereich { x: number; y: number; width: number; height: number }
@@ -279,12 +280,7 @@ const captureViewportAusschnitt = async (
 }
 
 const triggerDownload = (dataUrl: string, fileName: string) => {
-  const a = document.createElement('a')
-  a.href = dataUrl
-  a.download = fileName
-  document.body.appendChild(a)
-  a.click()
-  document.body.removeChild(a)
+  void downloadDataUrl(fileName, dataUrl)
 }
 
 /** Public entry — capture the canvas and save it as PNG or JPEG. Matches

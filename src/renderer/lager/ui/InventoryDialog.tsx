@@ -320,15 +320,7 @@ export const InventoryDialog = ({ open, onClose }: InventoryDialogProps) => {
 
   const handleExport = () => {
     const json = serializeInventory(exportSnapshot(), { app: 'cable-planner' })
-    const blob = new Blob([json], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'lager.avinv.json'
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
+    downloadBlob('lager.avinv.json', json, 'application/json')
   }
 
   const handleImportFile = async (file: File) => {
