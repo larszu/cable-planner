@@ -22,6 +22,7 @@ import type { RecordingCapability } from './recording'
 // Lensrentals. Sumo 19M bleibt unbelegt: kein eigenes Herstellerdokument.
 // 2026-11-16: NEC P402/P461 (Datenblaetter sharpdisplays.eu) und X461S
 // (Handbuch sharpnecdisplays.us) belegt, Ports am Blatt korrigiert.
+// 2026-12-22: JVC DT-V24L3D am Handbuch belegt, Ports korrigiert (kein HDMI).
 
 const port = (name: string, connectorType: Port['connectorType'] = 'BNC'): Port => ({
   id: '',
@@ -566,23 +567,41 @@ export const MONITOR_CATALOG: MonitorEntry[] = [
     },
   },
 
-  // DT-V24L3D (24", HD-SDI 3D monitor, 2011)
-  // Inputs: 2× HD/SD-SDI, 2× HDMI, XLR L/R
-  // Outputs: 2× SDI Loop Out
+  // DT-V24L3D (24", 3D-Monitor) — laut Handbuch S. 21 („Input/output
+  // terminals"): zwei SDI-Eingaenge mit EINEM umgeschalteten Ausgang, DVI-D
+  // statt HDMI, Audio analog auf Cinch. Composite, Komponenten und Sync sind
+  // durchgeschleift. Die REMOTE-Buchse (MAKE/TRIGGER) fehlt hier, weil die
+  // Tabelle ihren Stecker nicht nennt.
   // Rentman: "JVC DT-V24L3D"
   {
     match: ['jvc', 'dt-v24l'],
     deviceTypeId: '307f04da-ff4f-438d-8144-2662bccdec61',
+    // Quelle: https://www.manualsdir.com/manuals/132696/jvc-dt-v24l3d.html?page=21
     template: {
+      manufacturerUrl: 'https://www.manualsdir.com/manuals/132696/jvc-dt-v24l3d.html?page=21',
       name: 'JVC DT-V24L3D',
       category: MON,
       inputs: [
         sdiIn('SDI In 1'), sdiIn('SDI In 2'),
-        hdmiIn('HDMI In 1'), hdmiIn('HDMI In 2'),
-        xlrIn('XLR L In'), xlrIn('XLR R In'),
+        port('DVI-D In', 'Custom'),
+        port('Component/RGB G/Y In', 'BNC'),
+        port('Component/RGB B/Pb In', 'BNC'),
+        port('Component/RGB R/Pr In', 'BNC'),
+        port('Composite In 1', 'BNC'), port('Composite In 2', 'BNC'),
+        port('Ext Sync In', 'BNC'),
+        port('Audio In 1 L', 'Cinch/RCA'), port('Audio In 1 R', 'Cinch/RCA'),
+        port('Audio In 2 L', 'Cinch/RCA'), port('Audio In 2 R', 'Cinch/RCA'),
       ],
-      outputs: [sdiOut('SDI Loop Out 1'), sdiOut('SDI Loop Out 2')],
-      width: 230, height: 200,
+      outputs: [
+        sdiOut('SDI Switched Out'),
+        port('Component/RGB G/Y Loop Out', 'BNC'),
+        port('Component/RGB B/Pb Loop Out', 'BNC'),
+        port('Component/RGB R/Pr Loop Out', 'BNC'),
+        port('Composite Loop Out 1', 'BNC'), port('Composite Loop Out 2', 'BNC'),
+        port('Ext Sync Loop Out', 'BNC'),
+        port('Audio Monitor Out L', 'Cinch/RCA'), port('Audio Monitor Out R', 'Cinch/RCA'),
+      ],
+      width: 260, height: 360,
     },
   },
 
