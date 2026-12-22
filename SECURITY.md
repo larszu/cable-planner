@@ -45,9 +45,18 @@ LZ Cable Planner is **offline-first** and designed to limit exposure:
 - Projects are plain local JSON files; nothing is uploaded by default.
 - External integrations (Rentman, ATEM, Videohub, LAN mobile view) are
   **opt-in**.
-- The Rentman API token is stored encrypted in the OS keychain
-  (via `keytar`) — **no credentials are stored in source code or in
+- Integration tokens (Rentman, NetBox, device library) are stored in the OS
+  keychain via `keytar` — **no credentials are stored in source code or in
   project files**.
+- **Secrets stay in the main process.** The renderer is never handed a token;
+  it can only ask *whether* one is stored (`credentials:has-token`). The one
+  documented exception is the streaming destinations' stream keys, which the
+  operator has to paste into OBS or vMix. `tests/zugangsdatenAusgaenge.test.ts`
+  enforces this for every IPC channel, including new ones.
+  *(Fixed 2026-12-22, reported by email: `credentials:get-token` returned the
+  Rentman token in plaintext to the renderer, where the settings dialog kept it
+  in component state for the lifetime of the window. No exploit was known; the
+  channel was removed because the renderer never needed the value.)*
 - The optional mobile build-day viewer serves over the **local network
   only**.
 

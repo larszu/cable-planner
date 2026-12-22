@@ -53,7 +53,7 @@ Alle IPC-Channels sind nach Domäne präfixiert. Definitionen in
 |---|---|---|
 | `project:*` | `projectIpc.ts` | `new`, `open`, `save`, `save-as`, `get-recent`, `export-viewer`, `import-annotations` |
 | `library:*` | `libraryIpc.ts` | `get-folder-path`, `reveal-folder`, `scan`, `write`, `delete` |
-| `rentman:*` | `rentmanIpc.ts` | `get-projects`, `get-project-equipment`, `get-equipment`, `add-project-equipment`, `add-project-file` |
+| `rentman:*` | `rentmanIpc.ts` | `get-projects`, `get-project-equipment`, `get-equipment`, `get-equipment-folders`, `add-project-equipment`, `export-to-cableplanner-group`. **Kein `add-project-file`**: die Rentman Open API 1.23.0 bietet keinen Datei-Upload (`/files` nur lesend). |
 | `netbox:*` | `netboxIpc.ts` | `save-token`, `has-token`, `delete-token`, `normalize-url`, `test-connection`, `get-sites`, `get-racks`, `fetch-snapshot` |
 | `deviceLibrary:*` | `deviceLibraryIpc.ts` | `has-token`, `sign-in`, `verify-second-factor`, `current-user`, `sign-out`, `sync`, `propose`, `upload` — die Gerätebibliothek (devices.zumpelars.de, §6.3b). URL je Aufruf, Token bleibt in main. |
 | `cloud:*` | `cloudIpc.ts` | `call` — Cloud-Projekte und Lese-Links (#871, #870) auf dem Server der Gerätebibliothek, eine Operation aus fester Liste (`cloudService.ts`). Gleiches Konto und Token wie `deviceLibrary:*`, Token bleibt in main. |
@@ -69,7 +69,7 @@ Alle IPC-Channels sind nach Domäne präfixiert. Definitionen in
 | `atemLabelFollow:*` | `atemLabelFollowIpc.ts` | `start`/`update`/`stop`/`status` — haelt je Videohub eine lesende TCP-Verbindung offen und schreibt bei Routen- oder Namensaenderung die Namen der verkabelten ATEM-Eingaenge |
 | `sync:*` | `syncIpc.ts` | `read-file`, `write-file`, `exists`, `acquire-lock`, `release-lock` |
 | `mobileShare:*` | `mobileShareIpc.ts` | `start`, `stop`, `status`, `setProject`, Events: `checksUpdate`, `cableAdded` |
-| `credentials:*` | `credentialsIpc.ts` | `get-token`, `save-token`, `delete-token`, `test-token` (via `keytar`) |
+| `credentials:*` | `credentialsIpc.ts` | `has-token`, `save-token`, `delete-token`, `test-token` (via `keytar`). **Kein `get-token`** — das Token verlässt den Main-Prozess nicht (Sicherheitsmeldung 2026-12-22, `tests/zugangsdatenAusgaenge.test.ts`). |
 | `streamKey:*` | `credentialsIpc.ts` | `get`, `has`, `save`, `delete` je Ausspielziel (Initiative 9). Eigener Namensraum neben `credentials:*`, weil ein Kanal eine Domäne ist: dort wohnen die Integrationen (Rentman, NetBox), hier die Ziele des Projekts. Ein Account je Ziel (`stream-key:<id>`) — ein gemeinsamer Blob nähme beim Löschen eines Ziels entweder alle Keys mit oder keinen. |
 | `graphml:*` | `graphmlIpc.ts` | `open-file` |
 | `print:*` | `printIpc.ts` | `pdf-bytes` |
@@ -535,8 +535,45 @@ verbundenen Switcher, `apply-mv-config` schreibt zurück.
 
 ### 6.2 · Rentman (Mietsoftware)
 
-HTTP-API in `services/rentmanApiClient.ts`. Token im OS-Credential-Store.
-**Niemals Token loggen oder ins Projekt-File schreiben.**
+HTTP-API in `services/rentmanApiClient.ts`, geschrieben gegen die **Rentman
+Open API 1.23.0** (`RENTMAN_API_VERSION`). Token im OS-Credential-Store.
+**Niemals Token loggen, ins Projekt-File schreiben oder an den Renderer
+geben.**
+
+**Pfade werden nicht geraten.** `tests/rentmanApiPfade.test.ts` prüft jeden
+Pfad aus dem Quelltext gegen die Pfadliste der Spezifikation
+(`tests/fixtures/rentman-openapi-pfade.json`, gezogen von
+`https://api.rentman.net/`). Grund: fünf der acht Schreibpfade der Fassung bis
+Dezember 2026 gab es nicht — `POST /equipmentgroups`, `GET /equipmentgroups`,
+`POST /projectequipment`, `GET /equipmentfolders`, `POST /files`. Ein 403 auf
+einen Pfad, den es nicht gibt, sieht aus wie ein Rechteproblem; die Fehlersuche
+lief darum über zwölf Patch-Versionen in die falsche Richtung.
+
+Der Schreibweg sind drei Schritte und ein vierter, den man leicht vergisst:
+
+1. `GET /projects/{id}/subprojects` — Material hängt immer an einem Subprojekt.
+2. `GET /subprojects/{id}/projectequipmentgroup`, sonst
+   `POST /projects/{id}/projectequipmentgroup` (Gruppe `CablePlanner`).
+   `subproject` ist dort ein **Verweis-String** (`/subprojects/42`), keine Zahl.
+3. `POST /projectequipmentgroup/{id}/:addEquipment` je Position
+   (`equipment`/`quantity` als echte Ganzzahlen).
+4. `POST /projects/{id}/:reserveEquipment` — **Hinzufügen reserviert nicht.**
+   Ohne diesen Aufruf steht Material im Projekt, das im Lager als frei gilt,
+   und die nächste Anfrage bekommt es noch einmal zugesagt. Das Ergebnis des
+   Exports führt `reserved` und `reserveError` deshalb als eigene Felder.
+
+Antwortform: `{ data, itemCount, limit, offset }`; Verweise sind Pfade
+(`/equipment/12`). Seiten: 300 Vorgabe, 1500 Maximum, 5 MB je Antwort.
+Rate-Limit: 10/Sekunde, 50.000/Tag — der Client drosselt selbst.
+
+### 6.2.1 · Andere Mietsoftware (Current RMS, HireHop, Flex, easyjob)
+
+Kein zweiter Abgleich je Anbieter. Der Plan-gegen-Reservierung-Abgleich
+(`lager/lib/erpReconcile.ts`) braucht kein Rentman, sondern `ErpLine[]` — und
+`lager/lib/erpCsv.ts` macht das aus einer exportierten Reservierung (CSV,
+DE/EN-Spaltenaliase). Die Regeln, welche Zeile nicht zählt (Kommentar, Inhalt
+einer Kombination, Menge 0, Option), stehen weiter **nur** in `erpReconcile` —
+sie gehören zur Sache, nicht zum Anbieter.
 
 ### 6.3 · NetBox (DCIM, selbst gehostet, #597)
 

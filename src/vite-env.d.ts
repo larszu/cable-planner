@@ -4,7 +4,6 @@ declare global {
   interface Window {
     cablePlanner?: {
       credentials: {
-        getToken: () => Promise<string | null>
         hasToken: () => Promise<boolean>
         saveToken: (token: string) => Promise<boolean>
         deleteToken: () => Promise<boolean>
@@ -19,12 +18,6 @@ declare global {
           projectId: string,
           equipmentId: string,
           quantity?: number,
-        ) => Promise<unknown>
-        addProjectFile: (
-          projectId: string,
-          fileName: string,
-          fileBytes: Uint8Array,
-          mimeType?: string,
         ) => Promise<unknown>
       }
       project: {

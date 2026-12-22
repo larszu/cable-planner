@@ -20,7 +20,8 @@ contextBridge.exposeInMainWorld('cablePlanner', {
     delete: (id: string) => ipcRenderer.invoke('streamKey:delete', id) as Promise<boolean>,
   },
   credentials: {
-    getToken: () => ipcRenderer.invoke('credentials:get-token') as Promise<string | null>,
+    // `getToken` gibt es nicht mehr: das Rentman-Token verlaesst den
+    // Main-Prozess nicht. Siehe `ipc/credentialsIpc.ts`.
     hasToken: () => ipcRenderer.invoke('credentials:has-token') as Promise<boolean>,
     saveToken: (token: string) => ipcRenderer.invoke('credentials:save-token', token) as Promise<boolean>,
     deleteToken: () => ipcRenderer.invoke('credentials:delete-token') as Promise<boolean>,
@@ -59,20 +60,9 @@ contextBridge.exposeInMainWorld('cablePlanner', {
         groupId: string | null
         groupCreated: boolean
         subprojectId: string | null
+        reserved: boolean
+        reserveError: string | null
       }>,
-    addProjectFile: (
-      projectId: string,
-      fileName: string,
-      fileBytes: Uint8Array,
-      mimeType?: string,
-    ) =>
-      ipcRenderer.invoke(
-        'rentman:add-project-file',
-        projectId,
-        fileName,
-        fileBytes,
-        mimeType,
-      ) as Promise<unknown>,
   },
   // #597 — NetBox-Instanz (self-hosted). Die Basis-URL kommt aus den
   // Renderer-Settings und wird bei jedem Aufruf mitgegeben; das Token

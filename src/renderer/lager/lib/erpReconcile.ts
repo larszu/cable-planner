@@ -14,7 +14,7 @@
 // exportieren und importieren — beides in eine Richtung. Was fehlte, war die
 // Gegenueberstellung.
 //
-// ─── DIE DREI ZEILEN, DIE NICHT ZAEHLEN ────────────────────────────────────
+// ─── DIE VIER ZEILEN, DIE NICHT ZAEHLEN ────────────────────────────────────
 //
 // Eine Rentman-Reservierung enthaelt mehr als Geraete, und jede dieser Zeilen
 // mitzuzaehlen macht JEDEN Abgleich falsch:
@@ -23,6 +23,9 @@
 //   `isSetChild`   Der Inhalt einer Kombination — im Elternteil schon gezaehlt.
 //                  Beides zu zaehlen verdoppelt das halbe Projekt.
 //   Menge 0        Eine Zeile, die auf null gesetzt wurde, ist gestrichen.
+//   `is_option`    Eine Option. Rentman reserviert sie nicht: „Options and
+//                  their content are left out" (Open API 1.23.0). Sie mit-
+//                  zuzaehlen erklaert Angebotenes fuer reserviert.
 //
 // ─── WIE ZUGEORDNET WIRD ───────────────────────────────────────────────────
 //
@@ -62,6 +65,17 @@ export interface ErpLine {
   qty: number
   kind: 'device' | 'virtual' | 'physical' | 'comment'
   isSetChild: boolean
+  /**
+   * Optionszeile. OPTIONAL, weil nicht jede Quelle das Merkmal kennt: die
+   * NetBox-Seite und der CSV-Import haben keine Optionen, und ein Pflichtfeld
+   * zwaenge sie, ein `false` zu erfinden.
+   *
+   * Rentman rechnet Optionen nicht ins Lager — „Options and their content are
+   * left out" steht in der Beschreibung von `is_option` in der Open API
+   * 1.23.0. Eine Option mitzuzaehlen heisst, Material fuer reserviert zu
+   * halten, das nur angeboten ist.
+   */
+  isOption?: boolean
 }
 
 export type ErpVerdict =
@@ -120,6 +134,10 @@ const teilen = (erp: ErpLine[]): { geraete: ErpLine[]; ignored: ErpReport['ignor
     }
     if (l.isSetChild) {
       ignored.push({ label: l.name, reason: satz('erp.ignored.setChild', 'Content of a combination, counted in the parent') })
+      continue
+    }
+    if (l.isOption) {
+      ignored.push({ label: l.name, reason: satz('erp.ignored.option', 'Option — not reserved in the warehouse') })
       continue
     }
     if (!(l.qty > 0)) {

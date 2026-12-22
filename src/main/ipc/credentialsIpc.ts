@@ -1,18 +1,29 @@
 import axios from 'axios'
 import { ipcMain } from 'electron'
 import { credentialsService, streamCredentialService, streamKeyService } from '../services/credentialsService.js'
-import { createRentmanApiClient } from '../services/rentmanApiClient.js'
+import { createRentmanApiClient, RENTMAN_API_VERSION } from '../services/rentmanApiClient.js'
 
 export const registerCredentialsIpc = () => {
-  ipcMain.handle('credentials:get-token', () => credentialsService.getToken())
-
-  // Nach dem Vorbild von `netbox:has-token`: wer nur wissen will, OB ein
-  // Token hinterlegt ist, bekommt einen Boolean statt des Klartexts.
+  // ─── `credentials:get-token` IST WEG (Sicherheitsmeldung, 2026-12-22) ────
   //
-  // `App.tsx` holte beim Start das echte Token nur, um `Boolean(token)` zu
-  // bilden -- das Geheimnis lag danach fuer die ganze Sitzung im Renderer,
-  // ohne dass es dort jemand brauchte. Der Klartext-Weg bleibt fuer den
-  // Einstellungs-Dialog, der das Token wirklich anzeigt.
+  // Der Kanal gab das Rentman-Token im KLARTEXT an den Renderer. Der
+  // Einstellungs-Dialog holte es bei jedem Oeffnen und legte es in den
+  // React-State -- ein Geheimnis mit Schreibrechten auf das Rentman-Konto
+  // der Firma lag damit in einem Prozess, der Projektdateien, Geraete-
+  // Antworten, Datenblatt-Texte und KI-Ausgaben verarbeitet.
+  //
+  // Der Dialog BRAUCHTE es nie: das Feld ist `type="password"`, es zeigt den
+  // Wert niemandem. Es wurde geholt, in ein Eingabefeld gelegt und beim
+  // Speichern unveraendert zurueckgeschickt -- ein Rundweg ohne Zweck.
+  //
+  // Die Regel, die daraus folgt und die `tests/zugangsdatenAusgaenge.test.ts`
+  // jetzt haelt: EIN GEHEIMNIS VERLAESST DEN MAIN-PROZESS NUR, WENN DER
+  // NUTZER ES WOANDERS EINTIPPEN MUSS. Das gilt fuer die Stream-Keys
+  // (gehen nach OBS/vMix, dort begruendet) und fuer nichts sonst. Rentman,
+  // NetBox, die Geraetebibliothek und die Geraete-Zugangsdaten werden
+  // ausschliesslich hier im Main-Prozess benutzt.
+  //
+  // Wer wissen will, ob ein Token hinterlegt ist, fragt `has-token`.
   ipcMain.handle('credentials:has-token', async () => Boolean(await credentialsService.getToken()))
 
   ipcMain.handle('credentials:save-token', async (_event, token: string) => {
@@ -46,65 +57,62 @@ export const registerCredentialsIpc = () => {
   )
   ipcMain.handle('streamCredential:delete', (_event, id: string) => streamCredentialService.delete(id))
 
+  /**
+   * Verbindungstest.
+   *
+   * Zwei Proben: Lesen und Schreiben. Die Schreib-Probe der Vorgaengerfassung
+   * schickte `POST /projectequipment` mit `project: -1` -- einen Endpunkt, den
+   * die Rentman-API nur lesend kennt. Sie meldete deshalb bei JEDEM Konto
+   * „Schreibrechte fehlen" und schickte den Nutzer zu seinem Rentman-Admin,
+   * um ein Recht zu erbitten, das es nicht gibt.
+   *
+   * Jetzt wird der Endpunkt geprobt, den der Export wirklich benutzt:
+   * `POST /projectequipmentgroup/0/:addEquipment`. Die Gruppe 0 gibt es nicht,
+   * die Probe aendert also nichts.
+   *
+   *   403 -> dem Token fehlen die Schreibrechte.
+   *   404 / 422 -> schreiben erlaubt, nur die Gruppe gibt es nicht (erwartet).
+   */
   ipcMain.handle('credentials:test-token', async () => {
     const token = await credentialsService.getToken()
     if (!token) {
-      return { ok: false, message: 'No token stored.' }
+      return { ok: false, message: 'Kein Token hinterlegt.' }
     }
 
     try {
       const client = createRentmanApiClient(token)
-      // 1. Read-Test (war schon da)
+      // 1. Lese-Probe.
       await client.getProjects()
 
-      // 2. v7.9.121 — Write-Probe: minimaler POST mit absichtlich
-      // ungueltigen IDs. Wenn Rentman 401/403 zurueckgibt, ist
-      // schreibend nicht erlaubt (Plan/Token-Problem). Wenn 404/422,
-      // ist schreibend erlaubt aber die Daten sind ungueltig — was wir
-      // ja absichtlich provozieren. So unterscheidet der Test
-      // definitiv 'Auth-Problem' von 'Plan-Permission-Problem'.
-      try {
-        // Wir greifen direkt auf den client-internen axios zu — der
-        // hat den sauberen Auth-Header bereits gesetzt.
-        await axios.post(
-          'https://api.rentman.net/projectequipment',
-          { project: -1, equipment: -1, quantity: 1 },
-          {
-            headers: { Authorization: `Bearer ${token.replace(/[^!-~]/g, '')}` },
-            timeout: 10000,
-            // Erfolg ist hier 4xx mit data-Validation-Error — das gilt
-            // als 'auth ok'. Nur 2xx ist nicht erwartet (Rentman waere
-            // sehr seltsam wenn IDs=-1 akzeptiert).
-            validateStatus: () => true,
+      // 2. Schreib-Probe gegen eine Gruppe, die es nicht gibt.
+      const probe = await axios.post(
+        'https://api.rentman.net/projectequipmentgroup/0/:addEquipment',
+        { equipment: 0, quantity: 1 },
+        {
+          headers: {
+            Authorization: `Bearer ${token.replace(/[^!-~]/g, '')}`,
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
           },
-        ).then((response) => {
-          const status = response.status
-          if (status === 401 || status === 403) {
-            throw { __probe: 'auth-denied', status }
-          }
-        })
+          timeout: 10000,
+          validateStatus: () => true,
+        },
+      )
+      if (probe.status === 401 || probe.status === 403) {
         return {
-          ok: true,
+          ok: false,
           message:
-            'Rentman-Token ist gültig für LESEN und SCHREIBEN (Write-Probe ergab Daten-Fehler statt Auth-Fehler).',
-        }
-      } catch (probeErr: unknown) {
-        const meta = probeErr as { __probe?: string; status?: number }
-        if (meta?.__probe === 'auth-denied') {
-          return {
-            ok: false,
-            message: `Rentman-Token ist gültig zum LESEN, aber Schreibrechte fehlen (Write-Probe HTTP ${meta.status}). Rentman-Admin fragen ob das API-Token 'projectequipment.create' darf, oder ob dein Plan-Tier den Endpoint freischaltet.`,
-          }
-        }
-        // Probe-Fehler aus anderem Grund (Netz, Timeout) — Read war ok.
-        return {
-          ok: true,
-          message:
-            'Rentman-Token liest erfolgreich. Write-Probe nicht durchführbar — gleich beim nächsten Schreibversuch sehen wir mehr.',
+            `Token liest erfolgreich, darf aber nicht schreiben (HTTP ${probe.status}). ` +
+            'In Rentman unter Konfiguration → API-Tokens dem Token Schreibrechte auf ' +
+            'Projekte und Material geben — der Export legt dort eine Materialgruppe an.',
         }
       }
+      return {
+        ok: true,
+        message: `Rentman-Token ist gültig für Lesen und Schreiben (Open API ${RENTMAN_API_VERSION}).`,
+      }
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Token test failed.'
+      const message = error instanceof Error ? error.message : 'Token-Test fehlgeschlagen.'
       return { ok: false, message }
     }
   })
