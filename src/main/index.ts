@@ -146,9 +146,23 @@ const saveGeometry = (win: BrowserWindow) => {
   }
 }
 
+/**
+ * Fenster- und Taskleisten-Icon zur Laufzeit. Unter Linux (AppImage/deb)
+ * traegt das Fenster selbst das Icon; macOS und Windows nehmen es aus dem
+ * Buendel (build/icon.icns bzw. build/icon.ico, beide aus larszu/lz-icons).
+ * `public/icon.png` landet beim Vite-Bau als `dist/renderer/icon.png` neben
+ * der index.html; im Dev-Lauf gibt es die Datei nicht, dann bleibt es beim
+ * Electron-Standard statt eines Fehlers.
+ */
+const windowIcon = (): string | undefined => {
+  const p = path.join(__dirname, '../renderer/icon.png')
+  return fs.existsSync(p) ? p : undefined
+}
+
 const createWindow = async () => {
   const geometry = loadGeometry()
   const mainWindow = new BrowserWindow({
+    icon: windowIcon(),
     x: geometry.x,
     y: geometry.y,
     width: geometry.width,

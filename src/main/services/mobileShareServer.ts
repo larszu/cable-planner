@@ -989,8 +989,16 @@ const handleRequest = (req: IncomingMessage, res: ServerResponse) => {
     return
   }
 
-  // Favicon: silently 204 rather than 404 so browsers don't spam logs.
+  // Favicon: hand out the bundled product icon (public/favicon.ico ends up in
+  // dist/renderer) so the phone tab carries the app's mark. Browsers ask for
+  // /favicon.ico blind, before any HTML is parsed — a 204 leaves the tab blank.
+  // Without the file (dev build) stay with the silent 204 rather than a 404.
   if (pathname === '/favicon.ico') {
+    const icoPath = pathResolve(state.rendererDir, 'favicon.ico')
+    if (existsSync(icoPath)) {
+      sendFile(res, icoPath)
+      return
+    }
     res.statusCode = 204
     res.end()
     return

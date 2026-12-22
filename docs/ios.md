@@ -63,6 +63,8 @@ nur einige Tage.
 App-Symbol und Startbild entstehen aus `public/favicon.svg`:
 `npm run ios:bilder` (braucht `rsvg-convert`, `brew install librsvg`). Nötig nur,
 wenn sich das Zeichen oder die Markenfarbe ändert; die Bilder liegen im Repo.
+Das Zeichen selbst kommt aus [larszu/lz-icons](https://github.com/larszu/lz-icons)
+und wird hier nur kopiert, nie neu gezeichnet.
 
 CI: `.github/workflows/ios.yml` baut auf `macos-26` ohne Signierung für den
 Simulator, startet die App auf einem iPhone und einem iPad und lädt
