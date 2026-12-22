@@ -16,7 +16,7 @@
 //
 // ─── WAS ALS DURCHLEITUNG GILT — UND WARUM NUR DAS ─────────────────────────
 //
-// Vier Bauformen, jede mit einem NACHPRUEFBAREN Weiterweg:
+// Fuenf Bauformen, jede mit einem NACHPRUEFBAREN Weiterweg:
 //
 //   Patchblende  Position n hinten auf Position n vorn (`patchPanel.ts`).
 //                Bauart, kein Betriebszustand.
@@ -27,6 +27,9 @@
 //   Kreuzschiene NUR mit gesetztem Kreuzpunkt (`videohubRouting.planned`).
 //                Ohne ihn gibt es 20 gleich plausible Antworten, und die
 //                falsche zeigt auf die falsche Kamera. Dann: Ende, benannt.
+//   Funkstrecke  Sender: genau ein belegter Eingang, und der Plan fuehrt die
+//                Strecke zum Empfaenger. Empfaenger: genau ein Sender. Hoeren
+//                zwei Sender auf denselben Empfaenger, ist es mehrdeutig.
 //
 // Ein Mischer leitet nicht durch — er ist das Ziel. Ein Geraet ohne Markierung
 // ebenfalls: geraten wird hier nichts, die Kette endet lieber frueh und sagt,
@@ -43,7 +46,7 @@
 // ───────────────────────────────────────────────────────────────────────────
 import type { Cable } from '../types/cable'
 import type { EquipmentItem, Port } from '../types/equipment'
-import { detectDeviceKind } from './deviceKind'
+import { detectDeviceKind, detectNetworkDevice } from './deviceKind'
 import { deviceCrosspoints } from './deviceCrosspoints'
 import { isPatchPanelDevice, patchPanelCounterpart } from './patchPanel'
 import { resolvePortLabel } from './portLabel'
@@ -74,6 +77,8 @@ export type PassThroughKind =
    * Strom ein.
    */
   | 'adapter'
+  /** Sender oder Empfaenger einer Funkstrecke (Bild oder Ton). */
+  | 'radio'
 
 /** Englische Quelle zu `PASS_THROUGH_LABEL` — fuer den Satz auf dem Bildschirm. */
 const PASS_THROUGH_EN: Readonly<Record<PassThroughKind, string>> = {
@@ -83,6 +88,7 @@ const PASS_THROUGH_EN: Readonly<Record<PassThroughKind, string>> = {
   router: 'Router',
   mixer: 'Mixer',
   adapter: 'Adapter',
+  radio: 'Radio link',
 }
 
 export const PASS_THROUGH_LABEL: Readonly<Record<PassThroughKind, string>> = {
@@ -92,6 +98,7 @@ export const PASS_THROUGH_LABEL: Readonly<Record<PassThroughKind, string>> = {
   router: 'Kreuzschiene',
   mixer: 'Mischer',
   adapter: 'Adapter',
+  radio: 'Funkstrecke',
 }
 
 /** Warum die Kette aufhoert. Nie „einfach so". */
@@ -157,8 +164,77 @@ interface Forward {
   cables: Cable[]
   /** Gesetzt, wenn der Weiterweg NICHT ableitbar war. */
   ambiguous?: string
-  /** `ambiguous` als Satz, wo es einen gibt. */
-  ambiguousSatz?: Satz
+  /** `ambiguous` als Satz — `befundAls` legt ihn unter diesem Namen ab. */
+  satz?: Satz
+}
+
+const istFunkPort = (p: Port | undefined): boolean => p?.connectorType === 'Wireless/RF'
+
+/** Anschluesse, ueber die weder Bild noch Ton laeuft: Netz, Strom, Steuerung. */
+const KEIN_SIGNAL =
+  /^(ethernet\/rj45|gg45|ethercon|rj11|db9|dmx .*|usb.*|iec .*|power.*|schuko .*|c7 .*|cee\d+|socapex|harting|kleeblatt|dc barrel|v-mount|d-tap|nema .*|cam-lok)$/i
+
+/** Name oder Kategorie nennen das Geraet selbst eine Funkstrecke. */
+const FUNKGERAET = /\b(funk\w*|wireless|receiver|empf(ä|ae)nger|transmitter|sender|rx|tx|radio)\b/i
+
+/** Kameras, Rechner und Netzgeraete haben Funk, reichen aber kein Signal durch. */
+const FUNKT_ABER_LEITET_NICHT = /kamera|camera|^pc$|computer|netzwerk|network/i
+
+/**
+ * Sender und Empfaenger einer Funkstrecke.
+ *
+ * null heisst: keine erkennbare Funkstrecke, das Geraet bleibt das Ziel.
+ *
+ * Verlangt wird ein BELEG an der Strecke selbst (Funk-Anschluss oder ein als
+ * Funk gefuehrtes Kabel), nicht nur ein Name: ein „Receiver" mit HDMI-Eingaengen
+ * ist ein AV-Verstaerker.
+ */
+const funkWeiterweg = (
+  device: EquipmentItem,
+  arrival: Cable,
+  outs: readonly Cable[],
+  arrivals: readonly Cable[],
+): Forward | null => {
+  if (detectDeviceKind(device) !== null || detectNetworkDevice(device) !== null) return null
+  if (FUNKT_ABER_LEITET_NICHT.test(device.category ?? '')) return null
+
+  const port = (id: string) => [...device.inputs, ...device.outputs].find((p) => p.id === id)
+  const signal = (id: string) => !KEIN_SIGNAL.test(port(id)?.connectorType ?? '')
+  const perFunk = (c: Cable, portId: string) => c.wireless === true || istFunkPort(port(portId))
+
+  const weiter = outs.filter((c) => c.fromPortId !== arrival.toPortId && signal(c.fromPortId))
+  const herein = arrivals.filter((c) => signal(c.toPortId))
+
+  if (perFunk(arrival, arrival.toPortId)) {
+    // Empfaenger. Ein Funk-Kabel auf einer gewoehnlichen Buchse zaehlt nur,
+    // wenn das Geraet sich selbst als Funkgeraet ausweist.
+    if (!istFunkPort(port(arrival.toPortId)) && !FUNKGERAET.test(`${device.name} ${device.category ?? ''}`)) return null
+    if (weiter.length === 0) return null
+    if (herein.length > 1) {
+      return {
+        kind: 'radio',
+        cables: [],
+        ...befundAls(
+          'ambiguous',
+          satz('rest.chain.radioMany', 'Receiver with {n} incoming signals — the plan does not say which output carries which', {
+            n: herein.length,
+          }),
+        ),
+      }
+    }
+    return { kind: 'radio', cables: weiter }
+  }
+
+  // Sender: das Signal kommt per Kabel und geht (auch) ueber Funk weiter.
+  if (!signal(arrival.toPortId) || herein.length !== 1) return null
+  if (!weiter.some((c) => perFunk(c, c.fromPortId))) return null
+  return { kind: 'radio', cables: weiter }
+}
+
+interface KabelIndex {
+  cablesFromEquipment: Map<string, Cable[]>
+  cablesFromPort: Map<string, Cable[]>
+  cablesToEquipment: Map<string, Cable[]>
 }
 
 /**
@@ -169,10 +245,10 @@ interface Forward {
  */
 const forwardFrom = (
   device: EquipmentItem,
-  arrivalPortId: string,
-  cablesFromEquipment: Map<string, Cable[]>,
-  cablesFromPort: Map<string, Cable[]>,
+  arrival: Cable,
+  { cablesFromEquipment, cablesFromPort, cablesToEquipment }: KabelIndex,
 ): Forward | null => {
+  const arrivalPortId = arrival.toPortId
   if (isPatchPanelDevice(device)) {
     const other = patchPanelCounterpart(device, { id: arrivalPortId })
     if (!other) {
@@ -208,7 +284,10 @@ const forwardFrom = (
       return {
         kind: 'adapter',
         cables: [],
-        ambiguous: `Adapter mit ${outs.length} abgehenden Kabeln — kein eindeutiger Weiterweg`,
+        ...befundAls(
+          'ambiguous',
+          satz('rest.chain.adapterMany', 'Adapter with {n} outgoing cables — no single onward path', { n: outs.length }),
+        ),
       }
     }
     return { kind: 'adapter', cables: outs }
@@ -221,7 +300,10 @@ const forwardFrom = (
       return {
         kind: 'converter',
         cables: [],
-        ambiguous: `Wandler mit ${outs.length} abgehenden Kabeln — kein eindeutiger Weiterweg`,
+        ...befundAls(
+          'ambiguous',
+          satz('rest.chain.converterMany', 'Converter with {n} outgoing cables — no single onward path', { n: outs.length }),
+        ),
       }
     }
     return { kind: 'converter', cables: outs }
@@ -275,11 +357,19 @@ const forwardFrom = (
     return {
       kind: 'router',
       cables: [],
-      ambiguous: 'Kreuzschiene ohne gesetzten Kreuzpunkt — der Weiterweg ist nicht geplant',
+      ...befundAls(
+        'ambiguous',
+        satz('rest.chain.routerOpen', 'Router without a set crosspoint — the onward path is not planned'),
+      ),
     }
   }
 
-  return null
+  return funkWeiterweg(
+    device,
+    arrival,
+    cablesFromEquipment.get(device.id) ?? [],
+    cablesToEquipment.get(device.id) ?? [],
+  )
 }
 
 /**
@@ -327,6 +417,8 @@ export const signalChains = (
 
   const cablesFromEquipment = new Map<string, Cable[]>()
   const cablesFromPort = new Map<string, Cable[]>()
+  const cablesToEquipment = new Map<string, Cable[]>()
+  const index: KabelIndex = { cablesFromEquipment, cablesFromPort, cablesToEquipment }
   for (const c of cables) {
     const byEq = cablesFromEquipment.get(c.fromEquipmentId)
     if (byEq) byEq.push(c)
@@ -334,6 +426,9 @@ export const signalChains = (
     const byPort = cablesFromPort.get(c.fromPortId)
     if (byPort) byPort.push(c)
     else cablesFromPort.set(c.fromPortId, [c])
+    const zu = cablesToEquipment.get(c.toEquipmentId)
+    if (zu) zu.push(c)
+    else cablesToEquipment.set(c.toEquipmentId, [c])
   }
 
   const stepOf = (c: Cable): ChainStep => {
@@ -356,18 +451,19 @@ export const signalChains = (
 
   // Ein Kabel, das selbst schon die FORTSETZUNG eines anderen ist, faengt
   // keine eigene Kette an — sonst stuende jeder Weg mehrfach da, einmal ab
-  // jeder Zwischenebene.
+  // jeder Zwischenebene. Mit gesetztem Startgeraet gilt die Sperre nicht
+  // (siehe unten), also wird sie dann auch nicht gerechnet.
   const continuation = new Set<string>()
-  for (const c of cables) {
+  for (const c of opts.vonEquipmentId === undefined ? cables : []) {
     const to = eqById.get(c.toEquipmentId)
     if (!to) continue
-    const fw = forwardFrom(to, c.toPortId, cablesFromEquipment, cablesFromPort)
+    const fw = forwardFrom(to, c, index)
     if (fw) for (const next of fw.cables) continuation.add(next.id)
   }
 
   const out: SignalChain[] = []
 
-  const walk = (steps: ChainStep[], seenCables: Set<string>) => {
+  const walk = (steps: ChainStep[], arrival: Cable, seenCables: Set<string>) => {
     if (out.length >= MAX_CHAINS) return
     const last = steps[steps.length - 1]
     const device = eqById.get(last.toEquipmentId)
@@ -389,7 +485,7 @@ export const signalChains = (
 
     if (!device) return fertig('mehrdeutig', satz('rest.chain.targetGone', 'Target device is no longer in the plan'))
 
-    const fw = forwardFrom(device, last.toPortId, cablesFromEquipment, cablesFromPort)
+    const fw = forwardFrom(device, arrival, index)
     if (!fw) return finish('ziel', '')
     if (fw.ambiguous) {
       last.through = null
@@ -397,12 +493,7 @@ export const signalChains = (
       return finish(
         'mehrdeutig',
         `${PASS_THROUGH_LABEL[fw.kind]}: ${fw.ambiguous}`,
-        fw.ambiguousSatz
-          ? satz('chain.end.ambiguous', '{art}: {grund}', {
-              art,
-              grund: fw.ambiguousSatz,
-            })
-          : undefined,
+        fw.satz ? satz('chain.end.ambiguous', '{art}: {grund}', { art, grund: fw.satz }) : undefined,
       )
     }
     if (fw.cables.length === 0) {
@@ -428,7 +519,7 @@ export const signalChains = (
         fertig('schleife', satz('rest.trace.loop', 'The path loops back on itself'))
         continue
       }
-      walk([...steps.slice(0, -1), { ...last }, stepOf(next)], new Set([...seenCables, next.id]))
+      walk([...steps.slice(0, -1), { ...last }, stepOf(next)], next, new Set([...seenCables, next.id]))
     }
   }
 
@@ -443,7 +534,7 @@ export const signalChains = (
     } else if (continuation.has(c.id)) {
       continue
     }
-    walk([stepOf(c)], new Set([c.id]))
+    walk([stepOf(c)], c, new Set([c.id]))
   }
 
   return out

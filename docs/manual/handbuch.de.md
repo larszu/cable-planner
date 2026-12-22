@@ -95,6 +95,7 @@ English version: [manual.en.md](manual.en.md)
    - [NetBox-Import](#netbox-import)
    - [Gesamtprojekt exportieren und importieren (`.avplan`)](#gesamtprojekt-exportieren-und-importieren-avplan)
    - [Identitäts-Karte (`.avsourcemap`)](#identitäts-karte-avsourcemap)
+   - [Signale für die Auto-Regie (`avplan-regie`)](#signale-für-die-auto-regie-avplan-regie)
    - [Verknüpfte Venue-Planung ansehen](#verknüpfte-venue-planung-ansehen)
 9. [Exportieren und Drucken](#9-exportieren-und-drucken)
    - [Patch-Liste](#patch-liste)
@@ -2974,6 +2975,21 @@ Eine Datei, die keine Identitäts-Karte ist, meldet *Import fehlgeschlagen* mit 
 
 ![Fehlermeldung](bilder/de/datei-import-52-karte-import-fehler.jpg)
 
+### Signale für die Auto-Regie (`avplan-regie`)
+
+*Datei → Signale für die Auto-Regie exportieren…* öffnet den Dialog *Signale für die Auto-Regie*. Er liest aus der Verkabelung ab, was eine automatische Bildregie wissen muss, und schreibt es mit *Datei speichern* als `.avplan-regie.json`. Der Plan ändert sich dabei nicht.
+
+| Abschnitt | Woher die Angabe kommt |
+|---|---|
+| *Kameras auf Mischereingängen* | Weg vom Kameraausgang bis zum ersten Mischer, durch Wandler, Verteiler, Patchfelder, Kreuzschienen mit gesetztem Kreuzpunkt und Funkstrecken. Kameras aus dem MultiCam-Plan tragen dessen Id |
+| *Multiviewer-Kacheln* | Multiviewer-Layout des Mischers, sofern im Plan angelegt |
+| *Tonkanäle am Rechner* | Weg vom Toneingang des Rechners zurück zu Mikrofon, Instrument oder Pult-Ausgang |
+| *Intercom der Kameraleute* | Sprechstelle, die mit der Kamera verknüpft ist oder genauso heißt, und der Kanal, auf dem sie hört |
+
+Was fehlt oder mehrdeutig ist, steht unter dem jeweiligen Abschnitt und nicht in der Datei: eine Kamera ohne Mischereingang, ein Eingang, dessen Nummer aus Name und Position nicht eindeutig hervorgeht, zwei gleich benannte Kameras ohne Id. Stehen mehrere Mischer, Multiviewer oder Rechner im Plan, erscheint eine Auswahl.
+
+Hängt das Pult über USB oder Dante am Rechner, weiß der Plan nicht, welcher Eingang auf welchem Kanal ankommt. Steht das Pult 1:1, das Häkchen *Das Pult steht 1:1* setzen; dann gilt Eingang n als Kanal n.
+
 ### Verknüpfte Venue-Planung ansehen
 
 Stammt ein Projekt aus einer `.avplan`, die Raum-, Kamera- oder Lichtdaten eines anderen Planers trägt, steht im Menü *Verknüpfte Venue-Planung ansehen…*. Der Dialog *Verknüpfte Venue-Planung (nur Ansicht)* nennt den Raum, die Zahl der Wände, Personen und Bühnenelemente sowie die Kameras und Lampen. Er ändert nichts.
@@ -5350,6 +5366,9 @@ Ohne *Gültig bis* gilt ein Nachweis nicht als unbefristet, sondern als „keine
 Claude beantwortet Fragen zum offenen Plan — Geräte, Anschlüsse, Signalwege,
 Kabel und Plan-Check —, durchsucht die Gerätebibliothek und prüft den Plan
 gegen eine Kabelliste (fehlend, überzählig, falscher Port, falsche Richtung).
+Claude nennt auch, auf welchem Mischereingang, welcher Multiviewer-Kachel und
+welchem Intercom-Kanal jede Kamera liegt und welcher Tonkanal welches Mikrofon
+trägt (`camera_signal_map`), samt den Lücken im Plan.
 
 **Auf diesem Rechner**
 

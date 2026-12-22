@@ -265,6 +265,14 @@
   as an MS-05-02 block tree. *File → Import NMOS registry* turns an IS-04
   registry response (JSON file, or the Query API in the desktop app) into an
   inventory after a preview. Checked against the official AMWA schemas.
+- **Signals for an auto director.** *File → Export signals for the auto
+  director…* reads from the cabling which camera arrives on which switcher
+  input (through converters, patch panels, routers and radio links), which
+  multiviewer tile shows it, which audio channel at the computer carries which
+  microphone and which intercom channel its operator listens to. The result is
+  an `avplan-regie` file; whatever the plan does not state clearly is left out
+  and listed in the dialog with the reason. Claude reads the same map with
+  `camera_signal_map`.
 - **IP media networks (ST 2110, red and blue).** Switches that are cabled to
   each other form one network; a device belongs to it by its cable or by the
   switch named at its interface. From that the plan check knows which

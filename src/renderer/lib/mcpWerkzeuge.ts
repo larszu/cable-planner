@@ -36,6 +36,8 @@ import { locationForEquipment } from './equipmentLocation'
 import type { CablePlannerProject } from '../types/project'
 import type { EquipmentItem, EquipmentTemplate, Port } from '../types/equipment'
 import { portArtInListe } from './portArt'
+import { buildRegieSignals } from './regieSignale'
+import { satzQuelle } from './satz'
 
 /** Die Namen der Werkzeuge. Eines je Frage, die #872 Stufe 1 nennt. */
 export const MCP_WERKZEUGE = [
@@ -48,6 +50,7 @@ export const MCP_WERKZEUGE = [
   'verify_cabling',
   'list_locations',
   'list_floors',
+  'camera_signal_map',
 ] as const
 
 export type McpWerkzeug = (typeof MCP_WERKZEUGE)[number]
@@ -413,6 +416,53 @@ export const beantworteWerkzeug = (
         rooms: (project.locations ?? []).filter((l) => (l.floor ?? '').trim().toLowerCase() === f.name.trim().toLowerCase()).length,
       }))
       return { daten: { total: floors.length, floors }, text: `${floors.length} floors, bottom to top.` }
+    }
+
+    case 'camera_signal_map': {
+      const wort = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined)
+      // Ein Name, der auf nichts passt, wird gemeldet und nicht still durch
+      // die Vorgabe ersetzt: sonst laese der Client die Karte eines anderen Mischers.
+      const unbekannt: string[] = []
+      const waehle = (liste: readonly { id: string; name: string }[], v: unknown) => {
+        const w = wort(v)
+        const treffer = w === undefined ? undefined : liste.find((x) => x.id === w || x.name === w)
+        if (w !== undefined && !treffer) unbekannt.push(w)
+        return treffer?.id
+      }
+      const plan = {
+        equipment: project.equipment,
+        cables: project.cables,
+        sourceIdentities: project.sourceIdentities,
+        intercom: project.intercom,
+      }
+      const vorab = buildRegieSignals(plan)
+      const r = buildRegieSignals(plan, {
+        switcherId: waehle(vorab.switchers, args.switcher),
+        captureId: waehle(vorab.captures, args.captureDevice),
+        cueChannelId: waehle(vorab.cueChannels, args.cueChannel),
+        multiViewer: typeof args.multiviewer === 'number' ? args.multiviewer - 1 : undefined,
+        einsZuEins: args.deskIsOneToOne === true,
+      })
+      const { inputs = [], multiview = [], audio = [], intercom = [] } = r.signals
+      const text = `${inputs.length} switcher inputs, ${multiview.length} multiviewer tiles, ${audio.length} audio channels and ${intercom.length} intercom channels for ${r.cameras} cameras; ${r.hinweise.length} gaps.${unbekannt.length > 0 ? ` Not found, default used: ${unbekannt.join(', ')}.` : ''}`
+      return {
+        daten: {
+          signals: r.signals,
+          paths: { inputs: Object.fromEntries(r.inputPaths), audio: Object.fromEntries(r.audioPaths) },
+          gaps: r.hinweise.map((h) => ({ section: h.bereich, message: satzQuelle(h.satz) })),
+          choices: {
+            switcher: r.switcherId ?? null,
+            switchers: r.switchers,
+            multiviewer: r.multiViewer === undefined ? null : r.multiViewer + 1,
+            multiviewers: r.multiViewers.map((m) => Number(m.id) + 1),
+            captureDevice: r.captureId ?? null,
+            captureDevices: r.captures,
+            cueChannels: r.cueChannels,
+            deskIsOneToOneApplies: r.einsZuEinsMoeglich,
+          },
+        },
+        text,
+      }
     }
 
     case 'plan_findings': {

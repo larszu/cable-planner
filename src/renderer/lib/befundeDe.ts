@@ -162,6 +162,16 @@ export const BEFUNDE_DE: Readonly<Record<string, string>> = {
     'Mischer',
   'chain.passThrough.adapter':
     'Adapter',
+  'chain.passThrough.radio':
+    'Funkstrecke',
+  'rest.chain.adapterMany':
+    'Adapter mit {n} abgehenden Kabeln — kein eindeutiger Weiterweg',
+  'rest.chain.converterMany':
+    'Wandler mit {n} abgehenden Kabeln — kein eindeutiger Weiterweg',
+  'rest.chain.routerOpen':
+    'Kreuzschiene ohne gesetzten Kreuzpunkt — der Weiterweg ist nicht geplant',
+  'rest.chain.radioMany':
+    'Empfänger mit {n} eingehenden Signalen — welcher Ausgang welches trägt, steht nicht im Plan',
   // Kurzfassungen von Plan-Vergleich, Ausgabe-Register und Auswirkung.
   'planDiff.summary.substantive': '{n} inhaltlich',
   'planDiff.summary.cosmetic': '{n} nur Darstellung',
@@ -695,4 +705,31 @@ export const BEFUNDE_DE: Readonly<Record<string, string>> = {
   'coverage.reason.nearName': 'Modellname weicht um höchstens {n} Zeichen ab ("{model}") — bitte prüfen.',
   'coverage.reason.sameName': 'Modellname stimmt überein ("{model}"), aber die Lager-Position trägt keine Typ-Identität.',
   'tallyPos.obs.not-checked': 'nicht geprüft',
+  // Signale fuer die Auto-Regie (regieSignale.ts).
+  'regie.audio.channelTwice': 'Kanal {n} trüge mehrere Quellen: {names}.',
+  'regie.audio.noCapture': 'Kein Rechner im Plan hat einen Toneingang oder ein angeschlossenes Pult.',
+  'regie.audio.noNumber': '{name} kommt an {device} · {port} an. Welche Kanalnummer dieser Eingang hat, geht aus dem Plan nicht eindeutig hervor.',
+  'regie.audio.severalDesks': '{names} hängen mit {computer} im selben Netz. Wessen Kanäle er aufnimmt, steht nicht im Plan.',
+  'regie.audio.startsAt': '{name}: Der Weg beginnt hier, obwohl etwas angesteckt ist. Reicht das Gerät das Signal durch, in den Eigenschaften als Wandler markieren.',
+  'regie.audio.twoSources': 'An {device} · {port} kommen mehrere Quellen an: {names}.',
+  'regie.audio.viaDesk': '{desk} schickt viele Kanäle über ein Kabel an {computer}. Welcher Eingang auf welchem Kanal landet, ist am Pult eingestellt und steht nicht im Plan.',
+  'regie.camera.idTwice': '{name}: Eine andere Kamera trägt dieselbe Id aus dem Kameraplan. Nur mit Namen exportiert.',
+  'regie.camera.nameTwice': 'Mehrere Kameras heißen „{name}", und mindestens eine hat keine Id aus dem Kameraplan. Bitte eine umbenennen, sonst sind sie nicht zu unterscheiden.',
+  'regie.camera.removed': '{name} steht nicht mehr im Kameraplan. Nur mit Namen exportiert.',
+  'regie.inputs.broken': '{name}: Der Weg bricht an {device} ab. {reason}',
+  'regie.inputs.ends': '{name}: Der Weg endet an {device}, nicht an einem Mischer.',
+  'regie.inputs.endsThrough': '{name}: Der Weg endet an {device}. Reicht das Gerät das Signal durch, in den Eigenschaften als Wandler markieren.',
+  'regie.inputs.noCamera': 'Der Plan enthält keine Kameras.',
+  'regie.inputs.noNumber': '{name} kommt an {device} · {port} an. Welche Nummer der Mischer diesem Eingang gibt, geht aus dem Plan nicht eindeutig hervor.',
+  'regie.inputs.noSwitcher': 'Der Plan enthält keinen Mischer und keine Kreuzschiene mit Bildeingängen.',
+  'regie.inputs.notCabled': '{name}: Kein Bildausgang ist verkabelt.',
+  'regie.inputs.otherSwitcher': '{name} kommt an {other} an, nicht an {device}.',
+  'regie.inputs.routerOnly': 'Im Plan steht kein Mischer. Die Nummern sind Eingänge der Kreuzschiene {device}.',
+  'regie.inputs.twoCameras': 'An {device} · {port} kommen mehrere Kameras an: {names}. Welche davon dort zu sehen ist, steht nicht im Plan.',
+  'regie.intercom.noChannel': '{name}: Die Sprechstelle hört auf keinem Kanal.',
+  'regie.intercom.none': 'Der Plan enthält keine Sprechstellen.',
+  'regie.intercom.noStation': 'Keine Sprechstelle für {names}.',
+  'regie.intercom.several': '{name} hört auf mehreren Kanälen: {names}. Bitte den Kanal für die Kameraansagen wählen.',
+  'regie.multiview.none': 'Der Plan enthält kein Multiviewer-Layout für {device}.',
+  'regie.multiview.standalone': '{device}: Welche Kachel welchen Eingang zeigt, steht nicht im Plan.',
 }

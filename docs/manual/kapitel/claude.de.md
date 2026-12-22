@@ -3,6 +3,9 @@
 Claude beantwortet Fragen zum offenen Plan — Geräte, Anschlüsse, Signalwege,
 Kabel und Plan-Check —, durchsucht die Gerätebibliothek und prüft den Plan
 gegen eine Kabelliste (fehlend, überzählig, falscher Port, falsche Richtung).
+Claude nennt auch, auf welchem Mischereingang, welcher Multiviewer-Kachel und
+welchem Intercom-Kanal jede Kamera liegt und welcher Tonkanal welches Mikrofon
+trägt (`camera_signal_map`), samt den Lücken im Plan.
 
 **Auf diesem Rechner**
 

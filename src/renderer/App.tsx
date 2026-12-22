@@ -28,6 +28,7 @@ import { SettingsDialog } from './components/Settings/SettingsDialog'
 import { VideohubExportDialog } from './components/Export/VideohubExportDialog'
 import { CameraMultiviewDialog } from './components/Camera/CameraMultiviewDialog'
 import { GreenGoExportDialog } from './components/Export/GreenGoExportDialog'
+import { RegieSignaleDialog } from './components/Export/RegieSignaleDialog'
 import { AtemDialog } from './components/Atem/AtemDialog'
 import { MultiviewerLayoutView } from './components/Atem/MultiviewerLayoutView'
 import { AtemMvConfigDialog } from './components/Atem/AtemMvConfigDialog'
@@ -309,6 +310,8 @@ export default function App() {
   const closeCameraMultiview = useUiStore((state) => state.closeCameraMultiview)
   const greengoExport = useUiStore((state) => state.greengoExport)
   const closeGreenGoExport = useUiStore((state) => state.closeGreenGoExport)
+  const regieSignaleOpen = useUiStore((state) => state.regieSignaleOpen)
+  const setRegieSignaleOpen = useUiStore((state) => state.setRegieSignaleOpen)
   const cableEdit = useUiStore((state) => state.cableEdit)
   const closeCableEdit = useUiStore((state) => state.closeCableEdit)
   const updateCable = useProjectStore((state) => state.updateCable)
@@ -1654,6 +1657,7 @@ export default function App() {
       {greengoExport.open && (
         <GreenGoExportDialog onClose={closeGreenGoExport} />
       )}
+      {regieSignaleOpen && <RegieSignaleDialog onClose={() => setRegieSignaleOpen(false)} />}
       {atemDialog.open && (
         <ProSchranke funktion="atem-konfig" offen onClose={closeAtemDialog}>
           <AtemDialog onClose={closeAtemDialog} preselectedDeviceId={atemDialog.deviceId} />
