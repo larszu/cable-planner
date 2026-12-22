@@ -220,4 +220,4 @@ const basis = {
 // sonst bleibt alles wie bisher (macOS ad hoc, Windows unsigniert). Siehe scripts/signierung.cjs.
 import { createRequire } from 'node:module'
 const { anwenden } = createRequire(import.meta.url)('./scripts/signierung.cjs')
-export default anwenden(basis)
+export default anwenden(basis, { entitlements: 'build/entitlements.mac.plist' })
