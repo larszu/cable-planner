@@ -7,6 +7,7 @@ import { Printer } from 'lucide-react'
 import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
 import { useTranslation } from '../../lib/i18n'
 import { Icon } from '../shared/Icon'
+import { PanelHint } from '../shared/PanelHint'
 import {
   aderErgebnisText,
   mitMessung,
@@ -51,13 +52,11 @@ export const AdernPruefungListe = ({ cable, von, nach }: { cable: Cable; von: st
         </span>
       </summary>
       <div className="space-y-2 border-t border-cp-border p-2">
-        <p className="text-cp-text-muted">
-          {t(
+        <PanelHint className="text-cp-text-muted" text={t(
             'adernPruefung.hint',
             'Measure the unplugged cable. Enter the pin found at end B, several with a comma, or “open”. In the pinout, “-” at pin B means intentionally free, “?” means unknown.',
-          )}
-        </p>
-        <table className="w-full">
+          )} />
+        <table className="block w-full overflow-x-auto">
           <thead className="text-left text-cp-text-secondary">
             <tr>
               <th className="font-medium">{t('belegung.col.pinA', 'Pin A')}</th>
