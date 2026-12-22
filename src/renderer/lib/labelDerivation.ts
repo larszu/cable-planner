@@ -357,6 +357,9 @@ const REF_EINGANG = /^\s*(ref(erence)?|genlock|sync)\b/i
 export const istBildEingang = (port: Port): boolean =>
   !KEIN_BILD.has(port.connectorType) && !REF_EINGANG.test(port.name ?? '')
 
+/** Kanonisch „Converter"; aeltere Projekte tragen die deutsche Kategorie. */
+const KONVERTER_KATEGORIE = /^(converter|konverter)$/i
+
 /**
  * Der eine Eingang, durch den das an `arrival` anliegende Signal plausibel
  * hereingekommen ist — oder null, wenn das Geraet keine eindeutige
@@ -381,7 +384,18 @@ export const feedingInput = (device: EquipmentItem, arrival: Port): Port | null 
   const candidates = device.inputs.filter(
     (p) => p.connectorType === arrival.connectorType && !isReferencePort(p),
   )
-  return candidates.length === 1 ? candidates[0] : null
+  if (candidates.length === 1) return candidates[0]
+  // #1549 — ein Konverter aendert gerade den Steckverbinder: HDMI rein, SDI
+  // raus. Die Regel oben fand dort nie einen Eingang, und Mischer, Tally und
+  // Labels trugen den Namen des Konverters statt den der Kamera davor. Nur
+  // bei Konvertern (Haken oder Kategorie) und nur bei GENAU EINEM Bildeingang: eine
+  // Kamera mit Rueckbild-Eingang bleibt die Quelle, ein zweikanaliger
+  // Konverter bleibt mehrdeutig.
+  if (candidates.length === 0 && (device.isConverter || KONVERTER_KATEGORIE.test(device.category ?? ''))) {
+    const bild = device.inputs.filter((p) => istBildEingang(p) && !isReferencePort(p))
+    if (bild.length === 1) return bild[0]
+  }
+  return null
 }
 
 /**

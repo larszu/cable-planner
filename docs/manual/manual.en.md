@@ -1399,7 +1399,7 @@ When a cable is created, the app checks whether the connectors fit together. The
 
 - same gender at both ends: a gender changer,
 - connectors that do not mate: an adapter,
-- different signal families: a converter, a device with power and a bandwidth limit that you choose yourself.
+- different signal families: a converter, a device with power and a bandwidth limit that you choose yourself. Example HDMI output to SDI input: search the library for *HDMI to SDI*, drag the converter into the plan, then one HDMI cable in and one SDI cable out. Switcher labels and tally keep the name of the source in front of the converter.
 
 After creating the cable, the inspector of the cable offers *Insert*; it puts the adapter into the run as a device of its own (*Insert it into this run — one undo step removes it again*). An adapter belongs in the plan as a device, otherwise it is neither in the signal path nor on the pick list.
 
