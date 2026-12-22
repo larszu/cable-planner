@@ -124,6 +124,30 @@ describe('mit eingeschalteter Lizenzpflicht, ohne Lizenz (Free)', () => {
     expect(s.getItem(STORAGE_KEYS.lizenz)).toBe(text)
   })
 
+  it('eine ältere Lizenzdatei ersetzt keine neuere: Pro bleibt, auch nach dem Neustart', async () => {
+    const opt = { speicher: s, schluessel: SCHLUESSEL }
+    const neu = lizenz({ produkt: L.PRODUKT, updatesBis: '2098-12-01' })
+    await L.einspielen(neu, opt)
+    // Abgelaufen; noch gültig, aber kürzer.
+    for (const updatesBis of ['2026-01-01', '2097-12-01']) {
+      const e = await L.einspielen(lizenz({ produkt: L.PRODUKT, ausgestellt: '2025-01-01', updatesBis }), opt)
+      expect(e.lizenz?.updatesBis, updatesBis).toBe('2098-12-01')
+      expect(e.behalten).toBe(true)
+      expect(L.laeuftAlsPro()).toBe(true)
+      expect(s.getItem(STORAGE_KEYS.lizenz)).toBe(neu)
+    }
+    await L.ladeGespeicherte(opt)
+    expect(L.laeuftAlsPro()).toBe(true)
+
+    // Die Verlängerung ersetzt die alte weiterhin, und eine unlesbare gespeicherte steht nicht im Weg.
+    const laenger = lizenz({ produkt: L.PRODUKT, updatesBis: '2099-12-01' })
+    expect((await L.einspielen(laenger, opt)).behalten).toBeUndefined()
+    expect(s.getItem(STORAGE_KEYS.lizenz)).toBe(laenger)
+    s.setItem(STORAGE_KEYS.lizenz, 'kaputt')
+    expect((await L.einspielen(neu, opt)).gueltig).toBe(true)
+    expect(s.getItem(STORAGE_KEYS.lizenz)).toBe(neu)
+  })
+
   it('anderes Produkt, manipuliert oder unbekannter Schlüssel: Free, nichts gespeichert', async () => {
     const fremd = await L.einspielen(lizenz({ produkt: 'lz-scopes', updatesBis: '2099-12-31' }), {
       speicher: s,
