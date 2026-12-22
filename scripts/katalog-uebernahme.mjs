@@ -129,7 +129,7 @@ const eintrag = ({ deviceTypeId, match, url, kategorie, felder, ports }) => {
         : `[\n${ps
             .map(
               (pt) =>
-                `        { id: '', name: ${ts(pt.name)}, type: ${ts(pt.type)}, connectorType: ${ts(pt.connectorType)} },`,
+                `        { id: '', name: ${ts(pt.name)}, type: ${ts(pt.type)}, connectorType: ${ts(pt.connectorType)}${pt.direction ? `, direction: ${ts(pt.direction)}` : ''} },`,
             )
             .join('\n')}\n      ]`
     z.push(`      inputs: ${liste(ports.inputs)},`)

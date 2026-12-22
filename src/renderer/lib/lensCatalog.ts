@@ -7,9 +7,14 @@
 //
 // 836 Eintraege, davon 824 mit Datenblatt-Link.
 //
-// JEDER EINTRAG TRAEGT `portsUnknown: true`. Die Quelle kennt keine
+// 66 von 836 Eintraegen haben nachgesehene Anschluesse; sie stehen mit
+// Quelle und Pruefdatum in `lib/anschluesseRecherchiert.ts`. Die uebrigen
+// 770 tragen `portsUnknown: true` — die Quelle dieses Katalogs kennt keine
 // Anschluesse, und eine erfundene Belegung saehe im Plan genauso autoritativ
-// aus wie eine echte — sie wanderte still in BOM, Patchliste und Verkabelung.
+// aus wie eine echte: sie wanderte still in BOM, Patchliste und Verkabelung.
+// Der Marker ist der Weg aus `docs/device-identity-concept.md`: der Plan-Check
+// fordert die Datenblatt-Ergaenzung ein, und sobald jemand reale Ports
+// eintraegt, entfernt die Eigenschaften-Leiste das Flag selbst.
 //
 // ─── WAS EIN OBJEKTIV IM KABELPLAN SOLL ────────────────────────────────────
 //
@@ -42,9 +47,17 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '8.4-900 mm · T/F 1.7 · B4 mount · Box lens 107x, 4K Premier',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Power Source DC 12 V (XLR 4-pin, ITT Cannon XLR-4-32-F152)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'Focus/Zoom Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Macro Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Range Selector / Iris Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Stabilizer Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'RS-232C (inside lens, behind cover)', type: 'RS-232', connectorType: 'Generic', direction: 'bidirectional' },
+      ],
+      outputs: [
+        { id: '', name: 'Encoder Output (20-pin, Hirose HR25-9R-20S)', type: 'Custom', connectorType: 'Multipin' },
+      ],
     },
   },
   // Quelle: https://asset.fujifilm.com/global/files/2026-04/6db7882bc75abe0ff23c7a5bed747cf0/ua80x9besm.pdf
@@ -59,9 +72,17 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '9-720 mm · T/F 1.7 · B4 mount · Box lens 80x',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Power Source DC 12 V (XLR 4-pin, ITT Cannon XLR-4-32-F152)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'Focus/Zoom Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Macro Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Range Selector / Iris Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Stabilizer Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'RS-232C (inside lens, behind cover)', type: 'RS-232', connectorType: 'Generic', direction: 'bidirectional' },
+      ],
+      outputs: [
+        { id: '', name: 'Encoder Output (20-pin, Hirose HR25-9R-20S)', type: 'Custom', connectorType: 'Multipin' },
+      ],
     },
   },
   // Quelle: https://asset.fujifilm.com/www/us/files/2020-09/ba1d2acea55d947779f935cbbf89dac8/UA46x9.5BERD.pdf
@@ -76,9 +97,15 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '9.5-437 mm · T/F 2 · B4 mount · Box lens 46x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, Hirose HR10A-10P-12P)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Optical Stabilizer (Tajimi R03-R8F3)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Power Source (Waka 01J0126)', type: 'Power', connectorType: 'Generic' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/portable-lens/4k-portable-lens
@@ -93,9 +120,16 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '6.5-176 mm · T/F 1.5 · B4 mount · 4K Premier handheld 27x',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Power Source DC 12 V (XLR 4-pin, ITT Cannon XLR-4-32-F152)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'Focus/Zoom Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Macro Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Range Selector / Iris Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'RS-232C (inside lens, behind cover)', type: 'RS-232', connectorType: 'Generic', direction: 'bidirectional' },
+      ],
+      outputs: [
+        { id: '', name: 'Encoder Output (20-pin, Hirose HR25-9R-20S)', type: 'Custom', connectorType: 'Multipin' },
+      ],
     },
   },
   // Quelle: https://asset.fujifilm.com/global/files/2026-04/38c8c005af5a4b8af8faf9e9c95addc3/ua13x4.5_s10_ua24x7.8_s10.pdf
@@ -110,9 +144,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.8-187 mm · T/F 1.8 · B4 mount · 4K Premier handheld 24x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asset.fujifilm.com/www/us/files/2020-09/af859daa65cf44012f8d35310db93c64/UA22x8BERD.pdf
@@ -127,9 +165,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '8-176 mm · T/F 1.8 · B4 mount · 4K Premier handheld 22x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/portable-lens/4k-portable-lens
@@ -144,9 +186,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.6-137 mm · T/F 1.8 · B4 mount · 4K Premier handheld 18x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/portable-lens/4k-portable-lens
@@ -161,9 +207,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '5.5-100 mm · T/F 1.8 · B4 mount · 4K Premier wide-angle 18x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/portable-lens/4k-portable-lens
@@ -178,9 +228,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '4.5-63 mm · T/F 1.8 · B4 mount · 4K Premier ultra-wide 14x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asset.fujifilm.com/www/us/files/2020-09/c9265784726e2141f555e4c414cb5bf0/UA13x4.5BERD.pdf
@@ -195,9 +249,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '4.5-59 mm · T/F 1.8 · B4 mount · 4K Premier ultra-wide 13x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/portable-lens/23ha
@@ -212,9 +270,15 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '13.5-567 mm · T/F 2.8 · B4 mount · Super telephoto 42x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, Hirose HR10A-10P-12P)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10A-10R-12S)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10A-10R-12S)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Expansion (10-pin, Hirose HR10A-10R-10S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Stabilizer Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Power Source DC 12 V (Waka 01J0126)', type: 'Power', connectorType: 'Generic' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/portable-lens/23ha
@@ -229,9 +293,15 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '9.7-407 mm · T/F 2 · B4 mount · Telephoto 42x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, Hirose HR10A-10P-12P)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10A-10R-12S)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10A-10R-12S)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Expansion (10-pin, Hirose HR10A-10R-10S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Stabilizer Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Power Source DC 12 V (Waka 01J0126)', type: 'Power', connectorType: 'Generic' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/portable-lens/23ha
@@ -246,9 +316,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '16.5-413 mm · T/F 2.8 · B4 mount · Telephoto handheld',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, Hirose HR10A-10P-12P)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10A-10R-12S)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10A-10R-12S)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Expansion (10-pin, Hirose HR10A-10R-10S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asset.fujifilm.com/global/files/2026-04/fa7e6bf9f58355b0df28e5bd970e2f52/23premierseriesberd_berm.pdf
@@ -263,9 +337,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.6-175 mm · T/F 1.8 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asset.fujifilm.com/global/files/2026-04/4724416d20a389e0745d6d2e6ff1d53d/23premierseriesberd_berm.pdf
@@ -280,9 +358,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.3-161 mm · T/F 1.9 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asset.fujifilm.com/global/files/2026-04/201a52fbd6edbac2fd13cf13d6e63814/23premierseriesberd_berm.pdf
@@ -297,9 +379,14 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.6-137 mm · T/F 1.8 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
+      outputs: [
+        { id: '', name: 'Focus Control (5-pin, Tajimi R05-R3F)', type: 'Custom', connectorType: 'Multipin' },
+      ],
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/portable-lens/23ha
@@ -331,9 +418,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '4.5-63 mm · T/F 1.8 · B4 mount · Ultra wide angle',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/portable-lens/23ha
@@ -365,9 +456,12 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '8.5-170 mm · T/F 1.8 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (Tajimi R03-R8F3)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Focus Servo Module (Tajimi R05-R3F)', type: 'Custom', connectorType: 'Multipin' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/portable-lens/23xa
@@ -433,9 +527,12 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '3.3-43 mm · T/F 1.4 · B4 mount · Super wide 13x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Focus Servo Module (Tajimi R05-R3F)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asset.fujifilm.com/global/files/2026-04/7afbd6ed5c4f671bb8eb552733f6b758/23selectseries.pdf
@@ -450,9 +547,14 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '4.5-54 mm · T/F 1.8 · B4 mount · HD economy wide 12x',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
+      outputs: [
+        { id: '', name: 'Focus Control (5-pin, Tajimi R05-R3F)', type: 'Custom', connectorType: 'Multipin' },
+      ],
     },
   },
   // Quelle: https://asset.fujifilm.com/global/files/2026-04/7afbd6ed5c4f671bb8eb552733f6b758/23selectseries.pdf
@@ -467,9 +569,14 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.6-129 mm · T/F 1.8 · B4 mount · HD economy standard 17x',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
+      outputs: [
+        { id: '', name: 'Focus Control (5-pin, Tajimi R05-R3F)', type: 'Custom', connectorType: 'Multipin' },
+      ],
     },
   },
   // Quelle: https://asset.fujifilm.com/global/files/2026-04/7afbd6ed5c4f671bb8eb552733f6b758/23selectseries.pdf
@@ -484,9 +591,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.6-129 mm · T/F 1.8 · B4 mount · HD economy 17x, digital servo',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asset.fujifilm.com/global/files/2026-04/7afbd6ed5c4f671bb8eb552733f6b758/23selectseries.pdf
@@ -501,9 +612,14 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.6-167 mm · T/F 1.8 · B4 mount · HD economy 22x',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
+      outputs: [
+        { id: '', name: 'Focus Control (5-pin, Tajimi R05-R3F)', type: 'Custom', connectorType: 'Multipin' },
+      ],
     },
   },
   // Quelle: https://asset.fujifilm.com/global/files/2026-04/7afbd6ed5c4f671bb8eb552733f6b758/23selectseries.pdf
@@ -518,9 +634,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.6-167 mm · T/F 1.8 · B4 mount · HD economy 22x, digital servo',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/discontinued/studio-field-lens
@@ -586,9 +706,15 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '9.5-523 mm · T/F 1.7 · B4 mount · HD box 55x',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Power Source DC 12 V (XLR 4-pin, ITT Cannon XLR-4-32-F152)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'Focus/Zoom Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Range Selector / Iris Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Stabilizer Control', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'Encoder Output (20-pin, Hirose HR25-9R-20S)', type: 'Custom', connectorType: 'Multipin' },
+      ],
     },
   },
   // Quelle: https://asia.canon/en/business/cj45ex9-7b-iase-v-h/specification
@@ -603,9 +729,14 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '9.7-436 mm · T/F 2 · B4 mount · 4K field box 45x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Camera cable', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'IS Remote', type: 'Custom', connectorType: 'Generic' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asia.canon/en/business/cj27ex7-3b-iase-t/specification
@@ -620,9 +751,14 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.3-197 mm · T/F 1.8 · B4 mount · 4K handheld 27x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'USB (USB-C, behind cover)', type: 'USB', connectorType: 'USB-C', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asia.canon/en/business/cj25ex7-6b/specification
@@ -637,9 +773,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.6-190 mm · T/F 1.8 · B4 mount · 4K handheld 25x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asia.canon/en/business/cj24ex7-5b/specification
@@ -654,9 +794,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.5-180 mm · T/F 1.8 · B4 mount · 4K handheld 24x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asia.canon/en/business/cj20ex7-8b/specification
@@ -671,9 +815,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.8-156 mm · T/F 1.8 · B4 mount · 4K handheld 20x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asia.canon/en/business/cj18ex28b/specification
@@ -688,9 +836,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '28-500 mm · T/F 2.8 · B4 mount · 4K telephoto 18x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asia.canon/en/business/uhdgc-cj17ex6-2b/specification
@@ -705,9 +857,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '6.2-105 mm · T/F 1.8 · B4 mount · 4K wide 17x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asia.canon/en/business/cj15ex4-3b/specification
@@ -722,9 +878,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '4.3-64.5 mm · T/F 1.8 · B4 mount · 4K wide 15x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asia.canon/en/business/cj14ex4-3b/specification
@@ -739,9 +899,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '4.3-60 mm · T/F 1.8 · B4 mount · 4K ultra-wide 14x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asia.canon/en/business/cj12e%C3%974-3b/main/specification
@@ -773,9 +937,14 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '14-560 mm · T/F 2.8 · B4 mount · HD telephoto 40x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Camera cable', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'IS Remote', type: 'Custom', connectorType: 'Generic' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asia.canon/en/business/hj40ex10b-iase-v-h/specification
@@ -790,9 +959,14 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '10-400 mm · T/F 2 · B4 mount · HD telephoto 40x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Camera cable', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'IS Remote', type: 'Custom', connectorType: 'Generic' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asia.canon/en/business/hj24ex7-5b/specification
@@ -807,9 +981,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.5-180 mm · T/F 1.8 · B4 mount · HD handheld 24x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asia.canon/en/business/hj22ex7-6b-its-me/specification
@@ -858,9 +1036,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '6.2-106 mm · T/F 1.8 · B4 mount · HD wide 17x',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://asia.canon/en/business/hj14ex4-3b-its-me/specification
@@ -907,9 +1089,15 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '9-810 mm · T/F 2.4 · B4 mount · 4K field box 90x',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Servo Controller (left)', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Servo Controller (right)', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Switch Box', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'AUX (IS)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'Virtual Output', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://asia.canon/en/business/uhd-digisuper-86-4k-premium/specification
@@ -924,9 +1112,15 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '9.3-800 mm · T/F 1.7 · B4 mount · 4K box 86x',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Servo Controller (left)', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Servo Controller (right)', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Switch Box', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'AUX (IS)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'Virtual Output', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/portable-lens/13-hd-eng-lenses
@@ -2148,9 +2342,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '17-120 mm · T/F 2.95 · PL mount · Cine-Servo, S35 PL, also EF version',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: '12-pin Cable (camera/power cable)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://global.canon/en/c-museum/product/cesl491.html
@@ -2165,9 +2363,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '25-250 mm · T/F 2.95 · PL mount · Cine-Servo telephoto, S35 PL',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: '12-pin Cable (camera/power cable)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://global.canon/en/c-museum/product/cesl450.html
@@ -2182,9 +2384,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '50-1000 mm · T/F 5 · PL mount · Cine-Servo super-telephoto, S35, 1.5x built-in',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: '12-pin Cable (camera/power cable)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://global.canon/en/c-museum/product/cesl445.html
@@ -2267,9 +2473,12 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '14-35 mm · T/F 2.9 · PL mount · Cabrio wide, S35',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S) (drive unit)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S) (drive unit)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S) (drive unit)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/cine-lens/zk
@@ -2284,9 +2493,12 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '85-300 mm · T/F 2.9 · PL mount · Cabrio telephoto, S35',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S) (drive unit)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S) (drive unit)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S) (drive unit)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/cine-lens/zk
@@ -2301,9 +2513,12 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '19-90 mm · T/F 2.9 · PL mount · Cabrio standard, S35',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S) (drive unit)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S) (drive unit)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S) (drive unit)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/cine-lens/zk
@@ -2369,9 +2584,10 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '28-100 mm · T/F 2.9 · PL mount · Large-format PL zoom',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Lens Data / Power (Lemo EGB.00.304.CLL)', type: 'RS-232', connectorType: 'Lemo', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/cine-lens/premista
@@ -2386,9 +2602,10 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '80-250 mm · T/F 2.9 · PL mount · Large-format PL tele zoom',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Lens Data / Power (Lemo EGB.00.304.CLL)', type: 'RS-232', connectorType: 'Lemo', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.sigma-global.com/en/cine-lenses/high-speed-zoom/18_35_2/
@@ -4524,9 +4741,12 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '14-35 mm · T/F 2.9 · PL mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S) (drive unit)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S) (drive unit)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S) (drive unit)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/cine-lens/zk
@@ -4541,9 +4761,12 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '19-90 mm · T/F 2.9 · PL mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S) (drive unit)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S) (drive unit)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S) (drive unit)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/cine-lens/zk
@@ -4558,9 +4781,12 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '85-300 mm · T/F 2.9 · PL mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Focus Control (12-pin, Hirose HR10G-10R-12S) (drive unit)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S) (drive unit)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S) (drive unit)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/cine-lens/zk
@@ -7057,9 +7283,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '4.3-60 mm · T/F 1.8 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.canon-europe.com/broadcast/cj17ex6-2b/
@@ -7074,9 +7304,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '6.2-106 mm · T/F 1.8 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://canon.jp/biz/product/camera/pro-imaging/bctv/lineup/cj18e-76b
@@ -7091,9 +7325,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.6-137 mm · T/F 1.8 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://canon.jp/biz/product/camera/pro-imaging/bctv/lineup/cj18e-28b
@@ -7108,9 +7346,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '28-500 mm · T/F 2.8 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://canon.jp/biz/product/camera/pro-imaging/bctv/lineup/cj20e-5b
@@ -7125,9 +7367,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '5-100 mm · T/F 1.8 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://canon.jp/biz/product/camera/pro-imaging/bctv/lineup/cj24e-75b
@@ -7142,9 +7388,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.5-180 mm · T/F 1.8 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://canon.jp/biz/product/camera/pro-imaging/bctv/lineup/cj25e-76b
@@ -7159,9 +7409,13 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '7.6-190 mm · T/F 1.8 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Power/Iris Control Cable (camera cable)', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.canon-europe.com/support/consumer/products/lenses/bctv/cj45ex136b-iase-v-h.html
@@ -7176,9 +7430,14 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '13.6-612 mm · T/F 2.8 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Camera cable', type: 'Custom', connectorType: 'Generic', direction: 'bidirectional' },
+        { id: '', name: 'Remote Zoom/Focus 1 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote Zoom/Focus 2 (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Remote/Virtual (20-pin)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'IS Remote', type: 'Custom', connectorType: 'Generic' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://canon.jp/biz/product/camera/pro-imaging/bctv/lineup/uhd-sp90
@@ -7193,9 +7452,15 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '9-810 mm · T/F 2.4 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Servo Controller (left)', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Servo Controller (right)', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Switch Box', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'AUX (IS)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'Virtual Output', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://canon.jp/biz/product/camera/pro-imaging/bctv/lineup/uhd-sp111
@@ -7210,9 +7475,15 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '8.3-925 mm · T/F 1.7 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Servo Controller (left)', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Servo Controller (right)', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Switch Box', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'AUX (IS)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'Virtual Output', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.canon-europe.com/lenses/uhd_digisuper_122/specifications/
@@ -7227,9 +7498,15 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '8.2-1000 mm · T/F 1.7 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Servo Controller (left)', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Servo Controller (right)', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Switch Box', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'AUX (IS)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'Virtual Output', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.lensrentals.com/rent/sony-e-10-20mm-f4-pz-g
@@ -12328,9 +12605,17 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '8-1000 mm · T/F 1.7 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Power Source DC 12 V (XLR 4-pin, ITT Cannon XLR-4-32-F152)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'Focus/Zoom Control (Bendix PT02A-16-26S)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Macro Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Range Selector / Iris Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Stabilizer Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'RS-232C (inside lens, behind cover)', type: 'RS-232', connectorType: 'Generic', direction: 'bidirectional' },
+      ],
+      outputs: [
+        { id: '', name: 'Encoder Output (20-pin, Hirose HR25-9R-20S)', type: 'Custom', connectorType: 'Multipin' },
+      ],
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/studio-field-lens/4k-studio-field-lens
@@ -12345,9 +12630,17 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '8.4-900 mm · T/F 1.7 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Power Source DC 12 V (XLR 4-pin, ITT Cannon XLR-4-32-F152)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'Focus/Zoom Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Macro Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Range Selector / Iris Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Stabilizer Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'RS-232C (inside lens, behind cover)', type: 'RS-232', connectorType: 'Generic', direction: 'bidirectional' },
+      ],
+      outputs: [
+        { id: '', name: 'Encoder Output (20-pin, Hirose HR25-9R-20S)', type: 'Custom', connectorType: 'Multipin' },
+      ],
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/studio-field-lens/studio-field-lenses
@@ -12362,9 +12655,12 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '5.5-99 mm · T/F 1.9 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'Cable to Camera (camera cable, 12-pin, SN-10-12P, Sam Woo)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Zoom Control (12-pin, Hirose HR10G-10R-12S)', type: 'Custom', connectorType: 'Multipin', direction: 'bidirectional' },
+        { id: '', name: 'Expansion (20-pin, Hirose HR25-9R-20S)', type: 'RS-232', connectorType: 'Multipin', direction: 'bidirectional' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm.com/us/en/business/cine-and-broadcast/studio-field-lens/4k-studio-field-lens
@@ -12379,9 +12675,17 @@ export const LENS_CATALOG: LensEntry[] = [
       notes: '9.5-731 mm · T/F 1.7 · B4 mount',
       width: 200,
       height: 120,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Power Source DC 12 V (XLR 4-pin, ITT Cannon XLR-4-32-F152)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'Focus/Zoom Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Macro Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Range Selector / Iris Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Stabilizer Control', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'RS-232C (inside lens, behind cover)', type: 'RS-232', connectorType: 'Generic', direction: 'bidirectional' },
+      ],
+      outputs: [
+        { id: '', name: 'Encoder Output (20-pin, Hirose HR25-9R-20S)', type: 'Custom', connectorType: 'Multipin' },
+      ],
     },
   },
   // Quelle: https://www.sony.co.uk/electronics/camera-lenses/sel2450g
