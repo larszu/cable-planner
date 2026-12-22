@@ -190,7 +190,7 @@ const basis = {
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
     // Lizenzseite im Windows-Installer (assistierter Installer, oneClick: false).
-    // Der Text ist ein ENTWURF (Lizenzbedingungen Fassung 0.1 aus lz-lizenz,
+    // Der Text ist ein ENTWURF (Lizenzbedingungen Fassung 0.2 aus lz-lizenz,
     // anwaltliche Pruefung ausstehend) und traegt das selbst in der ersten Zeile.
     // UTF-8 mit BOM, damit NSIS die Umlaute richtig liest.
     license: 'build/LICENSE-ENTWURF.txt',
