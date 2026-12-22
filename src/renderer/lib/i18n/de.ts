@@ -2955,9 +2955,9 @@ export const de: Dict = {
   'eqNode.portRackInternal': '{port} · {type} — Rack-intern verkabelt',
   'eqNode.rentmanRemoved': 'In Rentman nicht mehr vorhanden!',
   'eqNode.verified': 'Verifiziert von {n}: {names}',
-  "erpCsv.intro":
+  'erpCsv.intro':
     'Exportiere die Materialliste deiner Reservierung aus Current RMS, HireHop, Flex, easyjob oder Excel und füge sie hier ein. Erste Zeile = Spaltenüberschriften. Erkannt werden: Name, Menge, Geräte-Id, Option, Kombi-Inhalt, Kommentar — deutsche und englische Schreibweisen. Mit einer Id-Spalte ist die Zuordnung eine Tatsache, ohne sie ein Vorschlag über den Namen. Es wird nichts zurückgeschrieben.',
-  "erpCsv.noNameColumn":
+  'erpCsv.noNameColumn':
     'Keine Namensspalte gefunden. Gelesen wurden diese Überschriften: {headers}. Benenne die Spalte mit dem Positionsnamen in „Name", „Bezeichnung", „Product" oder „Artikel" um.',
   'erpCsv.pickFile': 'CSV-Datei wählen…',
   'erpCsv.placeholder': 'Name;Menge;Geräte-Id',
