@@ -5,7 +5,7 @@ Invarianten der App. Sie ist die Pflicht-Lektüre, bevor strukturelle Änderunge
 gemacht werden. Für die interaktive Modul-Übersicht siehe [`app-structure.html`](./app-structure.html),
 für einen Wettbewerber-Vergleich [`comparison.html`](./comparison.html).
 
-Stand: v9.20.0 · ~1529 TS/TSX-Module · ~383.2k LOC
+Stand: v9.20.0 · ~1532 TS/TSX-Module · ~383.2k LOC
 
 ---
 
