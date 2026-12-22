@@ -1164,6 +1164,8 @@ ist real implementiert, nicht mehr nur Fundament. Vorhanden unter
 - `webrtcProvider.ts` + `broadcastTransport.ts` + `syncTransport.ts` /
   `syncManager.ts` — Transport (`y-webrtc`, dep `^10.3.0`) inkl.
   Broadcast-Fallback.
+- `nurLokal.ts` — „Nur lokal": was als LAN gilt, und die Sperre für Server und
+  Gegenstellen außerhalb.
 - `presence.ts` — Presence/Awareness; `collab.ts` + `collabStore.ts` +
   `components/Sync/CollabPanel.tsx` + `lib/collabInvite.ts` — Session,
   UI, Einladungs-Code.

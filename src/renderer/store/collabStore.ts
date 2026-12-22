@@ -9,6 +9,8 @@ import { create } from 'zustand'
 import { startCollaboration, type CollabMode, type CollabSession } from '../lib/crdt/collab'
 import { colorForId, type PresencePeer } from '../lib/crdt/presence'
 import { parseIceServers } from '../lib/crdt/iceServers'
+import { nurLanSignaling } from '../lib/crdt/nurLokal'
+import { tr } from '../lib/i18n'
 import { turnFromAccount as turnFor } from '../lib/cloud'
 import { effectiveServer } from '../lib/deviceLibraryUrl'
 import { useSettingsStore } from './settingsStore'
@@ -32,9 +34,9 @@ interface PersistedCollab {
    *  das Projekt lesen. Ohne Passwort kann jeder, der Raumname+Signaling
    *  kennt, das gesamte Projekt mitlesen. */
   password: string
-  /** „Nur lokal": ignoriert jeden Remote-/öffentlichen Relay und nutzt
-   *  ausschließlich das lokale Netz (LAN-Signaling). Für sensible Umgebungen —
-   *  nichts verlässt das eigene Netzwerk. */
+  /** „Nur lokal": ignoriert jeden Signaling-, STUN- und TURN-Server außerhalb
+   *  des LAN, auch die Vorgaben von y-webrtc und simple-peer, und jede
+   *  Gegenstelle mit öffentlicher Adresse. Siehe `lib/crdt/nurLokal.ts`. */
   localOnly: boolean
   /** Eigene STUN-/TURN-Server, Rohtext aus dem Panel (eine Zeile je Server,
    *  `url|benutzer|passwort`). Rohtext und nicht die geparste Liste, damit ein
@@ -59,8 +61,10 @@ export const DEFAULT_RELAY = 'wss://relay.zumpelars.de'
 
 /** Welche Signaling-Server gelten — ohne eigenen Eintrag der Vorgabe-Relay. */
 export const signalingFor = (manual: string, localOnly: boolean, lanServer?: string): string[] => {
-  if (localOnly) return lanServer ? [lanServer] : []
   const list = manual.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean)
+  // Beitretende bekommen die Adresse des Gastgebers als `manual` — sie muss
+  // auch im lokalen Modus gelten, solange sie im LAN liegt.
+  if (localOnly) return nurLanSignaling([...(lanServer ? [lanServer] : []), ...list])
   if (list.length > 0) return list
   return [...(lanServer ? [lanServer] : []), DEFAULT_RELAY, PUBLIC_SIGNALING_FALLBACK]
 }
@@ -175,6 +179,8 @@ interface CollabState {
   /** true, wenn DIESE Instanz den lokalen LAN-Signaling-Server gestartet hat
    *  (Host ohne eigenen Server) — dann muss `stop()` ihn wieder schließen. */
   localSignaling: boolean
+  /** Signaling-Server der laufenden Session, wie angekündigt. */
+  sessionSignaling: string
   /** Im LAN gefundene offene Sessions (nach `discover()`). */
   discovered: DiscoveredCollabSession[]
   /** Läuft gerade eine Netzwerk-Suche? */
@@ -213,6 +219,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
   selfId,
   session: null,
   localSignaling: false,
+  sessionSignaling: '',
   discovered: [],
   discovering: false,
 
@@ -229,10 +236,8 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     const { status, mode, room, name, signaling, password, session, localOnly, iceServers } = get()
     if (status === 'connecting' || status === 'on') return
     if (session) session.stop()
-    set({ status: 'connecting', error: undefined, session: null, peers: [] })
+    set({ status: 'connecting', error: undefined, session: null, sessionSignaling: '', peers: [] })
     const self = { id: selfId, name: effectiveName(name), color: colorForId(selfId) }
-    // „Nur lokal": jeden manuell gesetzten Remote-Relay ignorieren — es zählt
-    // ausschließlich der lokale LAN-Server (unten gestartet).
     const manual = signaling.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean)
     let signalingList = signalingFor(signaling, localOnly)
     // #413 — Host ohne eigenen Signaling-Server: lokalen LAN-Server starten und
@@ -240,7 +245,9 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     // öffentlichen y-webrtc-Default-Server finden. Beim Beitreten (adopt)
     // NICHT — dort kommt die Signaling-Adresse des Hosts aus der mDNS-Discovery.
     let localSignaling = false
-    if (mode === 'webrtc' && !adopt && manual.length === 0 && hasDesktopBridge) {
+    // „Nur lokal" startet ihn auch bei eigenem Eintrag: der kann ein Relay im
+    // Internet sein, das hier nicht zählt.
+    if (mode === 'webrtc' && !adopt && (manual.length === 0 || localOnly) && hasDesktopBridge) {
       try {
         const { url } = await cablePlannerApi.signaling.start()
         // Lokaler Server zuerst (LAN); Vorgabe-Relay und öffentlicher Default
@@ -248,8 +255,20 @@ export const useCollabStore = create<CollabState>((set, get) => ({
         signalingList = signalingFor(signaling, localOnly, url)
         localSignaling = true
       } catch {
-        /* Kein lokaler Server möglich → Vorgabe-Relay und öffentliche Reserve. */
+        /* Kein lokaler Server möglich → Vorgabe-Relay und öffentliche Reserve
+           bzw. bei „nur lokal" die Meldung unten. */
       }
+    }
+    if (mode === 'webrtc' && localOnly && signalingList.length === 0) {
+      if (localSignaling) void cablePlannerApi.signaling.stop().catch(() => {})
+      set({
+        status: 'error',
+        error: tr(
+          'err.collab.noLanServer',
+          'Local only: no signaling server on the LAN. Start the session in the desktop app or enter a LAN address, e.g. ws://192.168.1.10:4444.',
+        ),
+      })
+      return
     }
 
     const pw = password.trim()
@@ -257,7 +276,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     // weder in den Einladungslink noch in die mDNS-Ankündigung (siehe
     // `lib/crdt/iceServers.ts`): ein Einladungslink wird in einen Chat
     // gepastet, und ein TURN-Passwort, das dort mitfährt, ist veröffentlicht.
-    let ice = parseIceServers(iceServers)
+    let ice = localOnly ? [] : parseIceServers(iceServers)
     // #869 — kein eigener STUN/TURN eingetragen: mit Konto der
     // Geraetebibliothek kurzlebige Zugangsdaten fuer den eigenen coturn
     // holen. Ohne Konto oder ohne Netz bleibt es bei den y-webrtc-Defaults.
@@ -268,6 +287,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     const webrtcOpts =
       signalingList.length > 0 || pw || ice.length > 0
         ? {
+            ...(localOnly ? { nurLokal: true } : {}),
             ...(signalingList.length > 0 ? { signaling: signalingList } : {}),
             ...(pw ? { password: pw } : {}),
             ...(ice.length > 0 ? { iceServers: ice } : {}),
@@ -289,7 +309,10 @@ export const useCollabStore = create<CollabState>((set, get) => ({
         if (localSignaling) void cablePlannerApi.signaling.stop().catch(() => {})
         return
       }
-      set({ session: s, status: 'on', localSignaling })
+      // Die effektive Signaling-Adresse: im lokalen Modus und mit eigenem
+      // LAN-Server die Liste, sonst die manuelle Eingabe.
+      const sessionSignaling = localSignaling || localOnly ? signalingList.join(',') : signaling
+      set({ session: s, status: 'on', localSignaling, sessionSignaling })
       // #413 — Undo/Redo im Collab-Modus an den Session-UndoManager delegieren
       // (nimmt nur die eigenen Edits zurück). Wird in stop() wieder gelöst.
       setUndoDelegate({
@@ -298,10 +321,9 @@ export const useCollabStore = create<CollabState>((set, get) => ({
         canUndo: s.canUndo,
         canRedo: s.canRedo,
       })
-      // Nur der Host bewirbt die Session — mit der effektiven Signaling-Adresse
-      // (lokaler Server-URL falls gestartet, sonst die manuelle Eingabe).
+      // Nur der Host bewirbt die Session.
       if (mode === 'webrtc' && !adopt) {
-        advertiseSession(room, name, localSignaling ? signalingList.join(',') : signaling)
+        advertiseSession(room, name, sessionSignaling)
       }
     } catch (err) {
       if (localSignaling) void cablePlannerApi.signaling.stop().catch(() => {})

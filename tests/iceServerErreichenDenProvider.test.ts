@@ -76,7 +76,7 @@ describe('die Weitergabe an y-webrtc', () => {
 
   it('ohne konfigurierte Server bleibt peerOpts WEG, nicht leer', () => {
     // Ein leeres `iceServers: []` schaltet die Defaults von y-webrtc ab, statt
-    // sie zu ergaenzen — dann faende sich auch im LAN nichts mehr. Der
+    // sie zu ergaenzen — dann faende sich ueber das Internet nichts mehr. Der
     // Unterschied zwischen „nicht gesetzt" und „leer gesetzt" ist hier der
     // Unterschied zwischen „funktioniert" und „funktioniert nirgends".
     expect(webrtcProviderOptions({ signaling: ['wss://x'] })).not.toHaveProperty('peerOpts')

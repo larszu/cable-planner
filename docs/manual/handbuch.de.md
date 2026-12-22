@@ -5281,7 +5281,7 @@ Im Modus *Netzwerk* kommen weitere Felder hinzu:
 | Feld | Inhalt |
 |---|---|
 | Signaling-Server | leer: wss://relay.zumpelars.de; er sieht nur Verbindungsdaten, nie den Plan |
-| Nur lokal | kein entferntes Relay, nichts verlässt das LAN |
+| Nur lokal | Die Session benutzt nur Signaling-Server und Teilnehmer im LAN. Einträge außerhalb des LAN und alle STUN-/TURN-Server bleiben unbenutzt. Der Gastgeber braucht die Desktop-App oder einen Signaling-Server im LAN. Der Schalter gilt für diesen Rechner; jeder Teilnehmer setzt ihn selbst. |
 | Raum-Passwort (optional) | verschlüsselt den Raum |
 | STUN-/TURN-Server (optional) | eine Zeile je Server: `URL|Benutzer|Passwort`; nur nötig, wenn die Gegenstelle in einem anderen Netz sitzt. Die Zugangsdaten bleiben auf diesem Rechner und stehen nicht im Einladungslink. |
 

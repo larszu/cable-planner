@@ -5237,7 +5237,7 @@ In *Network* mode further fields appear:
 | Field | Contents |
 |---|---|
 | Signaling server | empty: wss://relay.zumpelars.de; it only sees connection metadata, never the plan |
-| Local only | no remote relay, nothing leaves the LAN |
+| Local only | The session uses only signaling servers and participants on the LAN. Entries outside the LAN and all STUN/TURN servers stay unused. The host needs the desktop app or a signaling server on the LAN. The switch applies to this computer; every participant sets it for themselves. |
 | Room password (optional) | encrypts the room |
 | STUN/TURN servers (optional) | one server per line: `URL|user|password`; only needed when the other side sits in a different network. The credentials stay on this computer and are not part of the invite link. |
 
