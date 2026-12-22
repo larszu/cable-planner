@@ -60,8 +60,10 @@ project-file schema.
   Planner — `src/main/userDataPin.ts` holds that path. Installers are named
   `LZ Cable Planner-<version>-<arch>.<ext>` (`LZ.Cable.Planner-…` on the
   release page).
-- **App icon**: edit `build/icon.svg` (with signet) or `public/favicon.svg`
-  (pictogram only), then `node scripts/generate-icon.mjs`.
+- **App icon**: the whole family lives in [larszu/lz-icons](https://github.com/larszu/lz-icons)
+  — copy `build/icon.*`, `public/favicon.*`, `public/apple-touch-icon.png` and
+  `public/icon-192/512.png` from there (`python3 verteilen.py cable-planner`)
+  instead of drawing or re-rendering them here.
 - **Catalogue from the sister planners**: `npm run katalog:uebernahme` pulls
   cameras, lenses, rigs and fixtures; `npm run katalog:check` reports when they
   are stale. Entries without known sockets carry `portsUnknown: true` instead

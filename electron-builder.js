@@ -156,7 +156,9 @@ const basis = {
     // vorher. `tests/macUniversalBuild.test.ts` misst die Musterlaenge und
     // haelt fest, dass diese Zeile stehen bleibt, solange sie noch reisst.
     mergeASARs: false,
-    icon: 'build/icon.png',
+    // Die fertige .icns kommt aus larszu/lz-icons; ohne sie wuerde
+    // electron-builder bei jedem Lauf selbst aus der PNG rastern.
+    icon: 'build/icon.icns',
     // Ad-hoc sign the app so macOS Gatekeeper doesn't reject the binary
     // outright with "Cable Planner is damaged and can't be opened" on
     // Apple Silicon. arm64 macOS refuses to load completely-unsigned
