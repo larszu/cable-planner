@@ -86,6 +86,7 @@ describe('#872 — die Werkzeuge', () => {
       'verify_cabling',
       'list_locations',
       'list_floors',
+      'camera_signal_map',
     ])
   })
 

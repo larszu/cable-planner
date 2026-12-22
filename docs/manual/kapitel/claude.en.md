@@ -3,6 +3,9 @@
 Claude can answer questions about the open plan — devices, ports, signal paths,
 cables and the plan check — search the device library and check the plan
 against a cable list (missing, extra, wrong port, wrong direction).
+It also tells which switcher input, multiviewer tile and intercom channel each
+camera is on and which audio channel carries which microphone
+(`camera_signal_map`), including the gaps in the plan.
 
 **On this computer**
 

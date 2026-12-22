@@ -873,6 +873,9 @@ export const MenuBar = ({
           <MenuItem onClick={handleExportSourceMap} icon={<Icon icon={Upload} size="sm" />}>
             {t('app.menu.file.exportSourceMap', 'Export identity map (.avsourcemap)…')}
           </MenuItem>
+          <MenuItem onClick={() => useUiStore.getState().setRegieSignaleOpen(true)} icon={<Icon icon={Clapperboard} size="sm" />}>
+            {t('app.menu.file.exportRegie', 'Export signals for the auto director…')}
+          </MenuItem>
           <MenuItem onClick={() => void handleExportNmos()} icon={<Icon icon={Network} size="sm" />}>
             {t('app.menu.file.exportNmos', 'Export NMOS (IS-04/05/08, MS-05-02)…')}
           </MenuItem>

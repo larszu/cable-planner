@@ -94,6 +94,7 @@ Deutsche Fassung: [handbuch.de.md](handbuch.de.md)
    - [NetBox import](#netbox-import)
    - [Exporting and importing a whole project (`.avplan`)](#exporting-and-importing-a-whole-project-avplan)
    - [Identity map (`.avsourcemap`)](#identity-map-avsourcemap)
+   - [Signals for the auto director (`avplan-regie`)](#signals-for-the-auto-director-avplan-regie)
    - [View linked venue plan](#view-linked-venue-plan)
 9. [Export & Print](#9-export--print)
    - [Patch list](#patch-list)
@@ -2948,6 +2949,21 @@ A file that is not an identity map reports *Import failed* with the reason.
 
 ![Error message](bilder/en/datei-import-52-karte-import-fehler.jpg)
 
+### Signals for the auto director (`avplan-regie`)
+
+*File → Export signals for the auto director…* opens the dialog *Signals for the auto director*. It reads from the cabling what an automatic director needs to know and writes it with *Save file* as `.avplan-regie.json`. The plan does not change.
+
+| Section | Where it comes from |
+|---|---|
+| *Cameras on switcher inputs* | path from the camera output to the first switcher, through converters, distribution amps, patch panels, routers with a set crosspoint and radio links. Cameras from the MultiCam plan carry its id |
+| *Multiviewer tiles* | multiviewer layout of the switcher, if the plan has one |
+| *Audio channels at the computer* | path from the audio input of the computer back to the microphone, instrument or desk output |
+| *Intercom of the camera operators* | station linked to the camera or carrying the same name, and the channel it listens to |
+
+Whatever is missing or ambiguous is listed below its section and not written to the file: a camera without a switcher input, an input whose number does not follow clearly from name and position, two cameras of the same name without an id. If the plan has several switchers, multiviewers or computers, a choice appears.
+
+If the desk is connected to the computer over USB or Dante, the plan does not know which input arrives on which channel. If the desk is set 1:1, tick *The desk is set 1:1*; input n then counts as channel n.
+
 ### View linked venue plan
 
 If a project comes from an `.avplan` that carries room, camera or lighting data of another planner, the menu contains *View linked venue plan…*. The dialog *Linked venue plan (view only)* names the room, the number of walls, persons and stage elements, and the cameras and fixtures. It changes nothing.
@@ -5306,6 +5322,9 @@ Without *Valid until*, a credential does not count as open-ended but as "no expi
 Claude can answer questions about the open plan — devices, ports, signal paths,
 cables and the plan check — search the device library and check the plan
 against a cable list (missing, extra, wrong port, wrong direction).
+It also tells which switcher input, multiviewer tile and intercom channel each
+camera is on and which audio channel carries which microphone
+(`camera_signal_map`), including the gaps in the plan.
 
 **On this computer**
 

@@ -45,6 +45,8 @@ export const SignalwegSection = ({ cable }: { cable: Cable }) => {
         return t('signalweg.through.mixer', 'mixer')
       case 'adapter':
         return t('signalweg.through.adapter', 'adapter')
+      case 'radio':
+        return t('signalweg.through.radio', 'radio link')
     }
   }
 

@@ -906,6 +906,9 @@ interface UiState extends PersistedUiState {
   greengoExport: { open: boolean }
   openGreenGoExport: () => void
   closeGreenGoExport: () => void
+  /** Export der Signale fuer die Auto-Regie (`avplan-regie`). */
+  regieSignaleOpen: boolean
+  setRegieSignaleOpen: (open: boolean) => void
   atemDialog: { open: boolean; deviceId?: string }
   openAtemDialog: (deviceId?: string) => void
   closeAtemDialog: () => void
@@ -1611,6 +1614,8 @@ export const useUiStore = create<UiState>((set) => ({
   greengoExport: { open: false },
   openGreenGoExport: () => set({ greengoExport: { open: true } }),
   closeGreenGoExport: () => set({ greengoExport: { open: false } }),
+  regieSignaleOpen: false,
+  setRegieSignaleOpen: (open) => set({ regieSignaleOpen: open }),
   atemDialog: { open: false },
   openAtemDialog: (deviceId) => set({ atemDialog: { open: true, deviceId } }),
   closeAtemDialog: () => set({ atemDialog: { open: false } }),

@@ -284,6 +284,24 @@ const baueServer = (): McpServer => {
     async (args) => werkzeugAntwort('list_floors', args as Record<string, unknown>),
   )
 
+  mcp.registerTool(
+    'camera_signal_map',
+    {
+      title: 'Camera signal map',
+      description:
+        'Where each camera arrives: switcher input, multiviewer tile and the intercom channel its operator listens to, plus which audio channel at the computer carries which microphone or instrument. Traced through converters, patch panels, routers and radio links. Anything the plan does not state clearly is left out and listed under gaps with the reason.',
+      annotations: { readOnlyHint: true },
+      inputSchema: {
+        switcher: z.string().optional().describe('Switcher id or exact name. Default: the one with the most cameras.'),
+        multiviewer: z.number().int().positive().optional().describe('Multiviewer number on that switcher, from 1.'),
+        captureDevice: z.string().optional().describe('Id or exact name of the computer that records the audio.'),
+        cueChannel: z.string().optional().describe('Intercom channel for camera cues, used where an operator listens to several.'),
+        deskIsOneToOne: z.boolean().optional().describe('Set true only if the user confirmed that input n of the desk or stage box is channel n at the computer.'),
+      },
+    },
+    async (args) => werkzeugAntwort('camera_signal_map', args as Record<string, unknown>),
+  )
+
   // #1384 — „dieses markierte Kabel": was der Mensch gerade ausgewaehlt hat.
   mcp.registerTool(
     'get_selection',
