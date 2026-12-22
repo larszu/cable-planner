@@ -7,6 +7,7 @@
 import { useMemo, useState } from 'react'
 import { Download, FileSpreadsheet } from 'lucide-react'
 import { Icon } from '../shared/Icon'
+import { PanelHint } from '../shared/PanelHint'
 import { Button } from '../shared/Button'
 import { format, useTranslation } from '../../lib/i18n'
 import {
@@ -162,12 +163,10 @@ export const NmosNamenVergleich = ({ preview }: { preview: Is04ImportPreview }) 
           {t('nmos.names.export', 'Save plan names as a change list (CSV)')}
         </Button>
       </div>
-      <p className="text-cp-xs text-cp-text-muted">
-        {t(
+      <PanelHint className="text-cp-xs text-cp-text-muted" text={t(
           'nmos.names.hint',
           'Matched by NMOS id only, never by name. Unclear rows have no id on one side or the id is in the plan twice. Nothing is written to devices.',
-        )}
-      </p>
+        )} />
     </section>
   )
 }
