@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RIGGING_QUERSCHNITTE } from '../src/renderer/lib/riggingQuerschnitte'
+import { RIGGING_QUERSCHNITTE } from '../src/renderer/avplan/rigging'
 import { eiAusTabelle, protokollText, pyniteSkript, rechenprotokoll, riggingStatik, RICHTWERT_SATZ } from '../src/renderer/lib/riggingStatik'
 import { runDrawingChecks } from '../src/renderer/lib/drawingChecks'
 import type { RaumObjekt } from '../src/renderer/types/raum'

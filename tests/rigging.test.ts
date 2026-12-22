@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { haengepunktCsv, interpoliere, rigging, riggingZaehlung, type Querschnitt } from '../src/renderer/lib/rigging'
+import { haengepunktCsv, interpoliere, rigging, riggingZaehlung } from '../src/renderer/lib/rigging'
+import type { Querschnitt } from '../src/renderer/avplan/rigging'
 import type { RaumObjekt } from '../src/renderer/types/raum'
 
 const o = (id: string, typ: RaumObjekt['typ'], over: Partial<RaumObjekt> = {}): RaumObjekt => ({ id, typ, name: id, lage: { xM: 0, yM: 0, zM: 6 }, ...over })
