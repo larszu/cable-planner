@@ -536,8 +536,8 @@ export const migrateMvToQuadrants = (mv: AtemMvDefinition): AtemMvDefinition => 
  *  korrekt, aber sie als spezielle Sources visuell hervorzuheben hilft
  *  trotzdem dem Operator. */
 export const roleForSource = (sourceId: number): 'pgm' | 'pvw' | 'other' => {
-  if (sourceId === 10011) return 'pgm'
-  if (sourceId === 10010) return 'pvw'
+  if (sourceId === 10010) return 'pgm'
+  if (sourceId === 10011) return 'pvw'
   return 'other'
 }
 
