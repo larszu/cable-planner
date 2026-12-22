@@ -408,7 +408,9 @@ export const CollabPanel = () => {
         </div>
       )}
 
-      {mode === 'webrtc' && !active && (
+      {/* Nennt die öffentlichen Server als Reserve. Bei „Nur lokal" gibt es
+          keine; was dann gilt, steht am Signaling-Feld. */}
+      {mode === 'webrtc' && !active && !localOnly && (
         <PanelHint
           className="text-cp-xs text-[var(--cp-warning,#f59e0b)]"
           text={t(

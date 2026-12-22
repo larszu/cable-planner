@@ -236,7 +236,7 @@ export const useCollabStore = create<CollabState>((set, get) => ({
     const { status, mode, room, name, signaling, password, session, localOnly, iceServers } = get()
     if (status === 'connecting' || status === 'on') return
     if (session) session.stop()
-    set({ status: 'connecting', error: undefined, session: null, peers: [] })
+    set({ status: 'connecting', error: undefined, session: null, sessionSignaling: '', peers: [] })
     const self = { id: selfId, name: effectiveName(name), color: colorForId(selfId) }
     const manual = signaling.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean)
     let signalingList = signalingFor(signaling, localOnly)
