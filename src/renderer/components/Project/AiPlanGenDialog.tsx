@@ -14,6 +14,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { Sparkles, AlertTriangle, FileUp, X } from 'lucide-react'
 import { useUiStore } from '../../store/uiStore'
+import { ProSchranke } from '../shared/ProSchloss'
 import { useProjectStore } from '../../store/projectStore'
 import { ModalShell } from '../shared/ModalShell'
 import { Icon } from '../shared/Icon'
@@ -34,7 +35,7 @@ import {
 
 const groesse = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(b / 1024)} kB`)
 
-export const AiPlanGenDialog = () => {
+const AiPlanGenDialogInhalt = () => {
   const t = useTranslation()
   const open = useUiStore((s) => s.aiPlanGen.open)
   const close = useUiStore((s) => s.closeAiPlanGen)
@@ -438,5 +439,15 @@ export const AiPlanGenDialog = () => {
         )}
       </div>
     </ModalShell>
+  )
+}
+
+export const AiPlanGenDialog = () => {
+  const offen = useUiStore((s) => s.aiPlanGen.open)
+  const schliessen = useUiStore((s) => s.closeAiPlanGen)
+  return (
+    <ProSchranke funktion="ki-assistent" offen={offen} onClose={schliessen}>
+      <AiPlanGenDialogInhalt />
+    </ProSchranke>
   )
 }

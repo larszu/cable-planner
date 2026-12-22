@@ -21,6 +21,8 @@ import { effectiveServer } from '../../../lib/deviceLibraryUrl'
 import { useProjectStore } from '../../../store/projectStore'
 import { PanelHint } from '../../shared/PanelHint'
 import { Icon } from '../../shared/Icon'
+import { ProHinweis } from '../../shared/ProSchloss'
+import { useGesperrt } from '../../../lib/lizenz'
 
 /**
  * #873 — was Claude am Plan geaendert hat.
@@ -86,6 +88,7 @@ const Kopierblock = ({ titel, text, knopf }: { titel: string; text: string; knop
 
 export const McpTab = () => {
   const t = useTranslation()
+  const zu = useGesperrt('mcp')
   const remoteMcpUrl = `${effectiveServer(useSettingsStore((st) => st.deviceLibraryUrl))}/mcp`
   const [status, setStatus] = useState<McpStatus>(LEER)
   const [token, setToken] = useState('')
@@ -180,6 +183,8 @@ export const McpTab = () => {
         }
       />
 
+      {zu && <ProHinweis funktion="mcp" />}
+
       {!hasDesktopBridge && (
         <div className="border border-cp-border-muted bg-cp-surface-2 p-3 text-cp-text-muted">
           {t('mcp.desktopOnly', 'The local server needs the desktop app.')}
@@ -195,7 +200,7 @@ export const McpTab = () => {
           <button
             type="button"
             onClick={() => void starten()}
-            disabled={!hasDesktopBridge}
+            disabled={!hasDesktopBridge || zu}
             className={`${knopf} disabled:opacity-40`}
           >
             <Icon icon={Play} size="xs" /> {t('mcp.start', 'Start server')}

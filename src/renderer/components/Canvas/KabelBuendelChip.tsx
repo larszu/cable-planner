@@ -9,15 +9,18 @@
  * was der Nutzer sieht, nicht dem, was gespeichert ist.
  */
 import { useEffect } from 'react'
-import { Cable as CableIcon, X } from 'lucide-react'
+import { Cable as CableIcon, Lock, X } from 'lucide-react'
 import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
 import { gezeichneterWegVon } from '../../lib/wegpunktEinfuegen'
 import { buendelWege, type BuendelKabel } from '../../lib/kabelBuendel'
 import { format, useTranslation } from '../../lib/i18n'
 import { Icon } from '../shared/Icon'
+import { useGesperrt } from '../../lib/lizenz'
+import { zeigeProHinweis } from '../../lib/proHinweis'
 
 export const KabelBuendelChip = () => {
   const t = useTranslation()
+  const zu = useGesperrt('buendel')
   const auswahl = useProjectStore((s) => s.kabelAuswahl)
   const cables = useProjectStore((s) => s.project.cables)
   const setSelection = useProjectStore((s) => s.setSelection)
@@ -39,6 +42,10 @@ export const KabelBuendelChip = () => {
   const leitName = cables.find((c) => c.id === leitId)?.name ?? ''
 
   const buendeln = () => {
+    if (zu) {
+      zeigeProHinweis('buendel')
+      return
+    }
     const leitWeg = gezeichneterWegVon(leitId)
     if (!leitWeg) return
     const kabel: BuendelKabel[] = ids.flatMap((id) => {
@@ -56,7 +63,7 @@ export const KabelBuendelChip = () => {
         title={format(t('canvas.bundle.title', 'Lay all selected cables in parallel along the path of "{name}"'), { name: leitName })}
         className="inline-flex h-7 items-center gap-1 rounded-cp-full px-3 hover:bg-cp-surface-3"
       >
-        <Icon icon={CableIcon} size="xs" />
+        <Icon icon={zu ? Lock : CableIcon} size="xs" />
         {format(t('canvas.bundle.action', 'Bundle ({n})'), { n: ids.length })}
       </button>
       <button

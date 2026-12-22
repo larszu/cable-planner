@@ -7,8 +7,10 @@
 // zur Lizenz. Solange die Lizenzpflicht aus ist (bis zum Shop-Start), sperrt
 // nichts — dann steht höchstens das leise Etikett „Pro“ da.
 // ───────────────────────────────────────────────────────────────────────────
+import type { ReactNode } from 'react'
 import { Lock } from 'lucide-react'
 import { Icon } from './Icon'
+import { ModalShell } from './ModalShell'
 import { useTranslation } from '../../lib/i18n'
 import { useGesperrt, istProKennung, lizenzpflichtAn, type ProFunktion } from '../../lib/lizenz'
 import { oeffneLizenz, proSatz } from '../../lib/proHinweis'
@@ -48,7 +50,7 @@ export const ProEtikett = ({ funktion, kompakt = false }: { funktion: ProFunktio
 }
 
 /** Statt des gesperrten Inhalts: ein Satz und der Weg zur Lizenz. */
-export const ProHinweis = ({ funktion }: { funktion: ProFunktion }) => {
+export const ProHinweis = ({ funktion, beimOeffnen }: { funktion: ProFunktion; beimOeffnen?: () => void }) => {
   const t = useTranslation()
   return (
     <div
@@ -62,11 +64,43 @@ export const ProHinweis = ({ funktion }: { funktion: ProFunktion }) => {
       <span>{proSatz(funktion, t)}</span>
       <button
         type="button"
-        onClick={oeffneLizenz}
+        onClick={() => {
+          beimOeffnen?.()
+          oeffneLizenz()
+        }}
         className="self-start rounded-cp-control border border-cp-border px-2 py-1 text-cp-xs text-cp-text hover:bg-cp-surface-2"
       >
         {t('lizenz.oeffnen', 'Licence…')}
       </button>
     </div>
+  )
+}
+
+/**
+ * Schranke um einen ganzen Dialog (#1540). Sie sitzt am DIALOG und nicht an den
+ * Menüeinträgen: Menü, Befehlspalette, Eigenschaften und Kontextmenü führen
+ * alle hierher, eine Stelle genügt also. Gesperrt erscheint statt des Dialogs
+ * ein kleines Fenster mit dem Satz und dem Weg zur Lizenz; der Dialog selbst
+ * wird dann nicht eingehängt. Ohne Lizenzpflicht reicht sie nur durch.
+ */
+export const ProSchranke = ({
+  funktion,
+  offen,
+  onClose,
+  children,
+}: {
+  funktion: ProFunktion
+  offen: boolean
+  onClose: () => void
+  children: ReactNode
+}) => {
+  const t = useTranslation()
+  const zu = useGesperrt(funktion)
+  if (!zu) return <>{children}</>
+  if (!offen) return null
+  return (
+    <ModalShell open onClose={onClose} title={t('lizenz.inPro', 'In Pro')} maxWidth="sm">
+      <ProHinweis funktion={funktion} beimOeffnen={onClose} />
+    </ModalShell>
   )
 }

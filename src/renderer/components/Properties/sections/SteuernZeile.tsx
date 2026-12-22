@@ -3,6 +3,7 @@ import { useTranslation } from '../../../lib/i18n'
 import { steuerTeile, type SteuerTeil } from '../../../lib/geraetSteuerung'
 import { useUiStore } from '../../../store/uiStore'
 import { Icon } from '../../shared/Icon'
+import { ProEtikett } from '../../shared/ProSchloss'
 import type { EquipmentItem } from '../../../types/equipment'
 
 /**
@@ -24,7 +25,10 @@ export const SteuernZeile = ({ equipment }: { equipment: EquipmentItem }) => {
   return (
     <div className="flex items-center gap-2 rounded-cp-control border border-cp-border bg-cp-surface-1 px-3 py-2">
       <div className="min-w-0 flex-1">
-        <div className="text-cp-sm font-semibold text-cp-text-secondary">{t('steuerung.title', 'Control at the device')}</div>
+        <div className="flex items-center gap-1 text-cp-sm font-semibold text-cp-text-secondary">
+          {t('steuerung.title', 'Control at the device')}
+          <ProEtikett funktion="geraetesteuerung" />
+        </div>
         <div className="truncate text-cp-xs text-cp-text-muted">{teile.map((x) => name[x]).join(' · ')}</div>
       </div>
       <button

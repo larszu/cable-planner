@@ -76,10 +76,15 @@ export const LizenzTab = () => {
               {t('lizenz.entfernen', 'Remove licence')}
             </button>
           )}
-          <a href={KAUFEN_URL} target="_blank" rel="noopener noreferrer" className={knopf}>
-            <Icon icon={ExternalLink} size="sm" />
-            {t('lizenz.kaufen', 'Buy Pro')}
-          </a>
+          {/* Der Kaufweg erscheint erst mit der Lizenzpflicht: sie geht zum
+              Shop-Start an, vorher führte der Link in einen Shop, der noch
+              nichts verkauft (#1540). */}
+          {pflicht && (
+            <a href={KAUFEN_URL} target="_blank" rel="noopener noreferrer" className={knopf}>
+              <Icon icon={ExternalLink} size="sm" />
+              {t('lizenz.kaufen', 'Buy Pro')}
+            </a>
+          )}
         </div>
         {meldung && (
           <p className="mt-2 text-cp-xs text-cp-text" role="status">

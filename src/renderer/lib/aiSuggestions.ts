@@ -30,6 +30,8 @@ import { STORAGE_KEYS } from './storageKeys'
 import { format, tr } from './i18n'
 import { aiModell, aiProfil, type AiProvider } from './aiModus'
 import { verbuchen } from './aiKosten'
+import { istGesperrt } from './lizenz'
+import { proSatz } from './proHinweis'
 import { antwortAusCache, antwortInCache, cacheSchluessel } from './aiAntwortCache'
 
 export type { AiProvider }
@@ -625,6 +627,8 @@ export const completeWithAI = async (
   images: string[] = [],
   opts: AiCallOptions = {},
 ): Promise<string> => {
+  // #1540 — jede KI-Anfrage der App laeuft hier durch, also steht die Pro-Grenze hier.
+  if (istGesperrt('ki-assistent')) throw new Error(proSatz('ki-assistent', tr))
   const provider = getSelectedAiProvider()
   const key = getApiKey(provider)
   if (!key) {

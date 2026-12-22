@@ -710,6 +710,9 @@ export const MenuBar = ({
   useLizenzStand()
   const neuGesperrt = !darfNeuAnlegen()
   const racksGesperrt = useGesperrt('eigene-racks')
+  const atemGesperrt = useGesperrt('atem-konfig')
+  const hubGesperrt = useGesperrt('videohub-konfig')
+  const kiGesperrt = useGesperrt('ki-assistent')
   const netboxEnabled = useModule('netbox')
   const gebaeudeEnabled = useModule('gebaeude')
   // Modulares UI — Festinstallations-Doku nur zeigen, wenn das Modul an ist.
@@ -1264,8 +1267,8 @@ export const MenuBar = ({
           >
             {t('app.menu.tools.rackBuilder', 'Rack builder…')}
           </MenuItem>
-          <MenuItem onClick={() => useUiStore.getState().openAiPlanGen()} icon={<Icon icon={Sparkles} size="sm" />}
-            note={t('app.menu.tools.aiPlanGen.note', 'Generates a draft from a description')}
+          <MenuItem onClick={() => useUiStore.getState().openAiPlanGen()} icon={<Icon icon={kiGesperrt ? Lock : Sparkles} size="sm" />}
+            note={kiGesperrt ? t('lizenz.inPro', 'In Pro') : t('app.menu.tools.aiPlanGen.note', 'Generates a draft from a description')}
           >
             {t('app.menu.tools.aiPlanGen', 'Generate AI plan…')}
           </MenuItem>
@@ -1293,22 +1296,38 @@ export const MenuBar = ({
             <MenuSectionHeader>{t('app.menu.tools.group.deviceConfig', 'Device configuration')}</MenuSectionHeader>
           )}
           {geraeteWerkzeuge.includes('atem-mv') && (
-            <MenuItem onClick={() => useUiStore.getState().openAtemMvConfig()} icon={<Icon icon={Monitor} size="sm" />}>
+            <MenuItem
+              onClick={() => useUiStore.getState().openAtemMvConfig()}
+              icon={<Icon icon={atemGesperrt ? Lock : Monitor} size="sm" />}
+              note={atemGesperrt ? t('lizenz.inPro', 'In Pro') : undefined}
+            >
               {t('app.menu.tools.atemMv', 'ATEM multiviewer layout…')}
             </MenuItem>
           )}
           {geraeteWerkzeuge.includes('atem-audio') && (
-            <MenuItem onClick={() => useUiStore.getState().openAtemAudioConfig()} icon={<Icon icon={SlidersHorizontal} size="sm" />}>
+            <MenuItem
+              onClick={() => useUiStore.getState().openAtemAudioConfig()}
+              icon={<Icon icon={atemGesperrt ? Lock : SlidersHorizontal} size="sm" />}
+              note={atemGesperrt ? t('lizenz.inPro', 'In Pro') : undefined}
+            >
               {t('app.menu.tools.atemAudio', 'ATEM audio routing…')}
             </MenuItem>
           )}
           {geraeteWerkzeuge.includes('atem-labels') && (
-            <MenuItem onClick={() => useUiStore.getState().openAtemDialog()} icon={<Icon icon={Tag} size="sm" />}>
+            <MenuItem
+              onClick={() => useUiStore.getState().openAtemDialog()}
+              icon={<Icon icon={atemGesperrt ? Lock : Tag} size="sm" />}
+              note={atemGesperrt ? t('lizenz.inPro', 'In Pro') : undefined}
+            >
               {t('app.menu.tools.atemLabels', 'ATEM input labels…')}
             </MenuItem>
           )}
           {geraeteWerkzeuge.includes('videohub') && (
-            <MenuItem onClick={() => useUiStore.getState().openVideohubExport()} icon={<Icon icon={Shuffle} size="sm" />}>
+            <MenuItem
+              onClick={() => useUiStore.getState().openVideohubExport()}
+              icon={<Icon icon={hubGesperrt ? Lock : Shuffle} size="sm" />}
+              note={hubGesperrt ? t('lizenz.inPro', 'In Pro') : undefined}
+            >
               {t('app.menu.tools.videohub', 'Videohub routing / labels…')}
             </MenuItem>
           )}

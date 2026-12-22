@@ -9,6 +9,8 @@ import { useUiStore } from '../../store/uiStore'
 import { useProjectStore } from '../../store/projectStore'
 import { hasAnyAiKey } from '../../lib/aiSuggestions'
 import { fragePlan } from '../../lib/planFrage'
+import { useGesperrt } from '../../lib/lizenz'
+import { ProSchranke } from '../shared/ProSchloss'
 
 /**
  * #1225 — Hilfe > „Frage zum Plan…". Die verbundene KI bekommt den ganzen
@@ -19,6 +21,7 @@ import { fragePlan } from '../../lib/planFrage'
 export const PlanFrageDialog = () => {
   const t = useTranslation()
   const sprache = useUiStore((s) => s.language)
+  const zu = useGesperrt('ki-assistent')
   const [open, setOpen] = useState(false)
   const [frage, setFrage] = useState('')
   const [antwort, setAntwort] = useState('')
@@ -32,6 +35,13 @@ export const PlanFrageDialog = () => {
   }, [])
 
   if (!open) return null
+  if (zu) {
+    return (
+      <ProSchranke funktion="ki-assistent" offen onClose={() => setOpen(false)}>
+        {null}
+      </ProSchranke>
+    )
+  }
   const keyReady = hasAnyAiKey()
 
   const fragen = async () => {

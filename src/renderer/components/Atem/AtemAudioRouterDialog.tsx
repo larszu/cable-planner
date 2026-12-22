@@ -1,6 +1,7 @@
 import { useVisiblePolling } from '../../hooks/useVisiblePolling'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useUiStore } from '../../store/uiStore'
+import { ProSchranke } from '../shared/ProSchloss'
 import { useProjectStore } from '../../store/projectStore'
 import { exportDeviceConfig } from '../../lib/deviceConfigExport'
 import { buildExportFilenameWithSuffix } from '../../lib/exportFilename'
@@ -49,7 +50,7 @@ import { ModalShell } from '../shared/ModalShell'
  * Profile (MixEffectBlocks, Settings, Multiviewers, ButtonMapping, Macros…)
  * is round-tripped byte-for-byte unchanged.
  */
-export const AtemAudioRouterDialog = () => {
+const AtemAudioRouterDialogInhalt = () => {
   const t = useTranslation()
   const { open, deviceId } = useUiStore((s) => s.atemAudioConfig)
   const close = useUiStore((s) => s.closeAtemAudioConfig)
@@ -1284,3 +1285,12 @@ const MatrixView = ({ config, setConfig }: ViewProps) => {
 
 // --- Classic mixer view -------------------------------------------------
 
+export const AtemAudioRouterDialog = () => {
+  const offen = useUiStore((s) => s.atemAudioConfig.open)
+  const schliessen = useUiStore((s) => s.closeAtemAudioConfig)
+  return (
+    <ProSchranke funktion="atem-konfig" offen={offen} onClose={schliessen}>
+      <AtemAudioRouterDialogInhalt />
+    </ProSchranke>
+  )
+}

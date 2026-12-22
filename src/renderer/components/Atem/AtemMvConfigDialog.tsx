@@ -4,6 +4,7 @@ import { Download, Square, SquareCheck, Monitor, ChevronDown, ChevronRight, Chec
 import { Icon } from '../shared/Icon'
 import { useProjectStore } from '../../store/projectStore'
 import { useUiStore } from '../../store/uiStore'
+import { ProSchranke } from '../shared/ProSchloss'
 import { cablePlannerApi, type AtemInputSummary } from '../../lib/bridge'
 import { confirmDialog } from '../../lib/confirmDialog'
 import { getEquipmentById } from '../../lib/equipmentSelectors'
@@ -702,7 +703,7 @@ const AtemMvDevicePicker = () => {
   )
 }
 
-export const AtemMvConfigDialog = () => {
+const AtemMvConfigDialogInhalt = () => {
   const t = useTranslation()
   const slot = useUiStore((s) => s.atemMvConfig)
   const close = useUiStore((s) => s.closeAtemMvConfig)
@@ -1391,5 +1392,15 @@ export const AtemMvConfigDialog = () => {
         />
       )}
     </ModalShell>
+  )
+}
+
+export const AtemMvConfigDialog = () => {
+  const offen = useUiStore((s) => s.atemMvConfig.open)
+  const schliessen = useUiStore((s) => s.closeAtemMvConfig)
+  return (
+    <ProSchranke funktion="atem-konfig" offen={offen} onClose={schliessen}>
+      <AtemMvConfigDialogInhalt />
+    </ProSchranke>
   )
 }
