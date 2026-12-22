@@ -90,7 +90,7 @@ export const normalizeHints = (ports: RawSuggestion[]): PortGroupHint[] =>
     const connector: ConnectorType = CONNECTOR_VALUES.includes(p.connector as ConnectorType)
       ? (p.connector as ConnectorType)
       : 'Custom'
-    const count = Math.max(1, Math.min(64, Math.round(Number(p.count) || 1)))
+    const count = Math.max(1, Math.round(Number(p.count) || 1))
     const label = (p.label ?? '').toString().slice(0, 40) || (direction === 'in' ? 'Input' : 'Output')
     return { direction, count, connectorType: connector, label }
   })

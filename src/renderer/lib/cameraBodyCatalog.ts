@@ -7,23 +7,26 @@
 //
 // 352 Eintraege, davon 349 mit Datenblatt-Link.
 //
-// JEDER EINTRAG TRAEGT `portsUnknown: true`. Die Quelle kennt keine
+// 76 von 352 Eintraegen haben nachgesehene Anschluesse; sie stehen mit
+// Quelle und Pruefdatum in `lib/anschluesseRecherchiert.ts`. Die uebrigen
+// 276 tragen `portsUnknown: true` — die Quelle dieses Katalogs kennt keine
 // Anschluesse, und eine erfundene Belegung saehe im Plan genauso autoritativ
-// aus wie eine echte — sie wanderte still in BOM, Patchliste und Verkabelung.
-// Der Marker ist der Weg aus `docs/device-identity-concept.md`: der
-// Plan-Check fordert die Datenblatt-Ergaenzung ein, und sobald jemand reale
-// Ports eintraegt, entfernt die Eigenschaften-Leiste das Flag selbst.
+// aus wie eine echte: sie wanderte still in BOM, Patchliste und Verkabelung.
+// Der Marker ist der Weg aus `docs/device-identity-concept.md`: der Plan-Check
+// fordert die Datenblatt-Ergaenzung ein, und sobald jemand reale Ports
+// eintraegt, entfernt die Eigenschaften-Leiste das Flag selbst.
 //
 // ─── WARUM ZWEI KAMERA-KATALOGE ────────────────────────────────────────────
 //
-// `cameraCatalog.ts` fuehrt 30 Modelle MIT Datenblatt-Ports — von Hand
-// recherchiert, Buchse fuer Buchse. Diese Datei fuehrt die uebrigen 352
-// Bodies OHNE. Die beiden zusammenzulegen hiesse, den Unterschied zwischen
-// „nachgesehen" und „noch nicht nachgesehen" zu verwischen — und genau der
-// ist die Auskunft, die jemand vor dem Bestellen braucht.
+// `cameraCatalog.ts` fuehrt 30 Modelle, die von Anfang an von Hand
+// gepflegt wurden — Buchse fuer Buchse, mit eigenem Eintrag. Diese Datei
+// fuehrt die uebrigen 352 Bodies aus dem multicam-planner; ihre Anschluesse
+// kommen, wo nachgesehen, aus `lib/anschluesseRecherchiert.ts`.
 //
-// Wer hier einen Body mit echten Ports belegt, verschiebt ihn nach
-// `cameraCatalog.ts`; dieser Generator laesst ihn dann von selbst weg.
+// Die beiden Kataloge zusammenzulegen hiesse, den Unterschied zwischen
+// „nachgesehen" und „noch nicht nachgesehen" zu verwischen — und genau der
+// ist die Auskunft, die jemand vor dem Bestellen braucht. Er steht jetzt am
+// einzelnen Eintrag (`portsUnknown`) statt an der Datei.
 import type { EquipmentTemplate } from '../types/equipment'
 
 const CAM = 'Cameras'
@@ -338,9 +341,34 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Super 35 (24.6×13.8) · B4 mount · 4K/HD · Large-format single 4.4K MOS sensor (S35-class); built-in optical block adapts 2/3" B4 lenses (Quelle: pro-av.panasonic.net/en/products/ak-uc4000)',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC IN (XLR 4-pin)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'OPT FIBER (Optical composite connector, LEMO/Tajimi)', type: 'Fiber', connectorType: 'Generic' },
+        { id: '', name: 'G/L IN/PROMPTER OUT', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'AUX (HD TRUNK/PROMPTER2)', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'MIC 1', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'MIC 2', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'MIC (front)', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'INTERCOM1', type: 'Intercom', connectorType: 'XLR 5 Female' },
+        { id: '', name: 'INTERCOM2', type: 'Intercom', connectorType: 'XLR 5 Female' },
+        { id: '', name: 'LENS (12-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'VF (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'VF rear (29-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'RET CTRL (6-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'EXT I/O (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'REMOTE (10-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'TRUNK (12-pin)', type: 'RS-422', connectorType: 'Multipin' },
+        { id: '', name: 'LAN', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'USB2.0 (host)', type: 'USB', connectorType: 'USB Type A' },
+        { id: '', name: 'Build-up Terminal (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+      ],
+      outputs: [
+        { id: '', name: 'HD-SDI1', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HD-SDI2', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'EARPHONE', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'DC OUT 12 V 1 A (4-pin)', type: 'Power', connectorType: 'Multipin' },
+        { id: '', name: 'DC OUT 12 V 2.5 A (2-pin)', type: 'Power', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://pro-av.panasonic.net/en/products/ak-uc3300/spec.html
@@ -355,9 +383,32 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Super 35 (24.6×13.8) · B4 mount · 4K/HD · Large-format single S35 MOS 4K sensor; built-in conversion lens adapts 2/3" B4 lenses (Quelle: pro-av.panasonic.net/en/products/ak-uc3300)',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC IN (XLR 4-pin)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'OPT FIBER (Optical composite connector, LEMO/Tajimi)', type: 'Fiber', connectorType: 'Generic' },
+        { id: '', name: 'G/L IN/PROMPTER OUT', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'AUX (HD TRUNK/PROMPTER2)', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'MIC 1', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'MIC 2', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'MIC (front)', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'INTERCOM1', type: 'Intercom', connectorType: 'XLR 5 Female' },
+        { id: '', name: 'INTERCOM2', type: 'Intercom', connectorType: 'XLR 5 Female' },
+        { id: '', name: 'LENS (12-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'VF (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'VF rear (29-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'RET CTRL (6-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'EXT I/O (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'REMOTE (10-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'TRUNK (12-pin)', type: 'RS-422', connectorType: 'Multipin' },
+        { id: '', name: 'LAN', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+      ],
+      outputs: [
+        { id: '', name: 'HD-SDI1', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HD-SDI2', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'EARPHONE', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'DC OUT 12 V 1 A (4-pin)', type: 'Power', connectorType: 'Multipin' },
+        { id: '', name: 'DC OUT 12 V 2.5 A (2-pin)', type: 'Power', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://pro-av.panasonic.net/en/products/ak-hc5000/spec.html
@@ -372,9 +423,34 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '2/3" (9.6×5.4) · B4 mount · HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC IN (XLR 4-pin)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'OPT FIBER (Optical composite connector, LEMO/Tajimi)', type: 'Fiber', connectorType: 'Generic' },
+        { id: '', name: 'G/L IN/PROMPTER OUT', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'AUX (HD TRUNK/PROMPTER2)', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'MIC 1 (XLR 3-pin)', type: 'Analog Audio', connectorType: 'XLR' },
+        { id: '', name: 'MIC 2 (XLR 3-pin)', type: 'Analog Audio', connectorType: 'XLR' },
+        { id: '', name: 'MIC front (XLR 3-pin)', type: 'Analog Audio', connectorType: 'XLR' },
+        { id: '', name: 'INTERCOM1 (XLR 5-pin)', type: 'Intercom', connectorType: 'XLR' },
+        { id: '', name: 'INTERCOM2 (XLR 5-pin)', type: 'Intercom', connectorType: 'XLR' },
+        { id: '', name: 'LENS (12-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'VF (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'VF rear (29-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'RET CTRL (6-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'EXT I/O (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'REMOTE (10-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'TRUNK (12-pin)', type: 'RS-422', connectorType: 'Multipin' },
+        { id: '', name: 'LAN', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'USB2.0 (host)', type: 'USB', connectorType: 'USB Type A' },
+        { id: '', name: 'Build-up Terminal (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+      ],
+      outputs: [
+        { id: '', name: 'HD SDI1', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HD SDI2', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'EARPHONE', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'DC OUT 12 V 1 A (4-pin)', type: 'Power', connectorType: 'Multipin' },
+        { id: '', name: 'DC OUT 12 V 2.5 A (2-pin)', type: 'Power', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://pro-av.panasonic.net/en/cinema_camera_varicam_eva/products/eva1/
@@ -406,9 +482,20 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1" (13.2×8.8) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC IN 12 V', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'G/L IN', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'AUDIO IN (MIC/LINE)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'LAN (PoE++)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+      ],
+      outputs: [
+        { id: '', name: '12G SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: '3G SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'MONI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'OPTICAL (SFP+)', type: 'Fiber', connectorType: 'SFP+' },
+      ],
     },
   },
   // Quelle: https://www.blackmagicdesign.com/products/blackmagicstudiocamera
@@ -780,9 +867,32 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '2/3" (9.6×5.4) · B4 mount · 4K/HD · Native-4K-Systemkamera',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'CAMERA (Fiber zur CCU)', type: 'Fiber', connectorType: 'LEMO 3K.93C (SMPTE 304M)' },
+        { id: '', name: 'SDI I/O 4', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'MIC 1', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'MIC 2', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'INTERCOM 1', type: 'Intercom', connectorType: 'XLR' },
+        { id: '', name: 'INTERCOM 2', type: 'Intercom', connectorType: 'XLR' },
+        { id: '', name: 'GL IN/SYNC OUT', type: 'Genlock', connectorType: 'Generic' },
+        { id: '', name: 'REMOTE (8-pin, PRC05-R8F)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'TRACKER (20-pin, HR10A-13R-20SB)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'GbE TRK (Gigabit Ethernet Trunk)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB Type A' },
+        { id: '', name: 'SE Interface (24-pin, QR/P4-24S-C)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'DC IN 11-17V (XLR 4-pin)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'LENS (12-pin, HR10A-10R-12SC)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'VF (HDR-EA26LMYPG1-SLE+)', type: 'Custom', connectorType: 'Multipin' },
+      ],
+      outputs: [
+        { id: '', name: 'SDI OUT 1', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'SDI OUT 2', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'SDI OUT 3', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'SDI OUT (Front)', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'EARPHONE', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'DC OUT 12V 1A (4-pin, HR10A-7R-4SC)', type: 'Power', connectorType: 'Multipin' },
+        { id: '', name: 'D-Tap 12V 1.5A', type: 'Power', connectorType: 'D-Tap' },
+      ],
     },
   },
   // Quelle: https://www.ikegami.com/product/detail/763/
@@ -831,9 +941,25 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '2/3" (9.6×5.4) · B4 mount · 4K/HD · Kompakt/POV 4K',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'GL IN/SYNC OUT', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'LAN', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'REMOTE (Option, 8-pin, PRC05-R8F)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB Type A' },
+        { id: '', name: 'I/O (Tally, HR10A 10-pin)', type: 'Tally', connectorType: 'Multipin' },
+        { id: '', name: 'DC IN (XLR 4-pin)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'MIC (XLR 3-pin)', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'LENS (12-pin, HR10A-10R-12SC)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: '12G-SDI fiber link (Option)', type: 'Fiber', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'SDI (Main Output)', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'MONITOR', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'QUAD LINK 1 (Option)', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'QUAD LINK 2 (Option)', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'QUAD LINK 3 (Option)', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'QUAD LINK 4 (Option)', type: 'SDI', connectorType: 'BNC' },
+      ],
     },
   },
   // Quelle: https://www.ikegami.com/product/detail/769/
@@ -1358,9 +1484,22 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1" (13.2×8.8) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC IN 12 V', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'G/L IN', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'AUDIO INPUT 1', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'AUDIO INPUT 2', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'LAN (PoE++)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'SFP+ (SDI optisch / ST 2110)', type: 'Fiber', connectorType: 'SFP+' },
+        { id: '', name: 'USB3.0 HOST', type: 'USB', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: '12G SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: '3G SDI OUT 1', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: '3G SDI OUT 2/PM', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI', type: 'HDMI', connectorType: 'HDMI' },
+      ],
     },
   },
   // Quelle: https://pro-av.panasonic.net/en/products/aw-ue100/spec.html
@@ -1375,9 +1514,18 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.5" (5.76×4.29) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12 V IN', type: 'Power', connectorType: 'Generic' },
+        { id: '', name: 'G/L IN', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'AUDIO IN (MIC/LINE)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'LAN', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+      ],
+      outputs: [
+        { id: '', name: '12G-SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: '3G-SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI', type: 'HDMI', connectorType: 'HDMI' },
+      ],
     },
   },
   // Quelle: https://pro.sony/ue_US/products/ptz-network-cameras/brc-x1000
@@ -1426,9 +1574,21 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1" (13.2×8.8) · integrated mount · 4K/HD · 15x Zoom',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'LAN (PoE++)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'TIME CODE', type: 'Timecode', connectorType: 'BNC' },
+        { id: '', name: 'GEN-LOCK/SYNC', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'INPUT 1 (XLR 3-pin)', type: 'Analog Audio', connectorType: 'XLR' },
+        { id: '', name: 'INPUT 2 (XLR 3-pin)', type: 'Analog Audio', connectorType: 'XLR' },
+        { id: '', name: 'MIC', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'DC IN 12V (XLR 4-pin)', type: 'Power', connectorType: 'XLR' },
+      ],
+      outputs: [
+        { id: '', name: '12G-SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: '3G-SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI OUT', type: 'HDMI', connectorType: 'HDMI' },
+      ],
     },
   },
   // Quelle: https://asia.canon/en/consumer/eos-c400/specification
@@ -1698,9 +1858,16 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.3" (6.17×4.55) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'LAN (PoE+)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'USB (Type-C)', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'MIC', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'DC IN 24V', type: 'Power', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI OUT', type: 'HDMI', connectorType: 'HDMI' },
+      ],
     },
   },
   // Quelle: https://pro-av.panasonic.net/en/products/aw-ue80/spec.html
@@ -1715,9 +1882,17 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.5" (5.76×4.29) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12 V IN', type: 'Power', connectorType: 'Generic' },
+        { id: '', name: 'G/L IN', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'AUDIO IN (MIC/LINE)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'LAN (PoE++)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+      ],
+      outputs: [
+        { id: '', name: '3G-SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI', type: 'HDMI', connectorType: 'HDMI' },
+      ],
     },
   },
   // Quelle: https://pro-av.panasonic.net/en/products/aw-ue50-40/spec.html
@@ -1732,9 +1907,17 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.5" (5.76×4.29) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12 V IN', type: 'Power', connectorType: 'Generic' },
+        { id: '', name: 'AUDIO IN (MIC/LINE)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'LAN (PoE+)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+      ],
+      outputs: [
+        { id: '', name: '3G-SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI', type: 'HDMI', connectorType: 'HDMI' },
+      ],
     },
   },
   // Quelle: https://pro-av.panasonic.net/en/products/aw-he145/spec.html
@@ -1749,9 +1932,17 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1" (13.2×8.8) · integrated mount · HD · 3-MOS',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12 V IN (XLR)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'G/L IN', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'LAN', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'AUDIO IN (MIC/LINE)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
+      outputs: [
+        { id: '', name: '3G-SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI', type: 'HDMI', connectorType: 'HDMI' },
+      ],
     },
   },
   // Quelle: https://pro.sony/ue_US/products/ptz-network-cameras/srg-a40
@@ -1783,9 +1974,20 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.5" (5.76×4.29) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12V Power', type: 'Power', connectorType: 'DC Barrel' },
+        { id: '', name: 'NDI HX LAN (PoE+)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-232 Input', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: 'RS-485 Interface', type: 'RS-485', connectorType: 'Phoenix/Euroblock' },
+        { id: '', name: '3.5mm Audio Input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+        { id: '', name: 'USB 2.0', type: 'USB', connectorType: 'USB Type A' },
+      ],
+      outputs: [
+        { id: '', name: '3G-SDI', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI 2.0 Output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'RS-232 Output', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: '3.5mm Audio Output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+      ],
     },
   },
   // Quelle: https://www.marshall-usa.com/cameras/CV730/
@@ -1800,9 +2002,19 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/1.8" (7.44×5.58) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12 V power connector', type: 'Power', connectorType: 'DC Barrel' },
+        { id: '', name: 'Network port (PoE++)', type: 'Ethernet', connectorType: 'Generic' },
+        { id: '', name: 'RS-232 input', type: 'RS-232', connectorType: 'Generic' },
+        { id: '', name: 'RS-422 port', type: 'RS-422', connectorType: 'Generic' },
+        { id: '', name: 'Audio input (Line In/Mic In)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'USB 3.0 port', type: 'USB', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: '12G-SDI output', type: 'SDI', connectorType: 'Generic' },
+        { id: '', name: 'HDMI 2.0 output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'RS-232 output', type: 'RS-232', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.marshall-usa.com/cameras/CV420-CS/
@@ -1868,9 +2080,17 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.8" (5.37×4.04) · integrated mount · HD · Kompakt-PTZ',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC12V input', type: 'Power', connectorType: 'DC Barrel' },
+        { id: '', name: 'Ethernet interface (PoE+)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS232 interface', type: 'RS-232', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'Audio input interface', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+        { id: '', name: 'USB3.0 Type-C interface', type: 'USB', connectorType: 'USB-C' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output interface', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: '3G-SDI output interface', type: 'SDI', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.mylumens.com/products/vc-a71
@@ -1953,9 +2173,18 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.8" (5.37×4.04) · integrated mount · 4K/HD · Auto-Tracking, 12x',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'PoE+ IEEE 802.3AT (LAN)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS232 Port (Mini DIN9)', type: 'RS-232', connectorType: 'Multipin' },
+        { id: '', name: 'RS422 Port', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'Audio In (MIC/Line)', type: 'Analog Audio', connectorType: 'Generic' },
+        { id: '', name: 'USB 3.0 Port (Type C)', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'DC Power Jack (12V)', type: 'Power', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI Port', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: '3G-SDI Port', type: 'SDI', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://lilliputweb.com/eagle-p20-p30/
@@ -2021,9 +2250,19 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.8" (5.37×4.04) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12 V IN', type: 'Power', connectorType: 'Generic' },
+        { id: '', name: 'AUDIO IN (Mic/Line)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'LAN (PoE+)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-232C IN', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: '3G SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'RS-232C OUT', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+      ],
     },
   },
   // Quelle: https://www.ptzoptics.com/link-4k/
@@ -2038,9 +2277,20 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.5" (5.76×4.29) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12V Power', type: 'Power', connectorType: 'DC Barrel' },
+        { id: '', name: 'Dante AV-H LAN (PoE+)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-232 Input', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: 'RS-485 Interface', type: 'RS-485', connectorType: 'Phoenix/Euroblock' },
+        { id: '', name: '3.5mm Audio Input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+        { id: '', name: 'USB 2.0', type: 'USB', connectorType: 'USB Type A' },
+      ],
+      outputs: [
+        { id: '', name: '3G-SDI', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI 2.0 Output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'RS-232 Output', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: '3.5mm Audio Output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+      ],
     },
   },
   // Quelle: https://asia.canon/en/consumer/eos-r5-c/specification
@@ -2327,9 +2577,17 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · Z mount · 8K/4K/HD · Global-ish Stacked FF, Z-Mount',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Ethernet', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'Ten-pin remote terminal (10-polig)', type: 'Custom', connectorType: 'Multipin' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'Audio output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Sync terminal (ISO 519, Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.nikonusa.com/p/z-8/1695/overview
@@ -2344,9 +2602,16 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · Z mount · 8K/4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB data connector', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'USB Power Delivery connector', type: 'Power', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Ten-pin remote terminal (10-polig)', type: 'Custom', connectorType: 'Multipin' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'Audio output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
     },
   },
   // Quelle: https://www.nikonusa.com/p/z6iii/1890/overview
@@ -2361,9 +2626,15 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · Z mount · 6K/4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Accessory terminal', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'Audio output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
     },
   },
   // Quelle: https://www.nikonusa.com/p/z-f/1761/overview
@@ -2378,9 +2649,14 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · Z mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+        { id: '', name: 'Audio output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
     },
   },
   // Quelle: https://www.dpreview.com/products/sony/slrs/sony_zve1/specifications
@@ -2497,9 +2773,18 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.3" (6.17×4.55) · integrated mount · HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12 V IN', type: 'Power', connectorType: 'Generic' },
+        { id: '', name: 'AUDIO IN (MIC/LINE)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'LAN', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-232C IN', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB Mini-B' },
+      ],
+      outputs: [
+        { id: '', name: 'SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'RS-232C OUT', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+      ],
     },
   },
   // Quelle: https://ptzoptics.com/move-se/
@@ -2514,9 +2799,21 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.8" (5.37×4.04) · integrated mount · HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12V Power', type: 'Power', connectorType: 'DC Barrel' },
+        { id: '', name: 'NDI HX LAN (PoE)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-232 Input', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: 'RS-485 Interface', type: 'RS-485', connectorType: 'Phoenix/Euroblock' },
+        { id: '', name: '3.5mm Audio Input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+        { id: '', name: 'USB 3.0 Type-C', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'USB 2.0', type: 'USB', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: '3G-SDI', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI Output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'RS-232 Output', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: '3.5mm Audio Output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+      ],
     },
   },
   // Quelle: https://www.mylumens.com/en/Products_detail/1082/VC-TR40-AI-Auto-Tracking-Camera
@@ -2548,9 +2845,18 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.8" (5.37×4.04) · integrated mount · HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'PoE+ IEEE 802.3AT (LAN)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS232 Port (Mini DIN9)', type: 'RS-232', connectorType: 'Multipin' },
+        { id: '', name: 'RS422 Port', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'Audio In (MIC/Line)', type: 'Analog Audio', connectorType: 'Generic' },
+        { id: '', name: 'USB 3.0 Port (Type C)', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'DC Power Jack (12V)', type: 'Power', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI Port', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: '3G-SDI Port', type: 'SDI', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://pro.sony/ue_US/products/4k-and-hd-camera-systems/hdc-p50
@@ -2599,9 +2905,23 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1" (13.2×8.8) · B4 mount · 4K/HD · 1"-MOS-Großsensor mit fest verbautem Optikblock für 2/3" B4-Objektive (LSSIEL) (Quelle: tvtechnology AK-UB300)',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC IN (XLR 4-pin)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'G/L IN', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'I/F (D-SUB 15-pin)', type: 'RS-422', connectorType: 'DB15' },
+        { id: '', name: 'LAN', type: 'Ethernet', connectorType: 'Generic' },
+        { id: '', name: 'IRIS (12-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'ZOOM/FOCUS (12-pin)', type: 'Custom', connectorType: 'Multipin' },
+      ],
+      outputs: [
+        { id: '', name: 'HD-SDI OUT 1', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HD-SDI OUT 2', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'UHD/HD-SDI OUT 1', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'UHD/HD-SDI OUT 2', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'UHD/HD-SDI OUT 3', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'UHD/HD-SDI OUT 4', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'TALLY OUT (4-pin)', type: 'Tally', connectorType: 'Multipin' },
+      ],
     },
   },
   // Quelle: https://community.grassvalley.com/a2mHt000002rAIu
@@ -2735,9 +3055,22 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Super 35 (24.6×13.8) · PL mount · 4K/HD · 5.7K Super-35-MOS (17.25 MP), PL-Mount (Quelle: pro-av.panasonic AK-PLV100)',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC IN (XLR 4-pin)', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'OPT FIBER (Optical composite connector, LEMO)', type: 'Fiber', connectorType: 'Lemo' },
+        { id: '', name: 'AUX (GL/RET IN / HD TRUNK / PROMPTER)', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'MIC 2', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'MIC (front)', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'INTERCOM1', type: 'Intercom', connectorType: 'XLR 5 Female' },
+        { id: '', name: 'LENS (12-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'VF (20-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'VF rear (29-pin)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'LAN', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+      ],
+      outputs: [
+        { id: '', name: 'SDI OUT1', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'SDI OUT2', type: 'SDI', connectorType: 'BNC' },
+      ],
     },
   },
   // Quelle: https://presentation.aver.com/model/ptz330
@@ -2786,9 +3119,13 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.5" (5.76×4.29) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'LAN (PoE)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'USB (Daten und 5 V Speisung)', type: 'USB', connectorType: 'USB-C' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI', type: 'HDMI', connectorType: 'HDMI' },
+      ],
     },
   },
   // Quelle: https://www.dpreview.com/products/sony/slrs/sony_a7cii/specifications
@@ -3058,9 +3395,15 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · Z mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Accessory terminal', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Mini-HDMI' },
+        { id: '', name: 'Audio output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
     },
   },
   // Quelle: https://www.nikonusa.com/p/z-6ii/1659/overview
@@ -3075,9 +3418,15 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · Z mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Accessory terminal', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Mini-HDMI' },
+        { id: '', name: 'Audio output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
     },
   },
   // Quelle: https://www.nikonusa.com/p/z-7ii/1653/overview
@@ -3092,9 +3441,15 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · Z mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Accessory terminal', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Mini-HDMI' },
+        { id: '', name: 'Audio output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
     },
   },
   // Quelle: https://www.nikonusa.com/p/z50ii/1784/overview
@@ -3109,9 +3464,14 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'APS-C (23.5×15.6) · Z mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'External audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Audio output/remote cord', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+      ],
     },
   },
   // Quelle: https://www.nikonusa.com/p/z5ii/2020/overview
@@ -3126,9 +3486,14 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · Z mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Audio Output / remote cord', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+      ],
     },
   },
   // Quelle: https://www.nikonusa.com/p/d850/1585/overview
@@ -3143,9 +3508,16 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · NF mount · 4K/HD · DSLR F',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB Micro-B' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Ten-pin remote terminal (10-polig)', type: 'Custom', connectorType: 'Multipin' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Mini-HDMI' },
+        { id: '', name: 'Audio output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Sync terminal (ISO 519, Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://shop.panasonic.com/products/s5-full-frame-mirrorless-camera-body
@@ -3245,9 +3617,16 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'APS-C (23.5×15.6) · X mount · 6.2K/4K/HD · APS-C X-Mount',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB Type-C', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Remote Release Connector (ø2.5 mm)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'Headphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Synchronized terminal (Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.fujifilm-x.com/global/products/cameras/x-h2/specifications/
@@ -3262,9 +3641,16 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'APS-C (23.5×15.6) · X mount · 8K/4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB Type-C', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Remote Release Connector (ø2.5 mm)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'Headphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Synchronized terminal (Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.fujifilm-x.com/global/products/cameras/x-t5/specifications/
@@ -3279,9 +3665,15 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'APS-C (23.5×15.6) · X mount · 6.2K/4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB Type-C', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Remote Release Connector (ø2.5 mm)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+        { id: '', name: 'Synchronized terminal (Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.fujifilm-x.com/global/products/cameras/x-s20/specifications/
@@ -3296,9 +3688,14 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'APS-C (23.5×15.6) · X mount · 6.2K/4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB Type-C', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone & Remote Release', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+        { id: '', name: 'Headphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
     },
   },
   // Quelle: https://www.fujifilm-x.com/global/products/cameras/gfx100-ii/specifications/
@@ -3313,9 +3710,16 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Mittelformat 44×33 · G mount · 8K/4K/HD · Mittelformat 44×33',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB Type-C', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone & Remote Release', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'LAN Terminal', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'Headphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Synchronized terminal (Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.fujifilm-x.com/global/products/cameras/gfx100s/specifications/
@@ -3330,9 +3734,16 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Mittelformat 44×33 · G mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB Type-C', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Remote Release Connector (ø2.5 mm)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+        { id: '', name: 'Headphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Synchronized terminal (Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.nikonusa.com/p/zr/2006/overview
@@ -3347,9 +3758,14 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · Z mount · 6K/4K/HD · RED-Farbwissenschaft, Z-Mount',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'External audio input (Mic/Line, LTC)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Audio output/remote cord', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+      ],
     },
   },
   // Quelle: https://www.dpreview.com/products/sony/slrs/sony_a7sii/specifications
@@ -3432,9 +3848,16 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Micro Four Thirds · MFT mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB connector (Type C)', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone jack', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Remote cable terminal (ø2.5 mm mini-jack)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+        { id: '', name: 'Headphone jack', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'External flash terminal', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://explore.omsystem.com/c/en/om-5-body-black
@@ -3449,9 +3872,14 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Micro Four Thirds · MFT mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Micro-USB connector', type: 'USB', connectorType: 'USB Micro-B' },
+        { id: '', name: 'Microphone jack', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Remote cable terminal', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+      ],
     },
   },
   // Quelle: https://pro.sony/en_AE/pdf/hxc-100
@@ -3532,9 +3960,18 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.5" (5.76×4.29) · integrated mount · 4K/HD · 4K-Outdoor-PTZ, integrierte Optik',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC IN 12 V', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'G/L IN', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'AUDIO/EXT (Mic/Line 1+2, Washer)', type: 'Analog Audio', connectorType: 'DB9' },
+        { id: '', name: 'LAN (PoE++)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+      ],
+      outputs: [
+        { id: '', name: '12G SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: '3G SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'SFP+', type: 'Fiber', connectorType: 'SFP+' },
+      ],
     },
   },
   // Quelle: https://pro.sony/ue_US/products/ptz-network-cameras/brc-h900
@@ -3600,9 +4037,20 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.3" (6.17×4.55) · integrated mount · HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12 V IN', type: 'Power', connectorType: 'Generic' },
+        { id: '', name: 'G/L IN', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'AUDIO IN (MIC/LINE)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'LAN', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-232C IN', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB Mini-B' },
+      ],
+      outputs: [
+        { id: '', name: '3G-SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'RS-232C OUT', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+      ],
     },
   },
   // Quelle: https://birddog.tv/a300-overview/a300-techspecs/
@@ -3617,9 +4065,22 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.8" (5.37×4.04) · integrated mount · HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Audio Input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'RS422 Connector', type: 'RS-422', connectorType: 'Generic' },
+        { id: '', name: 'RS485/RS422 Connector', type: 'RS-485', connectorType: 'Generic' },
+        { id: '', name: 'Upgrade Interface', type: 'USB', connectorType: 'Generic' },
+        { id: '', name: 'Alarm Input (x2)', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'RJ45 Ethernet Port (PoE)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'AC Power Connector (24V AC)', type: 'Power', connectorType: 'Phoenix/Euroblock' },
+      ],
+      outputs: [
+        { id: '', name: '3G-SDI video output', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'Analog video output', type: 'Custom', connectorType: 'BNC' },
+        { id: '', name: 'Audio Output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'AUX DC12V Output', type: 'Power', connectorType: 'Generic' },
+        { id: '', name: 'Alarm Output', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://ptzoptics.com/ptz-cameras/move-4k-30x
@@ -3634,9 +4095,20 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/1.8" (7.44×5.58) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12V Power', type: 'Power', connectorType: 'DC Barrel' },
+        { id: '', name: 'NDI HX LAN (PoE+)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-232 Input', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: 'RS-485 Interface', type: 'RS-485', connectorType: 'Phoenix/Euroblock' },
+        { id: '', name: '3.5mm Audio Input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+        { id: '', name: 'USB 2.0', type: 'USB', connectorType: 'USB Type A' },
+      ],
+      outputs: [
+        { id: '', name: '3G-SDI', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI 2.0 Output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'RS-232 Output', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: '3.5mm Audio Output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+      ],
     },
   },
   // Quelle: https://marshall-usa.com/cameras/CV355-10X/
@@ -3702,9 +4174,15 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.8" (5.37×4.04) · integrated mount · HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Audio Input (Line/Mic)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Ethernet (IP) Port (PoE)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS232', type: 'RS-232', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'DC12V Input (HEC380)', type: 'Power', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: '3GSDI', type: 'SDI', connectorType: 'BNC' },
+      ],
     },
   },
   // Quelle: https://gopro.com/en/us/shop/cameras/hero12-black/CHDHX-121-master.html
@@ -4059,9 +4537,13 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'APS-C (23.5×15.6) · Z mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+      ],
     },
   },
   // Quelle: https://imaging.nikon.com/imaging/lineup/mirrorless/z_fc/
@@ -4076,9 +4558,13 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'APS-C (23.5×15.6) · Z mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+      ],
     },
   },
   // Quelle: https://imaging.nikon.com/imaging/lineup/mirrorless/z_7/
@@ -4093,9 +4579,15 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · Z mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Accessory terminal', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Mini-HDMI' },
+        { id: '', name: 'Audio output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
     },
   },
   // Quelle: https://imaging.nikon.com/imaging/lineup/mirrorless/z_6/
@@ -4110,9 +4602,15 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · Z mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Accessory terminal', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Mini-HDMI' },
+        { id: '', name: 'Audio output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
     },
   },
   // Quelle: https://www.panasonic.com/uk/consumer/cameras-camcorders/lumix-mirrorless-cameras/lumix-g-cameras/dc-g100.specs.html
@@ -4161,9 +4659,15 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'APS-C (23.5×15.6) · X mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB Type-C', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Remote Release Connector (ø2.5 mm)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+        { id: '', name: 'Synchronized terminal (Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.fujifilm-x.com/global/products/cameras/x-t50/specifications/
@@ -4178,9 +4682,13 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'APS-C (23.5×15.6) · X mount · 6.2K/4K',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB Type-C', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone & Remote Release', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+      ],
     },
   },
   // Quelle: https://www.fujifilm-x.com/global/products/cameras/x-pro3/specifications/
@@ -4195,9 +4703,11 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'APS-C (23.5×15.6) · X mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'USB Type-C', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone / shutter release input (ø2.5 mm)', type: 'Analog Audio', connectorType: 'Generic' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.fujifilm-x.com/global/products/cameras/gfx50s-ii/specifications/
@@ -4212,9 +4722,16 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Mittelformat 44×33 · G mount · HD · Mittelformat',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB Type-C', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Remote Release Connector (ø2.5 mm)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+        { id: '', name: 'Headphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Synchronized terminal (Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://pro.sony/en_GB/products/4k-and-hd-camera-systems/hxc-fb75kc
@@ -4348,9 +4865,20 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/1.8" (7.44×5.58) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12V Power', type: 'Power', connectorType: 'DC Barrel' },
+        { id: '', name: 'NDI HX LAN (PoE+)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-232 Input', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: 'RS-485 Interface', type: 'RS-485', connectorType: 'Phoenix/Euroblock' },
+        { id: '', name: '3.5mm Audio Input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+        { id: '', name: 'USB 2.0', type: 'USB', connectorType: 'USB Type A' },
+      ],
+      outputs: [
+        { id: '', name: '3G-SDI', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI 2.0 Output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'RS-232 Output', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: '3.5mm Audio Output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+      ],
     },
   },
   // Quelle: https://birddog.tv/makiultra-overview/
@@ -4382,9 +4910,16 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.5" (5.76×4.29) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12 V IN', type: 'Power', connectorType: 'Generic' },
+        { id: '', name: 'AUDIO IN (MIC/LINE)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'LAN (PoE+)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI', type: 'HDMI', connectorType: 'HDMI' },
+      ],
     },
   },
   // Quelle: https://marshall-usa.com/discontinued/cameras/CV503-WP.php
@@ -5177,9 +5712,22 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1" (13.2×8.8) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC IN 12 V', type: 'Power', connectorType: 'XLR' },
+        { id: '', name: 'G/L IN', type: 'Genlock', connectorType: 'BNC' },
+        { id: '', name: 'AUDIO INPUT 1', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'AUDIO INPUT 2', type: 'Analog Audio', connectorType: 'XLR 3 Female' },
+        { id: '', name: 'LAN (PoE++)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'SFP+ (SDI optisch / ST 2110)', type: 'Fiber', connectorType: 'SFP+' },
+        { id: '', name: 'USB3.0 HOST', type: 'USB', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: '12G SDI OUT', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: '3G SDI OUT 1', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: '3G SDI OUT 2/PM', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI', type: 'HDMI', connectorType: 'HDMI' },
+      ],
     },
   },
   // Quelle: https://pro.sony/ue_US/products/ptz-network-cameras/srg-x40uh
@@ -5279,9 +5827,20 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.5" (5.76×4.29) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12V Power', type: 'Power', connectorType: 'DC Barrel' },
+        { id: '', name: 'NDI HX LAN (PoE+)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-232 Input', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: 'RS-485 Interface', type: 'RS-485', connectorType: 'Phoenix/Euroblock' },
+        { id: '', name: '3.5mm Audio Input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+        { id: '', name: 'USB 2.0', type: 'USB', connectorType: 'USB Type A' },
+      ],
+      outputs: [
+        { id: '', name: '3G-SDI', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI 2.0 Output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'RS-232 Output', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: '3.5mm Audio Output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+      ],
     },
   },
   // Quelle: https://docs.ptzoptics.com/docs/cameras/g2-legacy/studio-pro
@@ -5313,9 +5872,20 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.8" (5.37×4.04) · integrated mount · HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: '12VDC PowerPort', type: 'Power', connectorType: 'DC Barrel' },
+        { id: '', name: 'USB 2.0 Port (Firmware)', type: 'USB', connectorType: 'Generic' },
+        { id: '', name: 'RS232 Control Port', type: 'RS-232', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-422 Control Port', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RJ45 Port (LAN, NDI, PoE+)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'Audio Input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
+      outputs: [
+        { id: '', name: 'Audio Output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'HDMI Port (HDMI 1.4)', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'CVBS Video Output', type: 'Custom', connectorType: 'Cinch/RCA' },
+        { id: '', name: '3G-SDI Video Output', type: 'SDI', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://birddog.tv/p110p120-overview/
@@ -5347,9 +5917,18 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.3" (6.17×4.55) · integrated mount · HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12 V IN', type: 'Power', connectorType: 'Generic' },
+        { id: '', name: 'AUDIO IN (MIC/LINE)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'LAN', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-422', type: 'RS-422', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-232C IN', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB Mini-B' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'RS-232C OUT', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+      ],
     },
   },
   // Quelle: https://helpguide.sony.net/dsc/1920/v1/en/contents/TP0002392811.html
@@ -5568,9 +6147,15 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · NF mount · 4K/HD · DSLR',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Accessory terminal', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Mini-HDMI' },
+        { id: '', name: 'Audio output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
     },
   },
   // Quelle: https://imaging.nikon.com/imaging/lineup/dslr/d500/
@@ -5585,9 +6170,16 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'APS-C (23.5×15.6) · NF mount · 4K/HD · DSLR',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB Micro-B' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Ten-pin remote terminal (10-polig)', type: 'Custom', connectorType: 'Multipin' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Mini-HDMI' },
+        { id: '', name: 'Audio output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Sync terminal (ISO 519, Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://onlinemanual.nikonimglib.com/d6/en/18_technical_notes_09.html
@@ -5602,9 +6194,18 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · NF mount · 4K/HD · DSLR',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Audio input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Ethernet', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'Ten-pin remote terminal (10-polig)', type: 'Custom', connectorType: 'Multipin' },
+        { id: '', name: 'Peripheral connector (WT-6)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Mini-HDMI' },
+        { id: '', name: 'Audio output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Sync terminal (ISO 519, Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://us.ricoh-imaging.com/product/pentax-k-1-ii/
@@ -5619,9 +6220,17 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Full Frame (36×24) · K mount · HD · DSLR',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB terminal (micro B)', type: 'USB', connectorType: 'USB Micro-B' },
+        { id: '', name: 'DC input terminal', type: 'Power', connectorType: 'Generic' },
+        { id: '', name: 'Cable switch terminal', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Microphone terminal', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+        { id: '', name: 'Headphone terminal', type: 'Analog Audio', connectorType: 'Generic' },
+        { id: '', name: 'X-sync socket (Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.hasselblad.com/x-system/x2d-100c/
@@ -5636,9 +6245,10 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Mittelformat 44×33 · XCD mount · HD · Nur Foto – kein Video',
       width: 240,
       height: 160,
-      inputs: [],
+      inputs: [
+        { id: '', name: 'USB-C Port', type: 'USB', connectorType: 'USB-C' },
+      ],
       outputs: [],
-      portsUnknown: true,
     },
   },
   // Quelle: https://www.hasselblad.com/v-system/907x-cfv-100c/
@@ -5653,9 +6263,15 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Mittelformat 44×33 · XCD mount · HD · Nur Foto – kein Video',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB-C Port', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Shutter Control Port', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'Flash Sync Input', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'Flash Sync Output', type: 'Custom', connectorType: 'Generic' },
+        { id: '', name: 'ELX Output (2.5 mm)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.phaseone.com/xt-camera-2/
@@ -5670,9 +6286,15 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Mittelformat 53.4×40 · XT mount · HD · Nur Foto – kein Video',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Gigabit Ethernet Port (PoE)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'USB-C Port', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: '12-pin Multi-connector Port (IQ4)', type: 'Custom', connectorType: 'Multipin' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI C Port', type: 'HDMI', connectorType: 'Mini-HDMI' },
+        { id: '', name: 'Flash Sync Port IQ4', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.fujifilm-x.com/global/products/cameras/gfx100rf/specifications/
@@ -5687,9 +6309,14 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Mittelformat 44×33 · integrated mount · 4K/HD · Mittelformat Kompakt',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB Type-C', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone & Remote Release', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+        { id: '', name: 'Headphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
     },
   },
   // Quelle: https://www.dpreview.com/products/sony/slrs/sony_a7/specifications
@@ -5789,9 +6416,15 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'APS-C (23.5×15.6) · X mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'Micro USB (Micro-B)', type: 'USB', connectorType: 'USB Micro-B' },
+        { id: '', name: 'Microphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Remote Release Connector (ø2.5 mm)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+        { id: '', name: 'Sync terminal (Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://www.fujifilm-x.com/global/products/cameras/x-t3/specifications/
@@ -5806,9 +6439,16 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'APS-C (23.5×15.6) · X mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB Type-C', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Remote Release Connector (ø2.5 mm)', type: 'Custom', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+        { id: '', name: 'Headphone', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'Synchronized terminal (Blitz)', type: 'Custom', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://explore.omsystem.com/cameras/om-3
@@ -5823,9 +6463,14 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: 'Micro Four Thirds · MFT mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'USB connector (Type C)', type: 'USB', connectorType: 'USB-C' },
+        { id: '', name: 'Microphone jack', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
+      outputs: [
+        { id: '', name: 'HDMI output', type: 'HDMI', connectorType: 'Micro-HDMI' },
+        { id: '', name: 'Headphone jack', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+      ],
     },
   },
   // Quelle: https://datavideo.com/product/PTC-305
@@ -5925,9 +6570,20 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/2.5" (5.76×4.29) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12V Power', type: 'Power', connectorType: 'DC Barrel' },
+        { id: '', name: 'NDI HX LAN (PoE+)', type: 'Ethernet', connectorType: 'Ethernet/RJ45' },
+        { id: '', name: 'RS-232 Input', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: 'RS-485 Interface', type: 'RS-485', connectorType: 'Phoenix/Euroblock' },
+        { id: '', name: '3.5mm Audio Input', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+        { id: '', name: 'USB 2.0', type: 'USB', connectorType: 'USB Type A' },
+      ],
+      outputs: [
+        { id: '', name: '3G-SDI', type: 'SDI', connectorType: 'BNC' },
+        { id: '', name: 'HDMI 2.0 Output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'RS-232 Output', type: 'RS-232', connectorType: 'Mini-DIN 8' },
+        { id: '', name: '3.5mm Audio Output', type: 'Analog Audio', connectorType: 'Jack 3.5 mm' },
+      ],
     },
   },
   // Quelle: https://www.mylumens.com/en/Products_detail/1047/VC-B11U-Video-Conference-Camera
@@ -5959,9 +6615,19 @@ export const CAMERA_BODY_CATALOG: CameraBodyEntry[] = [
       notes: '1/1.8" (7.44×5.58) · integrated mount · 4K/HD',
       width: 240,
       height: 160,
-      inputs: [],
-      outputs: [],
-      portsUnknown: true,
+      inputs: [
+        { id: '', name: 'DC 12 V power connector', type: 'Power', connectorType: 'DC Barrel' },
+        { id: '', name: 'Network port (NDI, PoE++)', type: 'Ethernet', connectorType: 'Generic' },
+        { id: '', name: 'RS-232 input', type: 'RS-232', connectorType: 'Generic' },
+        { id: '', name: 'RS-422 port', type: 'RS-422', connectorType: 'Generic' },
+        { id: '', name: 'Audio input (Line In/Mic In)', type: 'Analog Audio', connectorType: 'Jack 3.5 mm TRS' },
+        { id: '', name: 'USB 3.0 port (reserved)', type: 'USB', connectorType: 'Generic' },
+      ],
+      outputs: [
+        { id: '', name: '12G-SDI output', type: 'SDI', connectorType: 'Generic' },
+        { id: '', name: 'HDMI 2.0 output', type: 'HDMI', connectorType: 'HDMI' },
+        { id: '', name: 'RS-232 output', type: 'RS-232', connectorType: 'Generic' },
+      ],
     },
   },
   // Quelle: https://aidaimaging.com/uhd-100a/

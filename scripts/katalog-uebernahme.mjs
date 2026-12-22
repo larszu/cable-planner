@@ -195,6 +195,29 @@ const herstellerUrl = (url) => (istHaendler(url) ? undefined : url)
 
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '')
 
+// ─── Nachgesehene Anschluesse ──────────────────────────────────────────────
+//
+// Die drei erzeugten Kataloge (Kamerabodies, Objektive, Rigs) kommen aus einer
+// Quelle, die keine Buchsen kennt. Wo jemand sie am Datenblatt nachgesehen
+// hat, steht der Befund in `lib/anschluesseRecherchiert.ts` — mit Quelle und
+// Pruefdatum je Geraet. `nachgesehen()` holt ihn hier herein; `eintrag()`
+// setzt dann die Ports statt `portsUnknown`.
+//
+// Die Alternative waere das Verschieben nach `cameraCatalog.ts` gewesen (so
+// steht es seit 2026-09 im Kopf der erzeugten Datei). Dann wanderten GUID,
+// `match`-Formen und Masse mit, damit EINE Angabe dazukommt — und die
+// erzeugte Datei haette eine Luecke, die niemand mehr nachrechnen kann.
+const { ANSCHLUESSE_RECHERCHIERT } = await import(
+  pathToFileURL(join(LIB, 'anschluesseRecherchiert.ts')).href
+)
+
+/** Der Befund zu einer Geraetetyp-Id — oder nichts, dann bleibt `portsUnknown`. */
+const nachgesehen = (deviceTypeId) => {
+  const b = ANSCHLUESSE_RECHERCHIERT[deviceTypeId]
+  return b ? { inputs: b.inputs, outputs: b.outputs } : undefined
+}
+
+
 const datei = (name, kopf, konstante, saat, kategorieKonstante, kategorieWert, eintraege) =>
   [
     kopf,
@@ -231,6 +254,29 @@ const datei = (name, kopf, konstante, saat, kategorieKonstante, kategorieWert, e
  * Deshalb steht bei `belegt === 0` die Beleglage-Zeile vor jedem anderen Satz.
  */
 const BELEGLAGE_ZEILE = '// BELEGLAGE: kein Datenblatt-Link je Eintrag (B-11).'
+
+/**
+ * Der Absatz ueber die Anschluesse im Kopf einer erzeugten Katalog-Datei.
+ *
+ * Er sagt eine ZAHL und keine Zusage: solange niemand nachgesehen hat, steht
+ * `portsUnknown` am Eintrag, und sobald jemand es tut, steigt die Zahl. Der
+ * frueher hier stehende Satz („JEDER EINTRAG TRAEGT portsUnknown") war ab dem
+ * ersten nachgesehenen Geraet falsch — und ein falscher Kopf ist schlimmer
+ * als gar keiner, weil ihn jemand glaubt, statt nachzuzaehlen.
+ */
+const portAbsatz = (anzahl, mitPorts) =>
+  mitPorts === 0
+    ? `// JEDER EINTRAG TRAEGT \`portsUnknown: true\`. Die Quelle kennt keine
+// Anschluesse, und eine erfundene Belegung saehe im Plan genauso autoritativ
+// aus wie eine echte — sie wanderte still in BOM, Patchliste und Verkabelung.`
+    : `// ${mitPorts} von ${anzahl} Eintraegen haben nachgesehene Anschluesse; sie stehen mit
+// Quelle und Pruefdatum in \`lib/anschluesseRecherchiert.ts\`. Die uebrigen
+// ${anzahl - mitPorts} tragen \`portsUnknown: true\` — die Quelle dieses Katalogs kennt keine
+// Anschluesse, und eine erfundene Belegung saehe im Plan genauso autoritativ
+// aus wie eine echte: sie wanderte still in BOM, Patchliste und Verkabelung.
+// Der Marker ist der Weg aus \`docs/device-identity-concept.md\`: der Plan-Check
+// fordert die Datenblatt-Ergaenzung ein, und sobald jemand reale Ports
+// eintraegt, entfernt die Eigenschaften-Leiste das Flag selbst.`
 
 const ERZEUGT = (quelle, anzahl, belegt, opt = {}) => {
   const kasten = `// ╔═══════════════════════════════════════════════════════════════════════╗
@@ -279,6 +325,7 @@ const kameras = async () => {
   const eintraege = []
   const verknuepfung = []
   let mitBeleg = 0
+  let mitPorts = 0
   for (const c of CAMERAS) {
     const name = `${c.manufacturer} ${c.model}`
     const id = c.deviceTypeId ?? geraetetypId('camera', c.id)
@@ -286,6 +333,7 @@ const kameras = async () => {
     if (belegt.has(c.deviceTypeId) || belegt.has(norm(name))) continue
     const url = herstellerUrl(c.manufacturerUrl)
     if (url) mitBeleg += 1
+    if (nachgesehen(id)) mitPorts += 1
     eintraege.push(
       eintrag({
         deviceTypeId: id,
@@ -301,24 +349,28 @@ const kameras = async () => {
           width: 240,
           height: 160,
         },
+        ports: nachgesehen(id),
       }),
     )
   }
   return {
     inhalt: datei(
       'CameraBodyEntry',
-      ERZEUGT('multicam-planner src/data/cameras.ts', eintraege.length, mitBeleg) +
+      ERZEUGT('multicam-planner src/data/cameras.ts', eintraege.length, mitBeleg, {
+        ports: portAbsatz(eintraege.length, mitPorts),
+      }) +
         `//
 // ─── WARUM ZWEI KAMERA-KATALOGE ────────────────────────────────────────────
 //
-// \`cameraCatalog.ts\` fuehrt ${CAMERA_CATALOG.length} Modelle MIT Datenblatt-Ports — von Hand
-// recherchiert, Buchse fuer Buchse. Diese Datei fuehrt die uebrigen ${eintraege.length}
-// Bodies OHNE. Die beiden zusammenzulegen hiesse, den Unterschied zwischen
-// „nachgesehen" und „noch nicht nachgesehen" zu verwischen — und genau der
-// ist die Auskunft, die jemand vor dem Bestellen braucht.
+// \`cameraCatalog.ts\` fuehrt ${CAMERA_CATALOG.length} Modelle, die von Anfang an von Hand
+// gepflegt wurden — Buchse fuer Buchse, mit eigenem Eintrag. Diese Datei
+// fuehrt die uebrigen ${eintraege.length} Bodies aus dem multicam-planner; ihre Anschluesse
+// kommen, wo nachgesehen, aus \`lib/anschluesseRecherchiert.ts\`.
 //
-// Wer hier einen Body mit echten Ports belegt, verschiebt ihn nach
-// \`cameraCatalog.ts\`; dieser Generator laesst ihn dann von selbst weg.`,
+// Die beiden Kataloge zusammenzulegen hiesse, den Unterschied zwischen
+// „nachgesehen" und „noch nicht nachgesehen" zu verwischen — und genau der
+// ist die Auskunft, die jemand vor dem Bestellen braucht. Er steht jetzt am
+// einzelnen Eintrag (\`portsUnknown\`) statt an der Datei.`,
       'CAMERA_BODY_CATALOG',
       'cameraBodyTemplates',
       'CAM',
@@ -338,6 +390,7 @@ const objektive = async () => {
   const verknuepfung = []
   const gesehen = new Set()
   let mitBeleg = 0
+  let mitPorts = 0
   for (const l of LENSES) {
     const name = `${l.manufacturer} ${l.model}`
     const id = geraetetypId('lens', l.id)
@@ -353,6 +406,7 @@ const objektive = async () => {
       l.focalLengthMin === l.focalLengthMax
         ? `${l.focalLengthMin} mm`
         : `${l.focalLengthMin}-${l.focalLengthMax} mm`
+    if (nachgesehen(id)) mitPorts += 1
     eintraege.push(
       eintrag({
         deviceTypeId: id,
@@ -374,21 +428,23 @@ const objektive = async () => {
           width: 200,
           height: 120,
         },
+        ports: nachgesehen(id),
       }),
     )
   }
   return {
     inhalt: datei(
       'LensEntry',
-      ERZEUGT('multicam-planner src/data/lenses.ts', eintraege.length, mitBeleg) +
+      ERZEUGT('multicam-planner src/data/lenses.ts', eintraege.length, mitBeleg, {
+        ports: portAbsatz(eintraege.length, mitPorts),
+      }) +
         `//
 // ─── WAS EIN OBJEKTIV IM KABELPLAN SOLL ────────────────────────────────────
 //
 // Es haengt an keinem Kabel — bis es das doch tut: eine B4-Box-Optik fuehrt
 // Zoom- und Fokus-Steuerung ueber eigene Leitungen, und genau die vergisst
-// man beim Packen. Der Kabel-Planer fuehrt sie deshalb als Geraet mit
-// \`portsUnknown\`, nicht als Zubehoer ohne Anschluss: „keine Anschluesse"
-// waere eine Aussage ueber Hardware, die hier niemand nachgesehen hat.`,
+// man beim Packen. Deshalb steht es hier als Geraet und nicht als Zubehoer:
+// erst dann kann jemand die Steuerleitung ueberhaupt in den Plan legen.`,
       'LENS_CATALOG',
       'lensTemplates',
       'LENS',

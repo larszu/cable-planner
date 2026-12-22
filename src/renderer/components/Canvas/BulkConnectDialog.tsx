@@ -274,7 +274,6 @@ const BulkConnectDialogInner = () => {
             <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('bulk.count', 'Cable count')}</span>
             <NumberInput
               min={1}
-              max={256}
               value={count}
               onChange={setCount}
               className="w-full border border-cp-border bg-cp-surface-3 p-1.5 font-mono text-cp-xs"

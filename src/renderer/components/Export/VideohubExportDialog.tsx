@@ -1043,7 +1043,6 @@ export const VideohubExportDialog = ({ onClose, preselectedDeviceId, initialShow
                 {t('export.customInputs', 'Inputs')}
                 <NumberInput
                   min={1}
-                  max={1024}
                   value={customInputs}
                   onChange={(v) => {
                     setCustomInputs(v)
@@ -1056,7 +1055,6 @@ export const VideohubExportDialog = ({ onClose, preselectedDeviceId, initialShow
                 {t('export.customOutputs', 'Outputs')}
                 <NumberInput
                   min={1}
-                  max={1024}
                   value={customOutputs}
                   onChange={(v) => {
                     setCustomOutputs(v)

@@ -128,13 +128,19 @@ const KEYWORDS: KW[] = [
   { re: /\bdin\b/gi, connector: 'DIN', label: 'DIN' },
 ]
 
+// Zahlen, die vor einem Anschluss stehen und keine Anzahl sind: Bildformate
+// und Netzwerk-Geschwindigkeiten („1080 SDI", „1000 Ethernet"). Bis 12/2026
+// hielt stattdessen eine Obergrenze von 64 sie fern — und mit ihnen jeden
+// Router ab 72 Eingaengen.
+const KEINE_ANZAHL = new Set([100, 720, 1000, 1080, 1920, 2160, 2500, 3840, 4096, 4320, 5000, 10000])
+
 // Detect counts like "4 SDI inputs", "2× HDMI", "12 BNC connectors"
 const COUNT_NEAR = (text: string, idx: number): number | undefined => {
   const before = text.slice(Math.max(0, idx - 30), idx)
-  const m = before.match(/(\d{1,3})\s*[×x]?\s*$/)
+  const m = before.match(/(?<![\d./])(\d+)\s*[×x]?\s*$/)
   if (m) {
     const n = Number(m[1])
-    if (n >= 1 && n <= 64) return n
+    if (n >= 1 && !KEINE_ANZAHL.has(n)) return n
   }
   return undefined
 }
@@ -143,10 +149,10 @@ const COUNT_NEAR = (text: string, idx: number): number | undefined => {
 // Versionsnummern („HDMI 2.0") fallen durch das `(?![.\d])`.
 const COUNT_AFTER = (text: string, end: number): number | undefined => {
   const after = text.slice(end, end + 30)
-  const m = after.match(/^[\s&/-]*(?:(?:input|output|in|out|loop)s?[\s&/-]*)*(\d{1,2})(?![.\d])(?:\s*(?:groups?|x|×))?(?!\s*(?:mm|hz|bit|g\b|k\b|p\b))/i)
+  const m = after.match(/^[\s&/-]*(?:(?:input|output|in|out|loop)s?[\s&/-]*)*(\d{1,4})(?![.\d])(?:\s*(?:groups?|x|×))?(?!\s*(?:mm|hz|bit|g\b|k\b|p\b))/i)
   if (!m) return undefined
   const n = Number(m[1])
-  return n >= 1 && n <= 64 ? n : undefined
+  return n >= 1 && !KEINE_ANZAHL.has(n) && !(n >= 1900 && n < 2100) ? n : undefined
 }
 // Das NAECHSTE Richtungswort gewinnt. Vorher gewann „output" immer, sobald es
 // irgendwo im Fenster stand — in einer Datenblatt-Tabelle steht die

@@ -10,17 +10,13 @@
 // JEDER EINTRAG TRAEGT `portsUnknown: true`. Die Quelle kennt keine
 // Anschluesse, und eine erfundene Belegung saehe im Plan genauso autoritativ
 // aus wie eine echte — sie wanderte still in BOM, Patchliste und Verkabelung.
-// Der Marker ist der Weg aus `docs/device-identity-concept.md`: der
-// Plan-Check fordert die Datenblatt-Ergaenzung ein, und sobald jemand reale
-// Ports eintraegt, entfernt die Eigenschaften-Leiste das Flag selbst.
 //
 // ─── WAS EIN OBJEKTIV IM KABELPLAN SOLL ────────────────────────────────────
 //
 // Es haengt an keinem Kabel — bis es das doch tut: eine B4-Box-Optik fuehrt
 // Zoom- und Fokus-Steuerung ueber eigene Leitungen, und genau die vergisst
-// man beim Packen. Der Kabel-Planer fuehrt sie deshalb als Geraet mit
-// `portsUnknown`, nicht als Zubehoer ohne Anschluss: „keine Anschluesse"
-// waere eine Aussage ueber Hardware, die hier niemand nachgesehen hat.
+// man beim Packen. Deshalb steht es hier als Geraet und nicht als Zubehoer:
+// erst dann kann jemand die Steuerleitung ueberhaupt in den Plan legen.
 import type { EquipmentTemplate } from '../types/equipment'
 
 const LENS = 'Lenses'

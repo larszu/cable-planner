@@ -49,8 +49,53 @@ import { fixtureTemplates } from './fixtureCatalog.ts'
 // Liste, damit JEDE Installation sie bekommt — ohne Konto und offline.
 import { gemeinschaftsTemplates } from './gemeinschaftsKatalog.ts'
 import { mitSteuerung } from './steuerprotokolle.ts'
+import { PIXELHUE_CATALOG } from './pixelhueCatalog.ts'
+import { BARCO_CATALOG } from './barcoCatalog.ts'
+import { PIXERA_CATALOG } from './pixeraCatalog.ts'
+import { CHRISTIE_EVENT_CATALOG } from './christieEventCatalog.ts'
+import { PROJECTOR_CATALOG } from './projectorCatalog.ts'
+import { IMAGE_EVENT_CATALOG } from './imageEventCatalog.ts'
+import { LED_EVENT_CATALOG } from './ledEventCatalog.ts'
+import { EVENT_NACHTRAG_CATALOG } from './eventNachtragCatalog.ts'
+import { SIGNAL_NACHTRAG_CATALOG } from './signalNachtragCatalog.ts'
+import { BROADCAST_NACHTRAG_CATALOG } from './broadcastNachtragCatalog.ts'
+import { PROJEKTION_NACHTRAG_CATALOG } from './projektionNachtragCatalog.ts'
+import { LED_NACHTRAG_CATALOG } from './ledNachtragCatalog.ts'
+import { ROUTING_NACHTRAG_CATALOG } from './routingNachtragCatalog.ts'
+import { BROADCAST_NACHTRAG_B_CATALOG } from './broadcastNachtragBCatalog.ts'
+import { GERAETE_NACHTRAG_1199_CATALOG } from './geraeteNachtrag1199Catalog.ts'
+import { PROJ_DISPLAY_EVENT_CATALOG } from './projDisplayEventCatalog.ts'
+import { BROADCAST_EVENT_CATALOG } from './broadcastEventCatalog.ts'
+import { LED_PROCESSOR_CATALOG } from './ledProcessorCatalog.ts'
+
+// Event- und Verleihkataloge (#1139, #1199). Sie standen bis 2026-12-22 nur im
+// Register (`deviceTypeRegistry`), also ueberall dort, wo eine GUID aufgeloest
+// wird — aber nicht hier: keine Installation bot sie an, und keiner der 304
+// Eintraege ging je auf devices.zumpelars.de.
+const eventTemplates: EquipmentTemplate[] = [
+  PIXELHUE_CATALOG,
+  BARCO_CATALOG,
+  PIXERA_CATALOG,
+  CHRISTIE_EVENT_CATALOG,
+  PROJECTOR_CATALOG,
+  IMAGE_EVENT_CATALOG,
+  LED_EVENT_CATALOG,
+  EVENT_NACHTRAG_CATALOG,
+  SIGNAL_NACHTRAG_CATALOG,
+  BROADCAST_NACHTRAG_CATALOG,
+  PROJEKTION_NACHTRAG_CATALOG,
+  LED_NACHTRAG_CATALOG,
+  ROUTING_NACHTRAG_CATALOG,
+  BROADCAST_NACHTRAG_B_CATALOG,
+  GERAETE_NACHTRAG_1199_CATALOG,
+  PROJ_DISPLAY_EVENT_CATALOG,
+  BROADCAST_EVENT_CATALOG,
+  LED_PROCESSOR_CATALOG,
+].flatMap((katalog: readonly { deviceTypeId: string; template: EquipmentTemplate }[]) =>
+  katalog.map((e) => ({ ...e.template, deviceTypeId: e.deviceTypeId })),
+)
 
 export const EINGEBAUTER_KATALOG: readonly EquipmentTemplate[] = [...blackmagicTemplates, ...ubiquitiTemplates, ...monitorTemplates, ...cameraTemplates, ...miscTemplates, ...greengoTemplates, ...ajaTemplates, ...rossTemplates, ...lynxTemplates, ...switcherTemplates, ...avNetworkTemplates, ...broadcastToolsTemplates, ...audioTemplates, ...wirelessAudioTemplates, ...micTemplates, ...mediaStationTemplates, ...passiveTemplates, ...decimatorTemplates, ...bromptonTemplates, ...clearcomTemplates, ...luminexTemplates, ...netgearAvTemplates,
   ...ciscoTemplates,
-  ...crestronTemplates, ...lightwareTemplates, ...tallyPiTemplates, ...openGearTemplates, ...cameraBodyTemplates, ...lensTemplates, ...rigTemplates, ...fixtureTemplates,
+  ...crestronTemplates, ...lightwareTemplates, ...tallyPiTemplates, ...openGearTemplates, ...cameraBodyTemplates, ...lensTemplates, ...rigTemplates, ...fixtureTemplates, ...eventTemplates,
   ...gemeinschaftsTemplates].map(mitSteuerung)
