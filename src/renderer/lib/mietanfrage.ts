@@ -16,6 +16,7 @@
 // ───────────────────────────────────────────────────────────────────────────
 import type { PlanBom } from '../lager'
 import { toCsv } from './csv'
+import { spalten } from './kanonisch'
 import { einsetzen } from './platzhalter'
 import type { Uebersetzen } from './druckblatt'
 
@@ -149,14 +150,8 @@ export const mailtoLink = (email: string, betreff: string, text: string): string
   `mailto:${encodeURIComponent(email.trim()).replace(/%40/g, '@')}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`
 
 /** CSV für den Verleiher: Menge und Modell, der Preis bleibt zum Ausfüllen leer. */
-export const anfrageCsv = (g: MietGruppe, k: AnfrageKopf, t: Uebersetzen): string =>
+export const anfrageCsv = (g: MietGruppe, k: AnfrageKopf): string =>
   toCsv(
-    [
-      t('mietanfrage.qty', 'Qty'),
-      t('mietanfrage.model', 'Model'),
-      t('mietanfrage.days', 'Rental days'),
-      t('mietanfrage.csv.price', 'Price per day (net)'),
-      t('mietanfrage.csv.note', 'Note'),
-    ],
+    spalten(['Quantity', 'Model', 'Rental days', 'Price per day (net)', 'Your note']),
     g.positionen.map((p) => [p.menge, p.modell, k.tage, '', '']),
   )

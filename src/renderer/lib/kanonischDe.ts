@@ -224,6 +224,10 @@ export const KANONISCH_DE: Readonly<Record<string, string>> = {
  * Namen erklaert, die hier herauskommen.
  */
 export const SPALTEN_DE: Readonly<Record<string, string>> = {
+  // Mietanfrage an Verleiher (#1545).
+  'Rental days': 'Miettage',
+  'Price per day (net)': 'Preis je Tag (netto)',
+  'Your note': 'Anmerkung des Verleihers',
   'After': 'Nachher',
   'As of': 'Stand',
   'Asset tag': 'Asset-Tag',

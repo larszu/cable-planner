@@ -72,7 +72,7 @@ describe('Entwürfe', () => {
     const text = anfrageText(nord, kopf, t)
     expect(text).toContain('1 × Kamera X')
     expect(text).not.toContain('Funkstrecke')
-    for (const s of [text, anfrageCsv(nord, kopf, t)]) expect(s).not.toMatch(/150|300/)
+    for (const s of [text, anfrageCsv(nord, kopf)]) expect(s).not.toMatch(/150|300/)
   })
 
   it('mailto trägt Umlaute und Umbrüche richtig', () => {

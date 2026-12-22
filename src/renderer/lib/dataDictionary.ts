@@ -403,6 +403,9 @@ export const COLUMN_GLOSSARY: Readonly<Record<string, string>> = {
   MAC: 'Die Ethernet-Adresse der Schnittstelle.',
   Maske: 'Die Subnetzmaske des Segments.',
   Menge: 'Die Stückzahl dieser Position.',
+  Miettage: 'Für wie viele Tage gemietet werden soll.',
+  'Preis je Tag (netto)': 'Trägt der Verleiher ein: sein Preis je Stück und Tag ohne Umsatzsteuer.',
+  'Anmerkung des Verleihers': 'Trägt der Verleiher ein, etwa Verfügbarkeit oder ein Ersatzgerät.',
   Mischer: 'Der Bildmischer, auf den sich die Eingangsnummer bezieht.',
   'Mischer-Eingang':
     'Die 1-basierte Eingangsnummer am Mischer — dieselbe, mit der er den ' +

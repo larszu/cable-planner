@@ -3012,8 +3012,6 @@ export const de: Dict = {
   'mietanfrage.draft': 'Entwurf',
   'mietanfrage.openMail': 'Als E-Mail-Entwurf öffnen',
   'mietanfrage.csv': 'Als CSV speichern',
-  'mietanfrage.csv.price': 'Preis je Tag (netto)',
-  'mietanfrage.csv.note': 'Bemerkung',
   'mietanfrage.mail.greeting': 'Guten Tag,',
   'mietanfrage.mail.intro': 'bitte um ein Angebot für folgendes Material für „{project}“:',
   'mietanfrage.mail.period': 'Zeitraum: {period}',

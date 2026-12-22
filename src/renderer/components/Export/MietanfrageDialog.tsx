@@ -277,7 +277,7 @@ const Gruppe = ({
               onClick={() =>
                 downloadBlob(
                   buildExportFilenameWithSuffix(kopf.projekt, `mietanfrage-${v.name}`, 'csv'),
-                  anfrageCsv(gruppe, kopf, t),
+                  anfrageCsv(gruppe, kopf),
                   'text/csv;charset=utf-8',
                 )
               }
