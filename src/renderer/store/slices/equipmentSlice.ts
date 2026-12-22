@@ -545,6 +545,11 @@ export const createEquipmentSlice: StateCreator<ProjectState, [], [], EquipmentS
           : oldEq.libraryRef
             ? { ...oldEq.libraryRef, name: template.name }
             : undefined,
+        // Ein anderes Geraet ohne Kennung hat keine; nur beim Aktualisieren
+        // derselben Vorlage gilt die bisherige weiter.
+        deviceTypeId:
+          template.deviceTypeId ??
+          (template.name === oldEq.libraryRef?.name ? oldEq.deviceTypeId : undefined),
         category: template.category,
         inputs: newInputs,
         outputs: newOutputs,

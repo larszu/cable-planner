@@ -5,9 +5,15 @@
  * gleichen App mit `?popout=<panel>`. Es rendert NUR das jeweilige Panel
  * (Library / Eigenschaften / Anmerkungen) und lässt sich auf einen weiteren
  * Monitor ziehen. Projekt- und Auswahl-Zustand werden über einen
- * `BroadcastChannel` bidirektional zwischen allen Fenstern synchronisiert —
- * Bearbeiten im Popout wirkt sofort im Hauptfenster und umgekehrt.
+ * `BroadcastChannel` bidirektional zwischen einem Hauptfenster und SEINEN
+ * Popouts synchronisiert — Bearbeiten im Popout wirkt sofort im Hauptfenster
+ * und umgekehrt.
+ *
+ * Der Kanal reicht über alle Fenster der Herkunft. Zwei Hauptfenster zeigen
+ * aber verschiedene Projekte; deshalb trägt jede Nachricht die Kennung des
+ * Hauptfensters, und wer eine andere hat, hört weg.
  */
+import { v4 as uuidv4 } from 'uuid'
 import { useProjectStore } from '../store/projectStore'
 import { useUiStore } from '../store/uiStore'
 
@@ -27,6 +33,31 @@ const POPOUT_SIZE: Record<PopoutPanel, { w: number; h: number }> = {
 const CHANNEL = 'cable-planner:panel-popout'
 let channel: BroadcastChannel | null = null
 let applying = false
+
+/** Kennung des Hauptfensters, zu dem dieses Fenster gehört. Popouts bekommen sie in der URL. */
+let fenster = ''
+const FENSTER_PARAM = 'fenster'
+/** Die Kennung eines Hauptfensters, das gerade neu lädt. */
+const FENSTER_ABLAGE = 'cable-planner:fenster'
+
+/** Nimmt die abgelegte Kennung an sich, damit kein zweites Fenster sie findet. */
+const nimmVorige = (): string | null => {
+  try {
+    const vorige = sessionStorage.getItem(FENSTER_ABLAGE)
+    sessionStorage.removeItem(FENSTER_ABLAGE)
+    return vorige
+  } catch {
+    return null
+  }
+}
+
+const legeKennungAb = (): void => {
+  try {
+    sessionStorage.setItem(FENSTER_ABLAGE, fenster)
+  } catch {
+    /* gesperrt — die Popouts bleiben dann ohne Hauptfenster */
+  }
+}
 
 interface Sel {
   e?: string
@@ -81,6 +112,7 @@ export const openPanelPopout = (panel: PopoutPanel): void => {
 
     const url = new URL(window.location.href)
     url.searchParams.set('popout', panel)
+    url.searchParams.set(FENSTER_PARAM, fenster)
     url.hash = ''
     const { w, h } = POPOUT_SIZE[panel]
     const win = window.open(
@@ -116,22 +148,36 @@ export const openPanelPopout = (panel: PopoutPanel): void => {
  * aufrufen. Broadcastet lokale Projekt-/Auswahl-Änderungen und wendet
  * eingehende an (ohne Echo-Schleife). Popouts fordern beim Start den
  * aktuellen Stand an.
+ *
+ * Jeder Start eines Hauptfensters bekommt eine neue Kennung. Lädt es neu,
+ * nennt es dazu die vorige, und seine Popouts folgen ihm. Die Kennung liegt
+ * nur zwischen Gehen und Wiederkommen in der `sessionStorage`: dort wird sie
+ * beim Verdoppeln einer Registerkarte mitkopiert.
  */
 export const initPanelPopoutSync = (): void => {
   if (channel || typeof BroadcastChannel === 'undefined') return
   channel = new BroadcastChannel(CHANNEL)
+  const istPopout = popoutPanel() != null
+  if (istPopout) {
+    fenster = new URL(window.location.href).searchParams.get(FENSTER_PARAM) || uuidv4()
+  } else {
+    fenster = uuidv4()
+    window.addEventListener('pagehide', legeKennungAb)
+  }
   let lastProject = useProjectStore.getState().project
   let lastSel = currentSel()
-  // Solange kein anderes Fenster (Popout oder Haupt) mithört, NICHT bei jeder
-  // Mutation das ganze Projekt klonen/senden. Ein Popout hat per Definition
-  // sofort einen Peer (das Haupt-Fenster); das Haupt-Fenster lernt den Peer,
-  // sobald ein Popout sich meldet ('request'/'sync').
-  let hasPeer = popoutPanel() != null
+  // Solange kein anderes Fenster mithört, NICHT bei jeder Mutation das ganze
+  // Projekt klonen/senden. Das Haupt-Fenster lernt seinen Peer, sobald ein
+  // Popout sich meldet. Ein Popout schweigt, bis es den Stand seines
+  // Haupt-Fensters hat: vorher zeigt es die Sicherungskopie oder den Plan von
+  // vor dem Neuladen.
+  let hasPeer = false
 
-  const broadcastNow = (): void => {
-    const s = useProjectStore.getState()
-    channel?.postMessage({ type: 'sync', project: s.project, sel: currentSel() })
-  }
+  const sende = (nachricht: { type: 'request' | 'sync'; project?: unknown; sel?: Sel }): void =>
+    channel?.postMessage({ ...nachricht, fenster })
+
+  const broadcastNow = (): void =>
+    sende({ type: 'sync', project: useProjectStore.getState().project, sel: currentSel() })
 
   useProjectStore.subscribe((s) => {
     if (applying || !hasPeer) return
@@ -139,18 +185,39 @@ export const initPanelPopoutSync = (): void => {
     if (s.project === lastProject && sameSel(sel, lastSel)) return
     lastProject = s.project
     lastSel = sel
-    channel?.postMessage({ type: 'sync', project: s.project, sel })
+    sende({ type: 'sync', project: s.project, sel })
   })
 
   channel.onmessage = (ev: MessageEvent) => {
-    const m = ev.data as { type?: string; project?: unknown; sel?: Sel } | null
+    const m = ev.data as {
+      type?: string
+      fenster?: string
+      vorige?: string
+      project?: unknown
+      sel?: Sel
+    } | null
     if (!m) return
-    hasPeer = true
+    if (istPopout && m.type === 'nachfolge' && m.fenster && m.vorige === fenster) {
+      fenster = m.fenster
+      hasPeer = false
+      sende({ type: 'request' })
+      // Auch ein Neuladen des Popouts soll das neue Haupt-Fenster finden.
+      const url = new URL(window.location.href)
+      url.searchParams.set(FENSTER_PARAM, fenster)
+      window.history.replaceState(window.history.state, '', url)
+      return
+    }
+    if (m.fenster !== fenster) return
     if (m.type === 'request') {
+      // Nur das Haupt-Fenster gibt Auskunft. Ein zweites Popout kennt nach
+      // einem Neuladen womöglich noch den Plan von davor.
+      if (istPopout) return
+      hasPeer = true
       broadcastNow()
       return
     }
     if (m.type === 'sync' && m.project) {
+      hasPeer = true
       applying = true
       try {
         useProjectStore.setState({
@@ -169,6 +236,11 @@ export const initPanelPopoutSync = (): void => {
     }
   }
 
-  // Initialen Stand vom anderen Fenster anfordern (Popout pullt vom Haupt).
-  channel.postMessage({ type: 'request' })
+  // Initialen Stand vom Haupt-Fenster anfordern.
+  if (istPopout) {
+    sende({ type: 'request' })
+    return
+  }
+  const vorige = nimmVorige()
+  if (vorige) channel.postMessage({ type: 'nachfolge', fenster, vorige })
 }
