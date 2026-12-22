@@ -311,7 +311,7 @@ export interface Port {
    *  Wenn gesetzt: dieser CP-Port wird im MV-Config-Dialog mit dieser
    *  Source-ID adressiert (statt idx+1). Ermoeglicht offline-Setup
    *  fuer AUX (8001+), Color-Gens (2001+), Media-Player (3010/3020),
-   *  PGM (10011) und PVW (10010) — also alles was nicht ein physischer
+   *  PGM (10010) und PVW (10011) — also alles was nicht ein physischer
    *  ATEM-Input ist. Wird ignoriert wenn der ATEM live verbunden ist
    *  (dann gewinnt die echte state.inputs-Liste). */
   atemSourceId?: number

@@ -39,7 +39,7 @@ import { ModalShell } from '../shared/ModalShell'
 /** v7.9.4 — Quadranten-basiertes Render-Helper. Wir rendern NICHT
  *  mehr basierend auf ATEM-Layout-IDs, sondern auf einem direkten
  *  4-Tupel (TL/TR/BL/BR). Jeder Quadrant wird einzeln umgeschaltet,
- *  PGM/PVW sind nur Sources (10011/10010), keine speziellen Slots. */
+ *  PGM/PVW sind nur Sources (10010/10011), keine speziellen Slots. */
 type QuadDef = {
   name: 'TL' | 'TR' | 'BL' | 'BR'
   idx: 0 | 1 | 2 | 3
@@ -243,8 +243,8 @@ const makeMv = (index: number): AtemMvDefinition => ({
   layout: 0,
   quadrants: ['big', 'big', 'small', 'small'],
   windows: [
-    { windowIndex: mvWindowIndex(0), sourceId: 10011 }, // TL big — PGM-Vorbelegung
-    { windowIndex: mvWindowIndex(1), sourceId: 10010 }, // TR big — PVW-Vorbelegung
+    { windowIndex: mvWindowIndex(0), sourceId: 10010 }, // TL big — PGM-Vorbelegung
+    { windowIndex: mvWindowIndex(1), sourceId: 10011 }, // TR big — PVW-Vorbelegung
     { windowIndex: mvWindowIndex(2, 0), sourceId: 0 },
     { windowIndex: mvWindowIndex(2, 1), sourceId: 0 },
     { windowIndex: mvWindowIndex(2, 2), sourceId: 0 },
@@ -1050,7 +1050,7 @@ const AtemMvConfigDialogInhalt = () => {
     ? getMvQuadrants(mv)
     : ['big', 'big', 'small', 'small']
 
-  // v7.9.4 — User-Anweisung: PGM und PVW sind nur Sources (10011 / 10010),
+  // v7.9.4 — User-Anweisung: PGM und PVW sind nur Sources (10010 / 10011),
   // KEINE speziellen Slots. Highlighting passiert in roleForSource() pro
   // Source-ID, nicht über windowIndex 0/1 wie früher.
 
@@ -1279,7 +1279,7 @@ const AtemMvConfigDialogInhalt = () => {
         {/* v7.9.4 — Big-Window: rendert je Quadrant entweder 1 großes
             Feld oder 4 kleine (entsprechend `quadrants`). Klick auf
             jede Zelle öffnet den Source-Picker. PGM/PVW sind keine
-            Slots — nur Source-IDs 10011/10010 die im Picker gewählt
+            Slots — nur Source-IDs 10010/10011 die im Picker gewählt
             werden und dann rot/grün umrandet werden. */}
         <div ref={mvGridRef} className="flex-1 overflow-auto p-4">
           {mv && (
