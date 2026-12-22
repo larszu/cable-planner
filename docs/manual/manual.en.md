@@ -2720,6 +2720,8 @@ A file that is not a valid camera list reports *Camera import failed — not a v
 
 Before anything is added, a preview lists every IS-04 device with its number of senders and receivers. Deselected devices stay out. Each device becomes a device in the plan; its senders become outputs, its receivers inputs, each with the ST 2110 standard taken from the media type (`video/raw` becomes ST 2110-20, `video/jxsv` ST 2110-22, `audio/L24` ST 2110-30, `audio/AM824` ST 2110-31, `video/smpte291` ST 2110-40). The IP address comes from the node. Devices whose NMOS id is already in the plan are marked *already in the plan* and are not added twice.
 
+For devices already in the plan, *Compare names* shows the name in the plan next to the received name, for the device and every sender and receiver. The list can be filtered by device and by difference. Matching uses the NMOS id only: if two receivers have the same name, *(used more than once)* is shown and each keeps its own row. If an id is missing, the row stays *unclear*. Ticked names are taken into the plan in one undo step, or the plan names are saved as a CSV change list. Nothing is written to the devices.
+
 No cables are created. A registry knows who subscribes to whom, not what is plugged in.
 
 ### Import equipment from CSV

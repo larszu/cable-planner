@@ -2746,6 +2746,8 @@ Eine Datei, die keine gültige Kameraliste ist, meldet *Kamera-Import fehlgeschl
 
 Vor der Übernahme zeigt eine Vorschau jedes IS-04-Device mit der Zahl seiner Sender und Empfänger. Abgewählte Geräte bleiben draußen. Aus jedem Device wird ein Gerät; seine Sender werden Ausgänge, seine Empfänger Eingänge, jeweils mit dem ST-2110-Standard aus dem Medientyp (`video/raw` wird ST 2110-20, `video/jxsv` ST 2110-22, `audio/L24` ST 2110-30, `audio/AM824` ST 2110-31, `video/smpte291` ST 2110-40). Die IP-Adresse kommt aus dem Node. Geräte, deren NMOS-Kennung schon im Plan steht, sind als *schon im Plan* markiert und werden nicht doppelt angelegt.
 
+Für Geräte, die schon im Plan stehen, zeigt *Namen vergleichen* den Namen im Plan neben dem empfangenen Namen, für das Gerät und jeden Sender und Empfänger. Die Liste lässt sich nach Gerät und nach Abweichung filtern. Zugeordnet wird nur über die NMOS-Kennung: Heißen zwei Empfänger gleich, steht *(mehrfach vergeben)* dabei, und jeder behält seine eigene Zeile. Fehlt eine Kennung, bleibt die Zeile *ungeklärt*. Angehakte Namen übernimmt die App in einem Undo-Schritt in den Plan, oder sie speichert die Plannamen als CSV-Änderungsliste. An die Geräte schreibt sie nichts.
+
 Kabel entstehen nicht. Eine Registry weiß, wer wen abonniert hat, aber nicht, was gesteckt ist.
 
 ### Import Equipment aus CSV

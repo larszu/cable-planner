@@ -13,6 +13,7 @@ import {
   RegistryFormatError,
   type Is04ImportPreview,
 } from '../../lib/nmos'
+import { NmosNamenVergleich } from './NmosNamenVergleich'
 import { useProjectStore } from '../../store/projectStore'
 import { projectHistory } from '../../store/projectHistory'
 
@@ -113,7 +114,7 @@ export const NmosImportDialog = ({ open, onClose }: { open: boolean; onClose: ()
       onClose={onClose}
       title={t('nmos.import.title', 'Import NMOS registry (IS-04)')}
       titleIcon={<Icon icon={Network} size="md" />}
-      maxWidth="2xl"
+      maxWidth="3xl"
       draggableKey="cable-planner:modal-pos:nmos-import"
       footer={
         <div className="flex flex-wrap justify-end gap-2">
@@ -200,6 +201,7 @@ export const NmosImportDialog = ({ open, onClose }: { open: boolean; onClose: ()
               </li>
             ))}
           </ul>
+          <NmosNamenVergleich preview={preview} />
         </div>
       )}
       {error && <div className="mt-3 border border-cp-danger p-2 text-cp-xs text-cp-danger">{error}</div>}
