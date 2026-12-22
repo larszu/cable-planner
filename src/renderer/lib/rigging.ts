@@ -9,9 +9,10 @@
 // Texten nicht vor.
 //
 // Stufe 1 braucht keine Herstellerdaten. Stufe 2 braucht fuer die Feldpruefung
-// Querschnittsdaten (`Querschnitt`); die erfassten Hersteller-Typen stehen in
-// `riggingQuerschnitte.ts`, je Tabelle mit Quellenlink, nichts geschaetzt.
+// Querschnittsdaten (`Querschnitt`); die erfassten Hersteller-Typen stehen im
+// Paket `avplan/rigging`, je Tabelle mit Quellenlink, nichts geschaetzt.
 // ───────────────────────────────────────────────────────────────────────────
+import type { Querschnitt, Stuetzstelle } from '../avplan/rigging'
 import type { CheckFinding } from '../types/checkFinding'
 import type { RaumObjekt } from '../types/raum'
 import { raumSzene, type Gewichtssumme, type RaumSzene } from './raumSzene'
@@ -22,26 +23,6 @@ import type { LedPanelType, LedWall } from '../types/ledWall'
 export const STANDARD_GELB_SCHWELLE = 0.8
 export const STANDARD_DYNAMIKFAKTOR = 1.2
 export const STANDARD_ANSCHLAG_TOLERANZ_M = 0.05
-
-/** Eine Stuetzstelle der Herstellertabelle: Spannweite -> zulaessige Last in kg. */
-export interface Stuetzstelle {
-  spanM: number
-  kg: number
-}
-
-/** Querschnittsdaten einer Traverse. Jeder Wert braucht einen Beleg (`quelle`). */
-export interface Querschnitt {
-  id: string
-  name: string
-  /** Link zur Herstellertabelle. */
-  quelle: string
-  /** Zulaessige Gesamtlast bei gleichmaessiger Last (UDL). */
-  udl?: Stuetzstelle[]
-  /** Zulaessige Einzellast in Feldmitte (CPL). */
-  cpl?: Stuetzstelle[]
-  /** Durchbiegung in Feldmitte unter der CPL-Last der Tabelle (Spannweite -> mm); daraus folgt E·I. */
-  cplDurchbiegungMm?: Array<{ spanM: number; mm: number }>
-}
 
 export interface RiggingOptionen {
   gelbSchwelle?: number
