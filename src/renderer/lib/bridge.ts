@@ -248,7 +248,11 @@ export type CablePlannerApi = {
     delete: (id: string) => Promise<boolean>
   }
   credentials: {
-    getToken: () => Promise<string | null>
+    /**
+     * `getToken` fehlt mit Absicht. Das Rentman-Token bleibt im
+     * Main-Prozess; der Renderer fragt nur, OB eines hinterlegt ist.
+     * Siehe `src/main/ipc/credentialsIpc.ts`.
+     */
     hasToken: () => Promise<boolean>
     saveToken: (token: string) => Promise<boolean>
     deleteToken: () => Promise<boolean>
@@ -284,13 +288,11 @@ export type CablePlannerApi = {
       groupId: string | null
       groupCreated: boolean
       subprojectId: string | null
+      /** Hat `:reserveEquipment` geklappt? Hinzufuegen allein reserviert nicht. */
+      reserved: boolean
+      /** Warum die Reservierung nicht geklappt hat, sonst `null`. */
+      reserveError: string | null
     }>
-    addProjectFile: (
-      projectId: string,
-      fileName: string,
-      fileBytes: Uint8Array,
-      mimeType?: string,
-    ) => Promise<unknown>
   }
   /**
    * Roadmap-Initiative 5 — Register der ausgegebenen Dokumente. Im Browser
@@ -1107,10 +1109,9 @@ const webFallbackApi: CablePlannerApi = {
     },
   },
   credentials: {
-    getToken: async () => {
-      const stored = localStorage.getItem(TOKEN_KEY)
-      return stored ? normalizeToken(stored) : null
-    },
+    // Kein `getToken`: auch die Web-Fassung reicht das Token nicht an den
+    // Anwendungscode zurueck. Wer es zum Senden braucht, nimmt
+    // `getWebToken()` -- das ist modul-intern und geht nur an api.rentman.net.
     hasToken: async () => Boolean(normalizeToken(localStorage.getItem(TOKEN_KEY) ?? '')),
     saveToken: async (token: string) => {
       const clean = normalizeToken(token)
@@ -1152,51 +1153,44 @@ const webFallbackApi: CablePlannerApi = {
     getProjectEquipment: (projectId: string) =>
       fetchRentmanPaginated(`/projects/${encodeURIComponent(projectId)}/projectequipment`),
     getEquipment: () => fetchRentmanPaginated('/equipment'),
+    // Open API 1.23.0: der Ordnerbaum ist EINER fuer alles und wird ueber
+    // `itemtype` gefiltert. `/equipmentfolders` gab es nie -- der alte
+    // 403-Zweig lieferte deshalb immer `[]`, und die Kategorien im Import
+    // hiessen still „Uncategorized".
     getEquipmentFolders: async () => {
       try {
-        return await fetchRentmanPaginated('/equipmentfolders')
+        return await fetchRentmanPaginated('/folders?itemtype=equipment')
       } catch (error) {
-        // Some Rentman API keys can read equipment but not equipmentfolders.
-        // Degrade gracefully so import still works with uncategorized fallback.
-        if (isForbiddenForPath(error, '/equipmentfolders')) {
+        // Ein Token darf Geraete lesen duerfen, ohne den Ordnerbaum zu sehen.
+        // Dann fehlt nur die Kategorie, nicht das Geraet.
+        if (isForbiddenForPath(error, '/folders')) {
           return []
         }
         throw error
       }
     },
-    addProjectEquipment: async (
-      projectId: string,
-      equipmentId: string,
-      quantity: number = 1,
-    ) => {
-      const token = await getWebToken()
-      if (!isLikelyJwt(token)) {
-        throw new Error('Rentman token missing or malformed.')
-      }
-      const response = await fetch('/api/rentman/projectequipment', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          equipment: equipmentId,
-          project: projectId,
-          quantity,
-        }),
-      })
-      const text = await response.text()
-      if (!response.ok) {
-        throw new Error(
-          `Rentman POST /projectequipment failed (${response.status}): ${text.slice(0, 500)}`,
-        )
-      }
-      try {
-        return text ? (JSON.parse(text) as unknown) : null
-      } catch {
-        return text
-      }
+    /**
+     * Schreiben geht in der Web-Fassung nicht.
+     *
+     * Bis hierher schickte sie `POST /api/rentman/projectequipment` -- einen
+     * Endpunkt, den die Rentman-API nur LESEND kennt (geprueft gegen Open API
+     * 1.23.0). Der Aufruf konnte also nie etwas bewirken; er endete mit einem
+     * 403, das wie ein Rechteproblem aussah.
+     *
+     * Der richtige Weg braucht drei Schritte (Subprojekt, Materialgruppe,
+     * `:addEquipment`) und danach `:reserveEquipment`. Den geht der
+     * Main-Prozess, weil nur dort das Token im Schluesselbund liegt --
+     * derselbe Grund, aus dem `exportToCablePlannerGroup` hier schon immer
+     * desktop-only war. Statt eines Aufrufs ins Leere steht hier jetzt
+     * dieselbe ehrliche Auskunft.
+     */
+    addProjectEquipment: async () => {
+      throw new Error(
+        tr(
+          'bridge.rentman.desktopOnly',
+          'Rentman export is only available in the desktop app, not in the web/mobile build.',
+        ),
+      )
     },
     /** v7.9.110 — Web-Fallback: nicht verfuegbar in Browser-only-Builds
      *  (Mobile-Share / Web-Viewer). Der Export braucht subproject- und
@@ -1206,44 +1200,6 @@ const webFallbackApi: CablePlannerApi = {
       throw new Error(
         tr('bridge.rentman.desktopOnly', 'Rentman export is only available in the desktop app, not in the web/mobile build.'),
       )
-    },
-    addProjectFile: async (
-      projectId: string,
-      fileName: string,
-      fileBytes: Uint8Array,
-      mimeType: string = 'application/pdf',
-    ) => {
-      const token = await getWebToken()
-      if (!isLikelyJwt(token)) {
-        throw new Error('Rentman token missing or malformed.')
-      }
-      const form = new FormData()
-      // Cast to BlobPart — Uint8Array<ArrayBufferLike> is structurally a
-      // BlobPart but TS 6 narrows the buffer type to disallow shared.
-      const blob = new Blob([fileBytes as unknown as BlobPart], { type: mimeType })
-      form.append('file', blob, fileName)
-      form.append('name', fileName)
-      form.append('item', projectId)
-      form.append('itemtype', 'project')
-      const response = await fetch('/api/rentman/files', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/json',
-        },
-        body: form,
-      })
-      const text = await response.text()
-      if (!response.ok) {
-        throw new Error(
-          `Rentman POST /files failed (${response.status}): ${text.slice(0, 500)}`,
-        )
-      }
-      try {
-        return text ? (JSON.parse(text) as unknown) : null
-      } catch {
-        return text
-      }
     },
   },
   receipt: {

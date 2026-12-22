@@ -141,8 +141,10 @@ export const RentmanTab = () => {
     }
     setRentmanCatalogAddBusy(item.id)
     try {
-      // v7.9.110 — Batch-Export-Action. Legt 'CablePlanner'-Group im
-      // Subproject an (oder verwendet die bestehende) und packt das item rein.
+      // Legt die Gruppe 'CablePlanner' im Subprojekt an (oder nimmt die
+      // vorhandene), haengt das Geraet hinein und reserviert anschliessend im
+      // Lager -- Hinzufuegen allein reserviert laut Rentman-Spezifikation
+      // nicht.
       const result = await exportToCablePlannerGroup(linkedRentmanProjectId, [
         { equipmentId: item.id, quantity: 1 },
       ])
@@ -157,19 +159,41 @@ export const RentmanTab = () => {
           tone: 'warning',
         })
       } else {
-        // v7.9.117 — Drei Faelle: groupCreated, groupId set, oder kein Group-Support.
+        // Zwei Faelle. Der dritte der Vorgaengerfassung („kein Gruppen-Support,
+        // Plan-Restriktion") kann nicht mehr eintreten: `:addEquipment` haengt
+        // an einer Gruppe, ohne Gruppe gibt es keinen Export -- und das
+        // Scheitern beim Anlegen wirft, statt gruppenlos weiterzulaufen.
         const groupNote = result.groupCreated
           ? ' ' + t('library.rentman.groupCreated', '(new "CablePlanner" group created)')
-          : result.groupId
-            ? ' ' + t('library.rentman.groupReused', '(added to existing "CablePlanner" group)')
-            : ' ' + t('library.rentman.noGroups', '(no group — your Rentman plan disallows API groups)')
-        await infoDialog(format(t('library.rentman.addedTitle', '"{name}" added'), { name: item.name }), {
-          body: format(t('library.rentman.addedBody', 'Added to Rentman project "{project}"{note}.'), {
-            project: projectName,
-            note: groupNote,
-          }),
-          tone: 'success',
-        })
+          : ' ' + t('library.rentman.groupReused', '(added to existing "CablePlanner" group)')
+        // Die Reservierung ist die Zahl, auf die sich die Disposition
+        // verlaesst. Haengt sie, steht das Material im Projekt und gilt im
+        // Lager als frei -- das muss auf dem Bildschirm stehen und nicht nur
+        // im Rueckgabeobjekt.
+        await infoDialog(
+          format(t('library.rentman.addedTitle', '"{name}" added'), { name: item.name }),
+          result.reserveError
+            ? {
+                body: format(
+                  t(
+                    'library.rentman.addedNotReservedBody',
+                    'Added to Rentman project "{project}"{note}, but the warehouse reservation failed: {error} — the item is in the project and still counts as available in the warehouse.',
+                  ),
+                  { project: projectName, note: groupNote, error: result.reserveError },
+                ),
+                tone: 'warning',
+              }
+            : {
+                body: format(
+                  t(
+                    'library.rentman.addedBody',
+                    'Added to Rentman project "{project}"{note} and reserved in the warehouse.',
+                  ),
+                  { project: projectName, note: groupNote },
+                ),
+                tone: 'success',
+              },
+        )
       }
     } catch (err) {
       await infoDialog(t('library.rentman.addError', 'Error adding to Rentman'), {

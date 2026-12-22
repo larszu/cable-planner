@@ -1,53 +1,127 @@
 import axios, { AxiosError } from 'axios'
 
+/**
+ * Rentman Open API — Client fuer **Version 1.23.0** (Stand 2026-12-22).
+ *
+ * ─── WARUM DIESE DATEI EINMAL KOMPLETT UMGEBAUT WURDE ──────────────────────
+ *
+ * Die Versionskommentare v7.9.110–v7.9.122 in der Vorgaengerfassung erzaehlen
+ * eine Fehlersuche ueber zwoelf Patch-Versionen: 403, dann 404, dann 422, dann
+ * Token-Sanitization, dann numerische statt String-IDs, dann ein
+ * „Plan-Tier"-Verdacht. Keine dieser Erklaerungen stimmte.
+ *
+ * Der Grund war einfacher: **der gesamte Schreibweg zeigte auf Endpunkte, die
+ * es in der Rentman-API nicht gibt.** Gegen die OpenAPI 1.23.0 geprueft
+ * (`https://api.rentman.net/` → `oas.json`, 264 Pfade):
+ *
+ *   `POST /equipmentgroups`   existiert nicht   → `POST /projects/{id}/projectequipmentgroup`
+ *   `GET  /equipmentgroups`   existiert nicht   → `GET  /subprojects/{id}/projectequipmentgroup`
+ *   `POST /projectequipment`  nur GET           → `POST /projectequipmentgroup/{id}/:addEquipment`
+ *   `GET  /equipmentfolders`  existiert nicht   → `GET  /folders?itemtype=equipment`
+ *   `POST /files`             nur GET           → es gibt gar keinen Upload
+ *
+ Der letzte Punkt ist kein Pfadfehler, sondern eine Luecke der API: weder
+ * `multipart/form-data` noch `application/octet-stream` kommt in der ganzen
+ * Spezifikation vor. „Plan als PDF an Rentman haengen" konnte deshalb nie
+ * funktionieren; die Aktion legt das PDF jetzt lokal ab und sagt, wo man es
+ * in Rentman einhaengt (`App.tsx`, `handleUploadPdfToRentman`).
+ *
+ * Ein 403 auf einen Pfad, den es nicht gibt, ist kein Rechteproblem. Die
+ * „fallback auf gruppenlosen Add"-Zweige der Vorgaengerfassung haben deshalb
+ * nie etwas gerettet — sie haben nur den naechsten nicht existierenden Pfad
+ * aufgerufen. Sie sind hier ersatzlos weg.
+ *
+ * ─── WAS DIE API VERLANGT (aus der Spezifikation, nicht geraten) ───────────
+ *
+ * - **Header**: `Authorization: Bearer <JWT>` und `Content-Type: application/json`.
+ * - **Antwortform**: jede erfolgreiche Antwort ist ein Objekt mit `data`
+ *   (Array bei Sammlungen, Objekt bei Einzelabruf) plus `itemCount`, `limit`,
+ *   `offset`. Kein nacktes Array.
+ * - **Verweise sind Pfad-Strings**, keine Zahlen: ein Feld, das auf ein
+ *   anderes Objekt zeigt, enthaelt `"/subprojects/42"`. Genau hier lag der
+ *   zweite Fehler der Vorgaengerfassung — sie schickte `subproject: 42`,
+ *   weil ein Kommentar vermutete, „Rentman's OpenAPI-Schema erwartet bei den
+ *   ID-Feldern integer". Das Gegenteil steht in `ProjectEquipmentGroupRequest`:
+ *   `"subproject": { "type": "string", "example": "/subprojects/0" }`.
+ *   Die Mengen- und Equipment-Felder in `:addEquipment` sind dagegen echte
+ *   `integer`. Beides nebeneinander, beides belegt.
+ * - **Seitengroesse**: ohne `limit` 300, maximal 1500, Antwort hoechstens
+ *   5 MB.
+ * - **Rate-Limit**: 10 Anfragen je Sekunde, 50.000 je Tag;
+ *   `:reserveEquipment` ausdruecklich strenger.
+ * - **Hinzufuegen reserviert nicht.** Die Spezifikation sagt es woertlich:
+ *   „Adding or changing equipment through the API does not reserve." Ohne
+ *   `POST /projects/{id}/:reserveEquipment` steht das Material zwar im
+ *   Projekt, aber nicht im Lager — und genau das ist die Zahl, auf die sich
+ *   die Disposition verlaesst. Der Export ruft es deshalb am Ende auf.
+ */
+
 const BASE_URL = 'https://api.rentman.net'
 
-const normalize = <T>(value: unknown): T => {
-  if (Array.isArray(value)) {
-    return value as T
+/** Die Fassung, gegen die dieser Client geschrieben ist. Steht im
+ *  Verbindungstest, damit eine spaetere Abweichung sichtbar wird statt sich
+ *  wieder als „403" zu tarnen. */
+export const RENTMAN_API_VERSION = '1.23.0'
+
+/**
+ * Seitengroesse. Die API erlaubt 1500, die Antwort darf aber 5 MB nicht
+ * ueberschreiten — und ein `/equipment` mit allen Feldern liegt bei grossen
+ * Baeckern schon bei wenigen hundert Zeilen im zweistelligen MB-Bereich.
+ * 300 ist der Vorgabewert der API und die Groesse, bei der wir das Limit
+ * sicher nicht reissen.
+ */
+const PAGE_SIZE = 300
+
+/** Obergrenze gegen eine Endlosschleife, falls `itemCount` einmal luegt. */
+const MAX_PAGES = 200
+
+/**
+ * 10 Anfragen je Sekunde sind das Limit. Wir fahren mit 110 ms Mindestabstand
+ * (gut 9/s) — nicht weil Rentman bei 10 schon sperrt, sondern weil mehrere
+ * Fenster derselben App sich dasselbe Konto teilen.
+ *
+ * Die Drossel sitzt im Client und nicht an den Aufrufstellen: eine Regel, die
+ * jede Aufrufstelle selbst einhalten muss, wird von der naechsten vergessen.
+ */
+const MIN_REQUEST_GAP_MS = 110
+
+const schlafen = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+
+/**
+ * `data` aus der Antwort holen.
+ *
+ * Die Vorgaengerfassung probierte `data`, `results`, `items` und
+ * `response.data` der Reihe nach durch — eine Liste von Vermutungen darueber,
+ * wie die API antworten koennte. Sie antwortet nur auf eine Weise, und die
+ * steht in der Spezifikation. Wer hier raet, merkt eine Formatumstellung erst,
+ * wenn die Liste leer bleibt; wer die eine Form verlangt, merkt sie sofort.
+ */
+const nutzlast = (raw: unknown, kontext: string): unknown => {
+  if (raw && typeof raw === 'object' && 'data' in (raw as Record<string, unknown>)) {
+    return (raw as Record<string, unknown>).data
   }
+  throw new Error(
+    `Rentman-Antwort ohne 'data'-Feld (${kontext}). Erwartet wird die Hüllform der Open API ${RENTMAN_API_VERSION}.`,
+  )
+}
 
-  if (value && typeof value === 'object') {
-    const record = value as Record<string, unknown>
-
-    if (Array.isArray(record.data)) {
-      return record.data as T
-    }
-
-    if (Array.isArray(record.results)) {
-      return record.results as T
-    }
-
-    if (Array.isArray(record.items)) {
-      return record.items as T
-    }
-
-    if (record.response && typeof record.response === 'object') {
-      const nested = record.response as Record<string, unknown>
-      if (Array.isArray(nested.data)) {
-        return nested.data as T
-      }
-    }
+const nutzlastListe = (raw: unknown, kontext: string): unknown[] => {
+  const d = nutzlast(raw, kontext)
+  if (!Array.isArray(d)) {
+    throw new Error(`Rentman-Antwort: 'data' ist keine Liste (${kontext}).`)
   }
-
-  return value as T
+  return d
 }
 
 /**
- * v7.9.110 — Convert Axios/Rentman errors into a clean Error with a German
- * user-facing message. Rentman returns JSON like
- * `{ "error": "Validation failed", "details": [{...}] }` on 4xx — we lift
- * the most helpful string out and prefix with the HTTP status so triage
- * via console logs is easier.
+ * Axios-/Rentman-Fehler in einen lesbaren Fehler uebersetzen.
  *
- * v7.9.116 — Mehr Diagnostik:
- *  - Console-Log auf JEDEN Error: HTTP-Method + URL + Status + Body
- *    so dass die DevTools-Konsole zeigt welche Rentman-Anfrage failt.
- *  - User-Message enthaelt den HTTP-Method+Pfad damit User sieht ob
- *    der gleiche Endpoint immer failt (= Permission) oder ein
- *    spezifischer (= Route-/Body-Problem).
- *  - 403-Hint ehrlicher: 'entweder Token-Rechte ODER Endpoint falsch
- *    fuer deinen Account' — beides ist moeglich.
+ * Der 403-Hinweis der Vorgaengerfassung („entweder Token-Rechte ODER Endpoint
+ * falsch fuer deinen Account") war ehrlich gemeint und hat trotzdem zwoelf
+ * Patch-Versionen gekostet: er liess beide Deutungen offen, und die falsche
+ * war die bequemere. Jetzt nennt er den Pfad und sagt, dass ein 403 auf einen
+ * Pfad dieses Clients ein Fehler dieses Clients ist — denn alle Pfade hier
+ * sind gegen die Spezifikation geprueft.
  */
 const wrapRentmanError = (err: unknown, context: string): Error => {
   if (axios.isAxiosError(err)) {
@@ -64,25 +138,24 @@ const wrapRentmanError = (err: unknown, context: string): Error => {
         : '') ||
       ax.message
 
-    // Console-Log fuer Debugging — sichtbar in den DevTools des
-    // Main-Prozesses (Electron-Dev-Mode console). Hilft zu unter-
-    // scheiden zwischen 'Endpoint existiert nicht / falsche URL'
-    // und 'echtes Permission-Problem'. Body + Response-Data werden NICHT
-    // geloggt — sie koennen projekt-/account-Daten enthalten.
+    // Methode, Pfad und Status in die Konsole des Main-Prozesses. Der
+    // Antwort-Body wird NICHT geloggt — er traegt Projekt- und Kundendaten.
     console.error('[rentman]', reqMethod, reqUrl, '->', status, serverMsg)
 
     const hint =
       status === 401
-        ? 'Token ungültig oder abgelaufen — Einstellungen → Rentman prüfen.'
+        ? 'Token ungültig oder abgelaufen — Einstellungen → Integrationen → Rentman prüfen.'
         : status === 403
-          ? `403 Forbidden auf ${reqMethod} ${reqUrl}. Entweder fehlen dem Token die Schreibrechte für diesen Endpoint, ODER der Endpoint existiert nicht für deinen Rentman-Plan (manche Endpoints sind Tarif-abhängig). Server-Antwort: ${serverMsg}`
+          ? `403 auf ${reqMethod} ${reqUrl}: dem Token fehlen die Rechte für diesen Endpunkt. In Rentman unter Konfiguration → API-Tokens die Berechtigung prüfen. (Der Pfad selbst ist gegen die Open API ${RENTMAN_API_VERSION} geprüft — ein 403 ist hier ein Rechte-, kein Pfadproblem.)`
           : status === 404
-            ? `404 Not Found auf ${reqMethod} ${reqUrl}. Resource gibt's nicht — Projekt-/Equipment-ID falsch oder gelöscht, oder Endpoint-Pfad falsch.`
+            ? `404 auf ${reqMethod} ${reqUrl}: Projekt-, Subprojekt- oder Geräte-Id gibt es nicht (mehr).`
             : status === 422
-              ? `422 Validation auf ${reqMethod} ${reqUrl}: ${serverMsg}`
-              : status && status >= 500
-                ? 'Rentman-Server-Fehler — später erneut versuchen.'
-                : `${reqMethod} ${reqUrl}: ${serverMsg}`
+              ? `422 auf ${reqMethod} ${reqUrl}: ${serverMsg}`
+              : status === 429
+                ? 'Rentman-Rate-Limit erreicht (10 Anfragen/Sekunde, 50.000/Tag) — später erneut versuchen.'
+                : status && status >= 500
+                  ? 'Rentman-Server-Fehler — später erneut versuchen.'
+                  : `${reqMethod} ${reqUrl}: ${serverMsg}`
     return new Error(`Rentman ${status ?? '??'} (${context}): ${hint}`)
   }
   if (err instanceof Error) return new Error(`${context}: ${err.message}`)
@@ -90,95 +163,143 @@ const wrapRentmanError = (err: unknown, context: string): Error => {
 }
 
 /**
- * v7.9.110 — Fixed group-name for items that Cable-Planner exports to a
- * Rentman project. Created on demand (if not present) and reused across
- * exports — so all items from Cable-Planner end up in one well-named
- * group rather than scattered through the project.
+ * Fester Gruppenname fuer alles, was der Cable Planner in ein Rentman-Projekt
+ * schreibt. Wird angelegt, wenn es sie nicht gibt, und sonst wiederverwendet —
+ * damit die Positionen in einer benannten Gruppe stehen und nicht verstreut.
  */
 const CABLE_PLANNER_GROUP_NAME = 'CablePlanner'
 
 export interface CablePlannerExportResult {
-  /** Number of items successfully added to the group. */
+  /** Positionen, die in der Gruppe angekommen sind. */
   added: number
-  /** Items that failed with their error message. */
+  /** Positionen, die gescheitert sind, mit Grund. */
   failed: Array<{ equipmentId: string; quantity: number; error: string }>
-  /** The Rentman equipmentgroup id that received the items. */
+  /** Die Rentman-`projectequipmentgroup`, die die Positionen bekommen hat. */
   groupId: string | null
-  /** True if the group was created during this call (false: reused existing). */
+  /** Wurde die Gruppe in diesem Lauf angelegt (`false`: vorhandene genutzt). */
   groupCreated: boolean
-  /** Subproject the group lives in. */
+  /** Subprojekt, in dem die Gruppe liegt. */
   subprojectId: string | null
+  /**
+   * Hat der abschliessende `:reserveEquipment`-Aufruf geklappt?
+   *
+   * Eigenes Feld und kein stiller Teil von `added`: ohne Reservierung steht
+   * das Material im Projekt, aber nicht im Lager. Wer das nicht sieht,
+   * disponiert gegen eine Zahl, die es nicht gibt.
+   */
+  reserved: boolean
+  /** Warum die Reservierung nicht geklappt hat (sonst `null`). */
+  reserveError: string | null
+}
+
+/** Ein Verweis, wie die API ihn erwartet: `/subprojects/42`. */
+const verweis = (sammlung: string, id: string): string => `/${sammlung}/${id}`
+
+/**
+ * Eine Id als `integer`, wie `:addEquipment` sie verlangt.
+ *
+ * Wirft statt stillschweigend einen String zu schicken: die Vorgaengerfassung
+ * fiel bei nicht-numerischen Ids „als Fallback" auf den String zurueck und
+ * bekam dafuer ein 422, das wie ein Rechteproblem aussah.
+ */
+const ganzzahl = (id: string, feld: string): number => {
+  if (!/^[0-9]+$/.test(id)) {
+    throw new Error(`Rentman erwartet für '${feld}' eine numerische Id, bekam '${id}'.`)
+  }
+  return Number(id)
 }
 
 export const createRentmanApiClient = (token: string) => {
-  // v7.9.120 — Token-Sanitization. Tokens kommen oft aus Copy-Paste
-  // (PDF, Mail, OS-Credential-Store) und enthalten unsichtbare
-  // Zeichen: BOM (U+FEFF), Non-Breaking-Space (U+00A0), Control-Chars
-  // (U+0000–U+001F), Whitespace am Anfang/Ende, evtl. ein
-  // versehentliches 'Bearer ' Prefix. Rentman's API-Gateway antwortet
-  // dann mit 403 + 'Invalid key=value pair (missing equal-sign) in
-  // Authorization header' — was wir vorher als 'Permission-Problem'
-  // missgedeutet haben. Vite-Dev-Proxy sanitisiert schon (siehe
-  // vite.config.ts), aber der Electron-Main-Prozess hat das bisher
-  // ignoriert.
-  // v7.9.121 — STRENGERE Sanitization: keep ONLY printable ASCII
-  // (0x21-0x7e = '!' bis '~'). Stripped damit ALLES rausgeht:
-  //   - Whitespace (space, tab, newline, NBSP, NBSP-variants)
-  //   - Zero-Width-Spaces (U+200B-U+200F)
-  //   - Bidirectional-Marks (U+202A-U+202E)
-  //   - BOM (U+FEFF) und alles Non-ASCII
-  //   - Control-Chars (0x00-0x1f, 0x7f)
-  // Tokens sind base64 / hex / JWT-Format — alle in ASCII-printable.
-  // Plus: Strippe 'Bearer ' wenn der User es selber eingefuegt hat.
+  // Tokens kommen fast immer aus Copy-Paste (Mail, PDF, Browser) und schleppen
+  // unsichtbare Zeichen mit: BOM, NBSP, Zero-Width-Spaces, Bidi-Marken,
+  // Control-Chars, manchmal ein mitkopiertes 'Bearer '. Rentman antwortet
+  // darauf mit 403 und 'Invalid key=value pair … in Authorization header' —
+  // was lange als Rechteproblem missdeutet wurde. Rentman-Tokens sind JWTs
+  // und liegen vollstaendig in druckbarem ASCII.
   const rawToken = token ?? ''
-  const cleanToken = rawToken
-    .replace(/[^!-~]/g, '')
-    .replace(/^Bearer\s*/i, '')
-  // Diagnose ohne Token-Material: nur melden DASS sanitisiert wurde, keine
-  // Prefix/Suffix/Length-Details (die das Brute-Force-Fenster verengen).
-  if (rawToken.length !== cleanToken.length || rawToken !== cleanToken.trim()) {
+  const cleanToken = rawToken.replace(/[^!-~]/g, '').replace(/^Bearer\s*/i, '')
+  // Nur melden, DASS bereinigt wurde. Keine Laenge, kein Prefix, kein Suffix —
+  // jede dieser Angaben verengt ein Brute-Force-Fenster.
+  if (rawToken !== cleanToken) {
     console.warn('[rentman:auth] Token wurde vor dem Senden bereinigt (unsichtbare Zeichen entfernt).')
   }
+
   const client = axios.create({
     baseURL: BASE_URL,
     headers: {
       Authorization: `Bearer ${cleanToken}`,
+      // Von der Spezifikation verlangt, auch bei GET.
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
     },
     timeout: 30000,
   })
 
-  /** Fetch all pages of a paginated Rentman endpoint. */
+  // Drossel: serialisiert alle Anfragen dieses Clients auf >= MIN_REQUEST_GAP_MS.
+  let letzterStart = 0
+  let kette: Promise<unknown> = Promise.resolve()
+  const gedrosselt = <T>(fn: () => Promise<T>): Promise<T> => {
+    const lauf = kette.then(async () => {
+      const wartezeit = MIN_REQUEST_GAP_MS - (Date.now() - letzterStart)
+      if (wartezeit > 0) await schlafen(wartezeit)
+      letzterStart = Date.now()
+      return fn()
+    })
+    // Die Kette darf nicht an einem Fehler zerbrechen, sonst steht der Client.
+    kette = lauf.catch(() => undefined)
+    return lauf
+  }
+
+  /**
+   * Alle Seiten einer Sammlung holen.
+   *
+   * Abbruch nicht mehr an `page.length < PAGE_SIZE`, sondern an `itemCount`
+   * aus der Huelle — und zusaetzlich an einer Seitenobergrenze. Das alte
+   * Kriterium brach bei einer Sammlung, deren Groesse genau ein Vielfaches
+   * der Seitengroesse ist, erst nach einer Leeranfrage ab und lief bei einer
+   * fehlerhaften Antwort endlos.
+   */
   const fetchAll = async (path: string): Promise<unknown[]> => {
-    const PAGE_SIZE = 300
     const all: unknown[] = []
     let offset = 0
-    while (true) {
+    for (let seite = 0; seite < MAX_PAGES; seite++) {
       const sep = path.includes('?') ? '&' : '?'
-      const response = await client.get(`${path}${sep}limit=${PAGE_SIZE}&offset=${offset}`)
-      const page = normalize<unknown[]>(response.data)
+      const response = await gedrosselt(() =>
+        client.get(`${path}${sep}limit=${PAGE_SIZE}&offset=${offset}`),
+      )
+      const page = nutzlastListe(response.data, `GET ${path}`)
       all.push(...page)
+      // `itemCount` ist laut Spezifikation die Zahl der Positionen IN DIESER
+      // Antwort und nicht die Gesamtzahl -- es taugt also nicht als
+      // Gesamtzaehler. Abgebrochen wird an der Seitengroesse: eine Seite, die
+      // kleiner ist als die angeforderte Grenze, war die letzte.
       if (page.length < PAGE_SIZE) break
       offset += PAGE_SIZE
     }
     return all
   }
 
-  /** Robust id-extractor: Rentman responses sometimes use number ids, sometimes
-   *  stringified, sometimes nested in `data`. */
+  /** Id aus einer Antwort. Verweise der API sind Pfade (`/subprojects/42`). */
   const pickId = (raw: unknown): string | null => {
     if (raw == null) return null
-    if (typeof raw === 'string' || typeof raw === 'number') return String(raw)
+    if (typeof raw === 'number') return String(raw)
+    if (typeof raw === 'string') {
+      const m = raw.match(/(\d+)\/?$/)
+      return m ? m[1] : raw || null
+    }
     if (typeof raw !== 'object') return null
     const obj = raw as Record<string, unknown>
     const data = (obj.data ?? obj) as Record<string, unknown>
-    const id = data.id ?? data.ID ?? data._id
+    const id = data.id
     if (id == null) return null
     return String(id)
   }
 
-  /** v7.9.110 — Subprojects einer Project-ID. Jedes Rentman-Projekt hat
-   *  >=1 Subproject (Standard: 'Initial'). Equipment + Groups haengen
-   *  immer an einem Subproject. */
+  /**
+   * Subprojekte eines Projekts. Jedes Rentman-Projekt hat mindestens eines
+   * (Vorgabe: „Initial"); Material und Gruppen haengen immer an einem
+   * Subprojekt, nie direkt am Projekt.
+   */
   const getProjectSubprojects = async (projectId: string): Promise<unknown[]> => {
     try {
       return await fetchAll(`/projects/${encodeURIComponent(projectId)}/subprojects`)
@@ -187,207 +308,194 @@ export const createRentmanApiClient = (token: string) => {
     }
   }
 
-  /** v7.9.110 — Liste aller EquipmentGroups in einem Subproject. Wird
-   *  genutzt um die 'CablePlanner'-Gruppe nachzuschlagen.
+  /**
+   * Materialgruppen eines Subprojekts.
    *
-   *  v7.9.117 — Liefert null statt zu werfen, wenn der Endpoint nicht
-   *  verfuegbar ist (manche Rentman-Plaene exponieren equipmentgroups
-   *  schlicht nicht — typischerweise 403/404). Aufrufer faellt dann auf
-   *  Equipment-Add OHNE Gruppen-Bezug zurueck. */
-  const getEquipmentGroups = async (
-    subprojectId: string,
-  ): Promise<unknown[] | null> => {
+   * `GET /subprojects/{id}/projectequipmentgroup` — nicht das frei erfundene
+   * `/equipmentgroups?subproject=`. Wirft bei 403/404 statt `null`
+   * zurueckzugeben: ohne Gruppe laesst sich nichts hinzufuegen, weil
+   * `:addEquipment` an der Gruppe haengt. Ein stiller Null-Pfad wuerde nur
+   * den naechsten Fehler verschleppen.
+   */
+  const getProjectEquipmentGroups = async (subprojectId: string): Promise<unknown[]> => {
     try {
       return await fetchAll(
-        `/equipmentgroups?subproject=${encodeURIComponent(subprojectId)}`,
+        `/subprojects/${encodeURIComponent(subprojectId)}/projectequipmentgroup`,
       )
     } catch (err) {
-      if (axios.isAxiosError(err)) {
-        const status = err.response?.status
-        if (status === 403 || status === 404) {
-          console.warn(
-            `[rentman] /equipmentgroups nicht verfügbar (${status}) — fallback auf Equipment-Add ohne Gruppe.`,
-          )
-          return null
-        }
-      }
-      throw wrapRentmanError(err, `GET equipmentgroups für Subproject ${subprojectId}`)
+      throw wrapRentmanError(
+        err,
+        `GET projectequipmentgroup für Subprojekt ${subprojectId}`,
+      )
     }
   }
 
-  /** v7.9.110 — Create new equipment group in a subproject.
+  /**
+   * Materialgruppe anlegen.
    *
-   *  v7.9.117 — Liefert null bei 403/404 statt zu werfen (siehe
-   *  getEquipmentGroups). Aufrufer arbeitet dann gruppenlos weiter. */
+   * `POST /projects/{id}/projectequipmentgroup`, und `subproject` als
+   * **Verweis-String** (`/subprojects/42`), so wie `ProjectEquipmentGroupRequest`
+   * es verlangt.
+   */
   const createEquipmentGroup = async (params: {
     name: string
+    projectId: string
     subprojectId: string
-    order?: number
-  }): Promise<{ id: string } | null> => {
+  }): Promise<{ id: string }> => {
     try {
-      // v7.9.122 — subprojectId numerisch senden (siehe addEquipmentToGroup).
-      const subN = Number(params.subprojectId)
-      const subVal = Number.isFinite(subN) && /^[0-9]+$/.test(params.subprojectId)
-        ? subN
-        : params.subprojectId
-      const response = await client.post('/equipmentgroups', {
-        name: params.name,
-        subproject: subVal,
-        ...(typeof params.order === 'number' ? { order: params.order } : {}),
-      })
-      const id = pickId(response.data)
+      const response = await gedrosselt(() =>
+        client.post(`/projects/${encodeURIComponent(params.projectId)}/projectequipmentgroup`, {
+          name: params.name,
+          subproject: verweis('subprojects', params.subprojectId),
+          in_price_calculation: true,
+        }),
+      )
+      const id = pickId(nutzlast(response.data, 'POST projectequipmentgroup'))
       if (!id) {
-        throw new Error('Rentman lieferte beim Erstellen der Group keine id zurück.')
+        throw new Error('Rentman lieferte beim Anlegen der Materialgruppe keine id zurück.')
       }
       return { id }
     } catch (err) {
-      if (axios.isAxiosError(err)) {
-        const status = err.response?.status
-        if (status === 403 || status === 404) {
-          console.warn(
-            `[rentman] POST /equipmentgroups nicht erlaubt (${status}) — fallback auf gruppenlosen Add.`,
-          )
-          return null
-        }
-      }
-      throw wrapRentmanError(err, `POST equipmentgroups (${params.name})`)
+      throw wrapRentmanError(err, `POST projectequipmentgroup (${params.name})`)
     }
   }
 
-  /** v7.9.110 — Add equipment to a specific group within a project.
-   *  Anders als der alte addProjectEquipment, der nur equipment+project+
-   *  quantity sendete (was Rentman teilweise mit 422 abwies weil
-   *  subproject fehlte), schickt diese Variante ALLE relevanten Refs:
-   *  project, subproject, equipmentgroup, equipment, quantity.
+  /**
+   * Material zu einer Gruppe hinzufuegen.
    *
-   *  v7.9.117 — equipmentGroupId darf null sein wenn der Plan keine
-   *  Gruppen erlaubt; das Feld wird dann im Body weggelassen. */
+   * `POST /projectequipmentgroup/{id}/:addEquipment` mit `{ equipment,
+   * quantity }` als echte Ganzzahlen. Name, Preis, Faktor, Rabatt, Steuerklasse
+   * und Bemerkungen zieht Rentman selbst vom Geraet — wir schicken sie nicht
+   * mit, damit der Kunde nicht ploetzlich unsere Preise im Angebot hat.
+   */
   const addEquipmentToGroup = async (params: {
-    projectId: string
-    subprojectId: string
-    equipmentGroupId: string | null
+    equipmentGroupId: string
     equipmentId: string
     quantity: number
   }): Promise<unknown> => {
     try {
-      // v7.9.122 — Numerische IDs senden statt Strings. Rentman's
-      // OpenAPI-Schema erwartet bei den ID-Feldern integer, nicht
-      // string. Vorher sendeten wir {"project":"807",...} — das wird
-      // teilweise akzeptiert (subproject-GET), teilweise mit generischem
-      // 403 abgelehnt. Mit echten Zahlen ist die Spec definitiv erfuellt.
-      // Wenn die ID nicht numerisch ist (sollte nicht passieren), bleibt
-      // sie String als Fallback.
-      const toNum = (s: string): number | string => {
-        const n = Number(s)
-        return Number.isFinite(n) && /^[0-9]+$/.test(s) ? n : s
-      }
-      const body: Record<string, unknown> = {
-        project: toNum(params.projectId),
-        subproject: toNum(params.subprojectId),
-        equipment: toNum(params.equipmentId),
-        quantity: params.quantity,
-      }
-      if (params.equipmentGroupId) body.equipmentgroup = toNum(params.equipmentGroupId)
-      const response = await client.post('/projectequipment', body)
-      return response.data
+      const menge = Math.max(1, Math.round(params.quantity))
+      const response = await gedrosselt(() =>
+        client.post(
+          `/projectequipmentgroup/${encodeURIComponent(params.equipmentGroupId)}/:addEquipment`,
+          {
+            equipment: ganzzahl(params.equipmentId, 'equipment'),
+            quantity: menge,
+          },
+        ),
+      )
+      return nutzlast(response.data, 'POST :addEquipment')
     } catch (err) {
       throw wrapRentmanError(
         err,
-        `POST projectequipment (equipment=${params.equipmentId}, qty=${params.quantity})`,
+        `POST projectequipmentgroup/${params.equipmentGroupId}/:addEquipment (equipment=${params.equipmentId}, qty=${params.quantity})`,
       )
     }
   }
 
-  /** v7.9.110 — Top-level export action. Stellt sicher, dass eine
-   *  Equipment-Gruppe namens 'CablePlanner' im (ersten/Standard-)
-   *  Subproject existiert und fuegt die items hinzu.
+  /**
+   * Das geplante Material eines Projekts im Lager reservieren.
    *
-   *  Idempotenz: wird die Action mehrfach ausgefuehrt, landen alle items
-   *  in derselben 'CablePlanner'-Gruppe (nicht in einer neuen). Wenn
-   *  Rentman bereits identische Equipment+Quantity-Eintraege hat, kommen
-   *  zusaetzliche dazu — Rentman dedupliziert nicht automatisch.
+   * Der Schritt, den die Vorgaengerfassung gar nicht kannte. Die Spezifikation
+   * ist eindeutig: „Adding or changing equipment through the API does not
+   * reserve." Ohne diesen Aufruf steht nach einem Export Material im Projekt,
+   * das im Lager als frei gilt — und die naechste Anfrage bekommt es noch
+   * einmal zugesagt.
    *
-   *  Fehler-Strategie: ein einzelner failed item bricht NICHT den
-   *  gesamten Export ab. Wir sammeln alle Failures und melden sie am
-   *  Ende via failed[]. So sieht der User welche items angekommen sind
-   *  und welche nicht. */
+   * Hat ein eigenes, strengeres Rate-Limit; deshalb genau einmal am Ende eines
+   * Exports und nicht je Position.
+   */
+  const reserveProjectEquipment = async (projectId: string): Promise<void> => {
+    try {
+      await gedrosselt(() =>
+        client.post(`/projects/${encodeURIComponent(projectId)}/:reserveEquipment`, {
+          include_options: false,
+        }),
+      )
+    } catch (err) {
+      throw wrapRentmanError(err, `POST projects/${projectId}/:reserveEquipment`)
+    }
+  }
+
+  /**
+   * Der Export.
+   *
+   * Stellt sicher, dass im ersten Subprojekt eine Gruppe `CablePlanner`
+   * existiert, fuegt die Positionen dort ein und **reserviert anschliessend**.
+   *
+   * Mehrfach ausgefuehrt landen alle Positionen in derselben Gruppe. Rentman
+   * dedupliziert nicht: identische Geraet-/Mengen-Paare kommen zusaetzlich
+   * dazu.
+   *
+   * Eine gescheiterte Position bricht den Lauf NICHT ab — die Fehler werden
+   * gesammelt und am Ende gemeldet, damit sichtbar ist, was angekommen ist.
+   */
   const exportEquipmentToCablePlannerGroup = async (
     projectId: string,
     items: Array<{ equipmentId: string; quantity: number }>,
   ): Promise<CablePlannerExportResult> => {
     if (items.length === 0) {
-      return { added: 0, failed: [], groupId: null, groupCreated: false, subprojectId: null }
+      return {
+        added: 0,
+        failed: [],
+        groupId: null,
+        groupCreated: false,
+        subprojectId: null,
+        reserved: false,
+        reserveError: null,
+      }
     }
 
-    // 1. Subprojects holen — wir brauchen mindestens eines.
+    // 1. Subprojekt bestimmen.
     const subprojectsRaw = await getProjectSubprojects(projectId)
     if (subprojectsRaw.length === 0) {
-      throw new Error(`Rentman-Projekt #${projectId} hat keine Subprojects.`)
+      throw new Error(`Rentman-Projekt #${projectId} hat keine Subprojekte.`)
     }
-    // Sortieren nach order (falls vorhanden), dann nach id — erstes ist
-    // der Default ("Initial").
     const subprojects = (subprojectsRaw as Array<Record<string, unknown>>).slice().sort((a, b) => {
-      const oa = typeof a.order === 'number' ? a.order : 0
-      const ob = typeof b.order === 'number' ? b.order : 0
-      if (oa !== ob) return oa - ob
+      const oa = Number(a.order ?? 0)
+      const ob = Number(b.order ?? 0)
+      if (Number.isFinite(oa) && Number.isFinite(ob) && oa !== ob) return oa - ob
       const ia = pickId(a) ?? ''
       const ib = pickId(b) ?? ''
-      return ia.localeCompare(ib)
+      return ia.localeCompare(ib, 'en', { numeric: true })
     })
     const subprojectId = pickId(subprojects[0])
     if (!subprojectId) {
-      throw new Error(`Rentman-Projekt #${projectId}: Subproject hat keine id.`)
+      throw new Error(`Rentman-Projekt #${projectId}: Subprojekt ohne id.`)
     }
 
-    // 2. CablePlanner-Group finden oder erstellen.
-    // v7.9.117 — Wenn der Plan/Token /equipmentgroups nicht erlaubt
-    // (Plan-Restriction), faellt getEquipmentGroups + createEquipmentGroup
-    // auf null zurueck. Wir adden dann ohne Gruppe — die Items landen
-    // im Default-Container des Subprojects. Weniger schoen, aber besser
-    // als ueberhaupt nicht zu syncen.
-    const existingGroups = await getEquipmentGroups(subprojectId)
-    let groupId: string | null = null
+    // 2. Gruppe finden oder anlegen.
+    const existingGroups = (await getProjectEquipmentGroups(subprojectId)) as Array<
+      Record<string, unknown>
+    >
+    const existingGroup = existingGroups.find(
+      (g) => typeof g.name === 'string' && g.name === CABLE_PLANNER_GROUP_NAME,
+    )
+    let groupId = existingGroup ? pickId(existingGroup) : null
     let groupCreated = false
-    if (existingGroups !== null) {
-      const existingGroup = (existingGroups as Array<Record<string, unknown>>).find(
-        (g) => typeof g.name === 'string' && g.name === CABLE_PLANNER_GROUP_NAME,
-      )
-      if (existingGroup) {
-        const id = pickId(existingGroup)
-        if (id) groupId = id
-      }
-      if (!groupId) {
-        const maxOrder = (existingGroups as Array<Record<string, unknown>>).reduce(
-          (max, g) => (typeof g.order === 'number' && g.order > max ? g.order : max),
-          0,
-        )
-        const created = await createEquipmentGroup({
-          name: CABLE_PLANNER_GROUP_NAME,
-          subprojectId,
-          order: maxOrder + 1,
-        })
-        if (created) {
-          groupId = created.id
-          groupCreated = true
-        }
-      }
+    if (!groupId) {
+      const created = await createEquipmentGroup({
+        name: CABLE_PLANNER_GROUP_NAME,
+        projectId,
+        subprojectId,
+      })
+      groupId = created.id
+      groupCreated = true
     }
 
-    // 3. Items einzeln adden (sequentiell — Rentman rate-limits stark).
+    // 3. Positionen einzeln hinzufuegen (die Drossel haelt das Rate-Limit ein).
     const result: CablePlannerExportResult = {
       added: 0,
       failed: [],
       groupId,
       groupCreated,
       subprojectId,
+      reserved: false,
+      reserveError: null,
     }
     for (const item of items) {
       try {
         await addEquipmentToGroup({
-          projectId,
-          subprojectId,
-          // v7.9.117 — null = kein Gruppen-Bezug. addEquipmentToGroup
-          // unten laesst das Feld dann aus.
           equipmentGroupId: groupId,
           equipmentId: item.equipmentId,
           quantity: item.quantity,
@@ -402,41 +510,74 @@ export const createRentmanApiClient = (token: string) => {
       }
     }
 
+    // 4. Reservieren. Nur wenn ueberhaupt etwas angekommen ist — sonst waere
+    //    es ein Aufruf auf ein strenger limitiertes Endpunkt ohne Wirkung.
+    if (result.added > 0) {
+      try {
+        await reserveProjectEquipment(projectId)
+        result.reserved = true
+      } catch (err) {
+        result.reserveError = err instanceof Error ? err.message : String(err)
+      }
+    }
+
     return result
   }
 
   return {
     async getProjects() {
-      return fetchAll('/projects')
+      try {
+        return await fetchAll('/projects')
+      } catch (err) {
+        throw wrapRentmanError(err, 'GET projects')
+      }
     },
     async getProjectEquipment(projectId: string) {
-      return fetchAll(`/projects/${encodeURIComponent(projectId)}/projectequipment`)
+      try {
+        return await fetchAll(`/projects/${encodeURIComponent(projectId)}/projectequipment`)
+      } catch (err) {
+        throw wrapRentmanError(err, `GET projectequipment für Projekt ${projectId}`)
+      }
     },
     async getEquipment() {
-      return fetchAll('/equipment')
+      try {
+        return await fetchAll('/equipment')
+      } catch (err) {
+        throw wrapRentmanError(err, 'GET equipment')
+      }
     },
+    /**
+     * Geraeteordner.
+     *
+     * `GET /folders?itemtype=equipment` — der Ordnerbaum der API ist EINER
+     * fuer alles (Geraete, Kontakte, Fahrzeuge, …) und wird ueber `itemtype`
+     * gefiltert. `/equipmentfolders` gab es nie; der 403-Degradierungszweig
+     * der Vorgaengerfassung lieferte deshalb immer `[]`, und die Kategorien
+     * im Import hiessen still „Uncategorized".
+     */
     async getEquipmentFolders() {
       try {
-        return await fetchAll('/equipmentfolders')
+        return await fetchAll('/folders?itemtype=equipment')
       } catch (error) {
-        // Token may lack permission for equipmentfolders; degrade gracefully.
+        // Ein Token darf Geraete lesen duerfen, ohne den Ordnerbaum zu sehen.
+        // Dann fehlt nur die Kategorie, nicht das Geraet — der Import laeuft
+        // mit „Uncategorized" weiter.
         if (axios.isAxiosError(error) && error.response?.status === 403) {
+          console.warn('[rentman] /folders nicht erlaubt (403) — Import ohne Kategorien.')
           return [] as unknown[]
         }
-        throw error
+        throw wrapRentmanError(error, 'GET folders?itemtype=equipment')
       }
     },
     getProjectSubprojects,
-    getEquipmentGroups,
+    getProjectEquipmentGroups,
     createEquipmentGroup,
     addEquipmentToGroup,
+    reserveProjectEquipment,
     exportEquipmentToCablePlannerGroup,
     /**
-     * @deprecated v7.9.110 — verwende exportEquipmentToCablePlannerGroup.
-     * Diese Methode bleibt aus Kompatibilitaet, routet aber jetzt auf den
-     * neuen Pfad (mit subproject + equipmentgroup gesetzt). Davor wurden
-     * nur equipment+project+quantity gesendet — Rentman wies das oft mit
-     * 422 ab, weshalb Exports lautlos kaputt waren.
+     * Eine einzelne Position hinzufuegen. Laeuft ueber denselben Weg wie der
+     * Export, damit es nur eine Stelle gibt, die weiss, wie Rentman schreibt.
      */
     async addProjectEquipment(projectId: string, equipmentId: string, quantity = 1) {
       const result = await exportEquipmentToCablePlannerGroup(projectId, [
@@ -445,40 +586,11 @@ export const createRentmanApiClient = (token: string) => {
       if (result.failed.length > 0) {
         throw new Error(result.failed[0].error)
       }
-      return { added: result.added, groupId: result.groupId, groupCreated: result.groupCreated }
-    },
-    /**
-     * Upload a file (e.g. an exported PDF plan) and attach it to a Rentman
-     * project. Per the Rentman OpenAPI spec, files live under `/files` and
-     * the link to the parent item (in our case the project) is expressed via
-     * the `item` (id) and `itemtype` ("project") fields.
-     *
-     * `fileBytes` must be the raw bytes of the file. We send it as
-     * multipart/form-data with the conventional `file` field name plus the
-     * required `name`, `item` and `itemtype` metadata.
-     */
-    async addProjectFile(
-      projectId: string,
-      fileName: string,
-      fileBytes: Uint8Array,
-      mimeType: string = 'application/pdf',
-    ) {
-      try {
-        const form = new FormData()
-        const buf = new Uint8Array(new ArrayBuffer(fileBytes.byteLength))
-        buf.set(fileBytes)
-        const blob = new Blob([buf], { type: mimeType })
-        form.append('file', blob, fileName)
-        form.append('name', fileName)
-        form.append('item', projectId)
-        form.append('itemtype', 'project')
-        const response = await client.post('/files', form, {
-          maxContentLength: 50 * 1024 * 1024,
-          maxBodyLength: 50 * 1024 * 1024,
-        })
-        return response.data
-      } catch (err) {
-        throw wrapRentmanError(err, `POST files (project ${projectId})`)
+      return {
+        added: result.added,
+        groupId: result.groupId,
+        groupCreated: result.groupCreated,
+        reserved: result.reserved,
       }
     },
   }

@@ -781,6 +781,7 @@ export const de: Dict = {
   'app.menu.tools.bulkConnect': 'Mehrere Kabel verbinden…',
   'app.menu.tools.bulkConnect.note': 'Viele Ports in einem Zug verkabeln',
   'app.menu.tools.csvImport': 'Equipment aus CSV importieren…',
+  'app.menu.tools.erpCsvAbgleich': 'Plan gegen eine Reservierung abgleichen (CSV)…',
   'app.menu.tools.delivery': 'Ausspielung (Streaming-Ziele)…',
   'app.menu.tools.delivery.note': 'Wohin gesendet wird, mit welchen Parametern',
   'app.menu.tools.drumMicing': 'Drum-Mikrofonierung…',
@@ -1110,13 +1111,15 @@ export const de: Dict = {
   'app.portConflict.targetPortLabel': 'Der Ziel-Port',
   'app.portConflict.title': 'Port bereits belegt',
   'app.redo': 'Wiederherstellen (Strg+Y)',
-  'app.rentman.attachPdfConfirm': 'Aktuellen Plan als PDF an Rentman-Projekt "{name}" anhängen?',
-  'app.rentman.attachedBody': '{file} wurde dem Projekt "{name}" als Anhang hinzugefügt.',
-  'app.rentman.attachedTitle': 'An Rentman angehängt',
+  'app.rentman.savePdfConfirm':
+    'Aktuellen Plan als PDF für das Rentman-Projekt "{name}" speichern? Rentman bietet über seine API keinen Upload an — die Datei hängst du in Rentman unter Projekt → Dateien selbst ein.',
+  'app.rentman.savedBody':
+    '{file} ist gespeichert. Häng die Datei in Rentman beim Projekt "{name}" unter Projekt → Dateien ein — die Rentman-API bietet keinen Upload an.',
+  'app.rentman.savedTitle': 'PDF für Rentman gespeichert',
   'app.rentman.fallbackProject': 'Projekt #{id}',
   'app.rentman.notLinkedBody': 'Bitte zuerst in den Einstellungen verknüpfen.',
   'app.rentman.notLinkedTitle': 'Kein Rentman-Projekt verknüpft',
-  'app.rentman.uploadFailedTitle': 'Fehler beim PDF-Upload',
+  'app.rentman.savePdfFailedTitle': 'PDF konnte nicht erzeugt werden',
   'app.title': 'LZ Cable Planner',
   'app.undo': 'Rückgängig (Strg+Z)',
   'app.viewerExport.failTitle': 'Viewer-Export fehlgeschlagen',
@@ -2954,6 +2957,15 @@ export const de: Dict = {
   'eqNode.portRackInternal': '{port} · {type} — Rack-intern verkabelt',
   'eqNode.rentmanRemoved': 'In Rentman nicht mehr vorhanden!',
   'eqNode.verified': 'Verifiziert von {n}: {names}',
+  'erpCsv.intro':
+    'Exportiere die Materialliste deiner Reservierung aus Current RMS, HireHop, Flex, easyjob oder Excel und füge sie hier ein. Erste Zeile = Spaltenüberschriften. Erkannt werden: Name, Menge, Geräte-Id, Option, Kombi-Inhalt, Kommentar — deutsche und englische Schreibweisen. Mit einer Id-Spalte ist die Zuordnung eine Tatsache, ohne sie ein Vorschlag über den Namen. Es wird nichts zurückgeschrieben.',
+  'erpCsv.noNameColumn':
+    'Keine Namensspalte gefunden. Gelesen wurden diese Überschriften: {headers}. Benenne die Spalte mit dem Positionsnamen in „Name", „Bezeichnung", „Product" oder „Artikel" um.',
+  'erpCsv.pickFile': 'CSV-Datei wählen…',
+  'erpCsv.placeholder': 'Name;Menge;Geräte-Id',
+  'erpCsv.skippedRows': '{n} Zeile(n) übersprungen: kein Name in der Namensspalte',
+  'erpCsv.title': 'Plan gegen eine Reservierung abgleichen (CSV)',
+  'erpCsv.unmappedColumns': 'Nicht verwendete Spalten: {cols}',
   'errorBoundary.resetBody':
     'Eine Sicherheitskopie deines Projekts wird vorher angelegt (cable-planner:projectBackup:<Zeit> in localStorage).\n\nSoll wirklich zurückgesetzt und neu geladen werden?',
   'errorBoundary.resetTitle': 'Lokale Daten zurücksetzen?',
@@ -3922,7 +3934,10 @@ export const de: Dict = {
   'library.rentman.activeProjectFallback': 'aktivem Rentman-Projekt',
   'library.rentman.addError': 'Fehler beim Hinzufügen zu Rentman',
   'library.rentman.addToProject': '+ Projekt',
-  'library.rentman.addedBody': 'Wurde dem Rentman-Projekt "{project}" hinzugefügt{note}.',
+  'library.rentman.addedBody':
+    'Wurde dem Rentman-Projekt "{project}" hinzugefügt{note} und im Lager reserviert.',
+  'library.rentman.addedNotReservedBody':
+    'Wurde dem Rentman-Projekt "{project}" hinzugefügt{note}, aber die Lager-Reservierung ist fehlgeschlagen: {error} — die Position steht im Projekt und gilt im Lager weiter als frei.',
   'library.rentman.addedTitle': '"{name}" hinzugefügt',
   'library.rentman.allHaveId': 'Alle Canvas-Geräte haben eine Rentman-ID.',
   'library.rentman.allImported': 'Alle verfügbaren Rentman-Geräte sind bereits importiert.',
@@ -3948,7 +3963,6 @@ export const de: Dict = {
   'library.rentman.loadProjectTitle':
     'Equipment-Liste aus dem verknüpften Rentman-Projekt jetzt laden. Neue Items können direkt importiert werden.',
   'library.rentman.noFolder': 'Ohne Ordner',
-  'library.rentman.noGroups': '(ohne Gruppe — dein Rentman-Plan erlaubt keine API-Gruppen)',
   'library.rentman.noIdTag': 'kein Rentman-ID',
   'library.rentman.noMatches': 'Keine Treffer für "{query}".',
   'library.rentman.noProjectLinked': 'Kein Rentman-Projekt verknüpft.',
@@ -5606,7 +5620,6 @@ export const de: Dict = {
   'rentman.cableExport.deltaZeroTitle': 'Verbaut = bereits an Rentman gesendet.',
   'rentman.cableExport.errorFormat': 'Fehler: {msg}',
   'rentman.cableExport.groupCreated': ' (Gruppe angelegt)',
-  'rentman.cableExport.groupRestricted': ' (ohne Gruppe — Plan-Restriction)',
   'rentman.cableExport.loadCatalog': 'Rentman-Katalog laden',
   'rentman.cableExport.loadCatalogFirst': 'Bitte zuerst Katalog laden.',
   'rentman.cableExport.loading': 'Lädt…',
@@ -5630,7 +5643,9 @@ export const de: Dict = {
   'rentman.cableExport.sendNCablesTitle': '{count} Kabel an Rentman senden',
   'rentman.cableExport.sending': 'Sende an Rentman…',
   'rentman.cableExport.sendingShort': 'Sende…',
-  'rentman.cableExport.sentSuccess': '{count} an Rentman gesendet{note}.',
+  'rentman.cableExport.sentNotReserved':
+    '{count} gesendet — die Lager-Reservierung ist fehlgeschlagen: {error}',
+  'rentman.cableExport.sentSuccess': '{count} an Rentman gesendet und reserviert{note}.',
   'rentman.cableExport.target': 'Ziel: {name}',
   'rentman.cableExport.title': 'Kabel an Rentman senden',
   'rentman.cableExport.unknownError': 'Unbekannter Fehler',
@@ -6326,12 +6341,14 @@ export const de: Dict = {
   'settings.integrations.rentman.saveFailed': 'Konnte Token nicht speichern',
   'settings.integrations.rentman.status': 'Status:',
   'settings.integrations.rentman.statusDeleted': 'Token gelöscht.',
-  'settings.integrations.rentman.statusLoaded': 'Token aus sicherem Speicher geladen.',
+  'settings.integrations.rentman.statusStored': 'Token liegt im Schlüsselbund des Betriebssystems.',
   'settings.integrations.rentman.statusNone': 'Kein Token konfiguriert',
   'settings.integrations.rentman.statusSaved': 'Token sicher gespeichert.',
   'settings.integrations.rentman.test': 'Verbindung testen',
   'settings.integrations.rentman.token': 'API-Token',
   'settings.integrations.rentman.tokenPlaceholder': 'Bearer-Token einfügen',
+  'settings.integrations.rentman.tokenStoredPlaceholder':
+    'Token hinterlegt — zum Ersetzen ein neues einfügen',
   'settings.integrations.rentman.tokenStored': 'Token gespeichert:',
   'settings.integrations.rentmanDesc':
     'Bearer-Token aus deinem Rentman-Account. Wird mit dem Betriebssystem-Schlüsselbund verschlüsselt gespeichert (nie im Projektfile).',

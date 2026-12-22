@@ -1,0 +1,903 @@
+{
+ "_warum": "Die Pfadliste der Rentman Open API, damit tests/rentmanApiPfade.test.ts jeden Pfad des Clients dagegen pruefen kann. Erzeugt aus https://api.rentman.net/ -> oas.json. Beim Aktualisieren der API-Fassung neu ziehen.",
+ "version": "1.23.0",
+ "gezogenAm": "2026-12-22",
+ "quelle": "https://api.rentman.net/",
+ "pfade": {
+  "/accessories": [
+   "GET"
+  ],
+  "/accessories/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/actualcontent": [
+   "GET"
+  ],
+  "/actualcontent/{id}": [
+   "GET"
+  ],
+  "/alternatives": [
+   "GET"
+  ],
+  "/alternatives/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/appointmentcrew": [
+   "GET"
+  ],
+  "/appointmentcrew/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/appointments": [
+   "GET",
+   "POST"
+  ],
+  "/appointments/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/appointments/{id}/appointmentcrew": [
+   "GET",
+   "POST"
+  ],
+  "/contactpersons": [
+   "GET"
+  ],
+  "/contactpersons/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/contactpersons/{id}/file_folders": [
+   "GET"
+  ],
+  "/contactpersons/{id}/files": [
+   "GET"
+  ],
+  "/contactpersons/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/contacts": [
+   "GET",
+   "POST"
+  ],
+  "/contacts/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/contacts/{id}/contactpersons": [
+   "GET",
+   "POST"
+  ],
+  "/contacts/{id}/file_folders": [
+   "GET"
+  ],
+  "/contacts/{id}/files": [
+   "GET"
+  ],
+  "/contacts/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/contracts": [
+   "GET"
+  ],
+  "/contracts/{id}": [
+   "GET"
+  ],
+  "/contracts/{id}/files": [
+   "GET"
+  ],
+  "/contracts/{id}/invoicelines": [
+   "GET"
+  ],
+  "/contracts/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/costs": [
+   "GET"
+  ],
+  "/costs/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/crew": [
+   "GET"
+  ],
+  "/crew/{id}": [
+   "GET"
+  ],
+  "/crew/{id}/:addCustomRate": [
+   "POST"
+  ],
+  "/crew/{id}/:setDefaultRate": [
+   "POST"
+  ],
+  "/crew/{id}/appointments": [
+   "GET"
+  ],
+  "/crew/{id}/crewavailability": [
+   "GET",
+   "POST"
+  ],
+  "/crew/{id}/crewrates": [
+   "GET",
+   "POST"
+  ],
+  "/crew/{id}/file_folders": [
+   "GET"
+  ],
+  "/crew/{id}/files": [
+   "GET"
+  ],
+  "/crew/{id}/invitations": [
+   "GET"
+  ],
+  "/crew/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/crewavailability": [
+   "GET"
+  ],
+  "/crewavailability/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/crewrates": [
+   "GET"
+  ],
+  "/crewrates/{id}": [
+   "DELETE",
+   "GET"
+  ],
+  "/defaultfunctions": [
+   "GET"
+  ],
+  "/defaultfunctions/{id}": [
+   "GET"
+  ],
+  "/equipment": [
+   "GET",
+   "POST"
+  ],
+  "/equipment/:getAvailability": [
+   "POST"
+  ],
+  "/equipment/{id}": [
+   "GET",
+   "PUT"
+  ],
+  "/equipment/{id}/accessories": [
+   "GET",
+   "POST"
+  ],
+  "/equipment/{id}/alternatives": [
+   "GET",
+   "POST"
+  ],
+  "/equipment/{id}/equipmentsetscontent": [
+   "GET",
+   "POST"
+  ],
+  "/equipment/{id}/file_folders": [
+   "GET"
+  ],
+  "/equipment/{id}/files": [
+   "GET"
+  ],
+  "/equipment/{id}/repairs": [
+   "GET"
+  ],
+  "/equipment/{id}/serialnumbers": [
+   "GET",
+   "POST"
+  ],
+  "/equipment/{id}/stockmovements": [
+   "GET",
+   "POST"
+  ],
+  "/equipment/{id}/suppliers": [
+   "GET",
+   "POST"
+  ],
+  "/equipment/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/equipmentassignedserials": [
+   "GET"
+  ],
+  "/equipmentassignedserials/{id}": [
+   "GET"
+  ],
+  "/equipmentsetscontent": [
+   "GET"
+  ],
+  "/equipmentsetscontent/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/extrainputfields": [
+   "GET"
+  ],
+  "/extrainputfields/{id}": [
+   "GET"
+  ],
+  "/factorgroups": [
+   "GET"
+  ],
+  "/factorgroups/{id}": [
+   "GET"
+  ],
+  "/factorgroups/{id}/factors": [
+   "GET"
+  ],
+  "/factors": [
+   "GET"
+  ],
+  "/factors/{id}": [
+   "GET"
+  ],
+  "/file_folders": [
+   "GET"
+  ],
+  "/file_folders/{id}": [
+   "GET"
+  ],
+  "/files": [
+   "GET"
+  ],
+  "/files/{id}": [
+   "GET"
+  ],
+  "/folders": [
+   "GET",
+   "POST"
+  ],
+  "/folders/{id}": [
+   "GET",
+   "PUT"
+  ],
+  "/invitations": [
+   "GET"
+  ],
+  "/invitations/{id}": [
+   "GET"
+  ],
+  "/invoicelines": [
+   "GET"
+  ],
+  "/invoicelines/{id}": [
+   "GET"
+  ],
+  "/invoices": [
+   "GET"
+  ],
+  "/invoices/{id}": [
+   "GET"
+  ],
+  "/invoices/{id}/files": [
+   "GET"
+  ],
+  "/invoices/{id}/invoicelines": [
+   "GET"
+  ],
+  "/invoices/{id}/payments": [
+   "GET",
+   "POST"
+  ],
+  "/invoices/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/leavemutation": [
+   "GET",
+   "POST"
+  ],
+  "/leavemutation/{id}": [
+   "GET"
+  ],
+  "/leaverequest": [
+   "GET",
+   "POST"
+  ],
+  "/leaverequest/{id}": [
+   "GET",
+   "PUT"
+  ],
+  "/leaverequest/{id}/timeregistration": [
+   "GET",
+   "POST"
+  ],
+  "/leavetypes": [
+   "GET"
+  ],
+  "/leavetypes/{id}": [
+   "GET"
+  ],
+  "/ledgercodes": [
+   "GET"
+  ],
+  "/ledgercodes/{id}": [
+   "GET"
+  ],
+  "/payments": [
+   "GET"
+  ],
+  "/payments/{id}": [
+   "GET",
+   "PUT"
+  ],
+  "/projectcrew": [
+   "GET"
+  ],
+  "/projectcrew/{id}": [
+   "GET"
+  ],
+  "/projectequipment": [
+   "GET"
+  ],
+  "/projectequipment/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/projectequipment/{id}/:addToCombination": [
+   "POST"
+  ],
+  "/projectequipment/{id}/:changeTimes": [
+   "POST"
+  ],
+  "/projectequipmentgroup": [
+   "GET"
+  ],
+  "/projectequipmentgroup/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/projectequipmentgroup/{id}/:addEquipment": [
+   "POST"
+  ],
+  "/projectequipmentgroup/{id}/projectequipment": [
+   "GET"
+  ],
+  "/projectfunctiongroups": [
+   "GET"
+  ],
+  "/projectfunctiongroups/{id}": [
+   "GET"
+  ],
+  "/projectfunctiongroups/{id}/projectfunctions": [
+   "GET"
+  ],
+  "/projectfunctions": [
+   "GET"
+  ],
+  "/projectfunctions/{id}": [
+   "GET",
+   "PUT"
+  ],
+  "/projectfunctions/{id}/:changeTimes": [
+   "POST"
+  ],
+  "/projectfunctions/{id}/projectcrew": [
+   "GET"
+  ],
+  "/projectfunctions/{id}/projectvehicles": [
+   "GET"
+  ],
+  "/projectrequestequipment": [
+   "GET"
+  ],
+  "/projectrequestequipment/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/projectrequests": [
+   "GET",
+   "POST"
+  ],
+  "/projectrequests/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/projectrequests/{id}/projectrequestequipment": [
+   "GET",
+   "POST"
+  ],
+  "/projects": [
+   "GET",
+   "POST"
+  ],
+  "/projects/:createFromTemplate": [
+   "POST"
+  ],
+  "/projects/{id}": [
+   "GET",
+   "PUT"
+  ],
+  "/projects/{id}/:addFunctionFromDefault": [
+   "POST"
+  ],
+  "/projects/{id}/:cancel": [
+   "POST"
+  ],
+  "/projects/{id}/:reserveEquipment": [
+   "POST"
+  ],
+  "/projects/{id}/:setClient": [
+   "POST"
+  ],
+  "/projects/{id}/:setLocation": [
+   "POST"
+  ],
+  "/projects/{id}/:setStatus": [
+   "POST"
+  ],
+  "/projects/{id}/:setType": [
+   "POST"
+  ],
+  "/projects/{id}/contracts": [
+   "GET"
+  ],
+  "/projects/{id}/costs": [
+   "GET",
+   "POST"
+  ],
+  "/projects/{id}/file_folders": [
+   "GET"
+  ],
+  "/projects/{id}/files": [
+   "GET"
+  ],
+  "/projects/{id}/projectcrew": [
+   "GET"
+  ],
+  "/projects/{id}/projectequipment": [
+   "GET"
+  ],
+  "/projects/{id}/projectequipmentgroup": [
+   "GET",
+   "POST"
+  ],
+  "/projects/{id}/projectfunctiongroups": [
+   "GET",
+   "POST"
+  ],
+  "/projects/{id}/projectfunctions": [
+   "GET",
+   "POST"
+  ],
+  "/projects/{id}/projecttimes": [
+   "GET",
+   "POST"
+  ],
+  "/projects/{id}/projectvehicles": [
+   "GET"
+  ],
+  "/projects/{id}/quotes": [
+   "GET"
+  ],
+  "/projects/{id}/subprojects": [
+   "GET",
+   "POST"
+  ],
+  "/projects/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/projectstatuses": [
+   "GET"
+  ],
+  "/projectstatuses/{id}": [
+   "GET"
+  ],
+  "/projecttemplates": [
+   "GET"
+  ],
+  "/projecttemplates/{id}": [
+   "GET"
+  ],
+  "/projecttimes": [
+   "GET"
+  ],
+  "/projecttimes/{id}": [
+   "DELETE",
+   "GET"
+  ],
+  "/projecttimes/{id}/:getConnectedItems": [
+   "GET"
+  ],
+  "/projecttypes": [
+   "GET"
+  ],
+  "/projecttypes/{id}": [
+   "GET"
+  ],
+  "/projectvehicles": [
+   "GET"
+  ],
+  "/projectvehicles/{id}": [
+   "GET"
+  ],
+  "/purchaseordercosts": [
+   "GET"
+  ],
+  "/purchaseordercosts/{id}": [
+   "GET"
+  ],
+  "/purchaseorderglobalcosts": [
+   "GET"
+  ],
+  "/purchaseorderglobalcosts/{id}": [
+   "GET"
+  ],
+  "/purchaseorders": [
+   "GET"
+  ],
+  "/purchaseorders/{id}": [
+   "GET"
+  ],
+  "/purchaseorders/{id}/file_folders": [
+   "GET"
+  ],
+  "/purchaseorders/{id}/files": [
+   "GET"
+  ],
+  "/purchaseorders/{id}/invoicelines": [
+   "GET"
+  ],
+  "/purchaseorders/{id}/purchaseordercosts": [
+   "GET"
+  ],
+  "/purchaseorders/{id}/purchaseorderglobalcosts": [
+   "GET"
+  ],
+  "/purchaseorders/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/quotes": [
+   "GET"
+  ],
+  "/quotes/{id}": [
+   "GET"
+  ],
+  "/quotes/{id}/files": [
+   "GET"
+  ],
+  "/quotes/{id}/invoicelines": [
+   "GET"
+  ],
+  "/quotes/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/ratefactors": [
+   "GET"
+  ],
+  "/ratefactors/{id}": [
+   "GET"
+  ],
+  "/rates": [
+   "GET"
+  ],
+  "/rates/:create": [
+   "POST"
+  ],
+  "/rates/{id}": [
+   "GET"
+  ],
+  "/rates/{id}/:archive": [
+   "POST"
+  ],
+  "/rates/{id}/:unarchive": [
+   "POST"
+  ],
+  "/rates/{id}/:update": [
+   "POST"
+  ],
+  "/rates/{id}/ratefactors": [
+   "GET"
+  ],
+  "/receivednotes": [
+   "GET",
+   "POST"
+  ],
+  "/receivednotes/{id}": [
+   "GET",
+   "PUT"
+  ],
+  "/receivednotes/{id}/files": [
+   "GET"
+  ],
+  "/repairs": [
+   "GET"
+  ],
+  "/repairs/{id}": [
+   "GET"
+  ],
+  "/repairs/{id}/file_folders": [
+   "GET"
+  ],
+  "/repairs/{id}/files": [
+   "GET"
+  ],
+  "/repairs/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/serialnumbers": [
+   "GET"
+  ],
+  "/serialnumbers/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/serialnumbers/{id}/actualcontent": [
+   "GET"
+  ],
+  "/serialnumbers/{id}/equipmentassignedserials": [
+   "GET"
+  ],
+  "/serialnumbers/{id}/file_folders": [
+   "GET"
+  ],
+  "/serialnumbers/{id}/files": [
+   "GET"
+  ],
+  "/serialnumbers/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/statuses": [
+   "GET"
+  ],
+  "/statuses/{id}": [
+   "GET"
+  ],
+  "/stocklocations": [
+   "GET"
+  ],
+  "/stocklocations/{id}": [
+   "GET"
+  ],
+  "/stocklocations/{id}/vehicles": [
+   "GET",
+   "POST"
+  ],
+  "/stockmovements": [
+   "GET"
+  ],
+  "/stockmovements/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/subprojects": [
+   "GET"
+  ],
+  "/subprojects/{id}": [
+   "GET",
+   "PUT"
+  ],
+  "/subprojects/{id}/:cancel": [
+   "POST"
+  ],
+  "/subprojects/{id}/:putInPlanning": [
+   "POST"
+  ],
+  "/subprojects/{id}/:setInFinancial": [
+   "POST"
+  ],
+  "/subprojects/{id}/:setLocation": [
+   "POST"
+  ],
+  "/subprojects/{id}/:setStatus": [
+   "POST"
+  ],
+  "/subprojects/{id}/:takeOutOfPlanning": [
+   "POST"
+  ],
+  "/subprojects/{id}/file_folders": [
+   "GET"
+  ],
+  "/subprojects/{id}/projectcrew": [
+   "GET"
+  ],
+  "/subprojects/{id}/projectequipment": [
+   "GET"
+  ],
+  "/subprojects/{id}/projectequipmentgroup": [
+   "GET"
+  ],
+  "/subprojects/{id}/projectfunctiongroups": [
+   "GET"
+  ],
+  "/subprojects/{id}/projectvehicles": [
+   "GET"
+  ],
+  "/subrentalequipment": [
+   "GET"
+  ],
+  "/subrentalequipment/{id}": [
+   "GET"
+  ],
+  "/subrentalequipmentgroup": [
+   "GET"
+  ],
+  "/subrentalequipmentgroup/{id}": [
+   "GET"
+  ],
+  "/subrentalequipmentgroup/{id}/subrentalequipment": [
+   "GET"
+  ],
+  "/subrentals": [
+   "GET"
+  ],
+  "/subrentals/{id}": [
+   "GET"
+  ],
+  "/subrentals/{id}/file_folders": [
+   "GET"
+  ],
+  "/subrentals/{id}/files": [
+   "GET"
+  ],
+  "/subrentals/{id}/subrentalequipment": [
+   "GET"
+  ],
+  "/subrentals/{id}/subrentalequipmentgroup": [
+   "GET"
+  ],
+  "/subrentals/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/subtasks": [
+   "GET"
+  ],
+  "/subtasks/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/suppliers": [
+   "GET"
+  ],
+  "/suppliers/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/suppliers/{id}/file_folders": [
+   "GET"
+  ],
+  "/suppliers/{id}/files": [
+   "GET"
+  ],
+  "/suppliers/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/taskassignments": [
+   "GET"
+  ],
+  "/taskassignments/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/tasks/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/tasks/{id}/file_folders": [
+   "GET"
+  ],
+  "/tasks/{id}/files": [
+   "GET"
+  ],
+  "/tasks/{id}/subtasks": [
+   "GET",
+   "POST"
+  ],
+  "/tasks/{id}/taskassignments": [
+   "GET",
+   "POST"
+  ],
+  "/taskstatuses": [
+   "GET",
+   "POST"
+  ],
+  "/taskstatuses/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/taxclasses": [
+   "GET"
+  ],
+  "/taxclasses/{id}": [
+   "GET"
+  ],
+  "/taxschemas": [
+   "GET"
+  ],
+  "/taxschemas/{id}": [
+   "GET"
+  ],
+  "/timeregistration": [
+   "GET",
+   "POST"
+  ],
+  "/timeregistration/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/timeregistration/{id}/files": [
+   "GET"
+  ],
+  "/timeregistration/{id}/timeregistrationactivities": [
+   "GET"
+  ],
+  "/timeregistrationactivities": [
+   "GET"
+  ],
+  "/timeregistrationactivities/{id}": [
+   "GET"
+  ],
+  "/vehicles": [
+   "GET",
+   "POST"
+  ],
+  "/vehicles/{id}": [
+   "DELETE",
+   "GET",
+   "PUT"
+  ],
+  "/vehicles/{id}/file_folders": [
+   "GET"
+  ],
+  "/vehicles/{id}/files": [
+   "GET"
+  ],
+  "/vehicles/{id}/tasks": [
+   "GET",
+   "POST"
+  ],
+  "/warehousestatuses": [
+   "GET"
+  ],
+  "/warehousestatuses/{id}": [
+   "GET"
+  ],
+  "/workspace/:getInfo": [
+   "GET"
+  ]
+ }
+}

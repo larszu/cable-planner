@@ -20,9 +20,24 @@ export type RentmanKind = 'device' | 'virtual' | 'physical' | 'comment'
 export const isTruthy = (v: unknown): boolean =>
   v === true || v === 1 || v === '1' || v === 'true' || v === 'yes'
 
-/** Defensiv (Rentman-Feldnamen variieren je API-Version/Sprache): erkennt eine
- *  Kommentar-/Text-Zeile, die KEIN Gerät ist und nicht importiert werden soll. */
+/**
+ * Eine Kommentar-/Textzeile erkennen — eine Zeile, die KEIN Gerät ist.
+ *
+ * Das verlässliche Merkmal der Open API 1.23.0 steht zuerst: eine
+ * `projectequipment`-Zeile ohne `equipment` zeigt auf kein Gerät, und genau
+ * das ist eine Textzeile („Aufbau ab 8 Uhr"). `ProjectEquipmentResponse`
+ * führt `equipment` ausdrücklich als `["string","null"]`.
+ *
+ * Die Namensraterei darunter bleibt für ältere Exporte und für
+ * CSV-Fremdquellen stehen, aber sie entscheidet nicht mehr allein. Vorher tat
+ * sie das: keines der dort geratenen Felder (`type`, `is_remark`, `linetype`,
+ * …) existiert in 1.23.0, Textzeilen kamen also als Geräte mit dem Namen des
+ * Kommentars in den Plan.
+ */
 export const isRentmanCommentRow = (r: Record<string, unknown>): boolean => {
+  // Nur wenn das Feld überhaupt vorhanden ist: ein `/equipment`-Stammsatz hat
+  // kein `equipment`-Feld und ist trotzdem ein Gerät.
+  if ('equipment' in r && (r.equipment === null || r.equipment === '')) return true
   const t = String(r.type ?? r.itemtype ?? r.linetype ?? r.line_type ?? r.rowtype ?? '').toLowerCase()
   if (/remark|comment|text|note|opmerking|spacer|header|titel|title/.test(t)) return true
   return (
@@ -30,6 +45,17 @@ export const isRentmanCommentRow = (r: Record<string, unknown>): boolean => {
     isTruthy(r.is_comment) || isTruthy(r.istext) || isTruthy(r.is_text)
   )
 }
+
+/**
+ * Ist die Zeile eine Option?
+ *
+ * Rentman rechnet Optionen nicht ins Lager: „Options and their content are
+ * left out" steht in der Beschreibung von `is_option`. Wer sie trotzdem
+ * mitzählt, hält Material für reserviert, das nur angeboten ist — und das
+ * sagt derselbe Abgleich dann auch der Disposition.
+ */
+export const isRentmanOptionRow = (r: Record<string, unknown>): boolean =>
+  isTruthy(r.is_option) || isTruthy(r.isoption)
 
 /** Defensiv: physische Kombination (eine Bestandseinheit) vs. virtuelle. */
 export const isRentmanPhysicalFlag = (r: Record<string, unknown>): boolean =>
@@ -45,6 +71,8 @@ export interface RentmanEquipment {
   checked: boolean
   qty: number
   isSetChild: boolean
+  /** Optionszeile — zählt nicht ins Lager (siehe `isRentmanOptionRow`). */
+  isOption: boolean
   parentId: string | null
   /** Rentman-Art der Zeile: Einzelgerät, virtuelle/physische Kombination
    *  oder Kommentar (Text-Zeile, kein Gerät). Defensiv geparst. */
@@ -132,7 +160,11 @@ export const mapEquipment = (
       physical: isRentmanPhysicalFlag(record) || !!masterMetaById[equipmentId]?.physical,
       comment: isRentmanCommentRow(record),
     })
-    const folderKey = String(
+    // `folder` ist in der Open API 1.23.0 ein VERWEIS, also `/folders/12` —
+    // kein nacktes `12`. `foldersById` ist nach der Ordner-Id verschlüsselt,
+    // der Nachschlag ging deshalb ins Leere und jede Kategorie hiess am Ende
+    // `/folders/12`. `extractId` zieht die Id aus beiden Formen.
+    const folderKey = extractId(
       record.equipmentfolder ??
         record.folder ??
         record.category ??
@@ -185,6 +217,7 @@ export const mapEquipment = (
       checked: false,
       qty,
       isSetChild: hasParent,
+      isOption: isRentmanOptionRow(record),
       parentId: hasParent ? parentId : null,
       kind: 'device',
       powerWatts,
