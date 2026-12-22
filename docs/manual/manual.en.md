@@ -3342,6 +3342,8 @@ If stock lengths are stored in the project (*Settings → Project*, section *Ava
 
 *Device BOM* counts the devices the plan needs by model and checks them against stock. Three states stay separate: *covered* (via catalogue identity), *proposals* (name match, awaiting confirmation) and *not in stock*. The rows give *Qty*, *Model*, *Coverage*, *Stock* and *Location*. *Assign type…* assigns a type to a device without a catalogue type, *Confirm* adopts a proposal. *Device BOM as CSV* writes the list; *Pick list (CSV)* contains only safely covered items, sorted by storage location, for packing.
 
+*Rental request…* asks rental companies for what the stock does not cover. Add companies with name, place and e-mail and assign one to each item; quantity, rental days and rate per day give an estimate. Items without a rate do not count as zero, they are listed separately. Each company gets an editable text: *Open as e-mail draft* hands it to the mail program, *Save as CSV* writes a list to fill in. Your own estimate is in neither. The app sends nothing. Companies, assignments and prices stay on this computer and are not in the project file.
+
 ![Device BOM](bilder/en/export-49-geraete-bom-oeffnen.jpg)
 
 ![Device BOM as CSV](bilder/en/export-50-geraete-bom-csv.jpg)

@@ -30,6 +30,8 @@ export const STORAGE_KEYS = {
   settings: 'cable-planner:settings',
   /** Inventory-Store (Phase 2 — zentraler, planübergreifender Bestand). */
   inventory: 'cable-planner:inventory',
+  /** #1545 — Verleiher, Zuordnung und Mietsätze. Privat, nie in der Projektdatei. */
+  mietanfrage: 'cable-planner:mietanfrage:v1',
   /**
    * Bedarf 15 — Ausgabe-/Rueckgabe-Belege der Container.
    *

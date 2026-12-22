@@ -3368,6 +3368,8 @@ Sind im Projekt Lagerlängen hinterlegt (*Einstellungen → Projekt*, Abschnitt 
 
 *Geräte-Stückliste* zählt die Geräte, die der Plan braucht, nach Modell und prüft sie gegen den Lagerbestand. Drei Zustände bleiben getrennt: *gedeckt* (über die Katalog-Identität), *Vorschläge* (Namenstreffer, wartet auf Bestätigung) und *nicht im Lager*. Die Zeilen nennen *Menge*, *Modell*, *Deckung*, *Bestand* und *Lagerort*. *Typ zuweisen…* ordnet einem Gerät ohne Katalogtyp einen zu, *Bestätigen* übernimmt einen Vorschlag. *Stückliste als CSV* schreibt die Liste; *Kommissionier-Liste (CSV)* enthält nur sicher gedeckte Posten, nach Lagerort sortiert, zum Packen.
 
+*Mietanfrage…* fragt Verleiher nach dem, was der Bestand nicht deckt. Legen Sie Verleiher mit Name, Ort und E-Mail an und ordnen Sie jeder Position einen zu; Menge, Miettage und Satz je Tag ergeben eine Schätzung. Positionen ohne Satz zählen nicht als null, sie werden extra genannt. Je Verleiher entsteht ein bearbeitbarer Text: *Als E-Mail-Entwurf öffnen* übergibt ihn dem Mailprogramm, *Als CSV speichern* schreibt eine Liste zum Ausfüllen. Die eigene Schätzung steht in keinem der beiden. Die App sendet nichts. Verleiher, Zuordnung und Preise liegen nur auf diesem Rechner und nicht in der Projektdatei.
+
 ![Geräte-Stückliste](bilder/de/export-49-geraete-bom-oeffnen.jpg)
 
 ![Geräte-Stückliste als CSV](bilder/de/export-50-geraete-bom-csv.jpg)
