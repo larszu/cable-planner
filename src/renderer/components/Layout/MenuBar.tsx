@@ -838,6 +838,9 @@ export const MenuBar = ({
           <MenuItem onClick={() => useUiStore.getState().openCsvImport()} icon={<Icon icon={ImportIcon} size="sm" />}>
             {t('app.menu.tools.csvImport', 'Import equipment from CSV…')}
           </MenuItem>
+          <MenuItem onClick={() => useUiStore.getState().openErpCsvAbgleich()} icon={<Icon icon={ImportIcon} size="sm" />}>
+            {t('app.menu.tools.erpCsvAbgleich', 'Compare plan against a reservation (CSV)…')}
+          </MenuItem>
           <MenuItem onClick={() => useUiStore.getState().openGdtfImport()} icon={<Icon icon={ImportIcon} size="sm" />}>
             {t('app.menu.file.gdtfImport', 'Import GDTF / MVR…')}
           </MenuItem>

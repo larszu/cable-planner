@@ -996,13 +996,25 @@ export const IntegrationsTab = ({ onClose }: { onClose: () => void }) => {
   const [busy, setBusy] = useState(false)
   const t = useTranslation()
 
+  // Nur die Tatsache, nicht das Geheimnis.
+  //
+  // Vorher holte dieser Effekt bei jedem Oeffnen des Dialogs das echte
+  // Rentman-Token in den React-State und legte es als `value` in das
+  // Eingabefeld. Gezeigt hat es das niemandem -- das Feld ist
+  // `type="password"` -- gebraucht wurde es auch nicht: beim Speichern ging
+  // derselbe Wert unveraendert zurueck. Ein Geheimnis mit Schreibrechten auf
+  // das Firmenkonto lag damit ohne Zweck im Renderer. Der Kanal
+  // `credentials:get-token` ist deshalb ersatzlos weg.
+  //
+  // Folge fuer die Bedienung: das Feld startet leer, auch wenn ein Token
+  // hinterlegt ist. Der Platzhalter sagt das -- wie beim NetBox-Feld daneben,
+  // das es seit #597 schon so macht.
   useEffect(() => {
-    cablePlannerApi.credentials.getToken().then((stored) => {
-      setHasToken(Boolean(stored))
-      setToken(stored ?? '')
+    cablePlannerApi.credentials.hasToken().then((vorhanden) => {
+      setHasToken(vorhanden)
       setTokenStatus(
-        stored
-          ? t('settings.integrations.rentman.statusLoaded', 'Token loaded from secure storage.')
+        vorhanden
+          ? t('settings.integrations.rentman.statusStored', 'Token stored in the OS keychain.')
           : t('settings.integrations.rentman.statusNone', 'No token configured'),
       )
     })
@@ -1013,6 +1025,9 @@ export const IntegrationsTab = ({ onClose }: { onClose: () => void }) => {
     setBusy(true)
     try {
       await cablePlannerApi.credentials.saveToken(token)
+      // Feld leeren: das Token liegt jetzt im Schluesselbund, und eine zweite
+      // Kopie im Renderer-State hat keinen Zweck mehr.
+      setToken('')
       setHasToken(true)
       setTokenStatus(
         t('settings.integrations.rentman.statusSaved', 'Token saved securely.'),
@@ -1107,10 +1122,14 @@ export const IntegrationsTab = ({ onClose }: { onClose: () => void }) => {
             value={token}
             onChange={(e) => setToken(e.target.value)}
             className="mt-1 w-full border border-cp-border bg-cp-surface-3 p-2 font-mono text-cp-xs"
-            placeholder={t(
-              'settings.integrations.rentman.tokenPlaceholder',
-              'Paste bearer token',
-            )}
+            placeholder={
+              hasToken
+                ? t(
+                    'settings.integrations.rentman.tokenStoredPlaceholder',
+                    'Token stored — paste a new one to replace it',
+                  )
+                : t('settings.integrations.rentman.tokenPlaceholder', 'Paste bearer token')
+            }
             autoComplete="off"
           />
         </label>

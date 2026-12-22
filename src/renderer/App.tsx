@@ -115,6 +115,7 @@ import { AiPlanGenDialog } from './components/Project/AiPlanGenDialog'
 import { KiVorschlagDialog } from './components/Project/KiVorschlagDialog'
 import { PlanFrageDialog } from './components/Help/PlanFrageDialog'
 import { CsvImportDialog } from './components/Import/CsvImportDialog'
+import { ErpCsvAbgleichDialog } from './components/Import/ErpCsvAbgleichDialog'
 import { GdtfMvrImportDialog } from './components/Import/GdtfMvrImportDialog'
 import { IfcImportDialog } from './components/Import/IfcImportDialog'
 import { Toast } from './components/shared/Toast'
@@ -127,7 +128,6 @@ import { DocumentLogDialog } from './components/Project/DocumentLogDialog'
 import { StartDialog } from './components/Onboarding/StartDialog'
 import { Splitter } from './components/Layout/Splitter'
 import { useProject } from './hooks/useProject'
-import { useRentman } from './hooks/useRentman'
 import { cablePlannerApi, hasDesktopBridge } from './lib/bridge'
 import { exportCanvasToPdf, exportCanvasToPdfBytes, exportCanvasToPdfJeEbene } from './lib/exportPdf'
 import { LAYER_STYLES, STANDARD_LAYERS, countCablesByLayer } from './lib/cableLayers'
@@ -344,7 +344,6 @@ export default function App() {
   const rentmanCableExport = useUiStore((state) => state.rentmanCableExport)
   const openRentmanCableExport = useUiStore((state) => state.openRentmanCableExport)
   const closeRentmanCableExport = useUiStore((state) => state.closeRentmanCableExport)
-  const { addProjectFile } = useRentman()
   const [metaDialog, setMetaDialog] = useState<{ mode: 'new' | 'edit'; discardWarning?: boolean } | null>(null)
   const [cableBomOpen, setCableBomOpen] = useState(false)
   const [planCompareOpen, setPlanCompareOpen] = useState(false)
@@ -1362,12 +1361,22 @@ export default function App() {
   }
 
   /**
-   * Render the canvas as a PDF and attach it to the linked Rentman project.
+   * Den Plan als PDF fuer das verknuepfte Rentman-Projekt bereitlegen.
    *
-   * Lives here (not in `LibraryPanel`) so the same action is available from the
-   * top-bar Export menu regardless of which left-panel tab is open. The user
-   * is shown a confirmation prompt because the upload mutates the Rentman
-   * project and is hard to roll back through our IPC bridge.
+   * Hiess bis 2026-12-22 „an Rentman haengen" und versuchte genau das ueber
+   * `POST /files`. Diesen Endpunkt gibt es nicht: die Rentman Open API 1.23.0
+   * kennt `/files` und `/projects/{id}/files` nur LESEND, und in der ganzen
+   * Spezifikation kommt kein `multipart/form-data` vor. Die Funktion hat
+   * deshalb nie ein PDF angehaengt -- sie endete mit einem 403, das wie ein
+   * Rechteproblem aussah, und schickte den Nutzer zu seinem Rentman-Admin.
+   *
+   * Statt die Funktion zu streichen, tut sie jetzt den Teil, der geht: das
+   * PDF wird gerendert, gestempelt und unter einem Namen gespeichert, der die
+   * Rentman-Projektnummer traegt -- hochladen muss es der Nutzer in Rentman
+   * selbst. Das ist ein Handgriff mehr und dafuer einer, der ankommt.
+   *
+   * Steht hier und nicht im `LibraryPanel`, damit die Aktion aus dem
+   * Export-Menue erreichbar ist, egal welcher linke Reiter offen ist.
    */
   const handleUploadPdfToRentman = async () => {
     const meta = project.metadata
@@ -1385,7 +1394,10 @@ export default function App() {
     if (
       !(await confirmDialog(
         format(
-          t('app.rentman.attachPdfConfirm', 'Attach the current plan as PDF to the Rentman project "{name}"?'),
+          t(
+            'app.rentman.savePdfConfirm',
+            'Save the current plan as a PDF for the Rentman project "{name}"? Rentman offers no upload through its API, so you attach the file in Rentman under Project -> Files.',
+          ),
           { name: targetName },
         ),
       ))
@@ -1406,20 +1418,29 @@ export default function App() {
       })
       const baseName = (meta.name || 'cable-planner').replace(/[^a-z0-9\-_. ]/gi, '_')
       const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')
-      const fileName = `${baseName}_${stamp}.pdf`
-      await addProjectFile(linkedId, fileName, bytes, 'application/pdf')
+      // Die Rentman-Projektnummer steht IM Dateinamen: die Datei landet in
+      // einem Download-Ordner neben anderen Plaenen, und wer sie dort eine
+      // Woche spaeter hochlaedt, muss sehen, zu welchem Projekt sie gehoert.
+      const fileName = `rentman-${linkedId}_${baseName}_${stamp}.pdf`
+      downloadBlob(fileName, new Uint8Array(bytes), 'application/pdf')
       recordPlanEmission()
-      await infoDialog(t('app.rentman.attachedTitle', 'Attached to Rentman'), {
+      await infoDialog(t('app.rentman.savedTitle', 'PDF saved for Rentman'), {
         body: format(
-          t('app.rentman.attachedBody', '{file} was attached to project "{name}".'),
+          t(
+            'app.rentman.savedBody',
+            '{file} is saved. Attach it in Rentman to project "{name}" under Project -> Files — Rentman\'s API offers no upload.',
+          ),
           { file: fileName, name: targetName },
         ),
         tone: 'success',
       })
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
-      console.error('PDF upload to Rentman failed:', err)
-      await infoDialog(t('app.rentman.uploadFailedTitle', 'PDF upload failed'), { body: msg, tone: 'error' })
+      console.error('PDF für Rentman konnte nicht erzeugt werden:', err)
+      await infoDialog(t('app.rentman.savePdfFailedTitle', 'Could not create the PDF'), {
+        body: msg,
+        tone: 'error',
+      })
     }
   }
 
@@ -1720,6 +1741,7 @@ export default function App() {
       <KiVorschlagDialog />
       <PlanFrageDialog />
       <CsvImportDialog />
+      <ErpCsvAbgleichDialog />
       <GdtfMvrImportDialog />
       <IfcImportDialog />
       <Toast />

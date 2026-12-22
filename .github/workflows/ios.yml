@@ -40,6 +40,8 @@ permissions:
 
 env:
   APP_ID: de.zumpelars.cableplanner
+  # Die Zeile, an der man erkennt, dass die WebView wirklich lief.
+  PRAEFIX: cp-ios
 
 jobs:
   simulator:
@@ -96,24 +98,39 @@ jobs:
             # Kamera (QR-Etiketten) und lokales Netz ohne Nachfrage — nur im Simulator
             xcrun simctl privacy "$UDID" grant all "$APP_ID" || true
             launch() { xcrun simctl launch --console-pty "$UDID" "$APP_ID" > "ios-shots/$kind-console.txt" 2>&1 & CPID=$!; }
-            launch
-            # Der erste Start eines großen iPad-Simulators hält SpringBoard lange
-            # beschäftigt und kann die frische App in den Hintergrund schieben,
-            # bevor ihre WebView läuft: einmal neu starten, wenn nichts kam.
-            sleep 30
-            if ! grep -q "cp-ios" "ios-shots/$kind-console.txt"; then
-              echo "$kind: nach 30 s keine Konsolenausgabe, noch ein Versuch"
+            # GEMESSEN am 2026-12-22: Auf einem kalten Runner braucht der erste
+            # Simulator über 90 s, bis SpringBoard fertig ist („Waiting on Data
+            # Migration", Plugin com.apple.VideosMigrator). Hier stand zweimal
+            # `sleep 30` — eine FESTE Zeit für ein Ereignis, das mal zehn und
+            # mal zwei Minuten braucht. Im Pull Request reichte sie, auf main
+            # nicht: die iPhone-Konsole blieb 32 Byte groß, der Lauf fiel
+            # durch, und mit der App war nichts.
+            #
+            # Jetzt wird auf die BEDINGUNG gewartet statt auf die Uhr: bis zu
+            # dreimal starten, je bis zu 150 s, und weitergehen, sobald die
+            # Zeile da ist. Der gute Fall wird dadurch SCHNELLER — er wartet
+            # keine 30 s mehr ab, die er nicht braucht.
+            erschienen=0
+            for versuch in 1 2 3; do
+              launch
+              for _ in $(seq 1 150); do
+                if grep -q "$PRAEFIX" "ios-shots/$kind-console.txt"; then erschienen=1; break; fi
+                sleep 1
+              done
+              [ "$erschienen" = 1 ] && break
+              echo "$kind: Versuch $versuch ohne Konsolenausgabe, noch einmal"
               kill "$CPID" 2>/dev/null || true
               xcrun simctl terminate "$UDID" "$APP_ID" || true
-              launch
-              sleep 30
-            fi
+            done
+            # Die Zeile steht vor dem ersten gezeichneten Bild — kurz nachlaufen
+            # lassen, sonst zeigt das Schirmbild noch das Startbild.
+            sleep 5
             xcrun simctl io "$UDID" screenshot "ios-shots/$kind.png"
             xcrun simctl terminate "$UDID" "$APP_ID" || true
             xcrun simctl shutdown "$UDID" || true
           done
           ls -la ios-shots
-          grep -h "cp-ios\|ERROR\|Error" ios-shots/*-console.txt | head -n 60 || true
+          grep -h "$PRAEFIX\|ERROR\|Error" ios-shots/*-console.txt | head -n 60 || true
 
       - name: Die WebView ist hochgekommen und kann 3D
         run: |
@@ -121,9 +138,9 @@ jobs:
           fehlt=0
           for f in ios-shots/*-console.txt; do
             [ -e "$f" ] || continue
-            zeile=$(grep -m1 "\[cp-ios\]" "$f" || true)
+            zeile=$(grep -m1 "\[$PRAEFIX\]" "$f" || true)
             if [ -z "$zeile" ]; then
-              echo "::error file=$f::keine [cp-ios]-Zeile — die WebView hat die App nicht gestartet"
+              echo "::error file=$f::keine [$PRAEFIX]-Zeile — die WebView hat die App nicht gestartet"
               fehlt=1
               continue
             fi

@@ -8,6 +8,7 @@ import { Spinner } from '../shared/Spinner'
 import { useProjectStore } from '../../store/projectStore'
 import { withSentQty, type RentmanCableMap } from '../../lib/rentmanCableMap'
 import { useRentman } from '../../hooks/useRentman'
+import { extractId } from './rentmanImportHelpers'
 import { format, useTranslation } from '../../lib/i18n'
 import type { Cable } from '../../types/cable'
 
@@ -106,7 +107,9 @@ export const RentmanCableExportDialog = ({ open, onClose }: RentmanCableExportDi
           const id = String(rec.id ?? rec._id ?? '')
           if (!id) return null
           const name = String(rec.name ?? rec.displayname ?? `Equipment ${id}`)
-          const folderKey = String(rec.equipmentfolder ?? rec.folder ?? rec.category ?? '')
+          // `folder` ist in der Open API 1.23.0 ein Verweis (`/folders/12`),
+          // keine nackte Id — `extractId` kommt mit beiden Formen klar.
+          const folderKey = extractId(rec.equipmentfolder ?? rec.folder ?? rec.category ?? '')
           const category = folderKey ? folders[folderKey] ?? folderKey : 'Uncategorized'
           return { id, name, category }
         })
@@ -243,11 +246,8 @@ export const RentmanCableExportDialog = ({ open, onClose }: RentmanCableExportDi
     // der vorigen Runden duerfen dabei nicht verlorengehen.
     let carried: RentmanCableMap | undefined = baseMap
     try {
-      // v7.9.110 — Nutzt die neue Batch-Export-Action. Landet in der
-      // 'CablePlanner'-EquipmentGroup im Subproject (wird angelegt
-      // falls nicht vorhanden). Vorher ging das via addProjectEquipment,
-      // das subproject/equipmentgroup nicht setzte — Rentman wies das
-      // mit 422 ab.
+      // Landet in der Gruppe 'CablePlanner' des Subprojekts (wird angelegt,
+      // falls nicht vorhanden) und wird anschliessend im Lager reserviert.
       const result = await exportToCablePlannerGroup(linkedProjectId, [
         { equipmentId: bucket.mappedId, quantity: bucket.delta },
       ])
@@ -267,18 +267,33 @@ export const RentmanCableExportDialog = ({ open, onClose }: RentmanCableExportDi
       const next = withSentQty(current, bucket.key, bucket.mappedId, bucket.built)
       carried = next
       updateMeta({ rentmanCableMap: next })
-      // v7.9.117 — Drei Faelle (siehe rentmanApiClient).
+      // Zwei Faelle. „Kein Gruppen-Support" der Vorgaengerfassung gibt es
+      // nicht mehr: ohne Gruppe kein `:addEquipment`, also kein Export.
       const groupNote = result.groupCreated
         ? t('rentman.cableExport.groupCreated', ' (group created)')
-        : result.groupId
-          ? ''
-          : t('rentman.cableExport.groupRestricted', ' (no group — plan restriction)')
+        : ''
+      // Haengt die Reservierung, ist die Meldung eine Warnung und kein „ok":
+      // die Position steht im Projekt und gilt im Lager als frei.
       setStatusByKey((prev) => ({
         ...prev,
-        [bucket.key]: {
-          text: format(t('rentman.cableExport.sentSuccess', '{count} sent to Rentman{note}.'), { count: bucket.delta, note: groupNote }),
-          ton: 'ok',
-        },
+        [bucket.key]: result.reserveError
+          ? {
+              text: format(
+                t(
+                  'rentman.cableExport.sentNotReserved',
+                  '{count} sent — warehouse reservation failed: {error}',
+                ),
+                { count: bucket.delta, error: result.reserveError },
+              ),
+              ton: 'fehler',
+            }
+          : {
+              text: format(
+                t('rentman.cableExport.sentSuccess', '{count} sent to Rentman and reserved{note}.'),
+                { count: bucket.delta, note: groupNote },
+              ),
+              ton: 'ok',
+            },
       }))
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
