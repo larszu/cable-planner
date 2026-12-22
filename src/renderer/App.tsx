@@ -26,6 +26,7 @@ import { OnboardingTour } from './components/Onboarding/OnboardingTour'
 import { hasSeenTour } from './components/Onboarding/onboardingState'
 import { SettingsDialog } from './components/Settings/SettingsDialog'
 import { VideohubExportDialog } from './components/Export/VideohubExportDialog'
+import { CompanionExportDialog } from './components/Export/CompanionExportDialog'
 import { CameraMultiviewDialog } from './components/Camera/CameraMultiviewDialog'
 import { GreenGoExportDialog } from './components/Export/GreenGoExportDialog'
 import { AtemDialog } from './components/Atem/AtemDialog'
@@ -1642,6 +1643,7 @@ export default function App() {
         />
       )}
       {cameraMultiview.open && <CameraMultiviewDialog onClose={closeCameraMultiview} />}
+      <CompanionExportDialog />
       {greengoExport.open && (
         <GreenGoExportDialog onClose={closeGreenGoExport} />
       )}

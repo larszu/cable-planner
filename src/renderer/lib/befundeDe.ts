@@ -9,6 +9,10 @@
 // ───────────────────────────────────────────────────────────────────────────
 
 export const BEFUNDE_DE: Readonly<Record<string, string>> = {
+  // Companion-Export (#1558).
+  'companionExport.noIp': 'Keine IP-Adresse im Plan. Die Verbindung wird abgeschaltet exportiert.',
+  'companionExport.noCables': 'Für Tasten braucht es mindestens einen verkabelten Eingang und Ausgang.',
+  'companionExport.noInputs': 'Keine verkabelten Eingänge, daher nur CUT und AUTO.',
   // Aufruf-Muster (#1142): Uebergabe-Dokumentation, Umbenennungssatz, Port-Trace,
   // Signalkette, Rack-Verdrahtung, Dante-Namen, Fehler der Steuerwege.
   'err.textProto.unknown':

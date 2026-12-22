@@ -904,6 +904,8 @@ interface UiState extends PersistedUiState {
   openCameraMultiview: (deviceId?: string) => void
   closeCameraMultiview: () => void
   greengoExport: { open: boolean }
+  companionExportOpen: boolean
+  setCompanionExportOpen: (open: boolean) => void
   openGreenGoExport: () => void
   closeGreenGoExport: () => void
   atemDialog: { open: boolean; deviceId?: string }
@@ -1609,6 +1611,8 @@ export const useUiStore = create<UiState>((set) => ({
   openCameraMultiview: (deviceId) => set({ cameraMultiview: { open: true, deviceId } }),
   closeCameraMultiview: () => set({ cameraMultiview: { open: false } }),
   greengoExport: { open: false },
+  companionExportOpen: false,
+  setCompanionExportOpen: (companionExportOpen) => set({ companionExportOpen }),
   openGreenGoExport: () => set({ greengoExport: { open: true } }),
   closeGreenGoExport: () => set({ greengoExport: { open: false } }),
   atemDialog: { open: false },
