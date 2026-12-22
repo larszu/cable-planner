@@ -62,9 +62,7 @@ LZ Cable Planner is **offline-first** and designed to limit exposure:
 
 ## Notes on installers
 
-Releases are built in GitHub Actions. macOS DMGs are **ad-hoc signed**
-(no paid Apple Developer certificate), so first launch shows the standard
-"unidentified developer" prompt — right-click → **Open** to run.
-Windows builds are unsigned and may trigger SmartScreen. Verify you
+Releases are built in GitHub Actions. macOS DMGs are signed
+with a Developer ID and notarised by Apple. Windows builds are unsigned and may trigger SmartScreen. Verify you
 downloaded from the official
 [releases page](https://github.com/larszu/cable-planner/releases).
