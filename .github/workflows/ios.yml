@@ -1,0 +1,144 @@
+name: iOS
+
+# Baut die iPhone-/iPad-App (Capacitor, ios/) ohne Signierung für den Simulator,
+# startet sie auf einem iPhone und einem iPad und lädt Bildschirmfotos und das
+# Konsolenlog hoch. Die Zeile `[cp-ios] … WebGL2 …` aus src/renderer/native/ios.ts ist der
+# Beweis, dass die WebView wirklich hochgekommen ist — ein Bildschirmfoto allein
+# kann auch ein Startbild sein. Signierung und TestFlight: docs/ios.md.
+# Das Repo ist öffentlich, macOS-Minuten kosten nichts.
+
+on:
+  pull_request:
+    paths:
+      - 'ios/**'
+      - 'src/**'
+      - 'index.html'
+      - 'scripts/ios-bilder.mjs'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ios.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - 'src/**'
+      - 'index.html'
+      - 'scripts/ios-bilder.mjs'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  APP_ID: de.zumpelars.cableplanner
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build:renderer
+      - run: npx cap sync ios
+
+      - name: Xcode und Laufzeiten
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes available
+
+      - name: Bauen für den Simulator (ohne Signierung)
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ios/App/build/dd CODE_SIGNING_ALLOWED=NO build | tail -n 40
+
+      - name: Auf iPhone und iPad starten, Bildschirmfotos machen
+        run: |
+          mkdir -p ios-shots
+          APP=ios/App/build/dd/Build/Products/Debug-iphonesimulator/App.app
+          pick() {
+            xcrun simctl list devices available -j | python3 -c '
+          import json, sys, re
+          want = sys.argv[1]
+          devs = json.load(sys.stdin)["devices"]
+          best = None
+          for rt, lst in devs.items():
+              m = re.search(r"iOS-(\d+)-(\d+)", rt)
+              if not m: continue
+              ver = (int(m.group(1)), int(m.group(2)))
+              for d in lst:
+                  if re.search(want, d["name"]) and (best is None or ver > best[0]):
+                      best = (ver, d["udid"], d["name"])
+          print(best[1] if best else "")
+          print(best[2] if best else "", file=sys.stderr)' "$1"
+          }
+          for kind in iphone ipad; do
+            if [ $kind = iphone ]; then UDID=$(pick '^iPhone \d+ Pro$'); else UDID=$(pick '^iPad Pro 13'); fi
+            [ -n "$UDID" ] || { echo "kein $kind-Simulator"; continue; }
+            xcrun simctl boot "$UDID" || true
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl install "$UDID" "$APP"
+            # Kamera (QR-Etiketten) und lokales Netz ohne Nachfrage — nur im Simulator
+            xcrun simctl privacy "$UDID" grant all "$APP_ID" || true
+            launch() { xcrun simctl launch --console-pty "$UDID" "$APP_ID" > "ios-shots/$kind-console.txt" 2>&1 & CPID=$!; }
+            launch
+            # Der erste Start eines großen iPad-Simulators hält SpringBoard lange
+            # beschäftigt und kann die frische App in den Hintergrund schieben,
+            # bevor ihre WebView läuft: einmal neu starten, wenn nichts kam.
+            sleep 30
+            if ! grep -q "cp-ios" "ios-shots/$kind-console.txt"; then
+              echo "$kind: nach 30 s keine Konsolenausgabe, noch ein Versuch"
+              kill "$CPID" 2>/dev/null || true
+              xcrun simctl terminate "$UDID" "$APP_ID" || true
+              launch
+              sleep 30
+            fi
+            xcrun simctl io "$UDID" screenshot "ios-shots/$kind.png"
+            xcrun simctl terminate "$UDID" "$APP_ID" || true
+            xcrun simctl shutdown "$UDID" || true
+          done
+          ls -la ios-shots
+          grep -h "cp-ios\|ERROR\|Error" ios-shots/*-console.txt | head -n 60 || true
+
+      - name: Die WebView ist hochgekommen und kann 3D
+        run: |
+          set -e
+          fehlt=0
+          for f in ios-shots/*-console.txt; do
+            [ -e "$f" ] || continue
+            zeile=$(grep -m1 "\[cp-ios\]" "$f" || true)
+            if [ -z "$zeile" ]; then
+              echo "::error file=$f::keine [cp-ios]-Zeile — die WebView hat die App nicht gestartet"
+              fehlt=1
+              continue
+            fi
+            echo "$f: $zeile"
+            case "$zeile" in
+              *"WebGL2 nein"*)
+                echo "::error file=$f::kein WebGL2 — die 3D-Rackansicht bliebe schwarz"
+                fehlt=1 ;;
+            esac
+          done
+          [ "$fehlt" = 0 ]
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ios-simulator
+          path: ios-shots
+          retention-days: 14

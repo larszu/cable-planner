@@ -18,19 +18,7 @@ import * as THREE from 'three'
 import { STLExporter } from 'three-stdlib'
 import { buildExportFilenameWithSuffix } from './exportFilename'
 
-const downloadFile = (filename: string, blob: Blob): void => {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.style.display = 'none'
-  document.body.appendChild(a)
-  a.click()
-  setTimeout(() => {
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-  }, 100)
-}
+const downloadFile = (filename: string, blob: Blob): void => downloadBlob(filename, blob)
 
 // v7.9.116 — sanitizeFilename entfernt, buildExportFilename uebernimmt das.
 
@@ -195,3 +183,4 @@ export const exportRackAsStl = (
 //  Rechner via parseLibraryItemFile wieder importiert werden kann.)
 export { exportPresetToFile as exportRackAsCpgroup } from './itemExport'
 import { tr } from './i18n'
+import { downloadBlob } from './downloadBlob'

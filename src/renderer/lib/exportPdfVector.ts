@@ -27,6 +27,7 @@ import { tr, format } from './i18n'
 import { resolveTitleBlockScale, zoneGrid, zonesVisible, type SheetInfo } from './titleBlockScale'
 import { titleBlockQr, titleBlockRows } from './titleBlockContent'
 import type { DocumentStamp } from './documentStamp'
+import { downloadBlob } from './downloadBlob'
 
 /** v7.9.103 — Standard-Page-Sizes fuer Plotter-/Print-Workflows. 'auto'
  *  kappt auf A0-Landscape (Default, max. Viewer-Kompatibilitaet). 'original'
@@ -611,14 +612,7 @@ const exportCanvasToPdfVectorAusschnitt = async (
     )
   }
   const blob = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
   // v7.9.116 — Einheitlicher Filename-Stempel: YYYYMMDD_<name>_NNN.pdf
-  a.download = buildExportFilename(projectName, 'pdf')
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  URL.revokeObjectURL(url)
+  downloadBlob(buildExportFilename(projectName, 'pdf'), blob)
   onProgress('done', tr('export.pdf.done', 'Done.'))
 }

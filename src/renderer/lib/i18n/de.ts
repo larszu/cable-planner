@@ -2295,6 +2295,8 @@ export const de: Dict = {
     'in den geteilten Ordner — jeder im Team, der Pull drückt, bekommt die Datei.',
   'cred.checkbox': 'Benutzernamen und Passwörter mitgeben',
   'cred.dest.planCopy': 'Die Kopie ist zum Weitergeben gedacht — per USB-Stick, E-Mail oder Filesharing.',
+  'cred.dest.libraryExport':
+    'Die Bibliotheksdatei ist zum Weitergeben gedacht — Dropbox, Team-Sicherung, andere Installation.',
   'cred.include': 'Mitgeben',
   'cred.strip': 'Ohne Zugangsdaten',
   'cred.title': 'Zugangsdaten mitgeben?',

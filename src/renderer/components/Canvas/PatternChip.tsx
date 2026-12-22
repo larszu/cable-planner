@@ -11,6 +11,7 @@ import { ProSchranke } from '../shared/ProSchloss'
 import { schaltbareWege } from '../../lib/controlActions'
 import { useTranslation, format } from '../../lib/i18n'
 import { spalten } from '../../lib/kanonisch'
+import { downloadBlob } from '../../lib/downloadBlob'
 
 /**
  * Das Prüfbild — welche Quelle trägt es, und wo müsste es ankommen.
@@ -71,13 +72,7 @@ export function PatternChip() {
 
   const speichern = (name: string, inhalt: string, typ: string) => {
     // CSV: UTF-8 BOM, otherwise Excel reads the file as ANSI and umlauts break (#990).
-    const blob = new Blob([typ === 'text/csv' ? `\uFEFF${inhalt}` : inhalt], { type: typ })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = name
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadBlob(name, typ === 'text/csv' ? `\uFEFF${inhalt}` : inhalt, typ)
   }
 
   const bildSpeichern = () => {

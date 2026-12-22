@@ -35,6 +35,7 @@ import {
 import { atemPortSources } from '../../lib/atemPortSources'
 import { PanelHint } from '../shared/PanelHint'
 import { ModalShell } from '../shared/ModalShell'
+import { downloadDataUrl } from '../../lib/downloadBlob'
 
 /** v7.9.4 — Quadranten-basiertes Render-Helper. Wir rendern NICHT
  *  mehr basierend auf ATEM-Layout-IDs, sondern auf einem direkten
@@ -938,11 +939,8 @@ const AtemMvConfigDialogInhalt = () => {
       setStatus(t('atem.mv.status.pngFail', 'PNG export failed — please try again.'))
       return
     }
-    const a = document.createElement('a')
-    a.href = dataUrl
     const safeName = (equipment.name || 'MV').replace(/[^\w.-]+/g, '_')
-    a.download = `mv-layout_${safeName}_mv${activeMv + 1}.png`
-    a.click()
+    void downloadDataUrl(`mv-layout_${safeName}_mv${activeMv + 1}.png`, dataUrl)
     setStatus(t('atem.mv.status.pngOk', 'MV layout exported as PNG.'))
   }
 

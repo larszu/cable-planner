@@ -1,0 +1,92 @@
+/* iPhone and iPad app (docs/ios.md). Everything here hangs under `html.cp-ios`,
+   set by src/renderer/native/ios.ts — the browser build and the desktop app
+   see none of it. `data-idiom` is `phone` or `pad`.
+
+   What the mobile guard already fixed for the browser stays in index.css and
+   applies here too: `overflow: hidden` and `overscroll-behavior: none` on the
+   app entry, `touch-action: none` on `.react-flow__renderer`, `100dvh` on
+   `#root`, and the 44-px finger sizes under `@media (pointer: coarse)`. Only
+   what is WKWebView's own stands here. */
+
+/* ── Safe margins ─────────────────────────────────────────────────────────
+   With `viewport-fit=cover` the page reaches under the Dynamic Island and over
+   the home indicator. `#root` is `100dvh`; with `box-sizing: border-box` the
+   padding eats into that height instead of extending it. The bottom inset is
+   left to `.cp-statusbar`, which already carries it (index.css) — adding it
+   here too would put the gap in twice. */
+html.cp-ios #root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+/* Measured in the simulator on 2026-12-22 (iPhone 18 Pro, 402x874): the app
+   sits in an `h-dvh`, which is the FULL height — including the strip the
+   padding above has just cleared. Everything moved down by the 59 px of the
+   top inset, and the status bar ended up below the home indicator. It was
+   not cut off, it was outside the picture.
+
+   So the child of `#root` takes the height of the PADDED box. `> *` rather
+   than the Tailwind class, so the rule still holds if someone later writes
+   `h-screen` there — the defect would otherwise come back unseen. */
+html.cp-ios #root > * {
+  height: 100%;
+}
+
+/* ── No magnifier, no text selection on the plan ──────────────────────────
+   A long press on a node used to bring up the iOS callout and select the
+   label instead of starting the drag. Fields stay selectable, otherwise no
+   text can be marked and copied. */
+html.cp-ios body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+html.cp-ios input,
+html.cp-ios textarea,
+html.cp-ios [contenteditable] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Panels and lists keep scrolling, just bounded inwards. */
+html.cp-ios .cp-scroll,
+html.cp-ios [data-cp-panel] {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* ── Safari zooms into fields under 16 px ─────────────────────────────────
+   Tap a 13-px field and iOS magnifies the whole page, and does not come back
+   on its own. That is the reason, not a matter of taste. */
+@media (pointer: coarse) {
+  html.cp-ios select,
+  html.cp-ios input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  html.cp-ios textarea {
+    font-size: 16px;
+  }
+}
+
+/* ── Header on the phone ──────────────────────────────────────────────────
+   At 390 px the row of layer chips ran to pixel 726 and was cut off mid-word
+   (the finding behind scripts/mobil-grenze-check.mjs). Scrolling sideways is
+   the honest answer; hiding half the chips is not. */
+html.cp-ios[data-idiom='phone'] .cp-topbar {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+html.cp-ios[data-idiom='phone'] .cp-topbar::-webkit-scrollbar {
+  display: none;
+}
+/* `flex: none` on the header's children does NOT belong here. It was here,
+   and it is the one thing that breaks a header that already gives way: a
+   child that cannot shrink grows out of its slot and lies on top of its
+   neighbours instead of letting the row scroll. Measured in the sister
+   project light-planner (402 px): a 229 px menu bar in a 129 px column, two
+   menu titles underneath the mode switch. Anything that depends on the
+   WIDTH belongs in a width query in index.css, where the browser on the
+   same phone gets it too; this file is only for what WKWebView does
+   differently. */

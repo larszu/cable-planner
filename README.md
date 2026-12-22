@@ -513,6 +513,8 @@ npm run dev     # Electron with hot reload
 npm test        # vitest + guards
 npm run build   # renderer, main, preload
 npm run dist    # installers for macOS / Windows
+npm run ios:sync       # build + Capacitor sync for the iPhone/iPad app (macOS, Xcode)
+npm run ios:open       # open the Xcode project — see docs/ios.md
 npm run perf:leerlauf  # idle CPU on a 300-device/500-cable plan (CP_URL, CP_CHROME)
 ```
 

@@ -7,6 +7,7 @@ import { Icon } from '../renderer/components/shared/Icon'
 import { format, uebersetzer } from './i18n'
 import { isSharedPlan, savedDate, shareUrlFromHash } from './share'
 import { acceptFuerGeraet } from '../renderer/lib/pickFile'
+import { downloadBlob } from '../renderer/lib/downloadBlob'
 
 // #143 — Zero-Install-Web-Viewer (Stage 1). Lädt eine .cpviewer/.json und
 // rendert den Plan read-only als SVG plus die Anmerkungen. Der Reviewer kann
@@ -366,17 +367,12 @@ export const ViewerApp = () => {
     if (!project || !stamp) return
     const out: CablePlannerProject = { ...project, annotations }
     const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
     const base = (project.metadata?.name ?? 'plan').replace(/[^\w.-]+/g, '_')
     // Der Stand IM DATEINAMEN (Bedarf 1). Wer drei Ruecklaeufer im
     // Download-Ordner hat, sieht sonst dreimal denselben Namen und muss jede
     // oeffnen, um zu wissen, auf welchem Plan sie sitzt. Kein `#`: das ist in
     // URLs ein Fragment-Trenner und faellt beim Verschicken ueber Weblinks ab.
-    a.download = `${base}_${stamp.fingerprint}.cpviewer`
-    document.body.appendChild(a); a.click(); document.body.removeChild(a)
-    URL.revokeObjectURL(url)
+    downloadBlob(`${base}_${stamp.fingerprint}.cpviewer`, blob)
   }
 
   if (!project || !stamp) {
