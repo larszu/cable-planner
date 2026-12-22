@@ -67,6 +67,7 @@ export const CollabPanel = () => {
   const setRoom = useCollabStore((s) => s.setRoom)
   const setName = useCollabStore((s) => s.setName)
   const setSignaling = useCollabStore((s) => s.setSignaling)
+  const sessionSignaling = useCollabStore((s) => s.sessionSignaling)
   const localOnly = useCollabStore((s) => s.localOnly)
   const setLocalOnly = useCollabStore((s) => s.setLocalOnly)
   const setPassword = useCollabStore((s) => s.setPassword)
@@ -91,7 +92,15 @@ export const CollabPanel = () => {
   // vorbefüllt + nach Rückfrage beitritt. Raum/Passwort stecken kodiert im
   // Link, eine kurze Kopfzeile gibt Kontext.
   const copyInvite = () => {
-    const link = buildInviteLink({ mode, room, signaling, password, host: name })
+    // „Nur lokal": die Adresse im LAN einladen, nicht einen eingetragenen
+    // Relay, den diese Session gar nicht benutzt.
+    const link = buildInviteLink({
+      mode,
+      room,
+      signaling: localOnly ? sessionSignaling : signaling,
+      password,
+      host: name,
+    })
     const text = `${t('collab.invite.linkHead', 'Join the LZ Cable Planner live session:')}\n${link}`
     void navigator.clipboard?.writeText(text).then(
       () => {
@@ -215,15 +224,20 @@ export const CollabPanel = () => {
               type="text"
               className="w-full border border-[var(--cp-border)] bg-[var(--cp-surface-3)] px-2 py-1 text-cp-xs disabled:opacity-50"
               value={signaling}
-              disabled={active || localOnly}
+              disabled={active}
               onChange={(e) => setSignaling(e.target.value)}
-              placeholder={DEFAULT_RELAY}
+              placeholder={localOnly ? 'ws://192.168.1.10:4444' : DEFAULT_RELAY}
             />
             {/* #869 — was ohne Eintrag gilt, steht da, statt dass ein leeres
                 Feld nach „kein Server" aussieht. */}
             {!signaling.trim() && !localOnly && (
               <span className="block text-cp-xs text-[var(--cp-text-faint)]">
                 {format(t('collab.signaling.default', 'Empty: {relay} (default) — sees only connection metadata, never the plan.'), { relay: DEFAULT_RELAY })}
+              </span>
+            )}
+            {localOnly && (
+              <span className="block text-cp-xs text-[var(--cp-text-faint)]">
+                {t('collab.signaling.localOnly', 'Local only: only addresses on the LAN count. The desktop app starts its own server there.')}
               </span>
             )}
             <label className="mt-1 flex items-center gap-2 text-cp-xs text-[var(--cp-text-secondary)]">
@@ -233,7 +247,7 @@ export const CollabPanel = () => {
                 disabled={active}
                 onChange={(e) => setLocalOnly(e.target.checked)}
               />
-              {t('collab.localOnly', 'Local only (no remote relay, nothing leaves the LAN)')}
+              {t('collab.localOnly', 'Local only (no servers or peers outside the LAN)')}
             </label>
           </label>
         )}
@@ -272,12 +286,12 @@ export const CollabPanel = () => {
               autoComplete="off"
               className="w-full border border-[var(--cp-border)] bg-[var(--cp-surface-3)] px-2 py-1 font-mono text-cp-xs disabled:opacity-50"
               value={iceServers}
-              disabled={active}
+              disabled={active || localOnly}
               onChange={(e) => setIceServers(e.target.value)}
               placeholder={'turn:turn.example.com:3478|benutzer|geheim'}
             />
             <span className="block text-cp-xs text-[var(--cp-text-faint)]">
-              {t(
+              {localOnly ? t('collab.ice.localOnly', 'Not used with “Local only”.') : t(
                 'collab.ice.hint',
                 'One server per line: URL|user|password. Only needed when the other side sits in a different network. The credentials stay on this machine — they are not part of the invite link.',
               )}

@@ -20,6 +20,7 @@
 import type { ProjectCrdt } from './projectCrdt'
 import type { AwarenessLike } from './presence'
 import type { IceServerConfig } from './iceServers'
+import { lokalesWrtc, nurLanSignaling } from './nurLokal'
 
 export interface WebrtcOptions {
   /** Signaling-Server. Default: öffentliche y-webrtc-Server. Für LAN-only
@@ -31,6 +32,8 @@ export interface WebrtcOptions {
    *  Server von y-webrtc — die genügen im LAN und scheitern zwischen zwei
    *  Netzen hinter symmetrischem NAT. */
   iceServers?: IceServerConfig[]
+  /** „Nur lokal": kein Server und keine Gegenstelle ausserhalb des LAN. */
+  nurLokal?: boolean
 }
 
 /**
@@ -42,17 +45,28 @@ export interface WebrtcOptions {
  * einer Typdefinition nicht an. `tests/iceServerErreichenDenProvider.test.ts`
  * prüft deshalb dieses Objekt, nicht den Typ.
  */
-export const webrtcProviderOptions = (opts: WebrtcOptions) => ({
-  signaling: opts.signaling,
-  password: opts.password,
-  // y-webrtc reicht `peerOpts` unverändert an simple-peer weiter, das daraus
-  // die RTCPeerConnection baut. Nur gesetzt, wenn wirklich Server konfiguriert
-  // sind: ein leeres `iceServers: []` würde die Defaults ABSCHALTEN statt sie
-  // zu ergänzen — dann fände sich im LAN gar nichts mehr.
-  ...(opts.iceServers && opts.iceServers.length > 0
-    ? { peerOpts: { config: { iceServers: opts.iceServers } } }
-    : {}),
-})
+export const webrtcProviderOptions = (opts: WebrtcOptions) => {
+  if (opts.nurLokal) {
+    // Beide Listen ausdrücklich setzen, auch leer: eine fehlende füllen
+    // y-webrtc und simple-peer mit öffentlichen Servern (siehe `nurLokal.ts`).
+    return {
+      signaling: nurLanSignaling(opts.signaling ?? []),
+      password: opts.password,
+      peerOpts: { config: { iceServers: [] }, wrtc: lokalesWrtc() },
+    }
+  }
+  return {
+    signaling: opts.signaling,
+    password: opts.password,
+    // y-webrtc reicht `peerOpts` unverändert an simple-peer weiter, das daraus
+    // die RTCPeerConnection baut. Nur gesetzt, wenn wirklich Server konfiguriert
+    // sind: ein leeres `iceServers: []` würde die Defaults ABSCHALTEN statt sie
+    // zu ergänzen — über das Internet fände sich dann nichts mehr.
+    ...(opts.iceServers && opts.iceServers.length > 0
+      ? { peerOpts: { config: { iceServers: opts.iceServers } } }
+      : {}),
+  }
+}
 
 export interface WebrtcHandle {
   /** Trennt die Verbindung und gibt den Provider frei. Das Doc bleibt. */

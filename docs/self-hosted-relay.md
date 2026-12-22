@@ -101,7 +101,8 @@ bleiben auf dem jeweiligen Rechner: sie stehen weder im Einladungslink noch in
 der mDNS-Ankündigung der Session. Ein Einladungslink wird in einen Chat
 gepastet — ein TURN-Passwort, das dort mitfährt, ist damit veröffentlicht.
 
-Ohne eingetragene Server gelten die Default-STUN-Server von y-webrtc. Die
+Ohne eingetragene Server gelten die Default-STUN-Server der WebRTC-Bibliothek
+(Google und Twilio); sie sehen die öffentliche IP-Adresse, nicht den Plan. Die
 reichen im WLAN meist; zwischen zwei Netzen hinter symmetrischem NAT reichen
 sie nicht.
 
@@ -114,8 +115,12 @@ wss://relay.example.com
 ```
 
 Alle Teilnehmer tragen denselben Relay + denselben **Raum** ein → sie finden sich
-auch über Mobilfunk. Der **„Nur lokal"-Schalter** ignoriert jeden Remote-Relay
-und nutzt ausschließlich das lokale Netz (mDNS/LAN) — für sensible Umgebungen.
+auch über Mobilfunk. Der **„Nur lokal"-Schalter** nutzt ausschließlich
+das lokale Netz (mDNS/LAN) — für sensible Umgebungen. Relays außerhalb des LAN
+und alle STUN-/TURN-Server bleiben dann unbenutzt, auch die Vorgaben der
+Bibliotheken, ebenso Teilnehmer mit öffentlicher Adresse. Als LAN gelten private
+und Link-Local-Adressen, `.local`, `.home.arpa`, `.internal` und Namen ohne
+Punkt; VPN-Adressen aus `100.64.0.0/10` (Tailscale) zählen nicht dazu.
 
 ## Sicherheit
 
@@ -123,5 +128,6 @@ und nutzt ausschließlich das lokale Netz (mDNS/LAN) — für sensible Umgebunge
 - Der **Raumname** ist das gemeinsame Geheimnis — wähle einen nicht-ratbaren
   Namen (und optional das Collab-Passwort). Wer Raum + Relay kennt, kann
   mitmachen.
-- Für maximale Abschottung: **„Nur lokal"** aktivieren — dann verlässt nichts das
-  LAN.
+- Für maximale Abschottung: **„Nur lokal"** aktivieren — dann spricht die
+  Zusammenarbeit nichts außerhalb des LAN an. Der Schalter gilt je Rechner;
+  jeder Teilnehmer setzt ihn selbst.

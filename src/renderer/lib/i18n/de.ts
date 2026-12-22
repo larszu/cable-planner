@@ -2165,6 +2165,7 @@ export const de: Dict = {
   'collab.ice.hint':
     'Eine Zeile je Server: URL|Benutzer|Passwort. Nur nötig, wenn die Gegenstelle in einem anderen Netz sitzt. Die Zugangsdaten bleiben auf diesem Rechner — sie stehen nicht im Einladungslink.',
   'collab.ice.invalid': 'Nicht verwertbar:',
+  'collab.ice.localOnly': 'Bei „Nur lokal“ nicht benutzt.',
   'collab.invite.copied': 'Kopiert',
   'collab.invite.copy': 'Einladung kopieren',
   'collab.invite.joinConfirm':
@@ -2174,7 +2175,7 @@ export const de: Dict = {
     'Beitreten lädt den Plan des Hosts und ersetzt deinen aktuellen Plan. Fortfahren?',
   'collab.join.replaceOk': 'Beitreten und ersetzen',
   'collab.join.replaceTitle': 'Lokalen Plan durch den Plan des Hosts ersetzen?',
-  'collab.localOnly': 'Nur lokal (kein Remote-Relay, nichts verlässt das LAN)',
+  'collab.localOnly': 'Nur lokal (keine Server oder Teilnehmer außerhalb des LAN)',
   'collab.mode': 'Modus',
   'collab.mode.broadcast': 'Dieses Gerät (mehrere Fenster)',
   'collab.mode.webrtc': 'Netzwerk (LAN/WAN, P2P)',
@@ -8580,6 +8581,7 @@ export const de: Dict = {
   'cloud.link.copied': 'Kopiert',
   'cloud.link.revoke': 'Widerrufen',
   'cloud.link.revoke.confirm': 'Diesen Link widerrufen? Wer ihn hat, kann den Plan dann nicht mehr öffnen.',
+  'collab.signaling.localOnly': 'Nur lokal: Es zählen nur Adressen im LAN. Die Desktop-App startet dort einen eigenen Server.',
   'collab.signaling.default': 'Leer: {relay} (Vorgabe) — sieht nur Verbindungsdaten, nie den Plan.',
   'mcp.remote.title': 'claude.ai und die Claude-App',
   'mcp.remote.hint': 'Sie erreichen diesen Rechner nicht. Lege das Projekt in die Cloud (Datei → Cloud & Lese-Link…), füge dann in claude.ai einen eigenen Connector mit {url} hinzu und melde dich mit deinem Konto der Gerätebibliothek an. Er liest nur Cloud-Projekte und ändert nie etwas.',
@@ -9044,6 +9046,8 @@ export const de: Dict = {
   'err.avplan.invalid': 'Keine gültige .avplan-Datei (kind != avplan).',
   'err.avplan.version': 'Nicht unterstützte .avplan-Version: {version}',
   'err.avplan.incomplete': '.avplan ohne venue/domains.',
+  'err.collab.noLanServer':
+    'Nur lokal: kein Signaling-Server im LAN. Starte die Session in der Desktop-App oder trage eine Adresse im LAN ein, z. B. ws://192.168.1.10:4444.',
   'err.collab.noRoom': 'Kollaboration: Raumname darf nicht leer sein',
   'err.export.noViewport': 'React Flow viewport nicht gefunden',
   'err.export.noRackImage': 'Canvas-Capture lieferte kein Bild',
