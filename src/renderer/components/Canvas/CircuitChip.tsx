@@ -4,6 +4,7 @@ import { useCircuitStore } from '../../store/circuitStore'
 import { useCircuitOverview } from '../../hooks/useCircuit'
 import { useTranslation, format } from '../../lib/i18n'
 import { CircuitSuggestDialog } from './CircuitSuggestDialog'
+import { ProSchranke } from '../shared/ProSchloss'
 
 /**
  * Das Schaltbild — an oder aus, und was es gerade sagt.
@@ -102,7 +103,9 @@ export function CircuitChip() {
         </button>
         </div>
       )}
-      <CircuitSuggestDialog open={vorschlaegeOffen} onClose={() => setVorschlaegeOffen(false)} />
+      <ProSchranke funktion="stromkreise" offen={vorschlaegeOffen} onClose={() => setVorschlaegeOffen(false)}>
+        <CircuitSuggestDialog open={vorschlaegeOffen} onClose={() => setVorschlaegeOffen(false)} />
+      </ProSchranke>
     </span>
   )
 }

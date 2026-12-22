@@ -28,6 +28,41 @@ export const proSatz = (f: ProFunktion, t: T): string => {
       )
     case 'rentman':
       return t('lizenz.satz.rentman', 'The Rentman link is part of Pro. Rentman data in your projects is kept.')
+    case 'stromkreise':
+      return t(
+        'lizenz.satz.stromkreise',
+        'Circuit suggestions and conductor colours are part of Pro. Circuits, connections and standards in your projects are kept.',
+      )
+    case 'atem-konfig':
+      return t(
+        'lizenz.satz.atem',
+        'ATEM configuration (labels, multiviewer, audio) is part of Pro. Configurations in your projects are kept.',
+      )
+    case 'videohub-konfig':
+      return t(
+        'lizenz.satz.videohub',
+        'Videohub routing and labels are part of Pro. Routings in your projects are kept.',
+      )
+    case 'geraetesteuerung':
+      return t(
+        'lizenz.satz.steuerung',
+        'Controlling devices from the plan is part of Pro. Control settings in your projects are kept.',
+      )
+    case 'ki-assistent':
+      return t(
+        'lizenz.satz.ki',
+        'The AI assistant is part of Pro. Everything it created in your projects stays editable.',
+      )
+    case 'mcp':
+      return t(
+        'lizenz.satz.mcp',
+        'The local MCP server is part of Pro. The connector for claude.ai belongs to the cloud package and is not affected.',
+      )
+    case 'buendel':
+      return t(
+        'lizenz.satz.buendel',
+        'Bundling cables and the bundle cross-section are part of Pro. Bundled routes and diameters in your projects are kept.',
+      )
     default:
       return t('lizenz.satz.allgemein', 'This function is part of Pro.')
   }

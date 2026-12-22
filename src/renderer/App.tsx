@@ -185,7 +185,9 @@ import { BodyPortal } from './components/shared/BodyPortal'
 import { DialogActions, ModalShell } from './components/shared/ModalShell'
 import { Button } from './components/shared/Button'
 import { darfNeuAnlegen, merkeNeuAngelegt } from './lib/lizenz'
-import { zeigeProHinweis } from './lib/proHinweis'
+import { proSatz, zeigeProHinweis } from './lib/proHinweis'
+import { istGesperrt } from './lib/lizenz'
+import { ProSchranke } from './components/shared/ProSchloss'
 
 // ───────────────────────────────────────────────────────────────────────────
 // ADR-005, Regel 3 — die Beschriftung des Ladeberichts.
@@ -916,6 +918,11 @@ export default function App() {
     if (!hasDesktopBridge) return
     return cablePlannerApi.mcp.onFrage((frage) => {
       try {
+        // #1540 — ohne Pro antwortet der Server mit dem Grund statt mit leerem Plan.
+        if (istGesperrt('mcp')) {
+          cablePlannerApi.mcp.beantworten({ id: frage.id, fehler: proSatz('mcp', (_k, fallback) => fallback) })
+          return
+        }
         // #1183 — Bedienung (Stream Deck/Companion): Tastenkuerzel, kein Plan-Werkzeug.
         if (frage.werkzeug === 'ui_command') {
           cablePlannerApi.mcp.beantworten({ id: frage.id, ...uiBefehl(frage.args) })
@@ -1635,20 +1642,28 @@ export default function App() {
         onClose={dismissWelcome}
       />
       {videohubExport.open && (
-        <VideohubExportDialog
-          onClose={closeVideohubExport}
-          preselectedDeviceId={videohubExport.deviceId}
-          initialShowMatrix={videohubExport.initialShowMatrix}
-        />
+        <ProSchranke funktion="videohub-konfig" offen onClose={closeVideohubExport}>
+          <VideohubExportDialog
+            onClose={closeVideohubExport}
+            preselectedDeviceId={videohubExport.deviceId}
+            initialShowMatrix={videohubExport.initialShowMatrix}
+          />
+        </ProSchranke>
       )}
       {cameraMultiview.open && <CameraMultiviewDialog onClose={closeCameraMultiview} />}
       {greengoExport.open && (
         <GreenGoExportDialog onClose={closeGreenGoExport} />
       )}
       {atemDialog.open && (
-        <AtemDialog onClose={closeAtemDialog} preselectedDeviceId={atemDialog.deviceId} />
+        <ProSchranke funktion="atem-konfig" offen onClose={closeAtemDialog}>
+          <AtemDialog onClose={closeAtemDialog} preselectedDeviceId={atemDialog.deviceId} />
+        </ProSchranke>
       )}
-      {atemMvLayout.open && <MultiviewerLayoutView deviceId={atemMvLayout.deviceId} onClose={closeAtemMvLayout} />}
+      {atemMvLayout.open && (
+        <ProSchranke funktion="atem-konfig" offen onClose={closeAtemMvLayout}>
+          <MultiviewerLayoutView deviceId={atemMvLayout.deviceId} onClose={closeAtemMvLayout} />
+        </ProSchranke>
+      )}
       <AtemMvConfigDialog />
       <AtemAudioRouterDialog />
       <DrumMicingDialog />

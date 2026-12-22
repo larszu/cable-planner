@@ -15,6 +15,8 @@ import { PtzControlSection } from '../../Properties/sections/PtzControlSection'
 import { CameraControlsSection } from '../../Properties/sections/CameraControlsSection'
 import { GreenGoLiveSection } from '../../Properties/sections/GreenGoLiveSection'
 import { StreamLiveBlock } from '../../Properties/sections/StreamLiveBlock'
+import { ProHinweis } from '../../shared/ProSchloss'
+import { useGesperrt } from '../../../lib/lizenz'
 import { TestPatternSlot } from '../../Scopes/ScopesLazy'
 
 const karte = 'rounded-cp-card border border-cp-border bg-cp-surface-1 p-3 shadow-cp-1'
@@ -22,8 +24,17 @@ const kopf = 'mb-2 text-cp-sm font-semibold text-cp-text'
 
 export const GeraetSteuerung = ({ device }: { device: EquipmentItem }) => {
   const t = useTranslation()
+  const zu = useGesperrt('geraetesteuerung')
   const teile = steuerTeile(device)
   const sendend = (device.streams ?? []).filter((s) => !!s.url?.trim() && s.direction !== 'receive')
+
+  if (zu) {
+    return (
+      <div className="mx-auto max-w-md p-4">
+        <ProHinweis funktion="geraetesteuerung" />
+      </div>
+    )
+  }
 
   return (
     <ImSteuerpult.Provider value={true}>

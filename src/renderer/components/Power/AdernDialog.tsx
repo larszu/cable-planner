@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { useUiStore } from '../../store/uiStore'
+import { ProSchranke } from '../shared/ProSchloss'
 import { useProjectStore } from '../../store/projectStore'
 import { useTranslation } from '../../lib/i18n'
 import { ModalShell } from '../shared/ModalShell'
@@ -47,7 +48,7 @@ import type { Polaritaetsnorm } from '../../types/fiber'
  * genau dieser Fehler muss auffallen. Die beiden zusammenzulegen hiesse, die
  * Soll-Angabe an einen Namen zu hängen, der sie nie hatte.
  */
-export const AdernDialog = () => {
+const AdernDialogInhalt = () => {
   const t = useTranslation()
   const open = useUiStore((s) => s.adernOpen)
   const setOpen = useUiStore((s) => s.setAdernOpen)
@@ -464,5 +465,15 @@ export const AdernDialog = () => {
         </>
       )}
     </ModalShell>
+  )
+}
+
+export const AdernDialog = () => {
+  const offen = useUiStore((s) => s.adernOpen)
+  const schliessen = useUiStore((s) => s.setAdernOpen)
+  return (
+    <ProSchranke funktion="stromkreise" offen={offen} onClose={() => schliessen(false)}>
+      <AdernDialogInhalt />
+    </ProSchranke>
   )
 }

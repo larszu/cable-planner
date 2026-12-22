@@ -7,6 +7,7 @@ import { diagnoseZeilen } from '../../lib/patternDiagnose'
 import { patternPruefzeilen, patternRouting, quellAusgaenge } from '../../lib/patternRouting'
 import { testPatternSvg } from '../../lib/testPattern'
 import { HubSwitchDialog } from './HubSwitchDialog'
+import { ProSchranke } from '../shared/ProSchloss'
 import { schaltbareWege } from '../../lib/controlActions'
 import { useTranslation, format } from '../../lib/i18n'
 import { spalten } from '../../lib/kanonisch'
@@ -262,7 +263,11 @@ export function PatternChip() {
           )}
         </>
       )}
-      {schaltenOffen && <HubSwitchDialog onClose={() => setSchaltenOffen(false)} />}
+      {schaltenOffen && (
+        <ProSchranke funktion="geraetesteuerung" offen onClose={() => setSchaltenOffen(false)}>
+          <HubSwitchDialog onClose={() => setSchaltenOffen(false)} />
+        </ProSchranke>
+      )}
     </span>
   )
 }

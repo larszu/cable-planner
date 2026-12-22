@@ -12,9 +12,12 @@ import { format, useTranslation } from '../../lib/i18n'
 import { kabelAussendurchmesserMm, trassenBuendel } from '../../lib/buendel'
 import { cableCatalog } from '../../types/cableSpec'
 import type { Cable } from '../../types/cable'
+import { useGesperrt } from '../../lib/lizenz'
+import { ProHinweis } from '../shared/ProSchloss'
 
 export const BuendelSection = ({ cable }: { cable: Cable }) => {
   const t = useTranslation()
+  const zu = useGesperrt('buendel')
   const cables = useProjectStore((s) => s.project.cables)
   const ductMm = useProjectStore((s) => s.project.pathwayDuctMm)
   const updateCable = useProjectStore((s) => s.updateCable)
@@ -84,7 +87,8 @@ export const BuendelSection = ({ cable }: { cable: Cable }) => {
           className="w-full border border-cp-border bg-cp-surface-1 p-1.5"
         />
       </label>
-      {trasse && buendel && (
+      {trasse && buendel && zu && <ProHinweis funktion="buendel" />}
+      {trasse && buendel && !zu && (
         <>
           <div className="font-medium text-cp-text-secondary">
             {format(t('bundle.summary', 'Pathway {pathway}: {count} cables · Ø {diameter} mm · {area} mm²'), {

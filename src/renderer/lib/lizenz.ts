@@ -61,11 +61,6 @@ export const ABGEFRAGT: readonly ProFunktion[] = [
   'device-library',
   'eigene-racks',
   'rentman',
-]
-
-/** Bewusst noch nicht abgefragt (Issue #1540): in jeder Edition frei. */
-export const NOCH_NICHT_ABGEFRAGT: readonly ProFunktion[] = [
-  'pdf-export',
   'stromkreise',
   'atem-konfig',
   'videohub-konfig',
@@ -74,6 +69,13 @@ export const NOCH_NICHT_ABGEFRAGT: readonly ProFunktion[] = [
   'mcp',
   'buendel',
 ]
+
+/**
+ * Bewusst noch nicht abgefragt (Issue #1540): in jeder Edition frei.
+ * `pdf-export` wartet auf die Entscheidung, welche PDFs in Free das
+ * Wasserzeichen tragen.
+ */
+export const NOCH_NICHT_ABGEFRAGT: readonly ProFunktion[] = ['pdf-export']
 
 /** Erscheinungsdatum dieser Version (JJJJ-MM-TT), zur Bauzeit von `vite.config.ts` eingesetzt. */
 export const RELEASE_DATUM: string =
