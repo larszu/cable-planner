@@ -73,8 +73,11 @@ const onlyViewportChanged = (a: CablePlannerProject, b: CablePlannerProject): bo
 /** Top-Level-Felder, deren Aenderung kein Undo-Schritt ist: der Viewport
  *  (#382, oben) und die Cloud-Verbindung (#871). Ein Strg+Z, das nur die
  *  Revisionsnummer zuruecksetzt, naehme keinen Plan-Edit zurueck — es liesse
- *  nur das naechste Speichern in einen Konflikt laufen. */
-const NOT_UNDOABLE = new Set<keyof CablePlannerProject>(['canvasState', 'cloud'])
+ *  nur das naechste Speichern in einen Konflikt laufen.
+ *  Dazu `fotos`: allein aendern sie sich nur, wenn `fotosNachladen` ihre Bilder
+ *  einsetzt; wer eines aufnimmt oder loescht, beruehrt immer auch `metadata`.
+ *  Ein Strg+Z naehme sonst nach jedem Start allen Fotos das Bild. */
+const NOT_UNDOABLE = new Set<keyof CablePlannerProject>(['canvasState', 'cloud', 'fotos'])
 
 useProjectStore.subscribe((state) => {
   if (state.project === lastProject) return

@@ -204,6 +204,16 @@ describe('Port-Mapping beim Template-Tausch — der Key geht durch die Engstelle
     const sdi = router.inputs.find((p) => p.name === 'SDI')!
     expect(cable.toPortId).toBe(madi.id)
     expect(cable.toPortId).not.toBe(sdi.id)
+
+    // Das Modell wechselt mit: die Kennung des alten naennte es sonst weiter.
+    const kennung = () => useProjectStore.getState().project.equipment.find((e) => e.id === 'e1')!.deviceTypeId
+    const tausche = (t: object) => useProjectStore.getState().replaceEquipmentWithTemplate('e1', { ...tpl, ...t })
+    tausche({ name: 'Neu', deviceTypeId: 'typ-neu', libraryRef: { source: 'user', name: 'Neu' } })
+    expect(kennung()).toBe('typ-neu')
+    tausche({ name: 'Neu' })
+    expect(kennung()).toBe('typ-neu')
+    tausche({ name: 'Eigenbau' })
+    expect(kennung()).toBeUndefined()
   })
 })
 
