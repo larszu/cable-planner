@@ -111,7 +111,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('SDI 2 (SYNC IN by ARRI conversion)', 'SDI', 'BNC'),
       p('EVF (ODU 16-pin)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Sync In ist keine eigene Buchse: ARRI-Service baut dafuer SDI 2 um. LBUS nur an Mounts mit LBUS. USB-Bauform nicht genannt.',
+    hinweis: 'Sync In ist keine eigene Buchse: ARRI-Service baut dafür SDI 2 um. LBUS nur an Mounts mit LBUS. USB-Bauform nicht genannt.',
   },
   'a165e3ce-994d-5003-8c5c-96db85d9f086': {
     geraet: 'ARRI ALEXA Mini LF',
@@ -134,7 +134,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('VF (CoaXPress, MVF-2)', 'Custom', 'Generic'),
       p('12V (LEMO 2-pin)', 'Power', 'Lemo'),
     ],
-    hinweis: 'RS gibt 24 V aus und nimmt Start/Stopp an. USB-Bauform nicht genannt. Kopfhoererbuchse sitzt am MVF-2, nicht an der Kamera.',
+    hinweis: 'RS gibt 24 V aus und nimmt Start/Stopp an. USB-Bauform nicht genannt. Kopfhörerbuchse sitzt am MVF-2, nicht an der Kamera.',
   },
   'a67d4afe-cefa-57f0-b6bc-fdf064bc235c': {
     geraet: 'ARRI AMIRA',
@@ -162,7 +162,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('12V (LEMO 2-pin)', 'Power', 'Lemo'),
       p('12V (Hirose 4-pin)', 'Power', 'Multipin'),
     ],
-    hinweis: 'RS gibt 24 V aus und nimmt Start/Stopp an. RET/SYNC IN nimmt je nach Menue SDI-Return oder Genlock. USB-Bauform nicht genannt. D-Tap sitzt am Akkuadapter und fehlt hier. Hirose 12-pin nur am PL-Mount (Hirose).',
+    hinweis: 'RS gibt 24 V aus und nimmt Start/Stopp an. RET/SYNC IN nimmt je nach Menü SDI-Return oder Genlock. USB-Bauform nicht genannt. D-Tap sitzt am Akkuadapter und fehlt hier. Hirose 12-pin nur am PL-Mount (Hirose).',
   },
   'c090371a-f52d-51d0-a9d4-84084c7c29e2': {
     geraet: 'AVer TR311',
@@ -180,7 +180,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI Port', 'HDMI', 'HDMI'),
       p('3G-SDI Port', 'SDI', 'Generic'),
     ],
-    hinweis: 'Die Spezifikation S. 51 nennt fuer RS-232 \'DIN8\'; massgeblich ist die Pinbelegung der Kamerabuchse (Mini DIN9), eine passende Auswahl fuer Mini-DIN 9 fehlt in der Liste. LAN: RJ45 folgt aus der Norm 10/100/1000 Base-T. Bauform von SDI, Audio In und DC-Buchse nennt der Text nicht.',
+    hinweis: 'Die Spezifikation S. 51 nennt für RS-232 \'DIN8\'; maßgeblich ist die Pinbelegung der Kamerabuchse (Mini DIN9), eine passende Auswahl für Mini-DIN 9 fehlt in der Liste. LAN: RJ45 folgt aus der Norm 10/100/1000 Base-T. Bauform von SDI, Audio In und DC-Buchse nennt der Text nicht.',
   },
   '67638959-9024-5ef0-884f-69883dad1c05': {
     geraet: 'AVer TR313',
@@ -198,7 +198,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI Port', 'HDMI', 'HDMI'),
       p('3G-SDI Port', 'SDI', 'Generic'),
     ],
-    hinweis: 'Die Spezifikation S. 55 nennt fuer RS-232 \'DIN8\'; massgeblich ist die Pinbelegung der Kamerabuchse (Mini DIN9), eine passende Auswahl fuer Mini-DIN 9 fehlt in der Liste. Das TR313-Datenblatt nennt unter Control Interface nur \'RS-422 / Ethernet\', zeigt die RS232-Buchse aber in der Rueckansicht. LAN: RJ45 folgt aus der Norm 10/100/1000 Base-T. Bauform von SDI, Audio In und DC-Buchse nennt der Text nicht.',
+    hinweis: 'Die Spezifikation S. 55 nennt für RS-232 \'DIN8\'; maßgeblich ist die Pinbelegung der Kamerabuchse (Mini DIN9), eine passende Auswahl für Mini-DIN 9 fehlt in der Liste. Das TR313-Datenblatt nennt unter Control Interface nur \'RS-422 / Ethernet\', zeigt die RS232-Buchse aber in der Rückansicht. LAN: RJ45 folgt aus der Norm 10/100/1000 Base-T. Bauform von SDI, Audio In und DC-Buchse nennt der Text nicht.',
   },
   '3d9e8799-259a-5622-8898-63f672c15070': {
     geraet: 'BirdDog A300',
@@ -220,7 +220,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('AUX DC12V Output', 'Power', 'Generic'),
       p('Alarm Output', 'Custom', 'Generic'),
     ],
-    hinweis: 'Alle Anschluesse liegen an einer Kabelpeitsche. RS422 (3) und RS485/RS422 (11) gehoeren laut Handbuch zusammen (\'Combine with\'). Dass \'Upgrade Interface\' USB ist, folgt nur aus \'Firmware upgrade via USB2.0 or IP.\' Teil 2 des Handbuchs nennt einmal 24 V DC, sonst 24 V AC.',
+    hinweis: 'Alle Anschlüsse liegen an einer Kabelpeitsche. RS422 (3) und RS485/RS422 (11) gehören laut Handbuch zusammen (\'Combine with\'). Dass \'Upgrade Interface\' USB ist, folgt nur aus \'Firmware upgrade via USB2.0 or IP.\' Teil 2 des Handbuchs nennt einmal 24 V DC, sonst 24 V AC.',
   },
   'a589a1c7-c88e-5fac-84d0-e01a2533213b': {
     geraet: 'BirdDog P200',
@@ -269,7 +269,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausfuehrung IASE T hat zusaetzlich USB-C.',
+    hinweis: 'Gilt für IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausführung IASE T hat zusätzlich USB-C.',
   },
   'e8087779-a678-5ab4-8047-aa91dace2bcc': {
     geraet: 'Canon CJ15ex4.3B',
@@ -282,7 +282,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausfuehrung IASE T hat zusaetzlich USB-C.',
+    hinweis: 'Gilt für IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausführung IASE T hat zusätzlich USB-C.',
   },
   '9a18e2fb-ed1f-57a6-bd4e-eb3ab45ed168': {
     geraet: 'Canon CJ17ex6.2B',
@@ -295,7 +295,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt.',
+    hinweis: 'Gilt für IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt.',
   },
   'f4bd29c7-5854-5218-8b60-f8d8dd293989': {
     geraet: 'Canon CJ18ex28B',
@@ -308,7 +308,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausfuehrung IASE T hat zusaetzlich USB-C.',
+    hinweis: 'Gilt für IASE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausführung IASE T hat zusätzlich USB-C.',
   },
   '1e6f7d3d-0236-5b60-a345-f65a8a632964': {
     geraet: 'Canon CJ20ex7.8B',
@@ -321,7 +321,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S; Steckerbauform des Kamerakabels nicht genannt.',
+    hinweis: 'Gilt für IASE S; Steckerbauform des Kamerakabels nicht genannt.',
   },
   '3b1d9cfb-c657-5e8c-b6e3-6e0e979faeb9': {
     geraet: 'Canon CJ24ex7.5B',
@@ -334,7 +334,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausfuehrung IASE T hat zusaetzlich USB-C.',
+    hinweis: 'Gilt für IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausführung IASE T hat zusätzlich USB-C.',
   },
   'aafce7c2-09c7-5b67-9b96-386450a9bf4e': {
     geraet: 'Canon CJ25ex7.6B',
@@ -347,7 +347,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausfuehrung IASE T hat zusaetzlich USB-C.',
+    hinweis: 'Gilt für IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausführung IASE T hat zusätzlich USB-C.',
   },
   '95e82172-22e0-50b9-a274-21bf8bac6b1e': {
     geraet: 'Canon CJ27ex7.3B',
@@ -375,7 +375,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('IS Remote', 'Custom', 'Generic'),
     ],
     outputs: [],
-    hinweis: 'Bauform von Kamerakabel und IS-Remote-Buchse nicht genannt (Ausfuehrung IASE-V H).',
+    hinweis: 'Bauform von Kamerakabel und IS-Remote-Buchse nicht genannt (Ausführung IASE-V H).',
   },
   '43f35b73-cb34-5eaa-91bc-6f5da2b66e51': {
     geraet: 'Canon CN10x25 IAS S / E1 (25-250mm T2.95-3.95)',
@@ -388,7 +388,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Die 12-polige Lens-Cable-Buchse gibt es laut Anleitung nur beim PL-Mount, daher hier nicht gefuehrt (Eintrag nennt /E1).',
+    hinweis: 'Die 12-polige Lens-Cable-Buchse gibt es laut Anleitung nur beim PL-Mount, daher hier nicht geführt (Eintrag nennt /E1).',
   },
   'fecdea11-7bab-5c01-b3a2-cc330da2cd14': {
     geraet: 'Canon CN20x50 IAS H / E1 (50-1000mm T5.0-8.9)',
@@ -401,7 +401,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Die 12-polige Lens-Cable-Buchse gibt es laut Anleitung nur beim PL-Mount, daher hier nicht gefuehrt (Eintrag nennt /E1).',
+    hinweis: 'Die 12-polige Lens-Cable-Buchse gibt es laut Anleitung nur beim PL-Mount, daher hier nicht geführt (Eintrag nennt /E1).',
   },
   '905303bb-6bf2-55b0-aeb1-455f5b8f4eea': {
     geraet: 'Canon CN7x17 KAS S / E1 (17-120mm T2.95)',
@@ -414,7 +414,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Die 12-polige Lens-Cable-Buchse gibt es laut Anleitung nur beim PL-Mount, daher hier nicht gefuehrt (Eintrag nennt /E1).',
+    hinweis: 'Die 12-polige Lens-Cable-Buchse gibt es laut Anleitung nur beim PL-Mount, daher hier nicht geführt (Eintrag nennt /E1).',
   },
   'ed7de4cc-1369-5260-9d93-b5b9e1f7d6ee': {
     geraet: 'Canon CR-N100',
@@ -1036,7 +1036,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IRSE S/IASE S; Steckerbauform des Kamerakabels nicht genannt.',
+    hinweis: 'Gilt für IRSE S/IASE S; Steckerbauform des Kamerakabels nicht genannt.',
   },
   '7b1d7ae2-bbba-5ddc-8e58-6060b2bb2030': {
     geraet: 'Canon HJ24ex7.5B',
@@ -1049,7 +1049,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IRSE S/IASE S; Steckerbauform des Kamerakabels nicht genannt.',
+    hinweis: 'Gilt für IRSE S/IASE S; Steckerbauform des Kamerakabels nicht genannt.',
   },
   '81c72244-0fdb-5782-9a52-53920fc7ec53': {
     geraet: 'Canon HJ40x10B',
@@ -1063,7 +1063,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('IS Remote', 'Custom', 'Generic'),
     ],
     outputs: [],
-    hinweis: 'Bauform von Kamerakabel und IS-Remote-Buchse nicht genannt (Ausfuehrung IASE-V H).',
+    hinweis: 'Bauform von Kamerakabel und IS-Remote-Buchse nicht genannt (Ausführung IASE-V H).',
   },
   '20b4c40e-7942-5513-8c08-b2ad3c958d3f': {
     geraet: 'Canon HJ40x14B',
@@ -1077,7 +1077,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('IS Remote', 'Custom', 'Generic'),
     ],
     outputs: [],
-    hinweis: 'Bauform von Kamerakabel und IS-Remote-Buchse nicht genannt (Ausfuehrung IASE-V H).',
+    hinweis: 'Bauform von Kamerakabel und IS-Remote-Buchse nicht genannt (Ausführung IASE-V H).',
   },
   '819920a1-335a-5126-83b7-8fd604378fda': {
     geraet: 'Canon ME20F-SH (Ultra-Low-Light)',
@@ -1123,7 +1123,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Virtual Output', 'Custom', 'Generic'),
     ],
-    hinweis: 'Bauformen nicht genannt. Stromeingang haengt an der Ausfuehrung: DC-12-V-Buchse nur bei IESD/IESDA ohne Zoom-Highspeed, Highspeed-Ausfuehrungen haben XLR 4-polig (DC 12 V) oder AC 100 V/DC 19 V. Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht gefuehrt.',
+    hinweis: 'Bauformen nicht genannt. Stromeingang hängt an der Ausführung: DC-12-V-Buchse nur bei IESD/IESDA ohne Zoom-Highspeed, Highspeed-Ausführungen haben XLR 4-polig (DC 12 V) oder AC 100 V/DC 19 V. Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht geführt.',
   },
   'd3a6ea24-a326-5c44-b447-5897b10e2220': {
     geraet: 'Canon UHD DIGISUPER 122 (UJ122x8.2B)',
@@ -1138,7 +1138,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Virtual Output', 'Custom', 'Generic'),
     ],
-    hinweis: 'Bauformen nicht genannt. Stromeingang haengt an der Ausfuehrung: DC-12-V-Buchse nur bei IESD/IESDA ohne Zoom-Highspeed, Highspeed-Ausfuehrungen haben XLR 4-polig (DC 12 V) oder AC 100 V/DC 19 V. Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht gefuehrt.',
+    hinweis: 'Bauformen nicht genannt. Stromeingang hängt an der Ausführung: DC-12-V-Buchse nur bei IESD/IESDA ohne Zoom-Highspeed, Highspeed-Ausführungen haben XLR 4-polig (DC 12 V) oder AC 100 V/DC 19 V. Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht geführt.',
   },
   '83932964-9d0c-5c00-994e-2fd775a287d0': {
     geraet: 'Canon UHD DIGISUPER 90 (UJ90x9B)',
@@ -1153,7 +1153,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Virtual Output', 'Custom', 'Generic'),
     ],
-    hinweis: 'Bauformen nicht genannt. Stromeingang haengt an der Ausfuehrung: DC-12-V-Buchse nur bei IESD/IESDA ohne Zoom-Highspeed, Highspeed-Ausfuehrungen haben XLR 4-polig (DC 12 V) oder AC 100 V/DC 19 V. Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht gefuehrt.',
+    hinweis: 'Bauformen nicht genannt. Stromeingang hängt an der Ausführung: DC-12-V-Buchse nur bei IESD/IESDA ohne Zoom-Highspeed, Highspeed-Ausführungen haben XLR 4-polig (DC 12 V) oder AC 100 V/DC 19 V. Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht geführt.',
   },
   '8603f955-22c5-57cb-8e9c-6f4da602c8ae': {
     geraet: 'Canon UHDgc CJ14ex4.3B',
@@ -1166,7 +1166,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausfuehrung IASE T hat zusaetzlich USB-C.',
+    hinweis: 'Gilt für IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausführung IASE T hat zusätzlich USB-C.',
   },
   'cc76354f-f39d-5f40-b5c3-668185ced770': {
     geraet: 'Canon UHDgc CJ17ex6.2B',
@@ -1179,7 +1179,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt.',
+    hinweis: 'Gilt für IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt.',
   },
   '05b50f37-689c-55ea-af2d-d4c1cedc0c4c': {
     geraet: 'Canon UHDgc CJ18ex28B',
@@ -1192,7 +1192,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausfuehrung IASE T hat zusaetzlich USB-C.',
+    hinweis: 'Gilt für IASE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausführung IASE T hat zusätzlich USB-C.',
   },
   '5b901a12-8136-599b-9b48-ee80d38a73e1': {
     geraet: 'Canon UHDgc CJ18ex7.6B',
@@ -1205,7 +1205,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausfuehrung IASE T hat zusaetzlich USB-C.',
+    hinweis: 'Gilt für IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausführung IASE T hat zusätzlich USB-C.',
   },
   'a65c971c-04c0-530d-b79f-6c7863576414': {
     geraet: 'Canon UHDgc CJ20ex5B',
@@ -1218,7 +1218,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausfuehrung IASE T hat zusaetzlich USB-C.',
+    hinweis: 'Gilt für IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausführung IASE T hat zusätzlich USB-C.',
   },
   '6a5b2da5-6c59-5bc2-a334-511e7cf60b49': {
     geraet: 'Canon UHDgc CJ24ex7.5B',
@@ -1231,7 +1231,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausfuehrung IASE T hat zusaetzlich USB-C.',
+    hinweis: 'Gilt für IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausführung IASE T hat zusätzlich USB-C.',
   },
   '1805e7c4-bf6a-5bae-96c5-ba8c54f7dda2': {
     geraet: 'Canon UHDgc CJ25ex7.6B',
@@ -1244,7 +1244,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Remote/Virtual (20-pin)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Gilt fuer IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausfuehrung IASE T hat zusaetzlich USB-C.',
+    hinweis: 'Gilt für IASE S/IRSE S; Steckerbauform des Kamerakabels nicht genannt. Die Ausführung IASE T hat zusätzlich USB-C.',
   },
   'f93c9f55-dd7c-5b77-a5fb-f694577663d2': {
     geraet: 'Canon UHDgc CJ45ex13.6B',
@@ -1258,7 +1258,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('IS Remote', 'Custom', 'Generic'),
     ],
     outputs: [],
-    hinweis: 'Bauform von Kamerakabel und IS-Remote-Buchse nicht genannt (Ausfuehrung IASE-V H).',
+    hinweis: 'Bauform von Kamerakabel und IS-Remote-Buchse nicht genannt (Ausführung IASE-V H).',
   },
   'd614f670-d2aa-5176-8046-00029308787a': {
     geraet: 'Canon UJ86x9.3B',
@@ -1273,7 +1273,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Virtual Output', 'Custom', 'Generic'),
     ],
-    hinweis: 'Bauformen nicht genannt. Stromeingang haengt an der Ausfuehrung: DC-12-V-Buchse nur bei IESD/IESDA ohne Zoom-Highspeed, Highspeed-Ausfuehrungen haben XLR 4-polig (DC 12 V) oder AC 100 V/DC 19 V. Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht gefuehrt.',
+    hinweis: 'Bauformen nicht genannt. Stromeingang hängt an der Ausführung: DC-12-V-Buchse nur bei IESD/IESDA ohne Zoom-Highspeed, Highspeed-Ausführungen haben XLR 4-polig (DC 12 V) oder AC 100 V/DC 19 V. Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht geführt.',
   },
   'd8c87c12-c84a-59e1-87b8-025b16e07181': {
     geraet: 'Canon UJ90x9B',
@@ -1288,7 +1288,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Virtual Output', 'Custom', 'Generic'),
     ],
-    hinweis: 'Bauformen nicht genannt. Stromeingang haengt an der Ausfuehrung: DC-12-V-Buchse nur bei IESD/IESDA ohne Zoom-Highspeed, Highspeed-Ausfuehrungen haben XLR 4-polig (DC 12 V) oder AC 100 V/DC 19 V. Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht gefuehrt.',
+    hinweis: 'Bauformen nicht genannt. Stromeingang hängt an der Ausführung: DC-12-V-Buchse nur bei IESD/IESDA ohne Zoom-Highspeed, Highspeed-Ausführungen haben XLR 4-polig (DC 12 V) oder AC 100 V/DC 19 V. Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht geführt.',
   },
   'd858843a-6a0a-51f0-81b7-884e06ac7727': {
     geraet: 'Canon XA60',
@@ -1407,7 +1407,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Headphone', 'Analog Audio', 'Jack 3.5 mm TRS'),
       p('Synchronized terminal (flash)', 'Custom', 'Generic'),
     ],
-    hinweis: 'Lieferumfang nennt Abdeckungen fuer Luefter- und Hochformatgriff-Anschluss; als Zubehoerkontakte weggelassen.',
+    hinweis: 'Lieferumfang nennt Abdeckungen für Lüfter- und Hochformatgriff-Anschluss; als Zubehörkontakte weggelassen.',
   },
   '998779b7-41eb-575c-b9fc-51130b35802f': {
     geraet: 'Fujifilm GFX100RF',
@@ -1467,7 +1467,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI output', 'HDMI', 'Micro-HDMI'),
       p('Sync terminal (flash)', 'Custom', 'Generic'),
     ],
-    hinweis: 'Remote Release: nur Durchmesser 2,5 mm genannt, Polzahl nicht. USB ist Micro-B fuer USB 3.0/2.0.',
+    hinweis: 'Remote Release: nur Durchmesser 2,5 mm genannt, Polzahl nicht. USB ist Micro-B für USB 3.0/2.0.',
   },
   'cc943945-82ce-5094-9eaa-36bfafbd7819': {
     geraet: 'Fujifilm X-H2',
@@ -1483,7 +1483,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Headphone', 'Analog Audio', 'Jack 3.5 mm TRS'),
       p('Synchronized terminal (flash)', 'Custom', 'Generic'),
     ],
-    hinweis: 'Remote Release: nur Durchmesser 2,5 mm genannt, Polzahl nicht. Lieferumfang nennt Abdeckungen fuer Luefter- und Hochformatgriff-Anschluss; als Zubehoerkontakte weggelassen.',
+    hinweis: 'Remote Release: nur Durchmesser 2,5 mm genannt, Polzahl nicht. Lieferumfang nennt Abdeckungen für Lüfter- und Hochformatgriff-Anschluss; als Zubehörkontakte weggelassen.',
   },
   'f5d3d754-afa0-5e9e-897e-18a4c591bd21': {
     geraet: 'Fujifilm X-H2S',
@@ -1499,7 +1499,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Headphone', 'Analog Audio', 'Jack 3.5 mm TRS'),
       p('Synchronized terminal (flash)', 'Custom', 'Generic'),
     ],
-    hinweis: 'Remote Release: nur Durchmesser 2,5 mm genannt, Polzahl nicht. Lieferumfang nennt Abdeckungen fuer Luefter- und Hochformatgriff-Anschluss; als Zubehoerkontakte weggelassen.',
+    hinweis: 'Remote Release: nur Durchmesser 2,5 mm genannt, Polzahl nicht. Lieferumfang nennt Abdeckungen für Lüfter- und Hochformatgriff-Anschluss; als Zubehörkontakte weggelassen.',
   },
   'cf864377-299f-5043-b26b-4ae5b63ae053': {
     geraet: 'Fujifilm X-Pro3',
@@ -1524,7 +1524,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI output', 'HDMI', 'Micro-HDMI'),
       p('Headphone', 'Analog Audio', 'Jack 3.5 mm TRS'),
     ],
-    hinweis: 'Lieferumfang nennt Abdeckung fuer Luefteranschluss; als Zubehoerkontakt weggelassen.',
+    hinweis: 'Lieferumfang nennt Abdeckung für Lüfteranschluss; als Zubehörkontakt weggelassen.',
   },
   '76d5282a-2292-5eed-90bb-63123341e384': {
     geraet: 'Fujifilm X-T3',
@@ -1555,7 +1555,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI output', 'HDMI', 'Micro-HDMI'),
       p('Synchronized terminal (flash)', 'Custom', 'Generic'),
     ],
-    hinweis: 'Remote Release: nur Durchmesser 2,5 mm genannt, Polzahl nicht. Keine Kopfhoererbuchse, Kopfhoereradapter liegt bei.',
+    hinweis: 'Remote Release: nur Durchmesser 2,5 mm genannt, Polzahl nicht. Keine Kopfhörerbuchse, Kopfhöreradapter liegt bei.',
   },
   '18e6ca7c-0214-5bc5-a778-4876b2035b0e': {
     geraet: 'Fujifilm X-T5',
@@ -1570,7 +1570,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI output', 'HDMI', 'Micro-HDMI'),
       p('Synchronized terminal (flash)', 'Custom', 'Generic'),
     ],
-    hinweis: 'Remote Release: nur Durchmesser 2,5 mm genannt, Polzahl nicht. Keine Kopfhoererbuchse, Kopfhoereradapter liegt bei.',
+    hinweis: 'Remote Release: nur Durchmesser 2,5 mm genannt, Polzahl nicht. Keine Kopfhörerbuchse, Kopfhöreradapter liegt bei.',
   },
   'd95fc703-320c-54ad-854a-ef65c857a983': {
     geraet: 'Fujifilm X-T50',
@@ -1583,7 +1583,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('HDMI output', 'HDMI', 'Micro-HDMI'),
     ],
-    hinweis: 'Keine Kopfhoererbuchse, Kopfhoereradapter liegt bei.',
+    hinweis: 'Keine Kopfhörerbuchse, Kopfhöreradapter liegt bei.',
   },
   'ffde7bb7-13a3-551f-b5e0-9d2b25057db8': {
     geraet: 'Fujinon Cabrio ZK2.5x14 14-35 T2.9',
@@ -1595,7 +1595,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S) (drive unit)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Buchsen sitzen an der abnehmbaren Antriebseinheit; sie gehoert laut Anleitung zum Objektiv (gleiche Seriennummer). Die Kamerakontakte liegen am Mount und sind nicht gefuehrt.',
+    hinweis: 'Buchsen sitzen an der abnehmbaren Antriebseinheit; sie gehört laut Anleitung zum Objektiv (gleiche Seriennummer). Die Kamerakontakte liegen am Mount und sind nicht geführt.',
   },
   'fcc8afa0-a151-52cb-8bc3-d8f0851fb28d': {
     geraet: 'Fujinon Cabrio ZK3.5x85 85-300 T2.9-4.0',
@@ -1607,7 +1607,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S) (drive unit)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Buchsen sitzen an der abnehmbaren Antriebseinheit; sie gehoert laut Anleitung zum Objektiv (gleiche Seriennummer). Die Kamerakontakte liegen am Mount und sind nicht gefuehrt.',
+    hinweis: 'Buchsen sitzen an der abnehmbaren Antriebseinheit; sie gehört laut Anleitung zum Objektiv (gleiche Seriennummer). Die Kamerakontakte liegen am Mount und sind nicht geführt.',
   },
   '2e0eec88-5a85-5a33-873b-bec7a706098a': {
     geraet: 'Fujinon Cabrio ZK4.7x19 19-90 T2.9',
@@ -1619,7 +1619,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S) (drive unit)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Buchsen sitzen an der abnehmbaren Antriebseinheit; sie gehoert laut Anleitung zum Objektiv (gleiche Seriennummer). Die Kamerakontakte liegen am Mount und sind nicht gefuehrt.',
+    hinweis: 'Buchsen sitzen an der abnehmbaren Antriebseinheit; sie gehört laut Anleitung zum Objektiv (gleiche Seriennummer). Die Kamerakontakte liegen am Mount und sind nicht geführt.',
   },
   '557f9ea2-d152-5697-9ab7-7815708782b1': {
     geraet: 'Fujinon HA14x4.5BERD',
@@ -1632,7 +1632,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung S6B.',
+    hinweis: 'Beleg gilt für die Antriebsausführung S6B.',
   },
   '2ff2ef9e-ca57-5dff-921b-5a87c671988e': {
     geraet: 'Fujinon HA18x5.5 (HD Portable)',
@@ -1644,7 +1644,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Fokusbuchse nicht gefuehrt, weil sie von der Ausfuehrung abhaengt: BERD-S6 laut Pinplan 12-polig HR10G-10R-12S (Ein- und Ausgang), BERM-M6 R05-R3F (nur Ausgang). Das Massbild der BERD-S6 nennt abweichend R05-R3F.',
+    hinweis: 'Fokusbuchse nicht geführt, weil sie von der Ausführung abhängt: BERD-S6 laut Pinplan 12-polig HR10G-10R-12S (Ein- und Ausgang), BERM-M6 R05-R3F (nur Ausgang). Das Maßbild der BERD-S6 nennt abweichend R05-R3F.',
   },
   '6e5547fb-43ff-58c3-ac62-3620adf3cb01': {
     geraet: 'Fujinon HA18x7.6BERM',
@@ -1658,7 +1658,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Focus Control (5-pin, Tajimi R05-R3F)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung M6. Fokusbuchse laut Pinplan reiner Ausgang (+12 V, GND, FOCUS SIGNAL OUTPUT).',
+    hinweis: 'Beleg gilt für die Antriebsausführung M6. Fokusbuchse laut Pinplan reiner Ausgang (+12 V, GND, FOCUS SIGNAL OUTPUT).',
   },
   '5b39f879-e60b-55f5-b595-83d7e0f4ada7': {
     geraet: 'Fujinon HA22x7.3BERD',
@@ -1671,7 +1671,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung S6.',
+    hinweis: 'Beleg gilt für die Antriebsausführung S6.',
   },
   '7303c432-ca0e-5166-bd9d-ac4132a7cd9e': {
     geraet: 'Fujinon HA23x7.6BERD',
@@ -1684,7 +1684,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung S6.',
+    hinweis: 'Beleg gilt für die Antriebsausführung S6.',
   },
   '65f29f32-20cd-513e-b859-2ae4c4fdce44': {
     geraet: 'Fujinon HA25x16.5BERD',
@@ -1697,7 +1697,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (10-pin, Hirose HR10A-10R-10S)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung S18D.',
+    hinweis: 'Beleg gilt für die Antriebsausführung S18D.',
   },
   '5b687980-d71a-5ff8-bc49-cc9da86da6c8': {
     geraet: 'Fujinon HA42x13.5BERD',
@@ -1712,7 +1712,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Power Source DC 12 V (Waka 01J0126)', 'Power', 'Generic'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Ausfuehrung U48. Bauform der Stabilisator-Buchse nicht genannt, die Strombuchse ist nur mit der Teilenummer 01J0126 (WAKA) bezeichnet.',
+    hinweis: 'Beleg gilt für die Ausführung U48. Bauform der Stabilisator-Buchse nicht genannt, die Strombuchse ist nur mit der Teilenummer 01J0126 (WAKA) bezeichnet.',
   },
   'b2319fbe-96d6-5c69-ba75-e38926dcdd1d': {
     geraet: 'Fujinon HA42x9.7BERD',
@@ -1727,7 +1727,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Power Source DC 12 V (Waka 01J0126)', 'Power', 'Generic'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Ausfuehrung U48. Bauform der Stabilisator-Buchse nicht genannt, die Strombuchse ist nur mit der Teilenummer 01J0126 (WAKA) bezeichnet.',
+    hinweis: 'Beleg gilt für die Ausführung U48. Bauform der Stabilisator-Buchse nicht genannt, die Strombuchse ist nur mit der Teilenummer 01J0126 (WAKA) bezeichnet.',
   },
   '02d0f59b-bd5a-5ce4-b457-724ed828f93b': {
     geraet: 'Fujinon Premista 28-100mm T2.9',
@@ -1762,7 +1762,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Encoder Output (20-pin, Hirose HR25-9R-20S)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht gefuehrt. Bauform der Steuerbuchsen nicht genannt.',
+    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht geführt. Bauform der Steuerbuchsen nicht genannt.',
   },
   '343b2e3f-91be-5a19-b111-2df7da258c86': {
     geraet: 'Fujinon UA107x8.4BESM',
@@ -1779,7 +1779,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Encoder Output (20-pin, Hirose HR25-9R-20S)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht gefuehrt. Bauform der Steuerbuchsen nicht genannt.',
+    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht geführt. Bauform der Steuerbuchsen nicht genannt.',
   },
   'b3e55f45-d2d7-503b-aa99-fc11bd57d58c': {
     geraet: 'Fujinon UA125x8 (Feld)',
@@ -1796,7 +1796,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Encoder Output (20-pin, Hirose HR25-9R-20S)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht gefuehrt. Bauform der uebrigen Steuerbuchsen nicht genannt.',
+    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht geführt. Bauform der übrigen Steuerbuchsen nicht genannt.',
   },
   'bd5d7b31-0119-5889-9dfe-10fa6572cd3f': {
     geraet: 'Fujinon UA13x4.5BERD',
@@ -1809,7 +1809,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Bauformen aus der Anleitung zur Ausfuehrung S10; die Anleitung zur S9 nennt dieselben Buchsen ohne Bauform.',
+    hinweis: 'Bauformen aus der Anleitung zur Ausführung S10; die Anleitung zur S9 nennt dieselben Buchsen ohne Bauform.',
   },
   '4cc8f9b9-84c3-548b-a8fe-7b8053f7badc': {
     geraet: 'Fujinon UA14x4.5BERD',
@@ -1822,7 +1822,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung S10B.',
+    hinweis: 'Beleg gilt für die Antriebsausführung S10B.',
   },
   '432c1211-4ed7-533c-b8c9-edab9a90ccce': {
     geraet: 'Fujinon UA18x5.5BERD',
@@ -1835,7 +1835,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung S10.',
+    hinweis: 'Beleg gilt für die Antriebsausführung S10.',
   },
   'ca7d9980-ab20-5075-b80c-bdd14754e016': {
     geraet: 'Fujinon UA18x7.6BERD',
@@ -1848,7 +1848,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung S10.',
+    hinweis: 'Beleg gilt für die Antriebsausführung S10.',
   },
   '7a732fb5-5dc8-5dba-887c-7d8791b57ca2': {
     geraet: 'Fujinon UA22x8BERD',
@@ -1861,7 +1861,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung S8.',
+    hinweis: 'Beleg gilt für die Antriebsausführung S8.',
   },
   '75ce8d7c-b5ce-5b0f-bfc3-98d47abcafb5': {
     geraet: 'Fujinon UA24x7.8BERD',
@@ -1874,7 +1874,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung S10B.',
+    hinweis: 'Beleg gilt für die Antriebsausführung S10B.',
   },
   '88a52dd5-0dbc-5ef8-9b1b-b78835cfb163': {
     geraet: 'Fujinon UA27x6.5BESM',
@@ -1890,7 +1890,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Encoder Output (20-pin, Hirose HR25-9R-20S)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht gefuehrt. Bauform der Steuerbuchsen nicht genannt.',
+    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht geführt. Bauform der Steuerbuchsen nicht genannt.',
   },
   '1bc603cc-7220-5584-9a06-bd9aa59caafe': {
     geraet: 'Fujinon UA46x9.5BERD',
@@ -1905,7 +1905,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Power Source (Waka 01J0126)', 'Power', 'Generic'),
     ],
     outputs: [],
-    hinweis: 'Nur die Ausfuehrung -G1 hat zusaetzlich eine Extender-Buchse (HR10A-7R-5S, Hirose). Die Strombuchse ist nur mit der Teilenummer 01J0126 (WAKA) bezeichnet.',
+    hinweis: 'Nur die Ausführung -G1 hat zusätzlich eine Extender-Buchse (HR10A-7R-5S, Hirose). Die Strombuchse ist nur mit der Teilenummer 01J0126 (WAKA) bezeichnet.',
   },
   '83f1258a-559e-5572-b1e7-5f3ceb304e2d': {
     geraet: 'Fujinon UA80x9BESM',
@@ -1922,7 +1922,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Encoder Output (20-pin, Hirose HR25-9R-20S)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht gefuehrt. Bauform der Steuerbuchsen nicht genannt.',
+    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht geführt. Bauform der Steuerbuchsen nicht genannt.',
   },
   '79df8820-757d-50e3-be10-d47791b33bba': {
     geraet: 'Fujinon XA20sx8.5BRM',
@@ -1934,7 +1934,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Focus Servo Module (Tajimi R05-R3F)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Ausfuehrung K3. Signalrichtung der Fokusmodul-Buchse nicht genannt.',
+    hinweis: 'Beleg gilt für die Ausführung K3. Signalrichtung der Fokusmodul-Buchse nicht genannt.',
   },
   'f56fdefa-f17d-56a7-af35-c0ffc539feb6': {
     geraet: 'Fujinon XA55x9.5BESM',
@@ -1949,7 +1949,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Encoder Output (20-pin, Hirose HR25-9R-20S)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht gefuehrt. Bauform der Steuerbuchsen nicht genannt.',
+    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht geführt. Bauform der Steuerbuchsen nicht genannt.',
   },
   'af35ee5d-e9e8-5390-83b9-b41a90c2c725': {
     geraet: 'Fujinon XA77x9.5 (4K Feld)',
@@ -1966,7 +1966,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Encoder Output (20-pin, Hirose HR25-9R-20S)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht gefuehrt. Bauform der Steuerbuchsen nicht genannt.',
+    hinweis: 'Der Kameraanschluss sitzt als Kontakt am Mount und ist nicht geführt. Bauform der Steuerbuchsen nicht genannt.',
   },
   '4af75fb3-e920-56b1-81e8-5d0c76fc2ae9': {
     geraet: 'Fujinon XS13x3.3BRM',
@@ -1978,7 +1978,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S)', 'Custom', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Ausfuehrung M7. Kein Kamerakabel: der Kameraanschluss sitzt als Kontakt am Mount. Signalrichtung der Fokusmodul-Buchse nicht genannt.',
+    hinweis: 'Beleg gilt für die Ausführung M7. Kein Kamerakabel: der Kameraanschluss sitzt als Kontakt am Mount. Signalrichtung der Fokusmodul-Buchse nicht genannt.',
   },
   '6b8c02b9-9cf2-526c-b6e7-4108106992ce': {
     geraet: 'Fujinon ZA12x4.5BERM',
@@ -1992,7 +1992,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Focus Control (5-pin, Tajimi R05-R3F)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung M6. Fokusbuchse laut Pinplan reiner Ausgang (+12 V, GND, FOCUS SIGNAL OUTPUT).',
+    hinweis: 'Beleg gilt für die Antriebsausführung M6. Fokusbuchse laut Pinplan reiner Ausgang (+12 V, GND, FOCUS SIGNAL OUTPUT).',
   },
   '1b8bf421-605d-59ea-b155-252343a3e675': {
     geraet: 'Fujinon ZA17x7.6BERD',
@@ -2005,7 +2005,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung S6.',
+    hinweis: 'Beleg gilt für die Antriebsausführung S6.',
   },
   '99b7c32b-145e-5a9e-afef-8b8330396c40': {
     geraet: 'Fujinon ZA17x7.6BERM',
@@ -2019,7 +2019,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Focus Control (5-pin, Tajimi R05-R3F)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung M6. Fokusbuchse laut Pinplan reiner Ausgang (+12 V, GND, FOCUS SIGNAL OUTPUT).',
+    hinweis: 'Beleg gilt für die Antriebsausführung M6. Fokusbuchse laut Pinplan reiner Ausgang (+12 V, GND, FOCUS SIGNAL OUTPUT).',
   },
   'db29a96c-abcd-5b04-93b4-dc10dc2d3612': {
     geraet: 'Fujinon ZA22x7.6BERD',
@@ -2032,7 +2032,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung S6.',
+    hinweis: 'Beleg gilt für die Antriebsausführung S6.',
   },
   '4035d38a-94fe-5b1c-b913-80f4892b156f': {
     geraet: 'Fujinon ZA22x7.6BERM',
@@ -2046,7 +2046,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('Focus Control (5-pin, Tajimi R05-R3F)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Beleg gilt fuer die Antriebsausfuehrung M6. Fokusbuchse laut Pinplan reiner Ausgang (+12 V, GND, FOCUS SIGNAL OUTPUT).',
+    hinweis: 'Beleg gilt für die Antriebsausführung M6. Fokusbuchse laut Pinplan reiner Ausgang (+12 V, GND, FOCUS SIGNAL OUTPUT).',
   },
   'df835b44-29fd-5a60-a33b-f4797c48b4e8': {
     geraet: 'Fujinon ZK2.5x14 (14-35mm T2.9)',
@@ -2058,7 +2058,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S) (drive unit)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Buchsen sitzen an der abnehmbaren Antriebseinheit; sie gehoert laut Anleitung zum Objektiv (gleiche Seriennummer). Die Kamerakontakte liegen am Mount und sind nicht gefuehrt.',
+    hinweis: 'Buchsen sitzen an der abnehmbaren Antriebseinheit; sie gehört laut Anleitung zum Objektiv (gleiche Seriennummer). Die Kamerakontakte liegen am Mount und sind nicht geführt.',
   },
   'b150e785-b939-5abe-9885-536aaab9b838': {
     geraet: 'Fujinon ZK3.5x85 (85-300mm T2.9)',
@@ -2070,7 +2070,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S) (drive unit)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Buchsen sitzen an der abnehmbaren Antriebseinheit; sie gehoert laut Anleitung zum Objektiv (gleiche Seriennummer). Die Kamerakontakte liegen am Mount und sind nicht gefuehrt.',
+    hinweis: 'Buchsen sitzen an der abnehmbaren Antriebseinheit; sie gehört laut Anleitung zum Objektiv (gleiche Seriennummer). Die Kamerakontakte liegen am Mount und sind nicht geführt.',
   },
   '2d842029-4489-5c66-bb43-a77f979f12a3': {
     geraet: 'Fujinon ZK4.7x19 (19-90mm T2.9)',
@@ -2082,7 +2082,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       io('Expansion (20-pin, Hirose HR25-9R-20S) (drive unit)', 'RS-232', 'Multipin'),
     ],
     outputs: [],
-    hinweis: 'Buchsen sitzen an der abnehmbaren Antriebseinheit; sie gehoert laut Anleitung zum Objektiv (gleiche Seriennummer). Die Kamerakontakte liegen am Mount und sind nicht gefuehrt.',
+    hinweis: 'Buchsen sitzen an der abnehmbaren Antriebseinheit; sie gehört laut Anleitung zum Objektiv (gleiche Seriennummer). Die Kamerakontakte liegen am Mount und sind nicht geführt.',
   },
   '1a70bbf2-1af4-56c5-862e-841a97a6c1a8': {
     geraet: 'Grass Valley LDX 135',
@@ -2195,7 +2195,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Flash Sync Output', 'Custom', 'Generic'),
       p('ELX Output (2.5 mm)', 'Custom', 'Generic'),
     ],
-    hinweis: 'Alle Buchsen sitzen am Digitalrueckteil CFV 100C. Bauform der Sync- und Shutter-Buchsen nicht genannt, bei ELX nur 2,5 mm ohne Polzahl.',
+    hinweis: 'Alle Buchsen sitzen am Digitalrückteil CFV 100C. Bauform der Sync- und Shutter-Buchsen nicht genannt, bei ELX nur 2,5 mm ohne Polzahl.',
   },
   '3b17d3db-2240-5a37-b000-2dbe861c65cd': {
     geraet: 'Hasselblad X2D 100C',
@@ -2205,7 +2205,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('USB-C Port', 'USB', 'USB-C'),
     ],
     outputs: [],
-    hinweis: 'Teileuebersicht im Handbuch (Original-PDF beim Verleiher) nennt ausser USB-C keine weitere Buchse.',
+    hinweis: 'Teileübersicht im Handbuch (Original-PDF beim Verleiher) nennt außer USB-C keine weitere Buchse.',
   },
   '6e141e9a-b8f6-500a-9549-8074e77e3c91': {
     geraet: 'Hitachi SK-HD1800',
@@ -2307,7 +2307,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('DC OUT 12V 1A (4-pin, HR10A-7R-4SC)', 'Power', 'Multipin'),
       p('D-Tap 12V 1.5A', 'Power', 'D-Tap'),
     ],
-    hinweis: 'Nur Kamera, ohne CCU-430. Faserbuchse laut Handbuch alternativ Bauform OPS-R. Intercom je nach Headset-Typ 7-, 5- oder 4-polige XLR, daher nur \'XLR\'. MIC: Produktseite sagt female, das Handbuch zeigt zusaetzlich eine Variante mit male. DC IN: Geschlecht offen, weil das Handbuch kamera- und kabelseitig widerspruechlich ist; Spannung laut Handbuch 11 bis 17 V, laut Produktseite 11 bis 16 V. Bauform von GL IN/SYNC OUT nennt der Text nicht. Der vordere SDI OUT gibt laut Handbuch dasselbe Signal wie SDI OUT 3 aus.',
+    hinweis: 'Nur Kamera, ohne CCU-430. Faserbuchse laut Handbuch alternativ Bauform OPS-R. Intercom je nach Headset-Typ 7-, 5- oder 4-polige XLR, daher nur \'XLR\'. MIC: Produktseite sagt female, das Handbuch zeigt zusätzlich eine Variante mit male. DC IN: Geschlecht offen, weil das Handbuch kamera- und kabelseitig widersprüchlich ist; Spannung laut Handbuch 11 bis 17 V, laut Produktseite 11 bis 16 V. Bauform von GL IN/SYNC OUT nennt der Text nicht. Der vordere SDI OUT gibt laut Handbuch dasselbe Signal wie SDI OUT 3 aus.',
   },
   '3cdbf1c5-de55-5974-a83d-0dc9446020cf': {
     geraet: 'Ikegami UHK-X600',
@@ -2388,7 +2388,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('QUAD LINK 3 (Option)', 'SDI', 'BNC'),
       p('QUAD LINK 4 (Option)', 'SDI', 'BNC'),
     ],
-    hinweis: 'Mit \'(Option)\' benannte Buchsen gibt es nur mit der jeweiligen Zusatzausstattung. Laut Zeichnung S. 5 sitzt die Option REMOTE an der Stelle der LAN-Buchse (beide tragen Nummer 8), vermutlich also entweder LAN oder REMOTE; der Text sagt das nicht ausdruecklich. Nicht aufgenommen: D-Tap und VF-Anschluss, sie sitzen am optionalen Handgriff. LAN ist nicht PoE-faehig. Geschlecht der DC-IN-Buchse nicht genannt, daher nur \'XLR\'.',
+    hinweis: 'Mit \'(Option)\' benannte Buchsen gibt es nur mit der jeweiligen Zusatzausstattung. Laut Zeichnung S. 5 sitzt die Option REMOTE an der Stelle der LAN-Buchse (beide tragen Nummer 8), vermutlich also entweder LAN oder REMOTE; der Text sagt das nicht ausdrücklich. Nicht aufgenommen: D-Tap und VF-Anschluss, sie sitzen am optionalen Handgriff. LAN ist nicht PoE-fähig. Geschlecht der DC-IN-Buchse nicht genannt, daher nur \'XLR\'.',
   },
   '8a661994-cc3d-523f-90ea-a71c6e4d1a52': {
     geraet: 'JVC GY-HC500',
@@ -2510,7 +2510,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Headphone 3.5 mm', 'Analog Audio', 'Jack 3.5 mm TRS'),
       p('D-Tap Power Output', 'Power', 'D-Tap'),
     ],
-    hinweis: 'Bauform der proprietaeren Video-Ports nicht genannt. Pogo-Kontakte EXT 1-3 nicht eingetragen.',
+    hinweis: 'Bauform der proprietären Video-Ports nicht genannt. Pogo-Kontakte EXT 1-3 nicht eingetragen.',
   },
   'dd356dee-a35e-5d83-9574-eeef92f71f78': {
     geraet: 'Kinefinity MAVO Edge 8K',
@@ -2537,7 +2537,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Headphone 3.5 mm', 'Analog Audio', 'Jack 3.5 mm TRS'),
       p('D-Tap Power Output', 'Power', 'D-Tap'),
     ],
-    hinweis: 'Bauform der proprietaeren Video-Ports nicht genannt. Pogo-Kontakte EXT 1-3 nicht eingetragen. GENLOCK steht nur im Handbuch, Bauform nicht genannt.',
+    hinweis: 'Bauform der proprietären Video-Ports nicht genannt. Pogo-Kontakte EXT 1-3 nicht eingetragen. GENLOCK steht nur im Handbuch, Bauform nicht genannt.',
   },
   '7f11a429-acb3-5e0c-a3d7-41792e8f220e': {
     geraet: 'Kinefinity MAVO S35',
@@ -2556,7 +2556,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HD Type-A Port', 'HDMI', 'HDMI'),
       p('Headphone 3.5 mm', 'Analog Audio', 'Jack 3.5 mm'),
     ],
-    hinweis: 'Am Zubehoer KineBACK-W, nicht an der Kamera: 2x 3G-SDI, 2x XLR, TC, SYNC, EXT und 2x D-Tap. HD Type-A ist laut Handbuch fuer HDMI-Monitore. Bauform von Video-, USB- und SideGrip-Port nicht genannt. Handbuch heisst MAVO 6K und beschreibt die MAVO mit S35-Sensor; der Nachfolger MAVO mark2 hat andere Buchsen.',
+    hinweis: 'Am Zubehör KineBACK-W, nicht an der Kamera: 2x 3G-SDI, 2x XLR, TC, SYNC, EXT und 2x D-Tap. HD Type-A ist laut Handbuch für HDMI-Monitore. Bauform von Video-, USB- und SideGrip-Port nicht genannt. Handbuch heißt MAVO 6K und beschreibt die MAVO mit S35-Sensor; der Nachfolger MAVO mark2 hat andere Buchsen.',
   },
   '0eadc4a7-11e0-5b32-8866-bcab4c84e519': {
     geraet: 'Kinefinity TERRA 4K',
@@ -2575,7 +2575,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HD Type-A Port', 'HDMI', 'HDMI'),
       p('Headphone 3.5 mm', 'Analog Audio', 'Jack 3.5 mm'),
     ],
-    hinweis: 'Am Zubehoer KineBACK-W, nicht an der Kamera: 2x 3G-SDI, 2x XLR, TC, SYNC, EXT und 2x D-Tap. HD Type-A ist laut Handbuch fuer HDMI-Monitore. Bauform von Video-, USB- und SideGrip-Port nicht genannt. Vor Dezember 2018 ausgelieferte Kameras haben nur einen Video-Port.',
+    hinweis: 'Am Zubehör KineBACK-W, nicht an der Kamera: 2x 3G-SDI, 2x XLR, TC, SYNC, EXT und 2x D-Tap. HD Type-A ist laut Handbuch für HDMI-Monitore. Bauform von Video-, USB- und SideGrip-Port nicht genannt. Vor Dezember 2018 ausgelieferte Kameras haben nur einen Video-Port.',
   },
   '0cb179c2-f102-566e-9272-4dbad6a6a8f3': {
     geraet: 'Marshall CV605',
@@ -2590,7 +2590,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('3GSDI', 'SDI', 'BNC'),
     ],
-    hinweis: 'Handbuch gilt fuer CV605-BK und CV605-WH. LAN: RJ45 folgt aus der Norm 100BASE-TX, das Wort RJ45 steht nur bei RS232. DC-Buchse heisst im Handbuch \'HEC380 outlet\', keine Bauform aus der Auswahlliste.',
+    hinweis: 'Handbuch gilt für CV605-BK und CV605-WH. LAN: RJ45 folgt aus der Norm 100BASE-TX, das Wort RJ45 steht nur bei RS232. DC-Buchse heißt im Handbuch \'HEC380 outlet\', keine Bauform aus der Auswahlliste.',
   },
   '1d53046f-248b-54f6-9f6a-c9dc0d1505d8': {
     geraet: 'Marshall CV612',
@@ -2607,7 +2607,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI output interface', 'HDMI', 'HDMI'),
       p('3G-SDI output interface', 'SDI', 'Generic'),
     ],
-    hinweis: 'Handbuch CV612-TWI/TBI, S. 3 (Rueckseite, Nr. 8-14), S. 5-7 (Technische Daten; Seiten sind Bilder ohne Textebene) und Textstelle zur RS232-Buchse. SDI-Bauform nirgends genannt, die Zeichnung zeigt eine runde Koaxbuchse. RS232 ist laut Handbuch RJ45, also zwei RJ45-Buchsen am Geraet. Ethernet mit PoE+.',
+    hinweis: 'Handbuch CV612-TWI/TBI, S. 3 (Rückseite, Nr. 8-14), S. 5-7 (Technische Daten; Seiten sind Bilder ohne Textebene) und Textstelle zur RS232-Buchse. SDI-Bauform nirgends genannt, die Zeichnung zeigt eine runde Koaxbuchse. RS232 ist laut Handbuch RJ45, also zwei RJ45-Buchsen am Gerät. Ethernet mit PoE+.',
   },
   '2e46e7ee-3517-5a4e-b155-9c48865fdfb7': {
     geraet: 'Marshall CV730',
@@ -2626,7 +2626,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI 2.0 output', 'HDMI', 'HDMI'),
       p('RS-232 output', 'RS-232', 'Generic'),
     ],
-    hinweis: 'Buchsenliste: Handbuch S. 7. Bauform von Strom (EIAJ-04) und Audio (3.5mm TRS) nur in https://www.marshall-usa.com/pdf/CV730-cutsheet.pdf und auf https://www.marshall-usa.com/cameras/CV730/ . Der dortige Zusatz \'over I/O cable\' passt nicht zur Rueckseitenzeichnung mit eigener Buchse AUDIO IN. Die Zeichnung zeigt fuer die Generic-Buchsen: USB 3.0 Typ B, SDI BNC, Ethernet RJ45, RS-232 IN/OUT 8-polig rund, RS-422 9-polige steckbare Schraubklemme (S. 19 beschreibt Abziehen und Festschrauben der Adern). Netzwerkport mit PoE++.',
+    hinweis: 'Buchsenliste: Handbuch S. 7. Bauform von Strom (EIAJ-04) und Audio (3.5mm TRS) nur in https://www.marshall-usa.com/pdf/CV730-cutsheet.pdf und auf https://www.marshall-usa.com/cameras/CV730/ . Der dortige Zusatz \'over I/O cable\' passt nicht zur Rückseitenzeichnung mit eigener Buchse AUDIO IN. Die Zeichnung zeigt für die Generic-Buchsen: USB 3.0 Typ B, SDI BNC, Ethernet RJ45, RS-232 IN/OUT 8-polig rund, RS-422 9-polige steckbare Schraubklemme (S. 19 beschreibt Abziehen und Festschrauben der Adern). Netzwerkport mit PoE++.',
   },
   '4ad5a307-31ac-5083-9d6d-1f53bc6bd018': {
     geraet: 'Marshall CV730-NDI',
@@ -2645,7 +2645,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI 2.0 output', 'HDMI', 'HDMI'),
       p('RS-232 output', 'RS-232', 'Generic'),
     ],
-    hinweis: 'Buchsenliste: Handbuch S. 8. Bauform von Strom (EIAJ-04) und Audio (3.5mm TRS) aus https://www.marshall-usa.com/pdf/CV730-NDI-cutsheet.pdf ; deren Zusatz \'over I/O cable\' passt nicht zur Rueckseitenzeichnung mit eigener Buchse AUDIO IN. USB 3.0 laut Handbuch und Cutsheet reserviert und ohne Funktion. Die Spezifikationstabelle der Produktseite (RS485, 7 bis 15 V, breakout cable, 1.95 lbs) gehoert erkennbar zu einer anderen Kamera und wurde nicht verwendet. Die Zeichnung zeigt fuer die Generic-Buchsen: USB 3.0 Typ B, SDI BNC, Ethernet RJ45, RS-232 IN/OUT 8-polig rund, RS-422 9-polige steckbare Schraubklemme.',
+    hinweis: 'Buchsenliste: Handbuch S. 8. Bauform von Strom (EIAJ-04) und Audio (3.5mm TRS) aus https://www.marshall-usa.com/pdf/CV730-NDI-cutsheet.pdf ; deren Zusatz \'over I/O cable\' passt nicht zur Rückseitenzeichnung mit eigener Buchse AUDIO IN. USB 3.0 laut Handbuch und Cutsheet reserviert und ohne Funktion. Die Spezifikationstabelle der Produktseite (RS485, 7 bis 15 V, breakout cable, 1.95 lbs) gehört erkennbar zu einer anderen Kamera und wurde nicht verwendet. Die Zeichnung zeigt für die Generic-Buchsen: USB 3.0 Typ B, SDI BNC, Ethernet RJ45, RS-232 IN/OUT 8-polig rund, RS-422 9-polige steckbare Schraubklemme.',
   },
   'aae97ab9-f8d6-5f85-81a2-5d9dfcacf606': {
     geraet: 'Nikon D500',
@@ -2694,7 +2694,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI output', 'HDMI', 'Mini-HDMI'),
       p('Audio output', 'Analog Audio', 'Jack 3.5 mm TRS'),
     ],
-    hinweis: 'Bauform des Accessory terminal nicht genannt. Blitz-Synchronbuchse nur ueber Adapter AS-15.',
+    hinweis: 'Bauform des Accessory terminal nicht genannt. Blitz-Synchronbuchse nur über Adapter AS-15.',
   },
   '669d5f77-7507-50ce-93ea-3e08b7940671': {
     geraet: 'Nikon D850',
@@ -2751,7 +2751,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('HDMI output', 'HDMI', 'Micro-HDMI'),
     ],
-    hinweis: 'Kopfhoererbuchse ist laut Spezifikationsseite zugleich Fernausloeserbuchse (MC-DC3), daher bidirektional unter inputs.',
+    hinweis: 'Kopfhörerbuchse ist laut Spezifikationsseite zugleich Fernauslöserbuchse (MC-DC3), daher bidirektional unter inputs.',
   },
   '4b7451c3-06ea-54ab-ba70-22741f21f3c1': {
     geraet: 'Nikon Z50 II',
@@ -2765,7 +2765,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('HDMI output', 'HDMI', 'Micro-HDMI'),
     ],
-    hinweis: 'Kopfhoererbuchse ist laut Handbuch zugleich Fernausloeserbuchse (MC-DC3), daher bidirektional unter inputs.',
+    hinweis: 'Kopfhörerbuchse ist laut Handbuch zugleich Fernauslöserbuchse (MC-DC3), daher bidirektional unter inputs.',
   },
   '5e36f99f-7f44-5975-96c5-0c888698fb23': {
     geraet: 'Nikon Z6',
@@ -2856,7 +2856,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI output', 'HDMI', 'HDMI'),
       p('Audio output', 'Analog Audio', 'Jack 3.5 mm TRS'),
     ],
-    hinweis: 'Nikon-USA-Seite nennt "Flash Sync Terminal: Yes", das Online-Handbuch fuehrt unter Interface keine Blitzbuchse; daher weggelassen.',
+    hinweis: 'Nikon-USA-Seite nennt "Flash Sync Terminal: Yes", das Online-Handbuch führt unter Interface keine Blitzbuchse; daher weggelassen.',
   },
   '53d3e623-7219-5469-b660-867f12b4b4ae': {
     geraet: 'Nikon Z9',
@@ -2886,7 +2886,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('HDMI output', 'HDMI', 'Micro-HDMI'),
     ],
-    hinweis: 'Kopfhoererbuchse ist laut Handbuch zugleich Fernausloeserbuchse (MC-DC3), daher bidirektional unter inputs. LTC-Timecode wird ueber die Mikrofon-/Line-Buchse eingespeist, keine eigene Timecode-Buchse.',
+    hinweis: 'Kopfhörerbuchse ist laut Handbuch zugleich Fernauslöserbuchse (MC-DC3), daher bidirektional unter inputs. LTC-Timecode wird über die Mikrofon-/Line-Buchse eingespeist, keine eigene Timecode-Buchse.',
   },
   '12428b48-76cb-5443-92e1-d8c4876c0c87': {
     geraet: 'Nikon Zf',
@@ -2941,7 +2941,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI output', 'HDMI', 'Micro-HDMI'),
       p('Headphone jack', 'Analog Audio', 'Jack 3.5 mm TRS'),
     ],
-    hinweis: 'Produktseite nennt "Synchrobuchse: Ausgestattet", das Handbuch fuehrt unter External connector keine auf; daher weggelassen.',
+    hinweis: 'Produktseite nennt "Synchrobuchse: Ausgestattet", das Handbuch führt unter External connector keine auf; daher weggelassen.',
   },
   '56f610bf-2739-5397-a180-d5e3490932c5': {
     geraet: 'OM System OM-5',
@@ -2975,7 +2975,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('RS-232 Output', 'RS-232', 'Mini-DIN 8'),
       p('3.5mm Audio Output', 'Analog Audio', 'Jack 3.5 mm'),
     ],
-    hinweis: 'Abschnitte \'Link 4K Connection List\' und \'Connections\'. Zitate setzen Feature- und Specification-Spalte derselben Tabellenzeile zusammen. LAN mit PoE+ (802.3at). Die Netzwerkbuchse traegt Dante AV-H, kein NDI.',
+    hinweis: 'Abschnitte \'Link 4K Connection List\' und \'Connections\'. Zitate setzen Feature- und Specification-Spalte derselben Tabellenzeile zusammen. LAN mit PoE+ (802.3at). Die Netzwerkbuchse trägt Dante AV-H, kein NDI.',
   },
   '5ff0dbfb-6fd7-5820-bd8f-86f2370b313a': {
     geraet: 'PTZOptics Move 4K',
@@ -2995,7 +2995,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('RS-232 Output', 'RS-232', 'Mini-DIN 8'),
       p('3.5mm Audio Output', 'Analog Audio', 'Jack 3.5 mm'),
     ],
-    hinweis: 'Abschnitte \'Move 4K Connection List\' und \'Connections\'; gilt laut SKU-Liste fuer 12X, 20X und 30X. LAN mit PoE+ (802.3at).',
+    hinweis: 'Abschnitte \'Move 4K Connection List\' und \'Connections\'; gilt laut SKU-Liste für 12X, 20X und 30X. LAN mit PoE+ (802.3at).',
   },
   '97f205b4-522f-52e2-82a7-633c97038065': {
     geraet: 'PTZOptics Move 4K 12x',
@@ -3015,7 +3015,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('RS-232 Output', 'RS-232', 'Mini-DIN 8'),
       p('3.5mm Audio Output', 'Analog Audio', 'Jack 3.5 mm'),
     ],
-    hinweis: 'Das Dokument nennt die 12X-Variante ausdruecklich (SKU PT12X-4K-GY-G3, PT12X-4K-WH-G3) mit gemeinsamer Anschlussliste fuer alle Move 4K. LAN mit PoE+ (802.3at).',
+    hinweis: 'Das Dokument nennt die 12X-Variante ausdrücklich (SKU PT12X-4K-GY-G3, PT12X-4K-WH-G3) mit gemeinsamer Anschlussliste für alle Move 4K. LAN mit PoE+ (802.3at).',
   },
   '04a35d47-b793-501f-9b18-daa808e124a1': {
     geraet: 'PTZOptics Move 4K 20x',
@@ -3035,7 +3035,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('RS-232 Output', 'RS-232', 'Mini-DIN 8'),
       p('3.5mm Audio Output', 'Analog Audio', 'Jack 3.5 mm'),
     ],
-    hinweis: 'Das Dokument nennt die 20X-Variante ausdruecklich (SKU PT20X-4K-GY-G3, PT20X-4K-WH-G3, PT20X-4K-RD-G3) mit gemeinsamer Anschlussliste fuer alle Move 4K. LAN mit PoE+ (802.3at).',
+    hinweis: 'Das Dokument nennt die 20X-Variante ausdrücklich (SKU PT20X-4K-GY-G3, PT20X-4K-WH-G3, PT20X-4K-RD-G3) mit gemeinsamer Anschlussliste für alle Move 4K. LAN mit PoE+ (802.3at).',
   },
   '257f71c7-4322-55d4-8658-f5ace1e8a7ca': {
     geraet: 'PTZOptics Move 4K 30x',
@@ -3055,7 +3055,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('RS-232 Output', 'RS-232', 'Mini-DIN 8'),
       p('3.5mm Audio Output', 'Analog Audio', 'Jack 3.5 mm'),
     ],
-    hinweis: 'Das Dokument nennt die 30X-Variante ausdruecklich (SKU PT30X-4K-GY-G3, PT30X-4K-WH-G3) mit gemeinsamer Anschlussliste fuer alle Move 4K. LAN mit PoE+ (802.3at).',
+    hinweis: 'Das Dokument nennt die 30X-Variante ausdrücklich (SKU PT30X-4K-GY-G3, PT30X-4K-WH-G3) mit gemeinsamer Anschlussliste für alle Move 4K. LAN mit PoE+ (802.3at).',
   },
   'ac001ff1-2f6c-5f68-90d7-3a4b8680b168': {
     geraet: 'PTZOptics Move 4K SDI',
@@ -3075,7 +3075,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('RS-232 Output', 'RS-232', 'Mini-DIN 8'),
       p('3.5mm Audio Output', 'Analog Audio', 'Jack 3.5 mm'),
     ],
-    hinweis: 'Das Dokument kennt kein eigenes Modell \'Move 4K SDI\', nur \'Move 4K\' (12X/20X/30X), das serienmaessig 3G-SDI hat. Vermutlich ein doppelter Katalogeintrag zu \'PTZOptics Move 4K\'; die Buchsen sind die des Move 4K aus der im Katalog hinterlegten Quelle. LAN mit PoE+ (802.3at).',
+    hinweis: 'Das Dokument kennt kein eigenes Modell \'Move 4K SDI\', nur \'Move 4K\' (12X/20X/30X), das serienmäßig 3G-SDI hat. Vermutlich ein doppelter Katalogeintrag zu \'PTZOptics Move 4K\'; die Buchsen sind die des Move 4K aus der im Katalog hinterlegten Quelle. LAN mit PoE+ (802.3at).',
   },
   'c72aa4c3-ac58-5498-bd52-905116781ff3': {
     geraet: 'PTZOptics Move SE',
@@ -3096,7 +3096,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('RS-232 Output', 'RS-232', 'Mini-DIN 8'),
       p('3.5mm Audio Output', 'Analog Audio', 'Jack 3.5 mm'),
     ],
-    hinweis: 'Abschnitte \'Move SE Connection List\' und \'Connections\'. Zwei USB-Buchsen: USB 3.0 Type-C und zusaetzlich USB 2.0 (auch die Produktseite nennt \'USB 2.0, USB-C\'), deren Bauform kein Dokument nennt. LAN mit PoE (802.3af).',
+    hinweis: 'Abschnitte \'Move SE Connection List\' und \'Connections\'. Zwei USB-Buchsen: USB 3.0 Type-C und zusätzlich USB 2.0 (auch die Produktseite nennt \'USB 2.0, USB-C\'), deren Bauform kein Dokument nennt. LAN mit PoE (802.3af).',
   },
   '71897b90-15e9-596f-ae68-3c82efe45d02': {
     geraet: 'Panasonic AG-AF101',
@@ -3118,7 +3118,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('AUDIO OUT CH2', 'Analog Audio', 'Cinch/RCA'),
       p('Headphone', 'Analog Audio', 'Jack 3.5 mm TRS'),
     ],
-    hinweis: 'Handbuch Vol.1 AG-AF101E; Netzteil wird ueber den Akkuschacht angeschlossen, eigene DC-Buchse nicht aufgefuehrt; XLR-Geschlecht nicht genannt',
+    hinweis: 'Handbuch Vol.1 AG-AF101E; Netzteil wird über den Akkuschacht angeschlossen, eigene DC-Buchse nicht aufgeführt; XLR-Geschlecht nicht genannt',
   },
   '34c0dab2-10de-51b2-ade2-36b2a6fe7a2b': {
     geraet: 'Panasonic AG-CX10',
@@ -3191,7 +3191,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('TALLY OUT (Hirose HR10A, 4-pin)', 'Tally', 'Multipin'),
       p('EARPHONE (Hoshiden HSJ0927)', 'Analog Audio', 'Generic'),
     ],
-    hinweis: 'Handbuch der Ausfuehrung E/ES; Glasfaser je Variante Tajimi (E) oder LEMO 3K.93C (ES); Bauform von DC IN, FRONT MIC und EARPHONE nur als Teilenummer genannt',
+    hinweis: 'Handbuch der Ausführung E/ES; Glasfaser je Variante Tajimi (E) oder LEMO 3K.93C (ES); Bauform von DC IN, FRONT MIC und EARPHONE nur als Teilenummer genannt',
   },
   'def0502e-2fda-5cbc-b8cd-d30d612b4d5d': {
     geraet: 'Panasonic AK-HC3900',
@@ -3247,7 +3247,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('DC OUT 12 V 1 A (4-pin)', 'Power', 'Multipin'),
       p('DC OUT 12 V 2.5 A (2-pin)', 'Power', 'Generic'),
     ],
-    hinweis: 'OPT FIBER je nach Modell LEMO (AK-HC5000GSJ) oder Tajimi (AK-HC5000GJ), daher Generic. AUX ist per Menue HD-TRUNK-Eingang oder Prompter-2-Ausgang, G/L IN/PROMPTER OUT ohne CCU Genlock-Eingang, mit CCU Prompter-Ausgang; beide stehen deshalb bei den Eingaengen. TRUNK laut Handbuch: \'input/output terminal for the CCU trunk data (RS-422 × 2 or RS-232C × 2)\'. Handbuch: https://pro-av.panasonic.net/manual/html/AK-HC5000G_GS(VQT5M26A-6(E))/chapter02_04.htm. RET CTRL: Spezifikation sagt 6-pin, die Steckerliste im Handbuch (chapter07_02) nennt HR10A-10R-10SB mit 6 belegten Kontakten. Geschlecht der XLR nennt die Spezifikation nicht. EARPHONE: \'Stereo mini jack\' ohne mm-Angabe.',
+    hinweis: 'OPT FIBER je nach Modell LEMO (AK-HC5000GSJ) oder Tajimi (AK-HC5000GJ), daher Generic. AUX ist per Menü HD-TRUNK-Eingang oder Prompter-2-Ausgang, G/L IN/PROMPTER OUT ohne CCU Genlock-Eingang, mit CCU Prompter-Ausgang; beide stehen deshalb bei den Eingängen. TRUNK laut Handbuch: \'input/output terminal for the CCU trunk data (RS-422 × 2 or RS-232C × 2)\'. Handbuch: https://pro-av.panasonic.net/manual/html/AK-HC5000G_GS(VQT5M26A-6(E))/chapter02_04.htm. RET CTRL: Spezifikation sagt 6-pin, die Steckerliste im Handbuch (chapter07_02) nennt HR10A-10R-10SB mit 6 belegten Kontakten. Geschlecht der XLR nennt die Spezifikation nicht. EARPHONE: \'Stereo mini jack\' ohne mm-Angabe.',
   },
   'e8044f7f-dc57-5404-87cb-49c777c53509': {
     geraet: 'Panasonic AK-PLV100',
@@ -3269,7 +3269,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('SDI OUT1', 'SDI', 'BNC'),
       p('SDI OUT2', 'SDI', 'BNC'),
     ],
-    hinweis: 'Das Dokument fuehrt nur das LEMO-Modell AK-PLV100GSJ. AUX ist per Menue GL/RET IN, HD TRUNK oder PROMPTER und steht deshalb bei den Eingaengen. Eine Buchse MIC 1 nennt das Dokument nicht. Geschlecht der DC-IN-XLR nicht genannt.',
+    hinweis: 'Das Dokument führt nur das LEMO-Modell AK-PLV100GSJ. AUX ist per Menü GL/RET IN, HD TRUNK oder PROMPTER und steht deshalb bei den Eingängen. Eine Buchse MIC 1 nennt das Dokument nicht. Geschlecht der DC-IN-XLR nicht genannt.',
   },
   '5f95e418-afd7-5cd7-a02c-5a3956d4d33c': {
     geraet: 'Panasonic AK-UB300',
@@ -3292,7 +3292,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('UHD/HD-SDI OUT 4', 'SDI', 'BNC'),
       p('TALLY OUT (4-pin)', 'Tally', 'Multipin'),
     ],
-    hinweis: 'Gegengelesen mit der Bedienungsanleitung https://eu.connect.panasonic.com/sites/default/files/media/document/2024-04/AK-UB300G%20Operating%20Manual.pdf (Rueckseite S. 21, Technische Daten S. 114, Steckersignale ab S. 115). LAN: nur 100BASE-TX/10BASE-T genannt, keine Bauform. I/F fuehrt laut Handbuch EIA422/EIA232-Steuerung und einen Genlock-Eingang. Geschlecht der DC-IN-XLR nicht genannt.',
+    hinweis: 'Gegengelesen mit der Bedienungsanleitung https://eu.connect.panasonic.com/sites/default/files/media/document/2024-04/AK-UB300G%20Operating%20Manual.pdf (Rückseite S. 21, Technische Daten S. 114, Steckersignale ab S. 115). LAN: nur 100BASE-TX/10BASE-T genannt, keine Bauform. I/F führt laut Handbuch EIA422/EIA232-Steuerung und einen Genlock-Eingang. Geschlecht der DC-IN-XLR nicht genannt.',
   },
   '883f7aa9-e0a3-502e-b1da-014f8f8627e4': {
     geraet: 'Panasonic AK-UC3000',
@@ -3326,7 +3326,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('DC OUT 12 V 1 A (4-pin)', 'Power', 'Multipin'),
       p('DC OUT 12 V 2.5 A (2-pin)', 'Power', 'Multipin'),
     ],
-    hinweis: 'Glasfaserbuchse je Variante LEMO (GSJ/GS) oder Tajimi (GJ/G); XLR-Geschlecht nicht genannt; DC OUT 1 A fuehrt auch Tally R/G',
+    hinweis: 'Glasfaserbuchse je Variante LEMO (GSJ/GS) oder Tajimi (GJ/G); XLR-Geschlecht nicht genannt; DC OUT 1 A führt auch Tally R/G',
   },
   '84f79cb4-f3f6-5061-8178-16e3878b3ac9': {
     geraet: 'Panasonic AK-UC3300',
@@ -3358,7 +3358,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('DC OUT 12 V 1 A (4-pin)', 'Power', 'Multipin'),
       p('DC OUT 12 V 2.5 A (2-pin)', 'Power', 'Generic'),
     ],
-    hinweis: 'OPT FIBER je nach Modell LEMO oder Tajimi, daher Generic. AUX ist per Menue HD-TRUNK-Eingang oder Prompter-2-Ausgang, G/L IN/PROMPTER OUT ohne CCU Eingang, mit CCU Ausgang; beide stehen deshalb bei den Eingaengen. TRUNK laut Handbuch: \'input/output terminal for the CCU trunk data (RS‑422 × 2 or RS‑232C × 2)\'. Handbuch: https://pro-av.panasonic.net/manual/html/AK-UC3300G.GJ.GS.GSJ(DVQP2421ZA)_E/chapter02_04.htm. USB und Build-up-Terminal nennen Spezifikation und Handbuch bei diesem Modell nicht. EARPHONE: \'Stereo mini jack\' ohne mm-Angabe.',
+    hinweis: 'OPT FIBER je nach Modell LEMO oder Tajimi, daher Generic. AUX ist per Menü HD-TRUNK-Eingang oder Prompter-2-Ausgang, G/L IN/PROMPTER OUT ohne CCU Eingang, mit CCU Ausgang; beide stehen deshalb bei den Eingängen. TRUNK laut Handbuch: \'input/output terminal for the CCU trunk data (RS‑422 × 2 or RS‑232C × 2)\'. Handbuch: https://pro-av.panasonic.net/manual/html/AK-UC3300G.GJ.GS.GSJ(DVQP2421ZA)_E/chapter02_04.htm. USB und Build-up-Terminal nennen Spezifikation und Handbuch bei diesem Modell nicht. EARPHONE: \'Stereo mini jack\' ohne mm-Angabe.',
   },
   '8c48eea6-8b3d-5d7b-9a20-3d68a2188252': {
     geraet: 'Panasonic AK-UC4000',
@@ -3392,7 +3392,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('DC OUT 12 V 1 A (4-pin)', 'Power', 'Multipin'),
       p('DC OUT 12 V 2.5 A (2-pin)', 'Power', 'Generic'),
     ],
-    hinweis: 'OPT FIBER je nach Modell LEMO oder Tajimi, daher Generic. AUX ist per Menue HD-TRUNK-Eingang oder Prompter-2-Ausgang, G/L IN/PROMPTER OUT ohne CCU Eingang, mit CCU Ausgang; beide stehen deshalb bei den Eingaengen. TRUNK laut Handbuch: \'input/output terminal for the CCU trunk data (RS-422 × 2 or RS-232C × 2)\'. Handbuch: https://pro-av.panasonic.net/manual/html/AK-UC4000G_GS(DVQP1727XA)_E/chapter02_04.htm. EARPHONE: \'Stereo mini jack\' ohne mm-Angabe.',
+    hinweis: 'OPT FIBER je nach Modell LEMO oder Tajimi, daher Generic. AUX ist per Menü HD-TRUNK-Eingang oder Prompter-2-Ausgang, G/L IN/PROMPTER OUT ohne CCU Eingang, mit CCU Ausgang; beide stehen deshalb bei den Eingängen. TRUNK laut Handbuch: \'input/output terminal for the CCU trunk data (RS-422 × 2 or RS-232C × 2)\'. Handbuch: https://pro-av.panasonic.net/manual/html/AK-UC4000G_GS(DVQP1727XA)_E/chapter02_04.htm. EARPHONE: \'Stereo mini jack\' ohne mm-Angabe.',
   },
   '5f5d4078-5f89-50a7-9f13-c279dfb9381d': {
     geraet: 'Panasonic AU-EVA1',
@@ -3412,7 +3412,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI', 'HDMI', 'HDMI'),
       p('PHONES', 'Analog Audio', 'Jack 3.5 mm TRS'),
     ],
-    hinweis: 'XLR-Geschlecht und Polzahl der REMOTE-Klinke nicht genannt; USB HOST und LCD nur fuer WLAN-Modul bzw. LCD-Monitor',
+    hinweis: 'XLR-Geschlecht und Polzahl der REMOTE-Klinke nicht genannt; USB HOST und LCD nur für WLAN-Modul bzw. LCD-Monitor',
   },
   'dfd168a5-d9e7-568e-8102-2d213e53b59c': {
     geraet: 'Panasonic AW-HE145',
@@ -3429,7 +3429,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('3G-SDI OUT', 'SDI', 'BNC'),
       p('HDMI', 'HDMI', 'HDMI'),
     ],
-    hinweis: 'Bauform DC IN (XLR) bestaetigt durch die Bedienungsanleitung https://pro-av.panasonic.net/manual/pdf/AW-HE145P.PJ.E.EJ_simple(DVQX2205XA)_E.pdf: \'DC IN connector <12 V IN> (XLR connector)\', dort mit 4 Kontakten gezeichnet; Geschlecht nicht genannt. LAN nimmt auch PoE++ auf.',
+    hinweis: 'Bauform DC IN (XLR) bestätigt durch die Bedienungsanleitung https://pro-av.panasonic.net/manual/pdf/AW-HE145P.PJ.E.EJ_simple(DVQX2205XA)_E.pdf: \'DC IN connector <12 V IN> (XLR connector)\', dort mit 4 Kontakten gezeichnet; Geschlecht nicht genannt. LAN nimmt auch PoE++ auf.',
   },
   '1023b032-a74d-5710-add5-bc16c93c598d': {
     geraet: 'Panasonic AW-HE38',
@@ -3447,7 +3447,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI', 'HDMI', 'HDMI'),
       p('RS-232C OUT', 'RS-232', 'Mini-DIN 8'),
     ],
-    hinweis: 'Gegengelesen mit https://pro-av.panasonic.net/manual/pdf/AW-HE38HPC_E_Basics(DVQX1551ZA)_E.pdf. Bauform der DC-Buchse nicht genannt. RS-232C OUT ist die Durchschleifbuchse zur naechsten Kamera (elektrisch bidirektional), nach der Beschriftung bei den Ausgaengen gefuehrt. LAN nimmt auch PoE+ auf.',
+    hinweis: 'Gegengelesen mit https://pro-av.panasonic.net/manual/pdf/AW-HE38HPC_E_Basics(DVQX1551ZA)_E.pdf. Bauform der DC-Buchse nicht genannt. RS-232C OUT ist die Durchschleifbuchse zur nächsten Kamera (elektrisch bidirektional), nach der Beschriftung bei den Ausgängen geführt. LAN nimmt auch PoE+ auf.',
   },
   '9d5b8296-1fd2-547b-8eef-fee43dce0334': {
     geraet: 'Panasonic AW-HE40',
@@ -3465,7 +3465,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('SDI OUT', 'SDI', 'BNC'),
       p('RS-232C OUT', 'RS-232', 'Mini-DIN 8'),
     ],
-    hinweis: 'Gilt fuer das SDI-Modell AW-HE40S (SW/SK), auf das die Adresse zeigt. Das HDMI-Modell AW-HE40H (HW/HK) hat statt SDI OUT eine HDMI-Buchse; laut https://pro-av.panasonic.net/manual/pdf/AW-HE40PE_Basics(SQW0459)_E.pdf: \'HDMI connector [HDMI] (AW-HE40H only)\' und \'SDI OUT connector [SDI OUT] (AW-HE40S only)\'. Die Spezifikation nennt die 3,5-mm-Buchse zweimal (AUDIO INPUT und MIC/LINE Input), laut Handbuch gibt es nur eine: AUDIO IN. Bauform der DC-Buchse nicht genannt. RS-232C OUT ist elektrisch bidirektional, nach Beschriftung bei den Ausgaengen gefuehrt. LAN nimmt auch PoE+ auf.',
+    hinweis: 'Gilt für das SDI-Modell AW-HE40S (SW/SK), auf das die Adresse zeigt. Das HDMI-Modell AW-HE40H (HW/HK) hat statt SDI OUT eine HDMI-Buchse; laut https://pro-av.panasonic.net/manual/pdf/AW-HE40PE_Basics(SQW0459)_E.pdf: \'HDMI connector [HDMI] (AW-HE40H only)\' und \'SDI OUT connector [SDI OUT] (AW-HE40S only)\'. Die Spezifikation nennt die 3,5-mm-Buchse zweimal (AUDIO INPUT und MIC/LINE Input), laut Handbuch gibt es nur eine: AUDIO IN. Bauform der DC-Buchse nicht genannt. RS-232C OUT ist elektrisch bidirektional, nach Beschriftung bei den Ausgängen geführt. LAN nimmt auch PoE+ auf.',
   },
   '0fc2612f-b51e-57b2-b03f-4190559785ea': {
     geraet: 'Panasonic AW-HE42',
@@ -3485,7 +3485,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI', 'HDMI', 'HDMI'),
       p('RS-232C OUT', 'RS-232', 'Mini-DIN 8'),
     ],
-    hinweis: 'Gegengelesen mit https://pro-av.panasonic.net/manual/pdf/AW-HE42P.PJ.E.EJ_simple(DVQX1917ZA)_E.pdf. Bauform der DC-Buchse nicht genannt. RS-232C OUT ist elektrisch bidirektional, nach Beschriftung bei den Ausgaengen gefuehrt. LAN nimmt auch PoE+ auf.',
+    hinweis: 'Gegengelesen mit https://pro-av.panasonic.net/manual/pdf/AW-HE42P.PJ.E.EJ_simple(DVQX1917ZA)_E.pdf. Bauform der DC-Buchse nicht genannt. RS-232C OUT ist elektrisch bidirektional, nach Beschriftung bei den Ausgängen geführt. LAN nimmt auch PoE+ auf.',
   },
   '2342f661-a930-5f1b-aaec-e7a369b85fab': {
     geraet: 'Panasonic AW-UE100',
@@ -3523,7 +3523,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI', 'HDMI', 'HDMI'),
       p('OPTICAL (SFP+)', 'Fiber', 'SFP+'),
     ],
-    hinweis: 'Gilt fuer AW-UE150WP/KP/WE/KE; das Nachfolgemodell AW-UE150A hat andere Buchsennamen (3G SDI OUT 1/2 statt 3G SDI OUT/MONI OUT). DC-Eingang laut Pinbild vierpolige XLR (Hirose HA16RA-4P), Geschlecht im Text nicht genannt. Speisung alternativ per PoE++ ueber LAN. Masseanschluss nicht als Buchse aufgenommen.',
+    hinweis: 'Gilt für AW-UE150WP/KP/WE/KE; das Nachfolgemodell AW-UE150A hat andere Buchsennamen (3G SDI OUT 1/2 statt 3G SDI OUT/MONI OUT). DC-Eingang laut Pinbild vierpolige XLR (Hirose HA16RA-4P), Geschlecht im Text nicht genannt. Speisung alternativ per PoE++ über LAN. Masseanschluss nicht als Buchse aufgenommen.',
   },
   'a36842c2-aaca-5ff8-949c-215cdc71c4a2': {
     geraet: 'Panasonic AW-UE160',
@@ -3545,7 +3545,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('3G SDI OUT 2/PM', 'SDI', 'BNC'),
       p('HDMI', 'HDMI', 'HDMI'),
     ],
-    hinweis: 'BNC-Bauform von G/L IN steht nicht im Handbuch, sondern in der Herstellerbroschuere https://pro-av.panasonic.net/en/download/brochure/pdf/aw-ue160.pdf. DC-Eingang laut Pinbild vierpolig, Geschlecht nicht genannt. SFP+ ist nur mit Zusatzschluessel AW-SFU60 (ST 2110) bidirektional, sonst reiner SDI-Ausgang. USB3.0 HOST ist fuer einen 5G-Mobilrouter, Bauform nicht ausdruecklich genannt. Speisung alternativ per PoE++ ueber LAN.',
+    hinweis: 'BNC-Bauform von G/L IN steht nicht im Handbuch, sondern in der Herstellerbroschüre https://pro-av.panasonic.net/en/download/brochure/pdf/aw-ue160.pdf. DC-Eingang laut Pinbild vierpolig, Geschlecht nicht genannt. SFP+ ist nur mit Zusatzschlüssel AW-SFU60 (ST 2110) bidirektional, sonst reiner SDI-Ausgang. USB3.0 HOST ist für einen 5G-Mobilrouter, Bauform nicht ausdrücklich genannt. Speisung alternativ per PoE++ über LAN.',
   },
   '88b115e9-fc7e-5388-938f-a2aa62ed683c': {
     geraet: 'Panasonic AW-UE160W',
@@ -3567,7 +3567,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('3G SDI OUT 2/PM', 'SDI', 'BNC'),
       p('HDMI', 'HDMI', 'HDMI'),
     ],
-    hinweis: 'W ist die Farbvariante (Pearl White) des AW-UE160; Spezifikationsseite und Handbuch gelten fuer W und K gemeinsam. BNC-Bauform von G/L IN stammt aus der Herstellerbroschuere https://pro-av.panasonic.net/en/download/brochure/pdf/aw-ue160.pdf. DC-Eingang laut Pinbild vierpolig, Geschlecht nicht genannt. SFP+ ist nur mit Zusatzschluessel AW-SFU60 (ST 2110) bidirektional, sonst reiner SDI-Ausgang. USB3.0 HOST: Bauform nicht ausdruecklich genannt. Speisung alternativ per PoE++ ueber LAN.',
+    hinweis: 'W ist die Farbvariante (Pearl White) des AW-UE160; Spezifikationsseite und Handbuch gelten für W und K gemeinsam. BNC-Bauform von G/L IN stammt aus der Herstellerbroschüre https://pro-av.panasonic.net/en/download/brochure/pdf/aw-ue160.pdf. DC-Eingang laut Pinbild vierpolig, Geschlecht nicht genannt. SFP+ ist nur mit Zusatzschlüssel AW-SFU60 (ST 2110) bidirektional, sonst reiner SDI-Ausgang. USB3.0 HOST: Bauform nicht ausdrücklich genannt. Speisung alternativ per PoE++ über LAN.',
   },
   '5b15ba72-e7bc-55b7-b222-39d2163815b4': {
     geraet: 'Panasonic AW-UE20',
@@ -3586,7 +3586,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('3G SDI OUT', 'SDI', 'BNC'),
       p('RS-232C OUT', 'RS-232', 'Mini-DIN 8'),
     ],
-    hinweis: 'Gegengelesen mit dem Handbuch AW-UE20 Basic (DVQX2245XA). Bauform des 12-V-Eingangs (mitgeliefertes Netzteil) nennt kein Dokument. Speisung alternativ per PoE+ ueber LAN. RS-232C OUT dient zum Durchschleifen.',
+    hinweis: 'Gegengelesen mit dem Handbuch AW-UE20 Basic (DVQX2245XA). Bauform des 12-V-Eingangs (mitgeliefertes Netzteil) nennt kein Dokument. Speisung alternativ per PoE+ über LAN. RS-232C OUT dient zum Durchschleifen.',
   },
   '953a92b5-8c16-5358-962b-1ac7b2e6710c': {
     geraet: 'Panasonic AW-UE4',
@@ -3599,7 +3599,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('HDMI', 'HDMI', 'HDMI'),
     ],
-    hinweis: 'Teileliste im Handbuch AW-UE4 Basic (DVQX1992WA) nennt ebenfalls nur LAN, HDMI und USB. Kein eigener DC-Eingang: Strom kommt ueber USB (5 V) oder PoE am LAN. Ton nur ueber eingebautes Mikrofon.',
+    hinweis: 'Teileliste im Handbuch AW-UE4 Basic (DVQX1992WA) nennt ebenfalls nur LAN, HDMI und USB. Kein eigener DC-Eingang: Strom kommt über USB (5 V) oder PoE am LAN. Ton nur über eingebautes Mikrofon.',
   },
   '5ee79e22-ea14-55eb-87ba-52f13c9c9bcb': {
     geraet: 'Panasonic AW-UE40',
@@ -3615,7 +3615,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('HDMI', 'HDMI', 'HDMI'),
     ],
-    hinweis: 'Die hinterlegte Produktseite enthaelt keine Anschluesse; gelesen auf der gemeinsamen Spezifikationsseite AW-UE50/UE40/UE30, gegengelesen mit dem Handbuch DVQP2618YA. Kein SDI: 3G-SDI OUT ist dort ausdruecklich nur AW-UE50. Bauform des 12-V-Eingangs nicht genannt. Speisung alternativ per PoE+ ueber LAN.',
+    hinweis: 'Die hinterlegte Produktseite enthält keine Anschlüsse; gelesen auf der gemeinsamen Spezifikationsseite AW-UE50/UE40/UE30, gegengelesen mit dem Handbuch DVQP2618YA. Kein SDI: 3G-SDI OUT ist dort ausdrücklich nur AW-UE50. Bauform des 12-V-Eingangs nicht genannt. Speisung alternativ per PoE+ über LAN.',
   },
   '9711122c-0d40-5f24-bd37-3aac93d35f8f': {
     geraet: 'Panasonic AW-UE50',
@@ -3632,7 +3632,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('3G-SDI OUT', 'SDI', 'BNC'),
       p('HDMI', 'HDMI', 'HDMI'),
     ],
-    hinweis: 'Gegengelesen mit dem Handbuch DVQP2618YA. Bauform des 12-V-Eingangs (mitgeliefertes Netzteil) nicht genannt. Speisung alternativ per PoE+ ueber LAN.',
+    hinweis: 'Gegengelesen mit dem Handbuch DVQP2618YA. Bauform des 12-V-Eingangs (mitgeliefertes Netzteil) nicht genannt. Speisung alternativ per PoE+ über LAN.',
   },
   'e7ed4134-c1b3-5530-ac97-89d01db52bec': {
     geraet: 'Panasonic AW-UE80',
@@ -3649,7 +3649,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('3G-SDI OUT', 'SDI', 'BNC'),
       p('HDMI', 'HDMI', 'HDMI'),
     ],
-    hinweis: 'Gegengelesen mit dem Handbuch-Auszug DVQX2241YA. Bauform des 12-V-Eingangs (mitgeliefertes Netzteil) nicht genannt. Speisung alternativ per PoE++ ueber LAN. Kein USB genannt.',
+    hinweis: 'Gegengelesen mit dem Handbuch-Auszug DVQX2241YA. Bauform des 12-V-Eingangs (mitgeliefertes Netzteil) nicht genannt. Speisung alternativ per PoE++ über LAN. Kein USB genannt.',
   },
   'ff05ec10-bf37-5d89-8d3e-5df9f8cf0aab': {
     geraet: 'Panasonic AW-UR100',
@@ -3667,7 +3667,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('3G SDI OUT', 'SDI', 'BNC'),
       p('SFP+', 'Fiber', 'SFP+'),
     ],
-    hinweis: 'BNC-Bauform von G/L IN stammt aus der Herstellerbroschuere https://pro-av.panasonic.net/en/download/brochure/pdf/aw-ur100.pdf. DC-Eingang laut Pinbild vierpolig, Geschlecht nicht genannt. AUDIO/EXT ist eine einzige 9-polige D-Sub-Buchse fuer zwei symmetrische Mic/Line-Eingaenge und den Relaisausgang der Waschanlage. Kein HDMI genannt. Speisung alternativ per PoE++ ueber LAN.',
+    hinweis: 'BNC-Bauform von G/L IN stammt aus der Herstellerbroschüre https://pro-av.panasonic.net/en/download/brochure/pdf/aw-ur100.pdf. DC-Eingang laut Pinbild vierpolig, Geschlecht nicht genannt. AUDIO/EXT ist eine einzige 9-polige D-Sub-Buchse für zwei symmetrische Mic/Line-Eingänge und den Relaisausgang der Waschanlage. Kein HDMI genannt. Speisung alternativ per PoE++ über LAN.',
   },
   '8cf65049-b555-59f0-bf0c-40ff574b782d': {
     geraet: 'Panasonic BS1H',
@@ -3740,7 +3740,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('HDMI', 'HDMI', 'Micro-HDMI'),
     ],
-    hinweis: 'Gilt fuer DC-G100; Nachfolger DC-G100D hat laut Panasonic USB Type-C',
+    hinweis: 'Gilt für DC-G100; Nachfolger DC-G100D hat laut Panasonic USB Type-C',
   },
   '58fa6db0-7b53-5b89-8388-877e08e79183': {
     geraet: 'Panasonic Lumix G9 II',
@@ -3819,7 +3819,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI', 'HDMI', 'HDMI'),
       p('Headphones', 'Analog Audio', 'Jack 3.5 mm'),
     ],
-    hinweis: 'TC laeuft ueber die Blitzsynchronbuchse mit beiliegendem BNC-Adapterkabel; deren Bauform und Polzahl der REMOTE-Buchse nicht genannt',
+    hinweis: 'TC läuft über die Blitzsynchronbuchse mit beiliegendem BNC-Adapterkabel; deren Bauform und Polzahl der REMOTE-Buchse nicht genannt',
   },
   'cd3749cb-9247-5b25-a6ce-6840a5bdcbd5': {
     geraet: 'Panasonic Lumix GH6',
@@ -3835,7 +3835,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI', 'HDMI', 'HDMI'),
       p('Headphones', 'Analog Audio', 'Jack 3.5 mm'),
     ],
-    hinweis: 'TC laeuft ueber die Blitzsynchronbuchse mit beiliegendem BNC-Adapterkabel; deren Bauform und Polzahl der REMOTE-Buchse nicht genannt',
+    hinweis: 'TC läuft über die Blitzsynchronbuchse mit beiliegendem BNC-Adapterkabel; deren Bauform und Polzahl der REMOTE-Buchse nicht genannt',
   },
   'bcdce45a-81c2-52ce-8e78-3dae0c3785ef': {
     geraet: 'Panasonic Lumix GH7',
@@ -3851,7 +3851,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI', 'HDMI', 'HDMI'),
       p('Headphones', 'Analog Audio', 'Jack 3.5 mm TRS'),
     ],
-    hinweis: 'TC laeuft ueber die Blitzsynchronbuchse mit beiliegendem BNC-Adapterkabel; deren Bauform und Polzahl der REMOTE-Buchse nicht genannt',
+    hinweis: 'TC läuft über die Blitzsynchronbuchse mit beiliegendem BNC-Adapterkabel; deren Bauform und Polzahl der REMOTE-Buchse nicht genannt',
   },
   'e2e0a710-b8e7-5801-ac73-248262f13ed7': {
     geraet: 'Panasonic Lumix LX100 II',
@@ -3895,7 +3895,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI', 'HDMI', 'HDMI'),
       p('Headphones', 'Analog Audio', 'Jack 3.5 mm'),
     ],
-    hinweis: 'TC laeuft ueber die Blitzsynchronbuchse mit beiliegendem BNC-Adapterkabel; deren Bauform und Polzahl der REMOTE-Buchse nicht genannt',
+    hinweis: 'TC läuft über die Blitzsynchronbuchse mit beiliegendem BNC-Adapterkabel; deren Bauform und Polzahl der REMOTE-Buchse nicht genannt',
   },
   'ba6df515-781f-5afa-a0cc-f42fd4fac2ba': {
     geraet: 'Panasonic Lumix S1R',
@@ -3984,7 +3984,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
     outputs: [
       p('HDMI', 'HDMI', 'Micro-HDMI'),
     ],
-    hinweis: 'Kopfhoerer- und Fernausloeserbuchse in der Interface-Liste nicht aufgefuehrt',
+    hinweis: 'Kopfhörer- und Fernauslöserbuchse in der Interface-Liste nicht aufgeführt',
   },
   'ab33029a-625c-55e0-bd95-5cfd36953952': {
     geraet: 'Panasonic VariCam 35',
@@ -4064,7 +4064,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Headphone terminal', 'Analog Audio', 'Generic'),
       p('X-sync socket (flash)', 'Custom', 'Generic'),
     ],
-    hinweis: 'Bauform von DC-Eingang, Kabelausloeser, Kopfhoerer und X-Sync nicht genannt.',
+    hinweis: 'Bauform von DC-Eingang, Kabelauslöser, Kopfhörer und X-Sync nicht genannt.',
   },
   '600900e2-487c-5747-8532-2d0b30e109ea': {
     geraet: 'Phase One XT / IQ4',
@@ -4079,7 +4079,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI C Port', 'HDMI', 'Mini-HDMI'),
       p('Flash Sync Port IQ4', 'Custom', 'Generic'),
     ],
-    hinweis: 'Alle Buchsen sitzen am Digitalrueckteil IQ4. Der 12-polige Port dient Strom, Fernausloesung und Sync. Ein Nebensatz im Handbuch erwaehnt einen 12-poligen Anschluss auch am XT-Gehaeuse, die Teileuebersicht zeigt dort keinen. Bauform des Blitzanschlusses nicht genannt.',
+    hinweis: 'Alle Buchsen sitzen am Digitalrückteil IQ4. Der 12-polige Port dient Strom, Fernauslösung und Sync. Ein Nebensatz im Handbuch erwähnt einen 12-poligen Anschluss auch am XT-Gehäuse, die Teileübersicht zeigt dort keinen. Bauform des Blitzanschlusses nicht genannt.',
   },
   '7a498bc5-b204-52ca-8a1d-2a6cfa826edb': {
     geraet: 'RED DSMC2 Gemini 5K S35',
@@ -4090,7 +4090,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Primary EVF/LCD Port', 'Custom', 'Generic'),
       p('Secondary EVF/LCD Port', 'Custom', 'Generic'),
     ],
-    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port fuer den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht laeuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
+    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port für den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht läuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
   },
   'c027d427-adcc-58b5-aeba-0305914bb357': {
     geraet: 'RED DSMC2 Helium 8K S35',
@@ -4101,7 +4101,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Primary EVF/LCD Port', 'Custom', 'Generic'),
       p('Secondary EVF/LCD Port', 'Custom', 'Generic'),
     ],
-    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port fuer den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht laeuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
+    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port für den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht läuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
   },
   'ea635d9f-764c-595b-b9e5-131b31ab2670': {
     geraet: 'RED DSMC2 Monstro 8K VV',
@@ -4112,7 +4112,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Primary EVF/LCD Port', 'Custom', 'Generic'),
       p('Secondary EVF/LCD Port', 'Custom', 'Generic'),
     ],
-    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port fuer den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht laeuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
+    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port für den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht läuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
   },
   '7bd2172b-b7fa-5081-9bdb-b3e8b9479f34': {
     geraet: 'RED EPIC Dragon',
@@ -4142,7 +4142,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Primary EVF/LCD Port', 'Custom', 'Generic'),
       p('Secondary EVF/LCD Port', 'Custom', 'Generic'),
     ],
-    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port fuer den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht laeuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
+    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port für den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht läuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
   },
   '1c03b822-0277-542d-b6c0-3fc93bc1d60a': {
     geraet: 'RED KOMODO 6K',
@@ -4186,7 +4186,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Primary EVF/LCD Port', 'Custom', 'Generic'),
       p('Secondary EVF/LCD Port', 'Custom', 'Generic'),
     ],
-    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port fuer den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht laeuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
+    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port für den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht läuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
   },
   'f3be9280-c871-5f82-a750-0d9cca808285': {
     geraet: 'RED SCARLET-W',
@@ -4197,7 +4197,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Primary EVF/LCD Port', 'Custom', 'Generic'),
       p('Secondary EVF/LCD Port', 'Custom', 'Generic'),
     ],
-    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port fuer den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht laeuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
+    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port für den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht läuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
   },
   'fad16c1a-cd5b-56cb-86bb-f871e2038574': {
     geraet: 'RED V-RAPTOR 8K S35',
@@ -4215,7 +4215,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('12G-SDI 2', 'SDI', 'BNC'),
       p('Headphone', 'Analog Audio', 'Jack 3.5 mm TRS'),
     ],
-    hinweis: 'Genlock, Timecode und RS-232 laufen ueber die EXT-Buchse. Bauform des Accessory Port nicht genannt.',
+    hinweis: 'Genlock, Timecode und RS-232 laufen über die EXT-Buchse. Bauform des Accessory Port nicht genannt.',
   },
   '87729859-984f-551e-96fc-586858308ab7': {
     geraet: 'RED V-RAPTOR 8K VV',
@@ -4233,7 +4233,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('12G-SDI 2', 'SDI', 'BNC'),
       p('Headphone', 'Analog Audio', 'Jack 3.5 mm TRS'),
     ],
-    hinweis: 'Genlock, Timecode und RS-232 laufen ueber die EXT-Buchse. Bauform des Accessory Port nicht genannt.',
+    hinweis: 'Genlock, Timecode und RS-232 laufen über die EXT-Buchse. Bauform des Accessory Port nicht genannt.',
   },
   '6bbadedb-e5f8-5d7e-a3f5-93e21f5cc5f3': {
     geraet: 'RED V-RAPTOR XL',
@@ -4263,7 +4263,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('P-Tap 1 12 V', 'Power', 'D-Tap'),
       p('P-Tap 2 12 V', 'Power', 'D-Tap'),
     ],
-    hinweis: 'Katalogname ohne Sensorvariante; die Handbuecher der XL 8K VV und der XL 8K S35 nennen dieselben Buchsen. XL [X] nicht geprueft. EVF-Buchse ist an der Kamera BNC male. Bauform des Accessory Port nicht genannt.',
+    hinweis: 'Katalogname ohne Sensorvariante; die Handbücher der XL 8K VV und der XL 8K S35 nennen dieselben Buchsen. XL [X] nicht geprüft. EVF-Buchse ist an der Kamera BNC male. Bauform des Accessory Port nicht genannt.',
   },
   'e5e5ecc2-b64a-5cf4-9722-4c94a2c0be7b': {
     geraet: 'RED V-RAPTOR XL 8K S35',
@@ -4341,7 +4341,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('12G-SDI 2', 'SDI', 'BNC'),
       p('Headphone', 'Analog Audio', 'Jack 3.5 mm TRS'),
     ],
-    hinweis: 'Genlock, Timecode und RS-232 laufen ueber die EXT-Buchse. Bauform des Accessory Port nicht genannt.',
+    hinweis: 'Genlock, Timecode und RS-232 laufen über die EXT-Buchse. Bauform des Accessory Port nicht genannt.',
   },
   '6e000dce-44e4-5447-bb11-48017dcd1cf3': {
     geraet: 'RED WEAPON 8K VV Monstro',
@@ -4352,7 +4352,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Primary EVF/LCD Port', 'Custom', 'Generic'),
       p('Secondary EVF/LCD Port', 'Custom', 'Generic'),
     ],
-    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port fuer den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht laeuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
+    hinweis: 'An der Kamera (BRAIN) sitzen nur die beiden EVF/LCD-Ports und der Port für den Top Handle. Strom, SDI, HDMI, Netzwerk, Genlock, Timecode und Audio sitzen am Expander- oder Power-Modul, ohne das die Kamera nicht läuft; je nach Modul verschieden. Bauform der EVF/LCD-Ports nicht genannt.',
   },
   '0d54a592-0a79-59ed-bcda-df27a143e872': {
     geraet: 'Sony A1',
@@ -4473,7 +4473,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI (Type D)', 'HDMI', 'Micro-HDMI'),
       p('Headphones', 'Analog Audio', 'Generic'),
     ],
-    hinweis: 'Durchmesser der Kopfhoererbuchse in den Quellen nicht genannt.',
+    hinweis: 'Durchmesser der Kopfhörerbuchse in den Quellen nicht genannt.',
   },
   '8ad79660-966f-5f60-ad64-0a7a12713126': {
     geraet: 'Sony A7 III',
@@ -4599,7 +4599,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI (Type D)', 'HDMI', 'Micro-HDMI'),
       p('Headphones (3.5 mm)', 'Analog Audio', 'Jack 3.5 mm TRS'),
     ],
-    hinweis: 'Kontakte fuer den Hochformatgriff nicht aufgenommen.',
+    hinweis: 'Kontakte für den Hochformatgriff nicht aufgenommen.',
   },
   'c5ec1617-1045-5617-8217-604e3d3bdf1e': {
     geraet: 'Sony A7S III',
@@ -4725,7 +4725,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Headphone terminal', 'Analog Audio', 'Jack 3.5 mm TRS'),
       p('VF (40-pin)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'TC und REF werden gemeinsam per Schalter zwischen IN und OUT umgestellt. LCD-Monitor/Sucher haengt am 40-poligen Sucheranschluss. Handgriff-Kontakt (40-polig, fuer Griff mit MI-Schuh) nicht aufgenommen.',
+    hinweis: 'TC und REF werden gemeinsam per Schalter zwischen IN und OUT umgestellt. LCD-Monitor/Sucher hängt am 40-poligen Sucheranschluss. Handgriff-Kontakt (40-polig, für Griff mit MI-Schuh) nicht aufgenommen.',
   },
   'b36712da-6929-520d-bd96-57f9e864f2e8': {
     geraet: 'Sony F35 CineAlta',
@@ -4780,7 +4780,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('DC OUT 12V (11-pin)', 'Power', 'Multipin'),
       p('DC OUT 24V (3-pin)', 'Power', 'Generic'),
     ],
-    hinweis: 'SHUTTER und EXT I/O sind laut Handbuch ohne Funktion. Mit Umbausatz CBK-65EL zusaetzlich 26-poliger VF-Anschluss fuer DVF-EL100, nicht aufgenommen. Bauform der 24V-Buchse nicht genannt.',
+    hinweis: 'SHUTTER und EXT I/O sind laut Handbuch ohne Funktion. Mit Umbausatz CBK-65EL zusätzlich 26-poliger VF-Anschluss für DVF-EL100, nicht aufgenommen. Bauform der 24V-Buchse nicht genannt.',
   },
   'd395a7c8-f074-5eb2-a84b-030fa2eeb8c9': {
     geraet: 'Sony FR7',
@@ -4799,7 +4799,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI', 'HDMI', 'HDMI'),
       p('OPTICAL', 'Fiber', 'SFP+'),
     ],
-    hinweis: 'LAN versorgt auch per PoE++. OPTICAL ist ein leerer Modulschacht (SFP+-Modul Zubehoer), nur Ausgang.',
+    hinweis: 'LAN versorgt auch per PoE++. OPTICAL ist ein leerer Modulschacht (SFP+-Modul Zubehör), nur Ausgang.',
   },
   'e4f9f04e-3f2a-5212-8611-080f7d740613': {
     geraet: 'Sony FX2',
@@ -4934,7 +4934,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('SDI MONI', 'SDI', 'BNC'),
       p('TEST OUT', 'Custom', 'BNC'),
     ],
-    hinweis: 'Steckerserie der mehrpoligen Buchsen und des 2-poligen DC OUT nennt das Dokument nicht. INTERCOM steht als \'x1 each\', aber nur eine Buchse benannt; eine gefuehrt.',
+    hinweis: 'Steckerserie der mehrpoligen Buchsen und des 2-poligen DC OUT nennt das Dokument nicht. INTERCOM steht als \'x1 each\', aber nur eine Buchse benannt; eine geführt.',
   },
   'a3e679c9-d581-53a8-ac75-6d00b07f9215': {
     geraet: 'Sony HDC-3500',
@@ -4968,7 +4968,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('SDI MONI', 'SDI', 'BNC'),
       p('PROMPTER2', 'Custom', 'BNC'),
     ],
-    hinweis: 'Steckerserie der mehrpoligen Buchsen und des 2-poligen DC OUT nennt das Dokument nicht. SDI-Buchsen mit Doppelrolle (Ausgang/Eingang) stehen bei inputs. Grundausfuehrung ohne Seitenteil HKC-TR37/HKC-FB30.',
+    hinweis: 'Steckerserie der mehrpoligen Buchsen und des 2-poligen DC OUT nennt das Dokument nicht. SDI-Buchsen mit Doppelrolle (Ausgang/Eingang) stehen bei inputs. Grundausführung ohne Seitenteil HKC-TR37/HKC-FB30.',
   },
   '37ee5920-9071-5ffb-85f3-8663481dbdc0': {
     geraet: 'Sony HDC-4300',
@@ -5055,7 +5055,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('SDI 2', 'SDI', 'BNC'),
       p('SDI MONI', 'SDI', 'BNC'),
     ],
-    hinweis: 'USB und Gleichspannungseingang nur aus Rueckseitenfoto und Versorgungsangabe, Bauform im Text nicht genannt. Steckerserien von REMOTE und LENS nicht genannt. Auf dem Rueckseitenfoto ist ausserdem eine USB-Buchse zu sehen, der Text nennt sie nicht.',
+    hinweis: 'USB und Gleichspannungseingang nur aus Rückseitenfoto und Versorgungsangabe, Bauform im Text nicht genannt. Steckerserien von REMOTE und LENS nicht genannt. Auf dem Rückseitenfoto ist außerdem eine USB-Buchse zu sehen, der Text nennt sie nicht.',
   },
   'ec74c7f3-24fc-5f50-a831-d052df30efd7': {
     geraet: 'Sony HDC-P43',
@@ -5074,7 +5074,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('SDI 1', 'SDI', 'BNC'),
       p('PROMPTER OUT', 'Custom', 'BNC'),
     ],
-    hinweis: 'Objektivbuchse nennt der Prospekt nicht. Mikrofon, serielle Steuerung und DC-Ausgang laufen ueber EXT I/O. SDI 2 ist Ausgang oder HD-Trunk-Eingang.',
+    hinweis: 'Objektivbuchse nennt der Prospekt nicht. Mikrofon, serielle Steuerung und DC-Ausgang laufen über EXT I/O. SDI 2 ist Ausgang oder HD-Trunk-Eingang.',
   },
   '25c60da8-4f52-5dd9-8492-76df1e3b07cc': {
     geraet: 'Sony HDC-P50',
@@ -5095,7 +5095,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('SDI 4', 'SDI', 'BNC'),
       p('SDI MONI', 'SDI', 'BNC'),
     ],
-    hinweis: 'EXT I/O: Tabelle nennt D-sub 15-polig, das Rueckseitenfoto zeigt 9 Kontakte. USB und Gleichspannungseingang nur aus Foto und Systembild, Bauform im Text nicht genannt. Steckerserien von REMOTE und LENS nicht genannt. Auf dem Rueckseitenfoto ist ausserdem eine USB-Buchse zu sehen, der Text nennt sie nicht.',
+    hinweis: 'EXT I/O: Tabelle nennt D-sub 15-polig, das Rückseitenfoto zeigt 9 Kontakte. USB und Gleichspannungseingang nur aus Foto und Systembild, Bauform im Text nicht genannt. Steckerserien von REMOTE und LENS nicht genannt. Auf dem Rückseitenfoto ist außerdem eine USB-Buchse zu sehen, der Text nennt sie nicht.',
   },
   'b0c4d98f-0e57-5069-b984-0e838871475b': {
     geraet: 'Sony HSC-100',
@@ -5123,7 +5123,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('SDI', 'SDI', 'BNC'),
       p('EARPHONE', 'Analog Audio', 'Jack 3.5 mm TRS'),
     ],
-    hinweis: 'Ausfuehrung HSC-100R (Triax); die HSC-100RF hat stattdessen Glasfaser. Steckerserie der mehrpoligen Buchsen und des 2-poligen DC OUT nennt das Dokument nicht.',
+    hinweis: 'Ausführung HSC-100R (Triax); die HSC-100RF hat stattdessen Glasfaser. Steckerserie der mehrpoligen Buchsen und des 2-poligen DC OUT nennt das Dokument nicht.',
   },
   '1351bd75-f29c-54fa-9351-a0828903d62a': {
     geraet: 'Sony HXC-100',
@@ -5174,7 +5174,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Earphone', 'Analog Audio', 'Jack 3.5 mm TRS'),
       p('DC Out (4-pin)', 'Power', 'Multipin'),
     ],
-    hinweis: 'Objektivbuchse nennt das Datenblatt nicht. Geschlecht der XLR-Buchsen und Bauform der Sucherbuchsen nicht genannt. 5-poliger Akkuanschluss nicht aufgefuehrt.',
+    hinweis: 'Objektivbuchse nennt das Datenblatt nicht. Geschlecht der XLR-Buchsen und Bauform der Sucherbuchsen nicht genannt. 5-poliger Akkuanschluss nicht aufgeführt.',
   },
   'de99134d-fb42-57f1-b390-18939911f50b': {
     geraet: 'Sony HXC-FB80',
@@ -5226,7 +5226,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('SYNC OUT', 'Genlock', 'BNC'),
       p('VF (round 20-pin)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'CCU-Buchse gibt es je nach Ausfuehrung als Neutrik- oder LEMO-Modell, daher Bauform offen. Steckerserien der mehrpoligen Buchsen nicht genannt.',
+    hinweis: 'CCU-Buchse gibt es je nach Ausführung als Neutrik- oder LEMO-Modell, daher Bauform offen. Steckerserien der mehrpoligen Buchsen nicht genannt.',
   },
   '66a2f7ee-d8b0-5a2c-8a62-81bd175e2a03': {
     geraet: 'Sony HXR-NX5R',
@@ -5288,7 +5288,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('AUDIO OUT R', 'Analog Audio', 'Cinch/RCA'),
       p('Headphones (3.5 mm)', 'Analog Audio', 'Jack 3.5 mm TRS'),
     ],
-    hinweis: 'Bauform von DC IN nicht genannt; USB (mini-AB) und COMPONENT OUT (Mini-D) nur so weit genannt. Anschluss fuer die Flash Memory Unit nicht aufgenommen.',
+    hinweis: 'Bauform von DC IN nicht genannt; USB (mini-AB) und COMPONENT OUT (Mini-D) nur so weit genannt. Anschluss für die Flash Memory Unit nicht aufgenommen.',
   },
   '9455c99f-2326-58d5-b9e0-751f048ff73e': {
     geraet: 'Sony PDW-700',
@@ -5320,7 +5320,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('EARPHONE (rear)', 'Analog Audio', 'Jack 3.5 mm TRS'),
       p('VF (20-pin)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Gemeinsames Handbuch PDW-F800/PDW-700. SDI IN (OPTION) arbeitet nur mit Zusatzkarte CBK-HD01; Composite-Eingang nur mit CBK-SC02 ueber GENLOCK IN. LIGHT-Bauform nicht genannt. Kameraadapter-Anschluss nicht aufgefuehrt.',
+    hinweis: 'Gemeinsames Handbuch PDW-F800/PDW-700. SDI IN (OPTION) arbeitet nur mit Zusatzkarte CBK-HD01; Composite-Eingang nur mit CBK-SC02 über GENLOCK IN. LIGHT-Bauform nicht genannt. Kameraadapter-Anschluss nicht aufgeführt.',
   },
   'a031be4c-63c6-5ad2-b063-bfe36c1feb5c': {
     geraet: 'Sony PDW-850',
@@ -5351,7 +5351,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('LIGHT (2-pin)', 'Power', 'Generic'),
       p('VF (20-pin)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Beleg aus dem japanischen Sony-Handbuch. USB- und LIGHT-Bauform nicht genannt. 50-poliger Kameraadapter-Anschluss (Andockschnittstelle) nicht aufgefuehrt.',
+    hinweis: 'Beleg aus dem japanischen Sony-Handbuch. USB- und LIGHT-Bauform nicht genannt. 50-poliger Kameraadapter-Anschluss (Andockschnittstelle) nicht aufgeführt.',
   },
   '9dd3c6c1-e7f7-56a4-847b-f3d52c45e9fa': {
     geraet: 'Sony PDW-F800',
@@ -5383,7 +5383,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('EARPHONE (rear)', 'Analog Audio', 'Jack 3.5 mm TRS'),
       p('VF (20-pin)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Gemeinsames Handbuch PDW-F800/PDW-700. SDI IN (OPTION) arbeitet nur mit Zusatzkarte CBK-HD01; Composite-Eingang nur mit CBK-SC02 ueber GENLOCK IN. LIGHT-Bauform nicht genannt. Kameraadapter-Anschluss nicht aufgefuehrt.',
+    hinweis: 'Gemeinsames Handbuch PDW-F800/PDW-700. SDI IN (OPTION) arbeitet nur mit Zusatzkarte CBK-HD01; Composite-Eingang nur mit CBK-SC02 über GENLOCK IN. LIGHT-Bauform nicht genannt. Kameraadapter-Anschluss nicht aufgeführt.',
   },
   '9fe4faac-9ba1-5f15-82a6-9ea7710ddabe': {
     geraet: 'Sony PMW-F3',
@@ -5410,7 +5410,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('TC OUT', 'Timecode', 'BNC'),
       p('PHONES', 'Analog Audio', 'Klinke'),
     ],
-    hinweis: 'i.LINK ist 4-polig. Durchmesser der Kopfhoererbuchse nicht genannt.',
+    hinweis: 'i.LINK ist 4-polig. Durchmesser der Kopfhörerbuchse nicht genannt.',
   },
   '04343ec4-5181-5bbf-9075-eb8f0c61a612': {
     geraet: 'Sony PXW-FS5 II',
@@ -5470,7 +5470,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('HDMI OUT', 'HDMI', 'HDMI'),
       p('Headphones', 'Analog Audio', 'Klinke'),
     ],
-    hinweis: 'Bauform der DC-Buchse und Durchmesser der Kopfhoererbuchse nicht genannt.',
+    hinweis: 'Bauform der DC-Buchse und Durchmesser der Kopfhörerbuchse nicht genannt.',
   },
   'ea943432-364b-5e58-a804-0173b3dbb437': {
     geraet: 'Sony PXW-Z450',
@@ -5506,7 +5506,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Viewfinder (20-pin)', 'Custom', 'Multipin'),
       p('Viewfinder CBK-VF02 (26-pin)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Bauform des SDI-Eingangs und der LIGHT-Buchse nennt das Datenblatt nicht. Kameraadapter (D-sub 50) und Funkempfaenger-Einschub (D-sub 15) nicht aufgefuehrt.',
+    hinweis: 'Bauform des SDI-Eingangs und der LIGHT-Buchse nennt das Datenblatt nicht. Kameraadapter (D-sub 50) und Funkempfänger-Einschub (D-sub 15) nicht aufgeführt.',
   },
   '79410c14-e00c-5640-bd40-0501a6ee8152': {
     geraet: 'Sony PXW-Z750',
@@ -5539,7 +5539,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('LIGHT (2-pin)', 'Power', 'Generic'),
       p('VF (round 20-pin)', 'Custom', 'Multipin'),
     ],
-    hinweis: 'Einschub fuer Funkempfaenger (WRR, D-sub 15) nicht aufgefuehrt. USB Typ B dem PC connector zugeordnet (Spezifikation nennt 2x A, 1x B ohne Zuordnung). LIGHT-Bauform nicht genannt.',
+    hinweis: 'Einschub für Funkempfänger (WRR, D-sub 15) nicht aufgeführt. USB Typ B dem PC connector zugeordnet (Spezifikation nennt 2x A, 1x B ohne Zuordnung). LIGHT-Bauform nicht genannt.',
   },
   '914b2d83-5a1e-503b-9a75-0e8491385ebc': {
     geraet: 'Sony RX0 II',
@@ -5650,7 +5650,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('VIDEO OUT (USB)', 'USB', 'USB-C'),
       p('VISCA RS-422 OUT', 'RS-422', 'Ethernet/RJ45'),
     ],
-    hinweis: 'LAN versorgt auch per PoE+. Kein SDI, kein Audioeingang in der Spezifikation.',
+    hinweis: 'LAN versorgt auch per PoE+. Kein SDI, kein Audiöingang in der Spezifikation.',
   },
   'e1691892-f50a-5379-9d24-ca95824b180d': {
     geraet: 'Sony SRG-XB25',
@@ -5712,7 +5712,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('24V OUT 2 (Fischer 3-pin)', 'Power', 'Multipin'),
       p('Headphones', 'Analog Audio', 'Klinke'),
     ],
-    hinweis: 'Durchmesser der Kopfhoererbuchse (Stereo mini jack) nicht genannt. Handbuch Firmware 2.0: REMOTE und LENS dort noch ohne Funktion. 12V OUT nimmt auch REC-Trigger an.',
+    hinweis: 'Durchmesser der Kopfhörerbuchse (Stereo mini jack) nicht genannt. Handbuch Firmware 2.0: REMOTE und LENS dort noch ohne Funktion. 12V OUT nimmt auch REC-Trigger an.',
   },
   '52104a7a-6329-5e82-b3b9-7043bc80caa5': {
     geraet: 'Sony VENICE 2',
@@ -5742,7 +5742,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('24V OUT 2 (Fischer 3-pin)', 'Power', 'Multipin'),
       p('Headphones', 'Analog Audio', 'Klinke'),
     ],
-    hinweis: 'Durchmesser der Kopfhoererbuchse (Stereo mini jack) nicht genannt.',
+    hinweis: 'Durchmesser der Kopfhörerbuchse (Stereo mini jack) nicht genannt.',
   },
   'e8701ee6-ef93-5fd7-8972-1c347516b63b': {
     geraet: 'Sony ZV-1',
@@ -5834,7 +5834,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Audio-out 3.5 mm', 'Analog Audio', 'Jack 3.5 mm TRS'),
       p('AUX Power Output 12 V (LEMO 2-pin)', 'Power', 'Lemo'),
     ],
-    hinweis: 'Polzahl der 2,5-mm-Buchse (LANC) nicht genannt. Bauform der DC-Buchse nicht genannt. Gilt nicht fuer die E2-F6 Pro.',
+    hinweis: 'Polzahl der 2,5-mm-Buchse (LANC) nicht genannt. Bauform der DC-Buchse nicht genannt. Gilt nicht für die E2-F6 Pro.',
   },
   '0ccedae7-a56c-59db-a5b4-bca44357b387': {
     geraet: 'Z CAM E2-F8',
@@ -5878,7 +5878,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Audio Out 3.5 mm', 'Analog Audio', 'Jack 3.5 mm TRS'),
       p('AUX Power Output 12 V 2 A (LEMO 2-pin)', 'Power', 'Lemo'),
     ],
-    hinweis: 'Polzahl der 2,5-mm-Buchse (LANC) nicht genannt. Die PixelLink-Variante (E1906N) hat laut Produktseite keinen Genlock-Eingang, dafuer einen 10-poligen I/O-Port.',
+    hinweis: 'Polzahl der 2,5-mm-Buchse (LANC) nicht genannt. Die PixelLink-Variante (E1906N) hat laut Produktseite keinen Genlock-Eingang, dafür einen 10-poligen I/O-Port.',
   },
   '6f699bf0-8a5a-522a-9a49-9dbcf3bf0b60': {
     geraet: 'Z CAM E2-M4',
@@ -5940,7 +5940,7 @@ export const ANSCHLUESSE_RECHERCHIERT: Record<string, AnschlussBefund> = {
       p('Audio Out 3.5 mm', 'Analog Audio', 'Jack 3.5 mm TRS'),
       p('AUX Power Output 12 V 2 A (LEMO 2-pin)', 'Power', 'Lemo'),
     ],
-    hinweis: 'Polzahl der 2,5-mm-Buchse (LANC) nicht genannt. Die PixelLink-Variante (E1705N) hat laut Produktseite keinen Genlock-Eingang, dafuer einen 10-poligen I/O-Port.',
+    hinweis: 'Polzahl der 2,5-mm-Buchse (LANC) nicht genannt. Die PixelLink-Variante (E1705N) hat laut Produktseite keinen Genlock-Eingang, dafür einen 10-poligen I/O-Port.',
   },
   'b265cdb6-b687-5a6e-ab6a-2a0633130258': {
     geraet: 'Z CAM E2C',

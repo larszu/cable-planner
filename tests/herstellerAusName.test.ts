@@ -23,6 +23,10 @@ describe('zweiwortige Hersteller', () => {
     expect(herstellerAusName('OM System OM-1 Mark II')).toEqual({ manufacturer: 'OM System', model: 'OM-1 Mark II' })
     expect(herstellerAusName('Phase One XT / IQ4')).toEqual({ manufacturer: 'Phase One', model: 'XT / IQ4' })
     expect(herstellerAusName('SLR Magic Anamorphot-CINE 35mm T2.4 1.33x').manufacturer).toBe('SLR Magic')
+    expect(herstellerAusName('AV Stumpfl PIXERA one')).toEqual({ manufacturer: 'AV Stumpfl', model: 'PIXERA one' })
+    expect(herstellerAusName('Analog Way Zenith 200')).toEqual({ manufacturer: 'Analog Way', model: 'Zenith 200' })
+    expect(herstellerAusName('Looking Glass 65"')).toEqual({ manufacturer: 'Looking Glass', model: '65"' })
+    expect(herstellerAusName('ROE Visual Evision Z6')).toEqual({ manufacturer: 'ROE Visual', model: 'Evision Z6' })
     expect(herstellerAusName('Clay Paky Mythos 2')).toEqual({ manufacturer: 'Clay Paky', model: 'Mythos 2' })
   })
 
@@ -55,8 +59,9 @@ describe('zweiwortige Hersteller', () => {
     // Wort, und ab drei Zeichen ueberwiegen die echten deutlich — JVC, NEC,
     // AJA, ETC, ADJ, GLP, SGM und gut hundert weitere. Eine Schwelle von
     // vier Zeichen meldete 132 richtige Namen und waere damit nur Laerm.
-    // Bei zwei Zeichen gibt es im ganzen Katalog keinen echten Fall; dort
-    // ist jeder Treffer ein Fehler („Z" statt Z CAM, „OM" statt OM System).
+    // Bei zwei Zeichen ist LG der einzige echte Fall im Katalog (seit den
+    // Event-Katalogen, 22.12.2026); jeder andere Treffer ist ein Fehler
+    // („Z" statt Z CAM, „OM" statt OM System, „AV" statt AV Stumpfl).
     //
     // Was diese Schwelle NICHT faengt, faengt niemand automatisch: „P+S"
     // statt P+S Technik und „J.L." statt J.L. Fisher sind drei und vier
@@ -66,7 +71,7 @@ describe('zweiwortige Hersteller', () => {
     const kurz = new Set<string>()
     for (const t of EINGEBAUTER_KATALOG) {
       const h = herstellerAusName(t.name).manufacturer
-      if (h && h.length <= 2) kurz.add(`${h} ← ${t.name}`)
+      if (h && h.length <= 2 && h !== 'LG') kurz.add(`${h} ← ${t.name}`)
     }
     expect([...kurz]).toEqual([])
   })
