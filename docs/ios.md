@@ -72,33 +72,18 @@ Bildschirmfotos und die Konsole hoch. In der Konsole muss die Zeile
 `[cp-ios] … WebGL2 ja` aus `src/renderer/native/ios.ts` stehen — ein
 Bildschirmfoto allein könnte auch das Startbild sein.
 
-## Signierung und TestFlight: was Lars braucht
+## Signierung und TestFlight
 
-Das kostet Geld und ist deshalb Lars' Entscheidung. Empfehlung: TestFlight.
-Eine Mitgliedschaft im Apple Developer Program (99 USD im Jahr) deckt **alle**
-LZ-Apps ab — die Entscheidung fällt also einmal, nicht je Planer.
+Die App ist mit einem Apple-Distribution-Zertifikat signiert und wird als
+„LZ Cable Planner“ (`de.zumpelars.cableplanner`, ein Build für iPhone und iPad) über TestFlight verteilt.
+Im App Store ist sie nicht.
 
-1. **Apple Developer Program** — developer.apple.com/programs.
-2. **Team-ID** (10 Zeichen, unter Membership). In Xcode unter Signing &
-   Capabilities das Team wählen; für die CI kommt sie als Secret
-   `APPLE_TEAM_ID` ins Repo.
-3. **App-ID** `de.zumpelars.cableplanner` registrieren und in App Store Connect
-   die App „LZ Cable Planner" anlegen (Plattform iOS, ein Build für iPhone und
-   iPad).
-4. **Signierung in der CI.** Am wenigsten Pflege macht ein
-   App-Store-Connect-API-Schlüssel (Users and Access → Integrations → Team
-   Keys, Rolle „App Manager"): Xcode signiert damit selbst
-   (`-allowProvisioningUpdates` mit `-authenticationKeyPath/-ID/-IssuerID`),
-   Zertifikate und Profile muss niemand von Hand pflegen. Secrets:
-   `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (Inhalt der .p8-Datei, Base64),
-   `APPLE_TEAM_ID`.
-5. **Hochladen** mit `xcodebuild archive`, dann `-exportArchive` (Methode App
-   Store Connect, Ziel Upload). Danach in TestFlight die Tester einladen.
-
-Der Upload-Workflow ist nicht gebaut, weil es ohne Konto und Secrets nichts zu
-prüfen gibt. Die Schritte 4 und 5 sind deshalb ungeprüft. Mit den Secrets lässt
-sich der Workflow nach dem Muster von `release.yml` ergänzen, ausgelöst durch
-einen `ios-v*`-Tag.
+Ein neuer Build entsteht auf dem Mac, nicht in der CI; in diesem Repo liegen
+deshalb keine Secrets dafür. Das Skript liegt im privaten Repo
+`larszu/lz-regeln` unter `werkzeuge/ios`: `release.sh cable-planner` baut aus einem
+frischen Klon von `main`, nimmt die Version vom letzten `v*`-Tag, prüft
+Signatur, Version und Web-Stand im Paket und lädt erst dann hoch. Ein
+TestFlight-Build läuft nach 90 Tagen ab.
 
 Vor dem App Store zusätzlich nötig: Datenschutzangaben (Kamera, lokales Netz;
 es werden keine Daten erhoben), Bildschirmfotos echter Geräte und eine
