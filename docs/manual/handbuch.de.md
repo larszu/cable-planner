@@ -425,12 +425,14 @@ Das Panel *Anmerkungen* erscheint rechts. Es filtert nach *alle*, *offen*, *geba
 | Meldung | Bedeutung |
 |---|---|
 | *Update-Prüfung nicht möglich* | *Updates sind nur in der installierten Desktop-Version verfügbar.* Im Browser und in einem nicht installierten Lauf gibt es keine Prüfung. |
-| *Update verfügbar* | *Version … wird im Hintergrund geladen und beim Beenden installiert.* Ist der Download fertig, bietet die App einen Neustart an. |
+| *Update verfügbar* | Nennt Version und Änderungen und fragt, ob sie geladen werden soll. Ohne *Herunterladen* passiert nichts, die App bleibt voll nutzbar. |
 | *Du verwendest bereits die neueste Version* | Die Meldung nennt die laufende Version. |
 | *Update-Prüfung fehlgeschlagen* | Die Prüfung ist mit einem Fehler abgebrochen. |
 | *Update verfügbar* mit *Download-Seite öffnen* | Auf dem Mac (die App ist nicht mit einer Apple Developer ID signiert, macOS lässt sie ihre Updates deshalb nicht selbst einspielen) und in der portablen Windows-Ausgabe. Die App lädt nichts; *Download-Seite öffnen* öffnet das Release im Browser. Auf dem Mac: DMG laden, App beenden, neue App in „Programme“ ziehen. |
 
-Ist ein Update geladen, fragt *Update bereit*: *Version … ist geladen. Jetzt neu starten und aktualisieren?* mit *Jetzt neu starten* und *Später*. Das gilt auch für Updates, die die App von selbst geladen hat; ohne Neustart installiert sie beim Beenden.
+Ist ein Update geladen, fragt *Update bereit*: *Version … ist geladen. Jetzt neu starten und aktualisieren?* mit *Jetzt neu starten* und *Später*. Die App prüft auch beim Start, lädt aber nie ohne Zustimmung und installiert nie beim Beenden. Nach *Später* fragt sie beim nächsten Start wieder.
+
+Ist eine Version nach dem Update-Zeitraum der Lizenz erschienen, sagt die App das und lädt sie nicht; die installierte Version bleibt Pro.
 
 Scheitert die Installation, zeigt *Update fehlgeschlagen*, was der Updater meldet. Läuft die App 20 Sekunden nach *Jetzt neu starten* noch, sagt dieselbe Meldung, dass das Update nicht installiert ist.
 

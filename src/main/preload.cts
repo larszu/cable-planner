@@ -7,6 +7,8 @@ type UpdaterStatus = {
   message?: string
   reason?: 'mac-unsigned' | 'portable'
   stuck?: boolean
+  releaseDate?: string
+  notes?: string
 }
 
 contextBridge.exposeInMainWorld('cablePlanner', {
@@ -484,7 +486,10 @@ contextBridge.exposeInMainWorld('cablePlanner', {
         available?: boolean
         manual?: 'mac-unsigned' | 'portable'
         message?: string
+        releaseDate?: string
+        notes?: string
       }>,
+    download: () => ipcRenderer.invoke('updater:download') as Promise<boolean>,
     quitAndInstall: () => ipcRenderer.invoke('updater:quit-and-install') as Promise<boolean>,
     openDownload: (version?: string) => ipcRenderer.invoke('updater:open-download', version) as Promise<boolean>,
     onStatus: (
