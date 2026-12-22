@@ -10,6 +10,8 @@ import { withSentQty, type RentmanCableMap } from '../../lib/rentmanCableMap'
 import { useRentman } from '../../hooks/useRentman'
 import { extractId } from './rentmanImportHelpers'
 import { format, useTranslation } from '../../lib/i18n'
+import { confirmDialog } from '../../lib/confirmDialog'
+import { ipcFehlerText } from '../../lib/ipcFehler'
 import type { Cable } from '../../types/cable'
 
 interface RentmanCableExportDialogProps {
@@ -63,7 +65,7 @@ export const RentmanCableExportDialog = ({ open, onClose }: RentmanCableExportDi
   const t = useTranslation()
   const project = useProjectStore((state) => state.project)
   const updateMeta = useProjectStore((state) => state.updateProjectMetadata)
-  const { loadEquipment, loadFolders, exportToCablePlannerGroup } = useRentman()
+  const { loadEquipment, loadFolders, exportToCablePlannerGroup, reserveProject } = useRentman()
 
   const [catalog, setCatalog] = useState<CatalogItem[]>([])
   const [catalogLoaded, setCatalogLoaded] = useState(false)
@@ -83,6 +85,8 @@ export const RentmanCableExportDialog = ({ open, onClose }: RentmanCableExportDi
   const [statusByKey, setStatusByKey] = useState<
     Record<string, { text: string; ton: 'lauf' | 'ok' | 'fehler' }>
   >({})
+  const [reservierungLaeuft, setReservierungLaeuft] = useState(false)
+  const [reserveStatus, setReserveStatus] = useState<{ text: string; ton: 'ok' | 'fehler' } | null>(null)
   const [pickerKey, setPickerKey] = useState<string | null>(null)
   const [pickerQuery, setPickerQuery] = useState('')
 
@@ -130,6 +134,7 @@ export const RentmanCableExportDialog = ({ open, onClose }: RentmanCableExportDi
     if (!open) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- State beim Schließen zurücksetzen / Katalog beim Öffnen laden
       setStatusByKey({})
+      setReserveStatus(null)
       setPickerKey(null)
       setPickerQuery('')
       return
@@ -247,7 +252,7 @@ export const RentmanCableExportDialog = ({ open, onClose }: RentmanCableExportDi
     let carried: RentmanCableMap | undefined = baseMap
     try {
       // Landet in der Gruppe 'CablePlanner' des Subprojekts (wird angelegt,
-      // falls nicht vorhanden) und wird anschliessend im Lager reserviert.
+      // falls nicht vorhanden). Reserviert wird getrennt, siehe `reservieren`.
       const result = await exportToCablePlannerGroup(linkedProjectId, [
         { equipmentId: bucket.mappedId, quantity: bucket.delta },
       ])
@@ -272,28 +277,15 @@ export const RentmanCableExportDialog = ({ open, onClose }: RentmanCableExportDi
       const groupNote = result.groupCreated
         ? t('rentman.cableExport.groupCreated', ' (group created)')
         : ''
-      // Haengt die Reservierung, ist die Meldung eine Warnung und kein „ok":
-      // die Position steht im Projekt und gilt im Lager als frei.
       setStatusByKey((prev) => ({
         ...prev,
-        [bucket.key]: result.reserveError
-          ? {
-              text: format(
-                t(
-                  'rentman.cableExport.sentNotReserved',
-                  '{count} sent — warehouse reservation failed: {error}',
-                ),
-                { count: bucket.delta, error: result.reserveError },
-              ),
-              ton: 'fehler',
-            }
-          : {
-              text: format(
-                t('rentman.cableExport.sentSuccess', '{count} sent to Rentman and reserved{note}.'),
-                { count: bucket.delta, note: groupNote },
-              ),
-              ton: 'ok',
-            },
+        [bucket.key]: {
+          text: format(t('rentman.cableExport.sentSuccess', '{count} sent to Rentman{note}.'), {
+            count: bucket.delta,
+            note: groupNote,
+          }),
+          ton: 'ok',
+        },
       }))
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
@@ -334,6 +326,40 @@ export const RentmanCableExportDialog = ({ open, onClose }: RentmanCableExportDi
     let acc = useProjectStore.getState().project.metadata.rentmanCableMap
     for (const bucket of sendable) {
       acc = await sendBucket(bucket, acc)
+    }
+  }
+
+  /**
+   * Das Projekt im Lager reservieren.
+   *
+   * Ein eigener Knopf und kein Anhaengsel an jedem Senden: Rentman gleicht
+   * dabei die Reservierungen des GANZEN Projekts ab, und `sendAll` riefe es
+   * sonst je Zeile auf einem strenger begrenzten Endpunkt.
+   */
+  const reservieren = async () => {
+    if (!linkedProjectId) return
+    const ja = await confirmDialog(
+      format(t('rentman.reserve.title', 'Reserve "{project}" in the warehouse?'), {
+        project: linkedProjectName ?? linkedProjectId,
+      }),
+      {
+        body: t(
+          'rentman.reserve.body',
+          'Rentman updates the reservations of the whole project: planned equipment is reserved, reservations that no longer apply are removed.',
+        ),
+        okLabel: t('rentman.reserve.ok', 'Reserve project'),
+      },
+    )
+    if (!ja) return
+    setReservierungLaeuft(true)
+    setReserveStatus(null)
+    try {
+      await reserveProject(linkedProjectId)
+      setReserveStatus({ text: t('rentman.reserve.done', 'Project reserved in the warehouse.'), ton: 'ok' })
+    } catch (err) {
+      setReserveStatus({ text: ipcFehlerText(err), ton: 'fehler' })
+    } finally {
+      setReservierungLaeuft(false)
     }
   }
 
@@ -406,6 +432,15 @@ export const RentmanCableExportDialog = ({ open, onClose }: RentmanCableExportDi
                 </button>
                 <button
                   type="button"
+                  onClick={() => void reservieren()}
+                  disabled={!linkedProjectId || totalSent === 0 || busyKey !== null || reservierungLaeuft}
+                  className="rounded-cp-control border border-cp-border px-2 py-1 text-cp-xs text-cp-text-secondary hover:text-cp-text disabled:cursor-not-allowed disabled:opacity-50"
+                  title={t('rentman.reserve.hint', 'Sending adds equipment to the project. Only reserving blocks it in the warehouse.')}
+                >
+                  {t('rentman.reserve.button', 'Reserve in warehouse…')}
+                </button>
+                <button
+                  type="button"
                   onClick={() => void fetchCatalog()}
                   disabled={catalogLoading}
                   className="bg-orange-700 px-2 py-1 text-cp-xs font-semibold text-white hover:bg-orange-600 disabled:opacity-50"
@@ -420,6 +455,16 @@ export const RentmanCableExportDialog = ({ open, onClose }: RentmanCableExportDi
             )
           })()}
         </div>
+
+        {reserveStatus && (
+          <div
+            className={`border-b border-cp-border-muted px-4 py-1.5 text-cp-xs ${
+              reserveStatus.ton === 'ok' ? 'text-cp-ok' : 'text-cp-danger'
+            }`}
+          >
+            {reserveStatus.text}
+          </div>
+        )}
 
         {catalogError && (
           <div className="border-b border-red-700/60 bg-red-900/30 px-4 py-1.5 text-cp-xs text-red-200">

@@ -34,7 +34,9 @@
 // und sonst gar nichts.
 //
 //   1. Ueber `rentmanId` am Plan-Geraet — das ist die Bruecke, die der Import
-//      gesetzt hat, und damit eine TATSACHE.
+//      gesetzt hat, und damit eine TATSACHE. Aber nur, wenn die Reservierung
+//      auch aus Rentman kommt (`idHerkunft`): „42" in easyjob ist ein anderes
+//      Geraet als „42" in Rentman, und beide Systeme zaehlen von 1 an hoch.
 //   2. Ueber den normalisierten Namen — ein VORSCHLAG, und er wird als solcher
 //      ausgewiesen.
 //
@@ -42,6 +44,17 @@
 // `reconcileNetwork`: wo beide Seiten nicht eindeutig sind, ist die Zuordnung
 // geraten, und eine geratene Zuordnung im Handelsabgleich kostet echtes Geld
 // — sie erklaert eine Position fuer vorhanden, die es nicht ist.
+//
+// ─── EIN GERAET, MEHRERE ZEILEN ────────────────────────────────────────────
+//
+// Dieselbe Kamera zweimal in „Buehne" und einmal in „FOH" sind drei Kameras.
+// Bis 2026-12-22 gewann die letzte Zeile, die anderen verschwanden: der
+// Abgleich meldete „Plan 3, Reservierung 1" fuer ein Projekt, das stimmt.
+// Zeilen mit gleicher Geraete-Id werden deshalb VOR dem Zuordnen summiert.
+//
+// Ebenso falsch war, das Gegenstueck ueber die Id als „getroffen" zu merken:
+// Zeilen ohne Id haben alle dieselbe leere Id, und nach dem ersten Treffer
+// galten alle als erledigt. Gemerkt wird jetzt die Zeile selbst.
 //
 // REIN: keine Uhr, kein Store, kein IO.
 // ───────────────────────────────────────────────────────────────────────────
@@ -59,7 +72,9 @@ import { satz, type Satz } from '../../lib/satz'
  * ohne dass eine der beiden Seiten die andere kennt.
  */
 export interface ErpLine {
-  /** Rentman-Geraete-Id (nicht die Zeilen-Id). */
+  /** Geraete-Id des Quellsystems (nicht die Zeilen-Id). Leer, wenn die
+   *  Quelle keine nennt. Ob sie mit `rentmanId` vergleichbar ist, sagt
+   *  `ErpIdHerkunft` beim Aufruf. */
   equipmentId: string
   name: string
   qty: number
@@ -124,7 +139,7 @@ export interface ErpReport {
  * zwoelf stillschweigend weglaesst, laesst niemanden nachvollziehen, warum
  * die Summe nicht stimmt.
  */
-const teilen = (erp: ErpLine[]): { geraete: ErpLine[]; ignored: ErpReport['ignored'] } => {
+const teilen = (erp: readonly ErpLine[]): { geraete: ErpLine[]; ignored: ErpReport['ignored'] } => {
   const geraete: ErpLine[] = []
   const ignored: ErpReport['ignored'] = []
   for (const l of erp) {
@@ -150,6 +165,35 @@ const teilen = (erp: ErpLine[]): { geraete: ErpLine[]; ignored: ErpReport['ignor
 }
 
 /**
+ * Zeilen desselben Geraets zu einer zusammenziehen (siehe Kopf).
+ *
+ * Nur ueber die Id. Zwei Zeilen ohne Id mit gleichem Namen bleiben zwei: dort
+ * greift die Regel „ein Name, der zweimal vorkommt, ordnet nichts zu".
+ */
+const summieren = (geraete: ErpLine[]): ErpLine[] => {
+  const jeId = new Map<string, ErpLine>()
+  const aus: ErpLine[] = []
+  for (const l of geraete) {
+    const schon = l.equipmentId ? jeId.get(l.equipmentId) : undefined
+    if (schon) {
+      schon.qty += l.qty
+      continue
+    }
+    const kopie = { ...l }
+    if (l.equipmentId) jeId.set(l.equipmentId, kopie)
+    aus.push(kopie)
+  }
+  return aus
+}
+
+/** Woher die `equipmentId` der Reservierung stammt. */
+export type ErpIdHerkunft =
+  /** Aus Rentman — vergleichbar mit `rentmanId` am Plan-Geraet. */
+  | 'rentman'
+  /** Aus einem anderen System. Taugt zum Summieren, nicht zum Zuordnen. */
+  | 'fremd'
+
+/**
  * Wie oft ein Name vorkommt. Gezaehlt und nicht bloss gefiltert: „kommt
  * zweimal vor" und „kommt gar nicht vor" sind zwei verschiedene Auskuenfte,
  * und wer die Doppelten vorher wegwirft, kann sie nicht mehr auseinander
@@ -172,17 +216,24 @@ const nameCount = <T>(items: T[], key: (t: T) => string): Map<string, number> =>
 export const reconcileErp = (
   demand: DemandLine[],
   equipment: EquipmentItem[],
-  erp: ErpLine[],
+  erp: readonly ErpLine[],
+  idHerkunft: ErpIdHerkunft = 'rentman',
 ): ErpReport => {
-  const { geraete, ignored } = teilen(erp)
+  const { geraete: einzeln, ignored } = teilen(erp)
+  const geraete = summieren(einzeln)
 
-  const erpById = new Map(geraete.map((l) => [l.equipmentId, l]))
+  const erpById = new Map(
+    idHerkunft === 'rentman'
+      ? geraete.filter((l) => l.equipmentId).map((l) => [l.equipmentId, l] as const)
+      : [],
+  )
   const erpNamen = nameCount(geraete, (l) => normaliseName(l.name))
   const planNamen = nameCount(demand, (d) => normaliseName(d.label))
   const eqById = new Map(equipment.map((e) => [e.id, e]))
 
   const rows: ErpRow[] = []
-  const getroffen = new Set<string>()
+  /** Reservierungszeile -> die Zeile im Bericht, die sie schon verbraucht. */
+  const getroffen = new Map<ErpLine, ErpRow>()
 
   for (const d of demand) {
     // (1) Die Tatsache: eine `rentmanId` an einem der Plan-Geraete dieser
@@ -222,20 +273,31 @@ export const reconcileErp = (
       rows.push({ verdict: 'only-in-plan', basis, label: d.label, planQty: d.quantity })
       continue
     }
-    getroffen.add(treffer.equipmentId)
-    rows.push({
+    // Zwei Bedarfszeilen koennen dasselbe Rentman-Geraet meinen (im Plan
+    // verschieden benannt). Jede fuer sich gegen die volle Reservierung zu
+    // halten, meldete zwei Abweichungen fuer ein Projekt, das stimmt.
+    const schon = getroffen.get(treffer)
+    if (schon) {
+      schon.label = `${schon.label} + ${d.label}`
+      schon.planQty = (schon.planQty ?? 0) + d.quantity
+      schon.verdict = schon.planQty === treffer.qty ? 'matched' : 'quantity-differs'
+      continue
+    }
+    const zeile: ErpRow = {
       verdict: treffer.qty === d.quantity ? 'matched' : 'quantity-differs',
       basis,
       label: d.label,
       planQty: d.quantity,
       erpQty: treffer.qty,
-    })
+    }
+    getroffen.set(treffer, zeile)
+    rows.push(zeile)
   }
 
   // Die andere Richtung — der halbe Bedarf, den ein reiner Export nie zeigt:
   // reserviert und bezahlt, aber im Plan nicht verlangt.
   for (const l of geraete) {
-    if (getroffen.has(l.equipmentId)) continue
+    if (getroffen.has(l)) continue
     rows.push({ verdict: 'only-in-erp', basis: 'none', label: l.name, erpQty: l.qty })
   }
 

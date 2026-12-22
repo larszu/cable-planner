@@ -115,7 +115,7 @@ import { AiPlanGenDialog } from './components/Project/AiPlanGenDialog'
 import { KiVorschlagDialog } from './components/Project/KiVorschlagDialog'
 import { PlanFrageDialog } from './components/Help/PlanFrageDialog'
 import { CsvImportDialog } from './components/Import/CsvImportDialog'
-import { ErpCsvAbgleichDialog } from './components/Import/ErpCsvAbgleichDialog'
+import { ErpAbgleichDialog } from './components/Import/ErpAbgleichDialog'
 import { GdtfMvrImportDialog } from './components/Import/GdtfMvrImportDialog'
 import { IfcImportDialog } from './components/Import/IfcImportDialog'
 import { Toast } from './components/shared/Toast'
@@ -1741,7 +1741,7 @@ export default function App() {
       <KiVorschlagDialog />
       <PlanFrageDialog />
       <CsvImportDialog />
-      <ErpCsvAbgleichDialog />
+      <ErpAbgleichDialog />
       <GdtfMvrImportDialog />
       <IfcImportDialog />
       <Toast />

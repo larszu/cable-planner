@@ -1,3 +1,4 @@
+import { ERP_VENDOR_IDS, type ErpVendorId, type ErpVendorSettings } from '../types/erp'
 import { create } from 'zustand'
 import { STORAGE_KEYS } from '../lib/storageKeys'
 import { AUSFUELL_VORGABE, AUSFUELL_QUELLEN, type AusfuellQuelle } from '../lib/felderAusfuellen'
@@ -113,6 +114,10 @@ interface PersistedSettings {
    *  Projekte. Das zugehörige Token liegt im OS-Schlüsselbund, niemals
    *  hier. Leerer String = NetBox nicht konfiguriert. */
   netboxUrl: string
+  /** Offene Felder der uebrigen Mietsoftware je Anbieter (Adresse,
+   *  Subdomain, Benutzer). Die GEHEIMNISSE stehen hier NICHT -- die liegen
+   *  im Schluesselbund und bleiben im Main-Prozess. */
+  erpVendors: ErpVendorSettings
   /** Geraetebibliothek — Server-URL. Leer = Vorgabe-Server
    *  (`DEFAULT_DEVICE_LIBRARY_URL`); so bleibt ein Build ohne Einstellung
    *  beim Werksserver, auch wenn sich dessen Adresse einmal aendert. */
@@ -198,6 +203,7 @@ const defaults: PersistedSettings = {
   userSchema: {},
   hiddenSchemaFields: {},
   netboxUrl: '',
+  erpVendors: {},
   deviceLibraryUrl: '',
   deviceLibraryAutoUpload: true,
   // Bewusst `null`: die Vorgabe ist „automatisch, SOBALD erlaubt" — nicht
@@ -217,6 +223,23 @@ const leseZustimmung = (v: unknown): UploadConsent | null => {
   const c = v as Partial<UploadConsent> | null
   if (!c || typeof c.version !== 'string' || typeof c.at !== 'string' || !c.version || !c.at) return null
   return { version: c.version, at: c.at }
+}
+
+/** Liest die Anbieter-Felder aus einer persistierten Datei. Fremde
+ *  Schluessel und Nicht-Zeichenketten fallen weg statt durchzurutschen. */
+const leseErpVendors = (roh: unknown): ErpVendorSettings => {
+  const aus: ErpVendorSettings = {}
+  if (!roh || typeof roh !== 'object') return aus
+  for (const vendor of ERP_VENDOR_IDS) {
+    const eintrag = (roh as Record<string, unknown>)[vendor]
+    if (!eintrag || typeof eintrag !== 'object') continue
+    const felder: Record<string, string> = {}
+    for (const [k, v] of Object.entries(eintrag as Record<string, unknown>)) {
+      if (typeof v === 'string') felder[k] = v
+    }
+    aus[vendor] = felder
+  }
+  return aus
 }
 
 const load = (): PersistedSettings => {
@@ -248,6 +271,9 @@ const load = (): PersistedSettings => {
       userSchema: sanitizeUserSchema(parsed.userSchema),
       hiddenSchemaFields: sanitizeHiddenFields(parsed.hiddenSchemaFields),
       netboxUrl: typeof parsed.netboxUrl === 'string' ? parsed.netboxUrl : defaults.netboxUrl,
+      // Nur Anbieter und nur Zeichenketten uebernehmen: eine alte oder von
+      // Hand bearbeitete Datei darf hier nichts anderes hineintragen.
+      erpVendors: leseErpVendors(parsed.erpVendors),
       deviceLibraryUrl:
         typeof parsed.deviceLibraryUrl === 'string' ? parsed.deviceLibraryUrl : defaults.deviceLibraryUrl,
       deviceLibraryAutoUpload:
@@ -313,6 +339,7 @@ const snapshot = (s: PersistedSettings): PersistedSettings => ({
   userSchema: s.userSchema,
   hiddenSchemaFields: s.hiddenSchemaFields,
   netboxUrl: s.netboxUrl,
+  erpVendors: s.erpVendors,
   deviceLibraryUrl: s.deviceLibraryUrl,
   deviceLibraryAutoUpload: s.deviceLibraryAutoUpload,
   deviceLibraryUploadConsent: s.deviceLibraryUploadConsent,
@@ -364,6 +391,10 @@ interface SettingsState {
   setHiddenSchemaFields: (map: HiddenFieldMap) => void
   /** #597 — Basis-URL der NetBox-Instanz setzen (leer = nicht konfiguriert). */
   setNetboxUrl: (value: string) => void
+  erpVendors: ErpVendorSettings
+  /** Die offenen Felder eines Anbieters. Geheimnisse gehen nie hier durch,
+   *  sondern ueber `erp.saveSecret`. */
+  setErpVendorFelder: (vendor: ErpVendorId, felder: Record<string, string>) => void
   setDeviceLibraryUrl: (value: string) => void
   setDeviceLibraryAutoUpload: (value: boolean) => void
   setDeviceLibraryUploadConsent: (accepted: boolean) => void
@@ -397,6 +428,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   userSchema: initial.userSchema,
   hiddenSchemaFields: initial.hiddenSchemaFields,
   netboxUrl: initial.netboxUrl,
+  erpVendors: initial.erpVendors,
   deviceLibraryUrl: initial.deviceLibraryUrl,
   deviceLibraryAutoUpload: initial.deviceLibraryAutoUpload,
   deviceLibraryUploadConsent: initial.deviceLibraryUploadConsent,
@@ -482,6 +514,12 @@ export const useSettingsStore = create<SettingsState>((set) => ({
       persist(snapshot({ ...state, hiddenSchemaFields }))
       setHiddenFieldOverlay(hiddenSchemaFields)
       return { hiddenSchemaFields }
+    }),
+  setErpVendorFelder: (vendor, felder) =>
+    set((state) => {
+      const erpVendors: ErpVendorSettings = { ...state.erpVendors, [vendor]: felder }
+      persist(snapshot({ ...state, erpVendors }))
+      return { erpVendors }
     }),
   setNetboxUrl: (value) =>
     set((state) => {

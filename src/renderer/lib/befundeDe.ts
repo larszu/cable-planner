@@ -653,6 +653,7 @@ export const BEFUNDE_DE: Readonly<Record<string, string>> = {
   'erp.ignored.option': 'Option — wird im Lager nicht reserviert',
   'erp.ignored.setChild': 'Inhalt einer Kombination, im Elternteil gezählt',
   'erp.ignored.zero': 'Menge 0 — gestrichene Zeile',
+  'erpCsv.skipped.badQty': 'Menge ist keine Zahl — nicht vergleichbar',
   'erpCsv.skipped.noName': 'Kein Name in der Namensspalte — nicht zuzuordnen',
   'handover.finding.unsignedIn': '"{container}" ist zurück, aber die Rückgabe ist NICHT gegengezeichnet. Bei einer Nachfrage in drei Wochen steht Aussage gegen Aussage.',
   'handover.finding.unsignedOut': '"{container}" ist ausgegeben, aber die Ausgabe ist nicht quittiert.',

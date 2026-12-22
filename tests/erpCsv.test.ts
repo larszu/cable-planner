@@ -164,6 +164,19 @@ describe('erpLinesAusCsv', () => {
     expect(r.mapping.name).toBeUndefined()
   })
 
+  it('eine Mengenzelle ohne Ziffern wird gemeldet statt als 1 gezählt', () => {
+    const r = erpLinesAusCsv(tabelle([['Name', 'Menge'], ['Kamera', 'n. V.'], ['Stativ', '']]))
+    expect(r.lines.map((l) => [l.name, l.qty])).toEqual([['Stativ', 1]])
+    expect(r.uebersprungen.map((u) => u.zeile)).toEqual([2])
+  })
+
+  it('„Number" ist eine Artikelnummer, keine Menge', () => {
+    // easyjob: Number 1000001.00, Caption „Barco UDM-4K15".
+    const r = erpLinesAusCsv(tabelle([['Number', 'Caption', 'Qty'], ['1000001.00', 'Barco UDM-4K15', '2']]))
+    expect(r.lines).toMatchObject([{ name: 'Barco UDM-4K15', qty: 2 }])
+    expect(r.unmapped).toEqual(['number'])
+  })
+
   it('eine leere Datei wirft nicht', () => {
     expect(erpLinesAusCsv([]).lines).toEqual([])
   })
@@ -207,14 +220,16 @@ describe('die CSV-Reservierung läuft durch denselben Abgleich', () => {
       [bedarf('Sony HDC-3500', 4, ['a'])],
       [geraet('a', 'Sony HDC-3500', '1021')],
       lines,
+      'fremd',
     )
     expect(report.differing).toBe(1)
     const zeile = report.rows.find((r) => r.verdict === 'quantity-differs')
     expect(zeile).toBeDefined()
     expect(zeile?.planQty).toBe(4)
     expect(zeile?.erpQty).toBe(2)
-    // Ueber die Id zugeordnet -- eine Tatsache, kein Vorschlag.
-    expect(zeile?.basis).toBe('rentman-id')
+    // Ueber den Namen. Die Nummer aus der Datei ist keine Rentman-Id, auch
+    // wenn sie hier zufaellig gleich lautet.
+    expect(zeile?.basis).toBe('name')
   })
 
   it('eine Option aus der CSV zählt nicht als reserviert', () => {

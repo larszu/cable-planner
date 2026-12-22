@@ -107,7 +107,7 @@ export const CommandPalette = () => {
       { id: 'zoomReset', group: gView, title: t('palette.zoomReset', 'Reset zoom (100%)'), run: () => triggerCanvasResetZoom() },
       { id: 'templates', group: gFile, title: t('palette.templates', 'New project from template…'), keywords: 'vorlage template', run: () => ui().openTemplates() },
       { id: 'csvImport', group: gFile, title: t('app.menu.tools.csvImport', 'Import equipment from CSV…'), keywords: 'excel tabelle spreadsheet', run: () => ui().openCsvImport() },
-      { id: 'erpCsvAbgleich', group: gFile, title: t('app.menu.tools.erpCsvAbgleich', 'Compare plan against a reservation (CSV)…'), keywords: 'erp reservierung abgleich diff current rms hirehop flex easyjob miete', run: () => ui().openErpCsvAbgleich() },
+      { id: 'erpAbgleich', group: gFile, title: t('app.menu.tools.erpAbgleich', 'Compare plan against a reservation…'), keywords: 'erp reservierung abgleich diff current rms onrent hirehop flex easyjob miete api csv', run: () => ui().openErpAbgleich() },
       { id: 'gdtfImport', group: gFile, title: t('app.menu.file.gdtfImport', 'Import GDTF / MVR…'), keywords: 'mvr gdtf licht lighting fixture scheinwerfer hallenplan', run: () => ui().openGdtfImport() },
       { id: 'ifcImport', group: gFile, title: t('app.menu.file.ifcImport', 'Import IFC building (floors and rooms)…'), keywords: 'ifc bim gebaeude building etage floor raum room revit archicad', run: () => ui().openIfcImport() },
       { id: 'notizen', group: gFile, title: t('notizen.title', 'Notes and defects'), keywords: 'notiz note mangel defect punch bcf bimcollab dalux foto photo', run: () => ui().openNotizen() },

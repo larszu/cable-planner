@@ -70,10 +70,11 @@ const ERLAUBT: Record<string, string> = {
  * Ausnahmeliste -- also wieder den Kenntnisstand ihres Autors.
  */
 const HERAUSGABE =
-  /ipcMain\.handle\(\s*'([^']+)'\s*,\s*(?:async\s*)?\([^)]*\)\s*=>\s*([^\n]*)/g
+  /ipcMain\.handle\(\s*'([^']+)'\s*,\s*(?:async\s*)?\([^)]*\)\s*=>\s*(?:\{\s*return\s+)?([^\n]*)/g
 
 /** Rumpfe, die ein Geheimnis zurueckgeben. */
-const GEHEIMNIS_GETTER = /\.(getToken|getPassword)\(|\b(streamKeyService|mcpTokenService|streamCredentialService|credentialsService|netboxCredentialsService)\.get\(/
+const GEHEIMNIS_GETTER =
+  /\.(getToken|getTokenFuer|getFuer|getPassword)\(|\b(streamKeyService|mcpTokenService|streamCredentialService|credentialsService|netboxCredentialsService|erpCredentials)\.(get|alle)\(/
 
 const ipcDateien = readdirSync(IPC_DIR).filter((f) => f.endsWith('.ts'))
 
@@ -90,6 +91,12 @@ describe('Zugangsdaten verlassen den Main-Prozess nicht', () => {
     const treffer = [...leck.matchAll(HERAUSGABE)]
     expect(treffer).toHaveLength(1)
     expect(GEHEIMNIS_GETTER.test(treffer[0][2])).toBe(true)
+
+    // Dasselbe Leck mit geschweiften Klammern.
+    const imBlock = "ipcMain.handle('erfunden:get', async (_e, v) => {\n  return await erpCredentials.get(v, 'token')\n})"
+    const zweiter = [...imBlock.matchAll(HERAUSGABE)]
+    expect(zweiter).toHaveLength(1)
+    expect(GEHEIMNIS_GETTER.test(zweiter[0][2])).toBe(true)
   })
 
   it('kein IPC-Kanal gibt ein Token im Klartext zurück, außer den begründeten', () => {
