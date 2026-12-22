@@ -44,6 +44,8 @@ import {
 const SERVICE_NAME = 'cable-planner'
 /** Eigener Account: das Abmelden hier nimmt Rentman/NetBox nicht mit. */
 const ACCOUNT_NAME = 'device-library-token'
+/** Der Server, bei dem das Token ausgestellt wurde. */
+const ZIEL_ACCOUNT_NAME = 'device-library-token-ziel'
 
 export type DeviceLibraryResult<T> =
   | { ok: true; value: T }
@@ -67,11 +69,31 @@ export const checkServerUrl = (server: unknown): string | null => {
   }
 }
 
-/** Auch fuer die Cloud-Projekte (`cloudService`): dasselbe Konto, dasselbe Token. */
+/**
+ * Auch fuer die Cloud-Projekte (`cloudService`): dasselbe Konto, dasselbe Token.
+ *
+ * Die Server-Adresse kommt je Aufruf aus dem Renderer. Das Token geht trotzdem
+ * nur an den Server, der es ausgestellt hat -- jeder andere bekommt dieselbe
+ * Antwort wie jemand, der nicht angemeldet ist.
+ */
 export const tokenStore = {
-  get: () => keytar.getPassword(SERVICE_NAME, ACCOUNT_NAME),
-  set: (token: string) => keytar.setPassword(SERVICE_NAME, ACCOUNT_NAME, token),
-  clear: () => keytar.deletePassword(SERVICE_NAME, ACCOUNT_NAME),
+  hat: async () => Boolean(await keytar.getPassword(SERVICE_NAME, ACCOUNT_NAME)),
+  async getFuer(url: string): Promise<string | null> {
+    const token = await keytar.getPassword(SERVICE_NAME, ACCOUNT_NAME)
+    if (!token) return null
+    const ziel = await keytar.getPassword(SERVICE_NAME, ZIEL_ACCOUNT_NAME)
+    // Aus einer Fassung ohne Bindung: der erste Aufruf legt den Server fest.
+    if (ziel === null) await keytar.setPassword(SERVICE_NAME, ZIEL_ACCOUNT_NAME, url)
+    return ziel === null || ziel === url ? token : null
+  },
+  async set(token: string, url: string): Promise<void> {
+    await keytar.setPassword(SERVICE_NAME, ACCOUNT_NAME, token)
+    await keytar.setPassword(SERVICE_NAME, ZIEL_ACCOUNT_NAME, url)
+  },
+  async clear(): Promise<void> {
+    await keytar.deletePassword(SERVICE_NAME, ACCOUNT_NAME)
+    await keytar.deletePassword(SERVICE_NAME, ZIEL_ACCOUNT_NAME)
+  },
 }
 
 /** Fehler aus dem Client in eine Antwort, die IPC unbeschadet uebersteht —
@@ -87,7 +109,7 @@ const mitToken = async <T>(
 ): Promise<DeviceLibraryResult<T>> => {
   const url = checkServerUrl(server)
   if (!url) return { ok: false, code: 'invalid-url' }
-  const token = await tokenStore.get()
+  const token = await tokenStore.getFuer(url)
   if (!token) return { ok: false, code: 'not-signed-in' }
   try {
     return { ok: true, value: await f(url, token) }
@@ -100,30 +122,31 @@ const mitToken = async <T>(
 }
 
 const nachAnmeldung = async (
+  url: string,
   r: Awaited<ReturnType<typeof signIn>>,
 ): Promise<DeviceLibrarySignIn> => {
   if (r.kind !== 'ok') return r
-  await tokenStore.set(r.token)
+  await tokenStore.set(r.token, url)
   return { kind: 'ok', user: r.user }
 }
 
 export const deviceLibraryService = {
   async hasToken(): Promise<boolean> {
-    return Boolean(await tokenStore.get())
+    return tokenStore.hat()
   },
 
   async signIn(server: unknown, login: unknown, password: unknown): Promise<DeviceLibrarySignIn> {
     const url = checkServerUrl(server)
     if (!url) return { kind: 'error', code: 'invalid-url' }
     if (typeof login !== 'string' || typeof password !== 'string') return { kind: 'error', code: 'wrong-credentials' }
-    return nachAnmeldung(await signIn(url, login, password))
+    return nachAnmeldung(url, await signIn(url, login, password))
   },
 
   async verifySecondFactor(server: unknown, challenge: unknown, code: unknown): Promise<DeviceLibrarySignIn> {
     const url = checkServerUrl(server)
     if (!url) return { kind: 'error', code: 'invalid-url' }
     if (typeof challenge !== 'string' || typeof code !== 'string') return { kind: 'error', code: 'wrong-code' }
-    return nachAnmeldung(await verifySecondFactor(url, challenge, code))
+    return nachAnmeldung(url, await verifySecondFactor(url, challenge, code))
   },
 
   async currentUser(server: unknown): Promise<DeviceLibraryResult<LibraryUser | null>> {
@@ -134,7 +157,7 @@ export const deviceLibraryService = {
 
   async signOut(server: unknown): Promise<void> {
     const url = checkServerUrl(server)
-    const token = await tokenStore.get()
+    const token = url && (await tokenStore.getFuer(url))
     if (url && token) await signOut(url, token)
     await tokenStore.clear()
   },

@@ -5,6 +5,7 @@ import { useProjectStore } from '../../../store/projectStore'
 import { useUiStore } from '../../../store/uiStore'
 import { useRentman } from '../../../hooks/useRentman'
 import { confirmDialog } from '../../../lib/confirmDialog'
+import { ipcFehlerText } from '../../../lib/ipcFehler'
 import { infoDialog } from '../../../lib/infoDialog'
 import { format, useTranslation } from '../../../lib/i18n'
 import { MIME_EQUIPMENT } from '../../../lib/dragDropMimes'
@@ -42,6 +43,7 @@ export const RentmanTab = () => {
     loadEquipment: loadRentmanEquipment,
     loadFolders: loadRentmanFolders,
     exportToCablePlannerGroup,
+    reserveProject,
   } = useRentman()
 
   // Sub-View des Tabs (Importiert | Katalog | Sync). War vorher im Parent.
@@ -142,9 +144,7 @@ export const RentmanTab = () => {
     setRentmanCatalogAddBusy(item.id)
     try {
       // Legt die Gruppe 'CablePlanner' im Subprojekt an (oder nimmt die
-      // vorhandene), haengt das Geraet hinein und reserviert anschliessend im
-      // Lager -- Hinzufuegen allein reserviert laut Rentman-Spezifikation
-      // nicht.
+      // vorhandene) und haengt das Geraet hinein.
       const result = await exportToCablePlannerGroup(linkedRentmanProjectId, [
         { equipmentId: item.id, quantity: 1 },
       ])
@@ -166,34 +166,35 @@ export const RentmanTab = () => {
         const groupNote = result.groupCreated
           ? ' ' + t('library.rentman.groupCreated', '(new "CablePlanner" group created)')
           : ' ' + t('library.rentman.groupReused', '(added to existing "CablePlanner" group)')
-        // Die Reservierung ist die Zahl, auf die sich die Disposition
-        // verlaesst. Haengt sie, steht das Material im Projekt und gilt im
-        // Lager als frei -- das muss auf dem Bildschirm stehen und nicht nur
-        // im Rueckgabeobjekt.
-        await infoDialog(
+        // Hinzufuegen reserviert nicht, und Reservieren betrifft das ganze
+        // Projekt -- also fragen statt mitlaufen lassen.
+        const reservieren = await confirmDialog(
           format(t('library.rentman.addedTitle', '"{name}" added'), { name: item.name }),
-          result.reserveError
-            ? {
-                body: format(
-                  t(
-                    'library.rentman.addedNotReservedBody',
-                    'Added to Rentman project "{project}"{note}, but the warehouse reservation failed: {error} — the item is in the project and still counts as available in the warehouse.',
-                  ),
-                  { project: projectName, note: groupNote, error: result.reserveError },
-                ),
-                tone: 'warning',
-              }
-            : {
-                body: format(
-                  t(
-                    'library.rentman.addedBody',
-                    'Added to Rentman project "{project}"{note} and reserved in the warehouse.',
-                  ),
-                  { project: projectName, note: groupNote },
-                ),
-                tone: 'success',
-              },
+          {
+            body: format(
+              t(
+                'library.rentman.addedAskReserve',
+                'Added to Rentman project "{project}"{note}. It is not reserved in the warehouse yet. Reserve now? Rentman then updates the reservations of the whole project, not just this item.',
+              ),
+              { project: projectName, note: groupNote },
+            ),
+            okLabel: t('rentman.reserve.ok', 'Reserve project'),
+            cancelLabel: t('rentman.reserve.later', 'Not now'),
+          },
         )
+        if (reservieren) {
+          // Eigenes try: das Geraet IST im Projekt, auch wenn das hier
+          // scheitert -- „Fehler beim Hinzufuegen" waere falsch.
+          try {
+            await reserveProject(linkedRentmanProjectId)
+            await infoDialog(t('rentman.reserve.done', 'Project reserved in the warehouse.'), { tone: 'success' })
+          } catch (err) {
+            await infoDialog(t('rentman.reserve.error', 'Added, but not reserved'), {
+              body: ipcFehlerText(err),
+              tone: 'warning',
+            })
+          }
+        }
       }
     } catch (err) {
       await infoDialog(t('library.rentman.addError', 'Error adding to Rentman'), {

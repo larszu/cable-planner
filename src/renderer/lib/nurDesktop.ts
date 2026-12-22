@@ -63,6 +63,11 @@ export function nurDesktop(t: Uebersetzen): NurDesktop[] {
       grund: t('desktopOnly.netbox.why', 'Reads a token from the OS keychain and calls a host inside your network.'),
     },
     {
+      domaene: 'erp',
+      name: t('desktopOnly.erp', 'Reading reservations from rental software'),
+      grund: t('desktopOnly.erp.why', 'Reads credentials from the OS keychain and calls servers that a page may not reach. The CSV comparison works in the browser too.'),
+    },
+    {
       domaene: 'nmos',
       name: t('desktopOnly.nmos', 'Reading an NMOS registry over the network'),
       grund: t('desktopOnly.nmos.why', 'Calls the Query API of a host inside your network; a page may not reach it. A JSON file works in the browser too.'),
@@ -104,8 +109,13 @@ export function nurDesktop(t: Uebersetzen): NurDesktop[] {
     },
     {
       domaene: 'rentman',
-      name: t('desktopOnly.rentman', 'Rentman export'),
-      grund: t('desktopOnly.rentman.why', 'Writes the export file through the desktop file path. Reading from Rentman works here.'),
+      name: t('desktopOnly.rentman', 'Rentman'),
+      grund: t('desktopOnly.rentman.why', 'The Rentman server does not answer requests from a web page. The CSV comparison works in the browser too.'),
+    },
+    {
+      domaene: 'credentials',
+      name: t('desktopOnly.credentials', 'Storing the Rentman token'),
+      grund: t('desktopOnly.credentials.why', 'Needs the OS keychain. In a browser the token would be stored unencrypted.'),
     },
     {
       domaene: 'updater',

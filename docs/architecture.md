@@ -53,7 +53,8 @@ Alle IPC-Channels sind nach Domäne präfixiert. Definitionen in
 |---|---|---|
 | `project:*` | `projectIpc.ts` | `new`, `open`, `save`, `save-as`, `get-recent`, `export-viewer`, `import-annotations` |
 | `library:*` | `libraryIpc.ts` | `get-folder-path`, `reveal-folder`, `scan`, `write`, `delete` |
-| `rentman:*` | `rentmanIpc.ts` | `get-projects`, `get-project-equipment`, `get-equipment`, `get-equipment-folders`, `add-project-equipment`, `export-to-cableplanner-group`. **Kein `add-project-file`**: die Rentman Open API 1.23.0 bietet keinen Datei-Upload (`/files` nur lesend). |
+| `rentman:*` | `rentmanIpc.ts` | `get-projects`, `get-project-equipment`, `get-equipment`, `get-equipment-folders`, `add-project-equipment`, `export-to-cableplanner-group`, `reserve-project` (eigener, bestätigter Schritt). **Kein `add-project-file`**: die Rentman Open API 1.23.0 bietet keinen Datei-Upload (`/files` nur lesend). |
+| `erp:*` | `erpIpc.ts` | `vendors`, `has-secrets`, `save-secret`, `delete-secrets`, `test`, `projects`, `lines` — easyjob, HireHop, OnRent Events (früher Current RMS), Flex; nur lesend (§6.2.1). |
 | `netbox:*` | `netboxIpc.ts` | `save-token`, `has-token`, `delete-token`, `normalize-url`, `test-connection`, `get-sites`, `get-racks`, `fetch-snapshot` |
 | `deviceLibrary:*` | `deviceLibraryIpc.ts` | `has-token`, `sign-in`, `verify-second-factor`, `current-user`, `sign-out`, `sync`, `propose`, `upload` — die Gerätebibliothek (devices.zumpelars.de, §6.3b). URL je Aufruf, Token bleibt in main. |
 | `cloud:*` | `cloudIpc.ts` | `call` — Cloud-Projekte und Lese-Links (#871, #870) auf dem Server der Gerätebibliothek, eine Operation aus fester Liste (`cloudService.ts`). Gleiches Konto und Token wie `deviceLibrary:*`, Token bleibt in main. |
@@ -549,7 +550,7 @@ Dezember 2026 gab es nicht — `POST /equipmentgroups`, `GET /equipmentgroups`,
 einen Pfad, den es nicht gibt, sieht aus wie ein Rechteproblem; die Fehlersuche
 lief darum über zwölf Patch-Versionen in die falsche Richtung.
 
-Der Schreibweg sind drei Schritte und ein vierter, den man leicht vergisst:
+Der Export sind drei Schritte:
 
 1. `GET /projects/{id}/subprojects` — Material hängt immer an einem Subprojekt.
 2. `GET /subprojects/{id}/projectequipmentgroup`, sonst
@@ -557,23 +558,53 @@ Der Schreibweg sind drei Schritte und ein vierter, den man leicht vergisst:
    `subproject` ist dort ein **Verweis-String** (`/subprojects/42`), keine Zahl.
 3. `POST /projectequipmentgroup/{id}/:addEquipment` je Position
    (`equipment`/`quantity` als echte Ganzzahlen).
-4. `POST /projects/{id}/:reserveEquipment` — **Hinzufügen reserviert nicht.**
-   Ohne diesen Aufruf steht Material im Projekt, das im Lager als frei gilt,
-   und die nächste Anfrage bekommt es noch einmal zugesagt. Das Ergebnis des
-   Exports führt `reserved` und `reserveError` deshalb als eigene Felder.
+
+**Hinzufügen reserviert nicht, und der Export tut es auch nicht.**
+`POST /projects/{id}/:reserveEquipment` (`rentman:reserve-project`) gleicht die
+Reservierungen des **ganzen** Projekts ab und entfernt dabei auch solche, die
+der Cable Planner nie angefasst hat. Die Oberfläche fragt deshalb vorher und
+sagt nach dem Senden, dass noch nichts reserviert ist. (v9.20.0 rief es nach
+jedem Export selbst auf.)
 
 Antwortform: `{ data, itemCount, limit, offset }`; Verweise sind Pfade
 (`/equipment/12`). Seiten: 300 Vorgabe, 1500 Maximum, 5 MB je Antwort.
 Rate-Limit: 10/Sekunde, 50.000/Tag — der Client drosselt selbst.
 
-### 6.2.1 · Andere Mietsoftware (Current RMS, HireHop, Flex, easyjob)
+### 6.2.1 · Andere Mietsoftware (easyjob, HireHop, OnRent Events, Flex)
 
 Kein zweiter Abgleich je Anbieter. Der Plan-gegen-Reservierung-Abgleich
-(`lager/lib/erpReconcile.ts`) braucht kein Rentman, sondern `ErpLine[]` — und
-`lager/lib/erpCsv.ts` macht das aus einer exportierten Reservierung (CSV,
-DE/EN-Spaltenaliase). Die Regeln, welche Zeile nicht zählt (Kommentar, Inhalt
-einer Kombination, Menge 0, Option), stehen weiter **nur** in `erpReconcile` —
-sie gehören zur Sache, nicht zum Anbieter.
+(`lager/lib/erpReconcile.ts`) braucht kein Rentman, sondern `ErpLine[]`. Zwei
+Quellen liefern das:
+
+- **API** — `services/erp/`, je Anbieter ein Adapter hinter `ErpAdapter`
+  (Aufträge auflisten, Positionen lesen, Verbindung prüfen). Nur lesend.
+- **CSV** — `lager/lib/erpCsv.ts`, für Excel und alles ohne Adapter
+  (DE/EN-Spaltenaliase).
+
+Welche Zeile nicht zählt (Kommentar, Inhalt einer Kombination, Menge 0,
+Option), steht weiter **nur** in `erpReconcile`. Ids aus diesen Quellen sind
+`'fremd'`: am Plan-Gerät steht nur die Rentman-Id, und dieselbe Nummer meint in
+easyjob ein anderes Gerät. Zugeordnet wird über den Namen.
+
+| Anbieter | Adresse | Beleg |
+|---|---|---|
+| easyjob | WebApi-Dienst des Kunden, http(s) ausdrücklich angegeben | Postman-Sammlung und PDF des Herstellers |
+| HireHop | nur `hirehop.net`, `myhirehop.com`, `myhirehop.co.uk` | API-Dokumentation des Herstellers |
+| OnRent Events | `api.current-rms.com`, Subdomain im Kopf | API-Dokumentation des Herstellers |
+| Flex | `<subdomain>.flexrentalsolutions.com` | Keine öffentliche Dokumentation; Pfade aus veröffentlichten Integrationen. „Verbindung prüfen“ vergleicht sie mit der OpenAPI-Beschreibung, die jede Installation selbst ausliefert. |
+
+Regeln für einen weiteren Adapter:
+
+1. **Nur belegte Pfade.** Die Quelle steht im Dateikopf. Es gibt für keinen der
+   vier ein Testkonto; `tests/erpApi.test.ts` prüft gegen die dokumentierten
+   Beispielantworten.
+2. **Nichts raten.** Eine unlesbare Menge bricht ab, eine abgeschnittene
+   Auftragsliste sagt es (`abgeschnitten`), HTML statt JSON ist ein Fehler.
+3. **Das Geheimnis gehört zu seiner Adresse.** `erp:save-secret` hält fest, für
+   welches Ziel es gilt (`ErpAdapter.ziel`); ein Aufruf mit anderer Adresse
+   scheitert, bevor etwas gesendet wird. Umleitungen werden nicht verfolgt.
+   NetBox und die Gerätebibliothek sind ebenso gebunden
+   (`tests/tokenAdressbindung.test.ts`).
 
 ### 6.3 · NetBox (DCIM, selbst gehostet, #597)
 

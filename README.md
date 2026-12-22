@@ -331,15 +331,17 @@
   ([concept](docs/konzept-ist-soll-umbau.md)).
 - **Rental software.** The Rentman link reads projects, equipment and folders,
   and writes the planned material back into a `CablePlanner` group of the
-  Rentman project — including the warehouse reservation, which adding alone
-  does not do. Built against the Rentman Open API 1.23.0; every path is
+  Rentman project. Adding does not reserve anything in the warehouse, so that is
+  a separate button with a confirmation: Rentman then updates the reservations
+  of the whole project. Built against the Rentman Open API 1.23.0; every path is
   checked against the published specification by a test, because a 403 on a
   path that does not exist looks exactly like a permissions problem. The API
   has no file upload, so *Save plan as PDF for Rentman* writes the file with
   the project number in its name and tells you where to attach it.
-  **Not on Rentman?** *File → Compare plan against a reservation (CSV)* takes
-  the equipment list exported from Current RMS, HireHop, Flex, easyjob or
-  Excel and runs it through the same comparison: what the plan needs and the
+  **Not on Rentman?** *File → Compare plan against a reservation* reads the
+  reservation live from easyjob, HireHop, OnRent Events (formerly Current RMS)
+  or Flex — set up under *Settings → Integrations* — or takes a CSV from Excel
+  and any other system, and runs it through the same comparison: what the plan needs and the
   reservation does not have, what is reserved and not needed, and where the
   quantities differ. Lines that do not count (comments, set contents,
   cancelled, options) are named, not dropped. Nothing is written back.

@@ -3,6 +3,8 @@ import type { EmuChange, EmuKind, EmuStartRequest, EmuStatus, EmuValues } from '
 import { acceptFuerGeraet } from './pickFile'
 import type { CablePlannerProject } from '../types/project'
 import type { NetboxRack, NetboxSite, NetboxSnapshot } from '../types/netbox'
+import type { ErpLine } from '../lager'
+import type { ErpProjectList, ErpTestResult, ErpVendorInfo } from '../types/erp'
 import type { AttachResult, ReceiptContent } from '../types/receipt'
 import type { AnhangErgebnis } from '../types/anhang'
 import type { IfcModellAblehnung, IfcModellErgebnis, IfcModellVerweis } from '../types/ifcModell'
@@ -288,11 +290,10 @@ export type CablePlannerApi = {
       groupId: string | null
       groupCreated: boolean
       subprojectId: string | null
-      /** Hat `:reserveEquipment` geklappt? Hinzufuegen allein reserviert nicht. */
-      reserved: boolean
-      /** Warum die Reservierung nicht geklappt hat, sonst `null`. */
-      reserveError: string | null
     }>
+    /** Das Material des GANZEN Projekts im Lager reservieren. Der Export tut
+     *  das nicht von selbst; vor dem Aufruf fragen. */
+    reserveProject: (projectId: string) => Promise<boolean>
   }
   /**
    * Roadmap-Initiative 5 — Register der ausgegebenen Dokumente. Im Browser
@@ -440,6 +441,21 @@ export type CablePlannerApi = {
       scope: 'site' | 'rack',
       scopeId: number,
     ) => Promise<NetboxSnapshot>
+  }
+  /** Übrige Mietsoftware. Offene Felder (Adresse, Subdomain, Benutzer)
+   *  kommen aus den Einstellungen und werden im Main-Prozess geprüft; die
+   *  Geheimnisse bleiben im Schlüsselbund und kommen nie zurück — deshalb
+   *  nur `hasSecrets`. */
+  erp: {
+    vendors: () => Promise<ErpVendorInfo[]>
+    hasSecrets: (vendor: string) => Promise<Record<string, boolean>>
+    /** `fields` nennt die Adresse, fuer die das Geheimnis gilt. Main gibt es
+     *  an keine andere weiter. */
+    saveSecret: (vendor: string, field: string, value: string, fields: Record<string, string>) => Promise<boolean>
+    deleteSecrets: (vendor: string) => Promise<boolean>
+    test: (vendor: string, fields: Record<string, string>) => Promise<ErpTestResult>
+    projects: (vendor: string, fields: Record<string, string>, search?: string) => Promise<ErpProjectList>
+    lines: (vendor: string, fields: Record<string, string>, projectId: string) => Promise<ErpLine[]>
   }
   /** #1240 Stufe 6 — IS-04-Registry einlesen. Die URL nur im Desktop. */
   nmos: {
@@ -878,7 +894,7 @@ const fetchRentmanJson = async (path: string): Promise<unknown> => {
   const token = await getWebToken()
   if (!isLikelyJwt(token)) {
     throw new Error(
-      `Token does not look like a Rentman JWT (expected three dot-separated base64url segments). Length=${token.length}. Open Settings and paste the token again.`,
+      `Token does not look like a Rentman JWT (expected three dot-separated base64url segments). Open Settings and paste the token again.`,
     )
   }
   const authHeader = `Bearer ${token}`
@@ -895,11 +911,9 @@ const fetchRentmanJson = async (path: string): Promise<unknown> => {
 
   const text = await response.text()
   if (!response.ok) {
-    const preview = `${authHeader.slice(0, 14)}...${authHeader.slice(-6)} (len=${authHeader.length})`
-    // Surface what was actually sent so 400/403 become actionable.
-    throw new Error(
-      `Rentman request failed (${response.status}) on ${path}. Sent: ${preview}. Server said: ${text.slice(0, 500)}`,
-    )
+    // Ohne Ausschnitt des Tokens: Fehlertexte landen in Protokollen und
+    // Bildschirmfotos.
+    throw new Error(`Rentman request failed (${response.status}) on ${path}. Server said: ${text.slice(0, 500)}`)
   }
   if (!text) return null
   try {
@@ -1119,6 +1133,14 @@ const webFallbackApi: CablePlannerApi = {
         localStorage.removeItem(TOKEN_KEY)
         return true
       }
+      // `/api/rentman` ist ein Proxy des Entwicklungsservers (vite.config.ts).
+      // Im ausgelieferten Web- und Handy-Build gibt es ihn nicht: das Token
+      // laege unverschluesselt in der `localStorage` und taugte zu nichts.
+      if (!import.meta.env.DEV) {
+        throw new Error(
+          tr('bridge.rentman.desktopOnly', 'Rentman export is only available in the desktop app, not in the web/mobile build.'),
+        )
+      }
       localStorage.setItem(TOKEN_KEY, clean)
       return true
     },
@@ -1178,8 +1200,7 @@ const webFallbackApi: CablePlannerApi = {
      * 403, das wie ein Rechteproblem aussah.
      *
      * Der richtige Weg braucht drei Schritte (Subprojekt, Materialgruppe,
-     * `:addEquipment`) und danach `:reserveEquipment`. Den geht der
-     * Main-Prozess, weil nur dort das Token im Schluesselbund liegt --
+     * `:addEquipment`). Den geht der Main-Prozess, weil nur dort das Token im Schluesselbund liegt --
      * derselbe Grund, aus dem `exportToCablePlannerGroup` hier schon immer
      * desktop-only war. Statt eines Aufrufs ins Leere steht hier jetzt
      * dieselbe ehrliche Auskunft.
@@ -1197,6 +1218,11 @@ const webFallbackApi: CablePlannerApi = {
      *  equipmentgroup-Lookups die mehrere API-Calls benoetigen — wenig
      *  Mehrwert ohne Token-Management via Electron-Credentials-Store. */
     exportToCablePlannerGroup: async () => {
+      throw new Error(
+        tr('bridge.rentman.desktopOnly', 'Rentman export is only available in the desktop app, not in the web/mobile build.'),
+      )
+    },
+    reserveProject: async () => {
       throw new Error(
         tr('bridge.rentman.desktopOnly', 'Rentman export is only available in the desktop app, not in the web/mobile build.'),
       )
@@ -1354,6 +1380,27 @@ const webFallbackApi: CablePlannerApi = {
     },
     fetchSnapshot: async () => {
       throw new Error(tr('bridge.netbox.desktopOnly', 'NetBox integration needs the desktop app.'))
+    },
+  },
+  erp: {
+    // Wie NetBox: diese Systeme stehen im Firmennetz oder schicken keine
+    // CORS-Koepfe fuer unseren Origin. Ein Fetch aus dem Browser scheitert
+    // unabhaengig vom Schluessel.
+    vendors: async () => [],
+    hasSecrets: async () => ({}),
+    saveSecret: async () => {
+      throw new Error(tr('bridge.erp.desktopOnly', 'Rental software integration needs the desktop app.'))
+    },
+    deleteSecrets: async () => false,
+    test: async () => ({
+      ok: false,
+      meldung: tr('bridge.erp.desktopOnly', 'Rental software integration needs the desktop app.'),
+    }),
+    projects: async () => {
+      throw new Error(tr('bridge.erp.desktopOnly', 'Rental software integration needs the desktop app.'))
+    },
+    lines: async () => {
+      throw new Error(tr('bridge.erp.desktopOnly', 'Rental software integration needs the desktop app.'))
     },
   },
   nmos: {

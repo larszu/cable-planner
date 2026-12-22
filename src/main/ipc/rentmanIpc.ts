@@ -58,6 +58,14 @@ export const registerRentmanIpc = () => {
     },
   )
 
+  // Eigener Kanal und nicht Teil des Exports: der Aufruf gleicht das Material
+  // des GANZEN Projekts im Lager ab. Die Oberflaeche fragt vorher.
+  ipcMain.handle('rentman:reserve-project', async (_event, projectId: string) => {
+    const client = await getClient()
+    await client.reserveProjectEquipment(projectId)
+    return true
+  })
+
   // 'rentman:add-project-file' ist weg: die Rentman Open API 1.23.0 bietet
   // keinen Datei-Upload (`/files` nur lesend, kein multipart in der ganzen
   // Spezifikation). Der Kanal schickte ein `POST /files` ins Leere.

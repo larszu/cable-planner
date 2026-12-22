@@ -44,6 +44,7 @@ import {
 } from '../../../lib/greengoSync'
 import { greengoFromPlan } from '../../../lib/intercomPlan'
 import { SettingsCard } from '../SettingsCard'
+import { ErpCard } from './ErpCard'
 import { imBrowser, nurDesktop } from '../../../lib/nurDesktop'
 import { ProEtikett, ProHinweis } from '../../shared/ProSchloss'
 import { useGesperrt } from '../../../lib/lizenz'
@@ -1242,6 +1243,10 @@ export const IntegrationsTab = ({ onClose }: { onClose: () => void }) => {
       </SettingsCard>
       </>
       )}
+
+      {/* Mietsoftware ausser Rentman. Nur im Desktop: ohne Schluesselbund und
+          mit CORS-Sperre gaebe es hier nichts einzutragen. */}
+      {!imBrowser() && <ErpCard onClose={onClose} />}
 
       {/* #597 — NetBox-Instanz (Toggle + URL + Token). */}
       <NetboxCard onClose={onClose} />

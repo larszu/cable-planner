@@ -1,10 +1,9 @@
-import axios from 'axios'
 import { ipcMain } from 'electron'
 import { credentialsService, streamCredentialService, streamKeyService } from '../services/credentialsService.js'
 import { createRentmanApiClient, RENTMAN_API_VERSION } from '../services/rentmanApiClient.js'
 
 export const registerCredentialsIpc = () => {
-  // ─── `credentials:get-token` IST WEG (Sicherheitsmeldung, 2026-12-22) ────
+  // ─── `credentials:get-token` IST WEG (2026-12-22) ────────────────────────
   //
   // Der Kanal gab das Rentman-Token im KLARTEXT an den Renderer. Der
   // Einstellungs-Dialog holte es bei jedem Oeffnen und legte es in den
@@ -58,20 +57,12 @@ export const registerCredentialsIpc = () => {
   ipcMain.handle('streamCredential:delete', (_event, id: string) => streamCredentialService.delete(id))
 
   /**
-   * Verbindungstest.
+   * Verbindungstest. Was geprobt wird und was welcher Status heisst, steht bei
+   * `testAccess` in `rentmanApiClient.ts`.
    *
-   * Zwei Proben: Lesen und Schreiben. Die Schreib-Probe der Vorgaengerfassung
-   * schickte `POST /projectequipment` mit `project: -1` -- einen Endpunkt, den
-   * die Rentman-API nur lesend kennt. Sie meldete deshalb bei JEDEM Konto
-   * „Schreibrechte fehlen" und schickte den Nutzer zu seinem Rentman-Admin,
-   * um ein Recht zu erbitten, das es nicht gibt.
-   *
-   * Jetzt wird der Endpunkt geprobt, den der Export wirklich benutzt:
-   * `POST /projectequipmentgroup/0/:addEquipment`. Die Gruppe 0 gibt es nicht,
-   * die Probe aendert also nichts.
-   *
-   *   403 -> dem Token fehlen die Schreibrechte.
-   *   404 / 422 -> schreiben erlaubt, nur die Gruppe gibt es nicht (erwartet).
+   * Die Schreib-Probe frueherer Fassungen schickte `POST /projectequipment`,
+   * einen Endpunkt, den Rentman nur lesend kennt. Sie meldete bei JEDEM Konto
+   * „Schreibrechte fehlen".
    */
   ipcMain.handle('credentials:test-token', async () => {
     const token = await credentialsService.getToken()
@@ -80,31 +71,20 @@ export const registerCredentialsIpc = () => {
     }
 
     try {
-      const client = createRentmanApiClient(token)
-      // 1. Lese-Probe.
-      await client.getProjects()
-
-      // 2. Schreib-Probe gegen eine Gruppe, die es nicht gibt.
-      const probe = await axios.post(
-        'https://api.rentman.net/projectequipmentgroup/0/:addEquipment',
-        { equipment: 0, quantity: 1 },
-        {
-          headers: {
-            Authorization: `Bearer ${token.replace(/[^!-~]/g, '')}`,
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          timeout: 10000,
-          validateStatus: () => true,
-        },
-      )
-      if (probe.status === 401 || probe.status === 403) {
+      const { schreiben, status } = await createRentmanApiClient(token).testAccess()
+      if (schreiben === 'nein') {
         return {
           ok: false,
           message:
-            `Token liest erfolgreich, darf aber nicht schreiben (HTTP ${probe.status}). ` +
+            `Token liest erfolgreich, darf aber nicht schreiben (HTTP ${status}). ` +
             'In Rentman unter Konfiguration → API-Tokens dem Token Schreibrechte auf ' +
             'Projekte und Material geben — der Export legt dort eine Materialgruppe an.',
+        }
+      }
+      if (schreiben === 'unklar') {
+        return {
+          ok: true,
+          message: `Rentman-Token liest erfolgreich. Ob es schreiben darf, ließ sich gerade nicht prüfen (HTTP ${status}).`,
         }
       }
       return {

@@ -52,8 +52,13 @@ import axios, { AxiosError } from 'axios'
  * - **Hinzufuegen reserviert nicht.** Die Spezifikation sagt es woertlich:
  *   „Adding or changing equipment through the API does not reserve." Ohne
  *   `POST /projects/{id}/:reserveEquipment` steht das Material zwar im
- *   Projekt, aber nicht im Lager — und genau das ist die Zahl, auf die sich
- *   die Disposition verlaesst. Der Export ruft es deshalb am Ende auf.
+ *   Projekt, aber nicht im Lager.
+ * - **Reservieren ist trotzdem ein eigener Schritt** und haengt nicht am
+ *   Export. Der Aufruf gilt dem GANZEN Projekt, nicht den gesendeten
+ *   Positionen: „wrong planned quantities are corrected, reservations that no
+ *   longer apply are removed". Wer fuenf Kabel sendet, hat dem nicht
+ *   zugestimmt. v9.20.0 rief es nach jedem Export von selbst auf; seither
+ *   fragt die Oberflaeche.
  */
 
 const BASE_URL = 'https://api.rentman.net'
@@ -180,16 +185,6 @@ export interface CablePlannerExportResult {
   groupCreated: boolean
   /** Subprojekt, in dem die Gruppe liegt. */
   subprojectId: string | null
-  /**
-   * Hat der abschliessende `:reserveEquipment`-Aufruf geklappt?
-   *
-   * Eigenes Feld und kein stiller Teil von `added`: ohne Reservierung steht
-   * das Material im Projekt, aber nicht im Lager. Wer das nicht sieht,
-   * disponiert gegen eine Zahl, die es nicht gibt.
-   */
-  reserved: boolean
-  /** Warum die Reservierung nicht geklappt hat (sonst `null`). */
-  reserveError: string | null
 }
 
 /** Ein Verweis, wie die API ihn erwartet: `/subprojects/42`. */
@@ -396,14 +391,12 @@ export const createRentmanApiClient = (token: string) => {
   /**
    * Das geplante Material eines Projekts im Lager reservieren.
    *
-   * Der Schritt, den die Vorgaengerfassung gar nicht kannte. Die Spezifikation
-   * ist eindeutig: „Adding or changing equipment through the API does not
-   * reserve." Ohne diesen Aufruf steht nach einem Export Material im Projekt,
-   * das im Lager als frei gilt — und die naechste Anfrage bekommt es noch
-   * einmal zugesagt.
+   * Wirkt auf das ganze Projekt, nicht nur auf das, was von hier kam (siehe
+   * Kopf). Deshalb nur auf ausdruecklichen Wunsch, nie als Teil des Exports.
+   * `include_options: false`: Subprojekte im Status Option bleiben frei.
    *
-   * Hat ein eigenes, strengeres Rate-Limit; deshalb genau einmal am Ende eines
-   * Exports und nicht je Position.
+   * Hat ein eigenes, strengeres Rate-Limit: einmal je Sitzung am Projekt, nicht
+   * je Position.
    */
   const reserveProjectEquipment = async (projectId: string): Promise<void> => {
     try {
@@ -421,7 +414,8 @@ export const createRentmanApiClient = (token: string) => {
    * Der Export.
    *
    * Stellt sicher, dass im ersten Subprojekt eine Gruppe `CablePlanner`
-   * existiert, fuegt die Positionen dort ein und **reserviert anschliessend**.
+   * existiert, und fuegt die Positionen dort ein. Reserviert nicht (siehe
+   * `reserveProjectEquipment`).
    *
    * Mehrfach ausgefuehrt landen alle Positionen in derselben Gruppe. Rentman
    * dedupliziert nicht: identische Geraet-/Mengen-Paare kommen zusaetzlich
@@ -441,8 +435,6 @@ export const createRentmanApiClient = (token: string) => {
         groupId: null,
         groupCreated: false,
         subprojectId: null,
-        reserved: false,
-        reserveError: null,
       }
     }
 
@@ -490,8 +482,6 @@ export const createRentmanApiClient = (token: string) => {
       groupId,
       groupCreated,
       subprojectId,
-      reserved: false,
-      reserveError: null,
     }
     for (const item of items) {
       try {
@@ -510,21 +500,40 @@ export const createRentmanApiClient = (token: string) => {
       }
     }
 
-    // 4. Reservieren. Nur wenn ueberhaupt etwas angekommen ist — sonst waere
-    //    es ein Aufruf auf ein strenger limitiertes Endpunkt ohne Wirkung.
-    if (result.added > 0) {
-      try {
-        await reserveProjectEquipment(projectId)
-        result.reserved = true
-      } catch (err) {
-        result.reserveError = err instanceof Error ? err.message : String(err)
-      }
-    }
-
     return result
   }
 
   return {
+    /**
+     * Verbindungstest: darf das Token lesen, darf es schreiben?
+     *
+     * Gelesen wird EIN Projekt, nicht alle. Geschrieben wird gegen Gruppe 0
+     * mit Geraet 0; beides gibt es nicht, es kann also nichts entstehen.
+     * 401/403 heisst: keine Schreibrechte. 400/404/422 heisst: Rentman hat
+     * den Aufruf angenommen und nur das Ziel nicht gefunden. Alles andere
+     * (429, 5xx) sagt ueber die Rechte nichts, und dann steht das auch da.
+     */
+    async testAccess(): Promise<{ schreiben: 'ja' | 'nein' | 'unklar'; status: number }> {
+      try {
+        await gedrosselt(() => client.get('/projects?limit=1'))
+      } catch (err) {
+        throw wrapRentmanError(err, 'GET projects')
+      }
+      const probe = await gedrosselt(() =>
+        client.post(
+          '/projectequipmentgroup/0/:addEquipment',
+          { equipment: 0, quantity: 1 },
+          { validateStatus: () => true, timeout: 10000 },
+        ),
+      )
+      const schreiben =
+        probe.status === 401 || probe.status === 403
+          ? 'nein'
+          : [400, 404, 422].includes(probe.status)
+            ? 'ja'
+            : 'unklar'
+      return { schreiben, status: probe.status }
+    },
     async getProjects() {
       try {
         return await fetchAll('/projects')
@@ -590,7 +599,6 @@ export const createRentmanApiClient = (token: string) => {
         added: result.added,
         groupId: result.groupId,
         groupCreated: result.groupCreated,
-        reserved: result.reserved,
       }
     },
   }
