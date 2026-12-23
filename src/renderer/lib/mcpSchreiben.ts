@@ -398,8 +398,8 @@ const gruppenAus = (roh: unknown): PortGroupDraft[] | string => {
     const richtung = String(o.direction ?? '')
     if (!RICHTUNGEN.has(richtung)) return `portGroups[${i}].direction must be in, out or bidirectional.`
     const anzahl = zahl(o.count)
-    if (anzahl === undefined || !Number.isInteger(anzahl) || anzahl < 1 || anzahl > 256) {
-      return `portGroups[${i}].count must be a whole number from 1 to 256.`
+    if (anzahl === undefined || !Number.isInteger(anzahl) || anzahl < 1) {
+      return `portGroups[${i}].count must be a whole number of at least 1.`
     }
     const stecker = String(o.connector ?? '')
     if (!(ALL_CONNECTOR_TYPES as readonly string[]).includes(stecker)) {

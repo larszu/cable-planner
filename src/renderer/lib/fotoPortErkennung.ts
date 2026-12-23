@@ -182,7 +182,7 @@ export const leseFotoAntwort = (
     const { connectorType, sicher } = steckerAbbilden(connectorRoh, vokabular)
     const standardRoh = text(p.standard)
     const standard = ALL_SIGNAL_STANDARDS.find((s) => s === standardRoh)
-    const count = Math.max(1, Math.min(64, Math.round(Number(p.count) || 1)))
+    const count = Math.max(1, Math.round(Number(p.count) || 1))
     const label = (text(p.label) ?? '').slice(0, 40)
     return {
       direction: direction ?? 'in',
