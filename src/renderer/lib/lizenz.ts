@@ -31,6 +31,8 @@ import {
 import { STORAGE_KEYS } from './storageKeys'
 
 export const PRODUKT = 'lz-cable-planner'
+export const GESCHUETZTE_AUSGABE =
+  typeof __LZ_DISTRIBUTION_CHANNEL__ === 'string' && __LZ_DISTRIBUTION_CHANNEL__ === 'protected'
 export const KAUFEN_URL = 'https://lizenz.zumpelars.de/kaufen/lz-cable-planner'
 
 /**
@@ -77,11 +79,17 @@ export const ABGEFRAGT: readonly ProFunktion[] = [
  */
 export const NOCH_NICHT_ABGEFRAGT: readonly ProFunktion[] = ['pdf-export']
 
-/** Erscheinungsdatum dieser Version (JJJJ-MM-TT), zur Bauzeit von `vite.config.ts` eingesetzt. */
-export const RELEASE_DATUM: string =
-  typeof __LZ_RELEASE_DATUM__ === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(__LZ_RELEASE_DATUM__)
-    ? __LZ_RELEASE_DATUM__
-    : '2026-12-17'
+/** Erscheinungsdatum dieser Version, zur Bauzeit von `vite.config.ts` eingesetzt. */
+const gueltigesDatum = (tag: string | undefined): tag is string => {
+  if (!tag || !/^\d{4}-\d{2}-\d{2}$/.test(tag)) return false
+  const datum = new Date(`${tag}T00:00:00.000Z`)
+  return Number.isFinite(datum.getTime()) && datum.toISOString().slice(0, 10) === tag
+}
+const eingebautesDatum = typeof __LZ_RELEASE_DATUM__ === 'string' ? __LZ_RELEASE_DATUM__ : undefined
+if (GESCHUETZTE_AUSGABE && !gueltigesDatum(eingebautesDatum)) {
+  throw new Error('Protected build release date is missing or invalid.')
+}
+export const RELEASE_DATUM: string = gueltigesDatum(eingebautesDatum) ? eingebautesDatum : '2026-12-17'
 
 // Vertrauenswürdige öffentliche Schlüssel (Kennung → base64url der 32 Rohbytes).
 // Produktivschlüssel lz-2027-a (erzeugt 16.12.2026; privater Teil nur auf dem Lizenzserver).
@@ -89,16 +97,22 @@ export const SCHLUESSEL: Readonly<Record<string, string>> = Object.freeze({
   'lz-2027-a': 'R7DmFM5Mk8BGR122ojwtThgmByfG37DRC8eBxLU3vTQ',
 })
 
-// Öffentlich bekannter Testschlüssel aus lz-lizenz/testvektoren. Er darf nie in
-// einer ausgelieferten App stehen; `scripts/lizenz-schluessel.mjs` lässt jeden
-// Release-Bau scheitern, der ihn (oder gar keinen Schlüssel) in SCHLUESSEL enthält.
-export const TESTSCHLUESSEL: Readonly<Record<string, string>> = Object.freeze({
-  'test-1': 'aBPtOveDiiI5u7i9dyZpcYDzCbBld9yeAWl-JVpIHR0',
-})
+// Testschlüssel sind ausschließlich im Build-/Test-Guard, niemals im Renderer.
 
 // Entwickler-Schalter: Lizenzpflicht vorab einschalten, um die spätere Grenze zu sehen.
-if (typeof __LZ_LIZENZPFLICHT__ === 'string' && __LZ_LIZENZPFLICHT__ === '1') {
+if (!GESCHUETZTE_AUSGABE && typeof __LZ_LIZENZPFLICHT__ === 'string' && __LZ_LIZENZPFLICHT__ === '1') {
   setzeLizenzpflicht(PRODUKT, true)
+}
+
+// The protected renderer accepts only its own successful verification result,
+// not vendor mutable preview state or a caller-provided trusted key table.
+// Copy/freeze the public result so consumers cannot mutate the entitlement.
+let geschuetzterStand: Pruefergebnis | undefined
+const merkeLizenz = (ergebnis: Pruefergebnis | undefined) => {
+  if (GESCHUETZTE_AUSGABE) geschuetzterStand = ergebnis
+    ? Object.freeze({ ...ergebnis, ...(ergebnis.lizenz ? { lizenz: Object.freeze({ ...ergebnis.lizenz }) } : {}) })
+    : undefined
+  setzeLizenz(PRODUKT, GESCHUETZTE_AUSGABE ? geschuetzterStand : ergebnis)
 }
 
 type Speicher = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
@@ -112,14 +126,15 @@ const standardSpeicher = (): Speicher | null => {
 }
 
 /** Darf die Funktion jetzt benutzt werden? Bei ausgeschalteter Lizenzpflicht immer. */
-export const darfFunktion = (f: ProFunktion): boolean => darf(PRODUKT, f)
+export const darfFunktion = (f: ProFunktion): boolean =>
+  GESCHUETZTE_AUSGABE ? !istProFunktion(PRODUKT, f) || geschuetzterStand?.gueltig === true : darf(PRODUKT, f)
 /** Gesperrt = Pro-Funktion, Lizenzpflicht an, keine gültige Lizenz. Dann Schloss und „In Pro“. */
-export const istGesperrt = (f: ProFunktion): boolean => gesperrt(PRODUKT, f)
+export const istGesperrt = (f: ProFunktion): boolean => GESCHUETZTE_AUSGABE ? !darfFunktion(f) : gesperrt(PRODUKT, f)
 /** Gehört die Funktion zu Pro? Für das leise Etikett, auch wenn nichts gesperrt ist. */
 export const istProKennung = (f: ProFunktion): boolean => istProFunktion(PRODUKT, f)
-export const lizenzpflichtAn = (): boolean => lizenzpflicht(PRODUKT)
-export const laeuftAlsPro = (): boolean => istPro(PRODUKT)
-export const zustand = (): Pruefergebnis | undefined => lizenzZustand(PRODUKT)
+export const lizenzpflichtAn = (): boolean => GESCHUETZTE_AUSGABE || lizenzpflicht(PRODUKT)
+export const laeuftAlsPro = (): boolean => GESCHUETZTE_AUSGABE ? geschuetzterStand?.gueltig === true : istPro(PRODUKT)
+export const zustand = (): Pruefergebnis | undefined => GESCHUETZTE_AUSGABE ? geschuetzterStand : lizenzZustand(PRODUKT)
 
 /**
  * #1544 — Bliebe die App mit einer Version von diesem Tag Pro? Wer eine gültige
@@ -141,7 +156,7 @@ export const updateDeckt = (releaseDatum: string | undefined, ergebnis = zustand
 export const lizenzText = (sprache: 'de' | 'en', ergebnis: Pruefergebnis): string => meldung(ergebnis, sprache)
 
 const pruefe = (inhalt: string, schluessel: Readonly<Record<string, string>>) =>
-  pruefeLizenz(inhalt, { produkt: PRODUKT, releaseDatum: RELEASE_DATUM, schluessel })
+  pruefeLizenz(inhalt, { produkt: PRODUKT, releaseDatum: RELEASE_DATUM, schluessel: GESCHUETZTE_AUSGABE ? SCHLUESSEL : schluessel })
 
 /**
  * Beim Start: gespeicherte Lizenz prüfen. Was nicht (mehr) passt, bleibt
@@ -153,11 +168,11 @@ export async function ladeGespeicherte({
 }: { speicher?: Speicher | null; schluessel?: Readonly<Record<string, string>> } = {}): Promise<Pruefergebnis | undefined> {
   const inhalt = speicher?.getItem(STORAGE_KEYS.lizenz)
   if (!inhalt) {
-    setzeLizenz(PRODUKT, undefined)
+    merkeLizenz(undefined)
     return undefined
   }
   const ergebnis = await pruefe(inhalt, schluessel)
-  setzeLizenz(PRODUKT, ergebnis)
+  merkeLizenz(ergebnis)
   return ergebnis
 }
 
@@ -184,18 +199,18 @@ export async function einspielen(
       (bisher?.gueltig || bisher?.grund === 'updates-abgelaufen') &&
       (bisher.lizenz?.updatesBis ?? '') > (ergebnis.lizenz?.updatesBis ?? '')
     ) {
-      setzeLizenz(PRODUKT, bisher)
+      merkeLizenz(bisher)
       return { ...bisher, behalten: true }
     }
     speicher?.setItem(STORAGE_KEYS.lizenz, text)
-    setzeLizenz(PRODUKT, ergebnis)
+    merkeLizenz(ergebnis)
   }
   return ergebnis
 }
 
 export function entfernen({ speicher = standardSpeicher() }: { speicher?: Speicher | null } = {}): void {
   speicher?.removeItem(STORAGE_KEYS.lizenz)
-  setzeLizenz(PRODUKT, undefined)
+  merkeLizenz(undefined)
 }
 
 // ─── Ein Projekt in Free (`ein-projekt`, Pro: `projekte-unbegrenzt`) ─────────
@@ -214,9 +229,10 @@ export function entfernen({ speicher = standardSpeicher() }: { speicher?: Speich
 // beginnt mit dieser Version bei null, auch für Bestandsnutzer.
 export const FREIE_PROJEKTE = 1 // Katalog: 'ein-projekt'
 
+const neuanlageKey = GESCHUETZTE_AUSGABE ? STORAGE_KEYS.lizenzNeuAngelegtGeschuetzt : STORAGE_KEYS.lizenzNeuAngelegt
 const leseAngelegt = (speicher: Speicher | null): string[] => {
   try {
-    const roh = speicher?.getItem(STORAGE_KEYS.lizenzNeuAngelegt)
+    const roh = speicher?.getItem(neuanlageKey)
     const liste = roh ? (JSON.parse(roh) as unknown) : []
     return Array.isArray(liste) ? liste.filter((x): x is string => typeof x === 'string') : []
   } catch {
@@ -233,10 +249,12 @@ export const darfNeuAnlegen = (speicher = standardSpeicher()): boolean =>
 
 /** Nach dem Anlegen aufrufen. Doppelte Meldungen derselben Kennung zählen einmal. */
 export const merkeNeuAngelegt = (kennung: string, speicher = standardSpeicher()): void => {
+  // Paid Pro creations must not consume the protected Free allowance.
+  if (GESCHUETZTE_AUSGABE && laeuftAlsPro()) return
   const liste = leseAngelegt(speicher)
   if (liste.includes(kennung)) return
   try {
-    speicher?.setItem(STORAGE_KEYS.lizenzNeuAngelegt, JSON.stringify([...liste, kennung]))
+    speicher?.setItem(neuanlageKey, JSON.stringify([...liste, kennung]))
   } catch {
     /* Speicher voll oder gesperrt: dann zählt dieses Anlegen nicht — lieber großzügig als aussperren. */
   }

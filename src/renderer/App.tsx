@@ -1038,6 +1038,11 @@ export default function App() {
   const handleMetaConfirm = async (patch: Partial<ProjectMetadata>) => {
     if (!metaDialog) return
     if (metaDialog.mode === 'new') {
+      // Permission may have changed while the dialog was open. Do not clear the current project.
+      if (!darfNeuAnlegen()) {
+        zeigeProHinweis('projekte-unbegrenzt')
+        return
+      }
       merkeNeuAngelegt(crypto.randomUUID())
       // Reset the canvas synchronously via the store's `clear()`. We avoid
       // `await newProject()` here because that also awaits IPC + recent-list

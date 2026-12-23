@@ -104,6 +104,11 @@ export const TemplatesDialog = () => {
       label(tpl),
     )
     if (name === null) return
+    // Recheck after the asynchronous prompts, before replacing the current project.
+    if (!darfNeuAnlegen()) {
+      zeigeProHinweis('projekte-unbegrenzt')
+      return
+    }
     merkeNeuAngelegt(crypto.randomUUID())
     loadProject(instantiateTemplate(tpl, name))
     projectHistory.reset()
