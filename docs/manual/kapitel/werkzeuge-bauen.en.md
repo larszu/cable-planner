@@ -701,6 +701,24 @@ The dialog *Configure Videohub · Labels + Routing* plans labels and crosspoints
 
    ![Format Labels only](bilder/en/werkzeuge-bauen-videohub-08-nur-labels.jpg)
 
+#### Companion buttons
+
+*Tools → Companion buttons…* (visible as soon as an ATEM, a Videohub or a HyperDeck is in the plan)
+
+The dialog creates a file for Bitfocus Companion 4.0 or newer from the plan: one connection per device with the matching module, and pages with buttons. The buttons carry the names of the devices at the other end of the cable. Only a file is saved (`.companionconfig` plus a provenance sheet); nothing is sent to the devices.
+
+| Device | Buttons |
+| --- | --- |
+| ATEM | One button per connected input for program and preview on M/E 1, plus CUT and AUTO |
+| Videohub | Connected outputs (select destination) and connected inputs (route the source to the selected destination) |
+| HyperDeck | PLAY, STOP and REC |
+
+1. Clear the tick for devices that should not go into the file. All connections are exported disabled; verify addresses and button mappings before enabling them.
+2. *Save Companion file*.
+3. Open it in Companion under *Import / Export → Import*. Import into a separate test profile first and back up your existing setup. A full import replaces it.
+
+Check every button on the device before use. The dialog names devices with an IP address that have no checked module yet.
+
 #### GreenGo intercom
 
 *Tools → GreenGo intercom…*, in the Inspector *Intercom planning / export .gg5*

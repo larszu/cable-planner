@@ -148,6 +148,7 @@ export const CommandPalette = () => {
       { id: 'atemAudio', group: gTools, title: t('app.menu.tools.atemAudio', 'ATEM audio routing…'), run: () => ui().openAtemAudioConfig() },
       { id: 'atemLabels', group: gTools, title: t('app.menu.tools.atemLabels', 'ATEM input labels…'), keywords: 'beschriftung namen', run: () => ui().openAtemDialog() },
       { id: 'videohub', group: gTools, title: t('app.menu.tools.videohub', 'Videohub routing / labels…'), keywords: 'kreuzschiene router', run: () => ui().openVideohubExport() },
+      { id: 'companion', group: gTools, title: t('app.menu.tools.companion', 'Companion buttons…'), keywords: 'bitfocus stream deck tasten', run: () => ui().setCompanionExportOpen(true) },
       { id: 'greengo', group: gTools, title: t('app.menu.tools.greengo', 'GreenGo intercom…'), keywords: 'intercom kommando', run: () => ui().openGreenGoExport() },
       {
         id: 'dmxPatch',

@@ -85,6 +85,7 @@ import { useTranslation, format } from '../../lib/i18n'
 import { projectHistory } from '../../store/projectHistory'
 import { useUiStore } from '../../store/uiStore'
 import { useProjectStore } from '../../store/projectStore'
+import { companionMoeglich } from '../../lib/companionExport'
 import { toolsInPlan } from '../../lib/deviceTools'
 import { useModule } from '../../store/settingsStore'
 import { exportStagePlotSvg } from '../../lib/exportStagePlot'
@@ -759,7 +760,8 @@ export const MenuBar = ({
   // Die Zuordnung ist eine Datenblatt-Tatsache (`deviceTypeRegistry` ueber
   // `detectDeviceKind`), keine Namens-Vermutung — siehe `lib/deviceTools.ts`.
   const geraeteWerkzeuge = toolsInPlan(useProjectStore((s) => s.project.equipment) ?? [])
-  const hatGeraeteWerkzeuge = geraeteWerkzeuge.length > 0
+  const companion = useProjectStore((s) => companionMoeglich(s.project.equipment ?? []))
+  const hatGeraeteWerkzeuge = geraeteWerkzeuge.length > 0 || companion
 
   // Modulares UI — Handy-Zugriff nur zeigen, wenn das Mobile-Modul an ist.
   const mobileModule = useModule('mobile')
@@ -1370,6 +1372,15 @@ export const MenuBar = ({
           {geraeteWerkzeuge.includes('greengo') && (
             <MenuItem onClick={() => useUiStore.getState().openGreenGoExport()} icon={<Icon icon={Headphones} size="sm" />}>
               {t('app.menu.tools.greengo', 'GreenGo intercom…')}
+            </MenuItem>
+          )}
+          {companion && (
+            <MenuItem
+              onClick={() => useUiStore.getState().setCompanionExportOpen(true)}
+              icon={<Icon icon={LayoutGrid} size="sm" />}
+              note={t('app.menu.tools.companion.note', 'Button pages for Bitfocus Companion from the plan')}
+            >
+              {t('app.menu.tools.companion', 'Companion buttons…')}
             </MenuItem>
           )}
 

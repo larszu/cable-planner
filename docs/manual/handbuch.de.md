@@ -4695,6 +4695,24 @@ Der Dialog *Videohub konfigurieren · Labels + Routing* plant Beschriftung und K
 
    ![Format Nur Labels](bilder/de/werkzeuge-bauen-videohub-08-nur-labels.jpg)
 
+#### Companion-Tasten
+
+*Werkzeuge → Companion-Tasten…* (sichtbar, sobald ein ATEM, ein Videohub oder ein HyperDeck im Plan steht)
+
+Der Dialog erzeugt aus dem Plan eine Datei für Bitfocus Companion ab Version 4.0: je Gerät eine Verbindung mit dem passenden Modul und Seiten mit Tasten. Die Tasten tragen die Namen der Geräte am anderen Kabelende. Gespeichert wird nur eine Datei (`.companionconfig`, dazu ein Herkunftsblatt), an die Geräte geht nichts.
+
+| Gerät | Tasten |
+| --- | --- |
+| ATEM | Je verkabeltem Eingang eine Taste für Programm und Vorschau auf M/E 1, dazu CUT und AUTO |
+| Videohub | Verkabelte Ausgänge (Ziel wählen) und verkabelte Eingänge (Quelle auf das gewählte Ziel legen) |
+| HyperDeck | PLAY, STOP und REC |
+
+1. Haken wegnehmen bei Geräten, die nicht in die Datei sollen. Alle Verbindungen werden deaktiviert exportiert; Adressen und Tastenzuordnungen vor dem Aktivieren prüfen.
+2. *Companion-Datei speichern*.
+3. In Companion unter *Import / Export → Import* zuerst in ein separates Testprofil laden und die bestehende Konfiguration vorher sichern. Ein vollständiger Import ersetzt die vorhandene Einrichtung.
+
+Vor dem Einsatz jede Taste einmal am Gerät prüfen. Geräte mit IP-Adresse, für die es noch kein geprüftes Modul gibt, nennt der Dialog unten.
+
 #### GreenGo-Intercom
 
 *Werkzeuge → GreenGo-Intercom…*, im Inspector *Intercom-Planung / .gg5 exportieren*
