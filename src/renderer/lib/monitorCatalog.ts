@@ -567,23 +567,23 @@ export const MONITOR_CATALOG: MonitorEntry[] = [
     },
   },
 
-  // DT-V24L3D (24", 3D-Monitor) — laut Handbuch S. 21 („Input/output
+  // DT-V24L3D (24", HD-Studiomonitor) — laut Handbuch S. 21 („Input/output
   // terminals"): zwei SDI-Eingaenge mit EINEM umgeschalteten Ausgang, DVI-D
   // statt HDMI, Audio analog auf Cinch. Composite, Komponenten und Sync sind
-  // durchgeschleift. Die REMOTE-Buchse (MAKE/TRIGGER) fehlt hier, weil die
-  // Tabelle ihren Stecker nicht nennt.
+  // durchgeschleift. Die REMOTE-Anschlüsse (Handbuch S. 16–18) führen
+  // GPI/GPO bzw. RS-485 über RJ45, nicht Ethernet, und RS-232C über DB9.
   // Rentman: "JVC DT-V24L3D"
   {
     match: ['jvc', 'dt-v24l'],
     deviceTypeId: '307f04da-ff4f-438d-8144-2662bccdec61',
-    // Quelle: https://www.manualsdir.com/manuals/132696/jvc-dt-v24l3d.html?page=21
+    // Quelle: https://device.report/m/d1071ba4b1a16aa1fcea26c3c7aaf6012d59882f49d8e8b315a48146e66a1b83.pdf#page=21
     template: {
-      manufacturerUrl: 'https://www.manualsdir.com/manuals/132696/jvc-dt-v24l3d.html?page=21',
+      manufacturerUrl: 'https://device.report/m/d1071ba4b1a16aa1fcea26c3c7aaf6012d59882f49d8e8b315a48146e66a1b83.pdf#page=21',
       name: 'JVC DT-V24L3D',
       category: MON,
       inputs: [
         sdiIn('SDI In 1'), sdiIn('SDI In 2'),
-        port('DVI-D In', 'Custom'),
+        port('DVI-D In', 'DVI'),
         port('Component/RGB G/Y In', 'BNC'),
         port('Component/RGB B/Pb In', 'BNC'),
         port('Component/RGB R/Pr In', 'BNC'),
@@ -591,6 +591,9 @@ export const MONITOR_CATALOG: MonitorEntry[] = [
         port('Ext Sync In', 'BNC'),
         port('Audio In 1 L', 'Cinch/RCA'), port('Audio In 1 R', 'Cinch/RCA'),
         port('Audio In 2 L', 'Cinch/RCA'), port('Audio In 2 R', 'Cinch/RCA'),
+        { ...port('REMOTE MAKE/TRIGGER', 'Ethernet/RJ45'), standard: 'GPI/GPO' },
+        { ...port('REMOTE RS-485 In', 'Ethernet/RJ45'), standard: 'RS-485' },
+        { ...port('REMOTE RS-232C', 'DB9'), standard: 'RS-232', direction: 'bidirectional' },
       ],
       outputs: [
         sdiOut('SDI Switched Out'),
@@ -600,6 +603,7 @@ export const MONITOR_CATALOG: MonitorEntry[] = [
         port('Composite Loop Out 1', 'BNC'), port('Composite Loop Out 2', 'BNC'),
         port('Ext Sync Loop Out', 'BNC'),
         port('Audio Monitor Out L', 'Cinch/RCA'), port('Audio Monitor Out R', 'Cinch/RCA'),
+        { ...port('REMOTE RS-485 Out', 'Ethernet/RJ45'), standard: 'RS-485' },
       ],
       width: 260, height: 360,
     },
