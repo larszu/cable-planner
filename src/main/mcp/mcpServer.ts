@@ -442,7 +442,7 @@ const baueServer = (): McpServer => {
             .array(
               z.object({
                 direction: z.enum(['in', 'out', 'bidirectional']),
-                count: z.number().int().min(1).max(256),
+                count: z.number().int().min(1).max(8192),
                 connector: z.string().describe('Connector type as the planner names it, e.g. "BNC", "HDMI", "Ethernet/RJ45", "XLR", "Jack 6.35 mm TRS".'),
                 labelPrefix: z.string().optional().describe('Port names become "<labelPrefix> 1", "<labelPrefix> 2" ...'),
               }),

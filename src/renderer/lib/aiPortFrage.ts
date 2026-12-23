@@ -10,6 +10,7 @@ import { ALL_CONNECTOR_TYPES } from '../types/equipment'
 import type { ConnectorType } from '../types/equipment'
 import { ALL_SIGNAL_STANDARDS } from '../types/cableSpec'
 import type { PortGroupHint } from './portSuggestions'
+import { portCount, validatePortExpansion } from './portResourceBudget'
 
 const CONNECTOR_VALUES = ALL_CONNECTOR_TYPES
 const STANDARD_VALUES = ALL_SIGNAL_STANDARDS
@@ -83,14 +84,17 @@ export const parseJsonResponse = (text: string): RawSuggestion[] => {
   return Array.isArray(parsed.ports) ? parsed.ports : []
 }
 
-export const normalizeHints = (ports: RawSuggestion[]): PortGroupHint[] =>
-  ports.map((p): PortGroupHint => {
+export const normalizeHints = (ports: RawSuggestion[]): PortGroupHint[] => {
+  const hints = ports.map((p): PortGroupHint => {
     const dirRaw = (p.direction ?? p.type ?? '').toString().toLowerCase()
     const direction: 'in' | 'out' = dirRaw.startsWith('out') ? 'out' : 'in'
     const connector: ConnectorType = CONNECTOR_VALUES.includes(p.connector as ConnectorType)
       ? (p.connector as ConnectorType)
       : 'Custom'
-    const count = Math.max(1, Math.min(64, Math.round(Number(p.count) || 1)))
+    const count = portCount(p.count ?? 1)
     const label = (p.label ?? '').toString().slice(0, 40) || (direction === 'in' ? 'Input' : 'Output')
     return { direction, count, connectorType: connector, label }
   })
+  validatePortExpansion(hints.map((h) => h.count))
+  return hints
+}

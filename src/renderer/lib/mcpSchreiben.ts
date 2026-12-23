@@ -45,6 +45,7 @@
 //
 // REIN: keine Uhr, kein Store, kein IO.
 // ───────────────────────────────────────────────────────────────────────────
+import { PORT_EXPANSION_BUDGET, portCount } from './portResourceBudget'
 import { v4 as uuidv4 } from 'uuid'
 import { cableCatalog, checkCableCompatibility, pickHighestSdiStandard } from '../types/cableSpec'
 import { ALL_CONNECTOR_TYPES } from '../types/equipment'
@@ -393,13 +394,20 @@ const gruppenAus = (roh: unknown): PortGroupDraft[] | string => {
   if (roh === undefined) return []
   if (!Array.isArray(roh)) return 'portGroups must be a list.'
   const gruppen: PortGroupDraft[] = []
+  let gesamt = 0
   for (const [i, g] of roh.entries()) {
     const o = (g ?? {}) as Record<string, unknown>
     const richtung = String(o.direction ?? '')
     if (!RICHTUNGEN.has(richtung)) return `portGroups[${i}].direction must be in, out or bidirectional.`
-    const anzahl = zahl(o.count)
-    if (anzahl === undefined || !Number.isInteger(anzahl) || anzahl < 1 || anzahl > 256) {
-      return `portGroups[${i}].count must be a whole number from 1 to 256.`
+    let anzahl: number
+    try {
+      anzahl = portCount(zahl(o.count))
+      gesamt += anzahl
+      if (gesamt > PORT_EXPANSION_BUDGET) return `Too many ports to expand safely (${gesamt}); maximum is ${PORT_EXPANSION_BUDGET} per automatic expansion. Split the operation.`
+    } catch (error) {
+      const fallback = 'Invalid port count.'
+      const reason = error instanceof Error ? error.message : fallback
+      return `portGroups[${i}].count: ${reason}`
     }
     const stecker = String(o.connector ?? '')
     if (!(ALL_CONNECTOR_TYPES as readonly string[]).includes(stecker)) {
