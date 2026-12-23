@@ -133,6 +133,7 @@ export const CABLE_FIELD_CLASS: Record<string, FieldClass> = {
   outerDiameterMm: 'substantive',
   // #1179 — Ader auf Pin: vertauscht ist das Kabel kaputt, sieht aber gleich aus.
   belegung: 'substantive',
+  adernPruefung: 'substantive',
   // #1180 — was um das Kabel herum sitzt, ist Bauanleitung und Stueckliste.
   ausstattung: 'substantive',
   isTieLine: 'substantive',

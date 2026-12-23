@@ -341,6 +341,8 @@ export interface Cable {
    * danach frei abweichend; `vorlageId` sagt, woher sie kam.
    */
   belegung?: import('./stecker').KabelBelegung
+  /** #1543 — Durchgangsprüfung Ader für Ader. Fehlt = noch nicht gemessen. */
+  adernPruefung?: import('./stecker').AdernPruefung
   /**
    * #1180 — Ausstattung je Abschnitt: Geflecht, Wellrohr, Gewebeband,
    * Schrumpfschlauch (`lib/kabelAusstattung.ts`). Fehlt = nichts drum.

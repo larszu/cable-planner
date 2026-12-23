@@ -20,6 +20,7 @@ import {
 } from '../../lib/steckerBelegung'
 import { steckerById } from '../../lib/steckerKatalog'
 import { printHtmlDocument } from '../../lib/printHtml'
+import { AdernPruefungListe } from './AdernPruefungListe'
 import type { Cable } from '../../types/cable'
 import type { BelegungsZeile } from '../../types/stecker'
 
@@ -157,6 +158,7 @@ export const SteckerBelegungSection = ({ cable, connectorType, von, nach }: Prop
             </tbody>
           </table>
         )}
+        {zeilen.length > 0 && <AdernPruefungListe cable={cable} von={von} nach={nach} />}
         <div className="flex gap-2">
           <button
             type="button"
