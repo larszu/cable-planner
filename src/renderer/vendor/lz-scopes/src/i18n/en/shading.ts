@@ -3,6 +3,15 @@
 import type { Messages } from '../types';
 
 export default {
+  'shading.drag': 'Drag to move. Double-click to reset the position.',
+  'shading.trySim': 'Start simulator',
+  'shading.connectionOptions': 'Connection and control path',
+  'shading.stepTarget': '1 · Choose a target',
+  'shading.stepArm': '2 · Enable control',
+  'shading.stepLive': '3 · Shade live',
+  'shading.targetHint': 'Choose the camera to control or try the simulator.',
+  'shading.armHint': 'Check the target and enable shading. AI access is optional.',
+  'shading.gestureHint': 'Drag in the RGB parade or waveform for brightness. Adjust hue and saturation in the vectorscope.',
   'shading.menu': 'Touch Shading …',
   'shading.buttonTitle': 'Touch Shading: control a camera from the parade, waveform and vectorscope',
   'shading.simName': 'Shading simulator',

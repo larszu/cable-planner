@@ -20,12 +20,14 @@ import { AsyncReadback } from './asyncReadback';
 import { LatencyMeter, type RtpStats } from './latency';
 import { effectiveWidth, mergeLowLatency, type LowLatencyConfig } from './lowLatency';
 import { meanLuma } from './luma';
+import { accepts, type Qualifier } from './qualifier';
 import { v210At, v210Bytes, v210Decoder, v210MeanLuma } from './v210';
 import { readAvCode } from '../server/avcode.mjs';
 import { t } from './i18n';
 import { bridgeMessage } from './i18n/bridgeMessage';
 import { streamRoute } from './streamRoute';
 import { FrameHistory, pickFrame } from './record/sync';
+import { funktionFuerUrl, gesperrtFunktion, gesperrtKurz } from './lizenz';
 
 export { meanLuma };
 
@@ -38,7 +40,7 @@ export type SourceKind = 'stream' | 'webcam' | 'screen' | 'file' | 'pattern' | '
  */
 export interface AudioInput { mode: 'device' | 'file' | 'generator' | 'bridge'; deviceId: string; bridgeUrl?: string }
 
-export interface AudioStreamInfo { sampleRate: number; channels: number; format: string; layout?: string; codec?: string }
+export interface AudioStreamInfo { sampleRate: number; channels: number; format: string; layout?: string; codec?: string; track?: string; groups?: { id: string; channels: number }[] }
 
 export interface SourceSettings {
   transfer: 'auto' | Transfer;
@@ -60,6 +62,8 @@ export interface SourceSettings {
   audio?: boolean;
   /** QC metrics of the bridge (TOUT, VREP, broadcast range; #202) – costs CPU in the bridge */
   signalStats?: boolean;
+  /** sound tracks of a file to measure: `1+2`, `3`, `all` (server/tracks.mjs, #362); unset = the first */
+  audioTrack?: string;
   /** bridge capture devices (device:…): explicit mode and raw pixel format, e.g. 1920x1080 / 50 / yuv422p10le */
   device?: { size?: string; rate?: string; pixfmt?: string };
   /** bridge: Y′CbCr → R′G′B′ matrix and range of the ffmpeg conversion ('auto' = tags, else BT.709 above SD) */
@@ -68,7 +72,7 @@ export interface SourceSettings {
   /** bridge (#219): field order – 'auto' = as the source reports it, else forced ('progressive' = treat as progressive) */
   fieldOrder?: 'auto' | 'progressive' | 'tff' | 'bff';
   /** bridge (#219): de-interlace interlaced sources (bwdif) instead of keeping the fields woven */
-  deinterlace?: boolean;
+  deinterlace?: boolean | 'fields';
   /** DeckLink helper: 10 bit (v210) or 8 bit (UYVY) capture */
   deckLinkBits?: 8 | 10;
   /** DeckLink input connector ('sdi', 'hdmi' …); unset = as set in Desktop Video Setup */
@@ -116,7 +120,8 @@ export interface StreamInfo {
   sourceFields?: 'tff' | 'bff';
   /** the card overrides what the source reports */
   fieldsForced?: boolean;
-  /** the bridge de-interlaced the picture (bwdif): one progressive picture per frame */
+  /** bwdif creates a progressive picture per frame, or per field in double-rate mode. */
+  perField?: boolean;
   deinterlaced?: boolean;
   /** why the bridge sent something other than requested */
   note?: string;
@@ -144,9 +149,10 @@ export interface TileFrame { info: TileInfo; data: Uint8Array | Uint16Array; seq
  * found in the frame side data (GOP / SEI) at `tcPts`, `pts` the newest decoded frame; Resolve
  * sends its timeline time code with `fps`/`df`.
  */
-export interface SourceTc { tc: string | null; tcPts?: number | null; pts?: number | null; first?: number | null; kind: 'gop' | 's12m' | 'resolve' | null; fps?: number | null; df?: boolean; at: number }
+export interface SourceTc { tc: string | null; tcPts?: number | null; pts?: number | null; first?: number | null; kind: 'gop' | 's12m' | 'resolve' | 'ndi' | null; timestamp?: string | null; timecode?: string | null; fps?: number | null; df?: boolean; at: number }
 
 export interface Stats {
+  alpha?: { hist: Float32Array; partial: number; invalid: number };
   hist: Float32Array[]; // R, G, B, Y — 256 bins each
   yMin: number; yMax: number; yAvg: number;
   /** mean R'G'B' (signal) of the analysed area */
@@ -178,7 +184,7 @@ export function bridgeInputParams(url: string, set: SourceSettings): Record<stri
   if (set.decodeMatrix && set.decodeMatrix !== 'auto') q.matrix = set.decodeMatrix;
   if (set.decodeRange && set.decodeRange !== 'auto') q.range = set.decodeRange;
   if (set.fieldOrder && set.fieldOrder !== 'auto') q.field = set.fieldOrder;
-  if (set.deinterlace) q.deint = '1';
+  if (set.deinterlace) q.deint = set.deinterlace === 'fields' ? '2' : '1';
   return q;
 }
 
@@ -259,8 +265,10 @@ export class Source {
   nominalFps = 0;
   dropped = 0;
   frozen = false;
+  ndiMeta: { xml: string; at: number } | null = null;
   /** times the bridge's picture gate released a stuck ffmpeg by timeout (server/helper-input.mjs) */
   gateStalls = 0;
+  ristStats?: { recovered:number; lost:number; rtt:number };
   stats: Stats | null = null;
   statsVersion = 0;
   /** running MaxCLL / MaxFALL of PQ sources (whole frames only, reset on source/transfer change) */
@@ -304,6 +312,7 @@ export class Source {
     // browser-decoded video: scale and read back on the GPU without waiting (#127); the picture arrives
     // a few ms after the request. Only the very first picture (or a new size) is read synchronously.
     if (element && this.videoEl && debugFlags().cpuReadback !== 'sync') {
+      if (this.asyncRb?.lost) this.asyncRb = undefined; // GPU process gone: start again
       const rb = (this.asyncRb === undefined ? (this.asyncRb = AsyncReadback.create()) : this.asyncRb);
       if (rb) {
         const w = Math.min(960, this.width), h = Math.max(1, Math.round((this.height * w) / this.width));
@@ -456,7 +465,7 @@ export class Source {
     const hit = this.stageCache.get(c.stage);
     if (hit?.key === key) return hit.stats;
     const { kr, kb } = LUMA[c.view.colorspace];
-    const stats = computeStats(f.px, f.w, f.h, f.step, f.scale, kr, kb, f.roi, c.apply, f.decode);
+    const stats = computeStats(f.px, f.w, f.h, f.step, f.scale, kr, kb, f.roi, c.apply, f.decode, undefined, this.qualifier, this.pack ? -1 : this.yuv ? 0 : 3);
     this.stageCache.set(c.stage, { key, stats });
     return stats;
   }
@@ -499,22 +508,36 @@ export class Source {
     }
     return out;
   }
-  probe: { x: number; y: number } | null = null;
+  qualifier?: Qualifier;
+  alphaAt(x: number, y: number) {
+    if (this.pack) return 1;
+    const f = this.cpuFrame();
+    if (!f) return;
+    const i = Math.floor(y * f.h / this.height) * f.w + Math.floor(x * f.w / this.width);
+    return f.px[4 * i + (this.yuv ? 0 : 3)] / (this.data && this.depth === 16 ? 65535 : 255);
+  }
+  probe: { x: number; y: number; name?: string } | null = null;
+  /** more measuring points set with Shift+click, at most 8 besides `probe` (#305); source pixels */
+  extraProbes: { x: number; y: number; name?: string }[] = [];
   /** Region of interest in source pixels [x0, y0, x1, y1). */
   roi: [number, number, number, number] | null = null;
   /**
    * Face tracking (src/face.ts): 'detect' shows all faces grey, the clicked ones
    * (faceSel, by id) are tracked; 'all' tracks every face.
    */
-  faces: { id: number; box: [number, number, number, number] }[] = [];
+  faces: import('./face').Face[] = [];
   faceMode: 'off' | 'detect' | 'all' = 'off';
   faceSel = new Set<number>();
   get faceTrack() { return this.faceMode !== 'off'; }
 
   /** Regions of interest in effect: tracked faces, else the manual rectangle. */
   activeRois(): [number, number, number, number][] {
-    if (this.faceMode === 'all') return this.faces.map((f) => f.box);
-    if (this.faceMode === 'detect') return this.faces.filter((f) => this.faceSel.has(f.id)).map((f) => f.box);
+    if (this.faceMode === 'all' || (this.faceMode === 'detect' && this.faceSel.size)) {
+      const current = this.faces.filter(f => this.faceMode === 'all' || this.faceSel.has(f.id)).map(f => f.box);
+      // An empty array would measure the whole frame during a dropout.
+      return current.length ? current : [[0,0,0,0]];
+    }
+    if (this.faceMode === 'detect') return [];
     return this.roi ? [this.roi] : [];
   }
   /** Estimated frame duration of a video file (from presented frames). */
@@ -523,7 +546,7 @@ export class Source {
   clip: ClipState | null = null;
   /** QC metrics of the bridge (#202, server/signalstats.mjs); null when they are not requested */
   signal: SignalStats | null = null;
-  private probeCache = { key: '', rgb: null as [number, number, number] | null };
+  private probeCache = new Map<string, [number, number, number] | null>();
   onChange: () => void = () => {};
 
   private ws: FrameSocket | null = null;
@@ -617,8 +640,22 @@ export class Source {
 
   /** counts connect attempts, so a late answer of an earlier one is ignored */
   private connectSeq = 0;
+  get inputGeneration() { return this.connectSeq; }
+  get lastFrameAt() { return this.frameTimes.at(-1) ?? -Infinity; }
+
+  /**
+   * Free/Pro (src/lizenz.ts): a Pro input while the licence duty is on and no licence is there
+   * does not start. The source and its settings stay; the card says why.
+   */
+  private proGesperrt(f: string | null): boolean {
+    if (!f || !gesperrtFunktion(f)) return false;
+    this.stop();
+    this.set('error', gesperrtKurz(f));
+    return true;
+  }
 
   connectStream(url: string, bridge: string) {
+    if (this.proGesperrt(funktionFuerUrl(url))) { this.url = url; return; }
     this.stop();
     this.url = url;
     this.set('connecting', t('source.status.connecting'));
@@ -636,6 +673,7 @@ export class Source {
     const width = effectiveWidth(this.settings.width, this.lowLatency, ll.width);
     const q = new URLSearchParams({ url, width: String(width), fps: String(fps), depth: String(depth), transport });
     if (this.settings.audio !== false) q.set('audio', '1');
+    if (this.settings.audioTrack && url.startsWith('file:')) q.set('track', this.settings.audioTrack);
     for (const [k, v] of Object.entries(bridgeInputParams(url, this.settings))) q.set(k, v);
     // H.264 (#16) is 8 bit 4:2:0 and excludes the unclipped Y′CbCr path (#7)
     if (this.settings.codec === 'h264' && workerAvailable()) q.set('codec', 'h264');
@@ -696,6 +734,8 @@ export class Source {
           // no onChange() here: the playhead arrives every second, and rebuilding the source list
           // that often tears the transport buttons out from under the pointer. updateTransport()
           // (src/main.ts) keeps slider, time code and the play button up to date on every frame.
+        } else if (msg.type === 'ndimeta') {
+          this.ndiMeta = { xml: String(msg.xml ?? '').slice(0, 16384), at: performance.now() };
         } else if (msg.type === 'tc') {
           this.tc = { ...msg, at: performance.now() };
         } else if (msg.type === 'sadm') {
@@ -720,6 +760,7 @@ export class Source {
           this.gateStalls = Number(msg.gateStalls) || 0;
           this.latency.onBridgeStats(msg.stampAge);
           this.rtpStats = msg.rtp ?? null;
+          this.ristStats = msg.rist;
           this.phase = msg.phase ?? null;
           if (msg.st2110) this.st2110 = msg.st2110;
           if (msg.rec) Source.onRecord?.(this, msg.rec);
@@ -918,6 +959,7 @@ export class Source {
   crop: [number, number, number, number] | null = null;
   private cropCanvas: HTMLCanvasElement | null = null;
   private videoEl: HTMLVideoElement | null = null;
+  private videoMayHaveAlpha = false;
   private folderTimer: ReturnType<typeof setInterval> | null = null;
   /** Camera / capture device in use (webcam kind). */
   deviceId = '';
@@ -940,6 +982,8 @@ export class Source {
     const [x0, y0, x1, y1] = this.roi;
     this.crop = [ox + x0, oy + y0, ox + x1, oy + y1];
     this.roi = null;
+    this.probeCache.clear();
+    this.ristStats = undefined;
     if (this.videoEl) this.applyCrop(this.videoEl);
     this.tick();
     return true;
@@ -951,6 +995,7 @@ export class Source {
    * exports/stills from Resolve, Lightroom, Capture One.
    */
   async startFolder() {
+    if (this.proGesperrt('datei-8bit')) return;
     this.stop();
     const picker = (window as unknown as { showDirectoryPicker?: (o?: object) => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker;
     if (!picker) { this.set('error', t('source.status.folderNeedsChrome')); return; }
@@ -984,6 +1029,7 @@ export class Source {
   }
 
   async startCapture(kind: 'webcam' | 'screen', deviceId?: string, desktopId?: string) {
+    if (this.proGesperrt(kind === 'webcam' ? 'kamera' : 'bildschirm')) return;
     this.stop();
     this.set('connecting', t('source.status.waitPermission'));
     try {
@@ -1008,6 +1054,7 @@ export class Source {
   }
 
   async openFile(file: File) {
+    if (this.proGesperrt('datei-8bit')) return;
     this.stop();
     this.objectUrl = URL.createObjectURL(file);
     this.name = file.name;
@@ -1021,6 +1068,9 @@ export class Source {
       return;
     }
     const v = document.createElement('video');
+    // Keep the full-resolution GPU reduction for opaque browser MP4 playback.
+    // Other containers (notably WebM) may carry alpha, which needs the RGBA path.
+    this.videoMayHaveAlpha = file.type !== 'video/mp4' && !/\.mp4$/i.test(file.name);
     v.muted = true; v.loop = true; v.playsInline = true; v.src = this.objectUrl;
     try {
       await v.play();
@@ -1041,11 +1091,13 @@ export class Source {
     this.name = name;
     this.settings.depth = 16;
     this.settings.yuv ??= true;
+    delete this.settings.audioTrack; // another file, other tracks
     this.connectStream(url, bridge);
   }
 
   /** Play a video from a URL (cached test videos, lzs-media://, #52); CORS keeps WebGL readable. */
   async openVideoUrl(url: string, name: string) {
+    if (this.proGesperrt('testbild')) return;
     this.stop();
     this.name = name;
     const v = document.createElement('video');
@@ -1063,6 +1115,7 @@ export class Source {
 
   /** Generate a test pattern into a canvas; animated patterns redraw at 25 fps. */
   async startPattern() {
+    if (this.proGesperrt('testbild')) return;
     this.stop();
     const { id, width, height, label } = this.pattern;
     const def = patternById(id);
@@ -1158,8 +1211,9 @@ export class Source {
 
   /** Audio-only source: audio device, audio file, the generator loop-back or a bridge audio device. */
   async startAudio(file?: File, bridge?: string) {
-    this.stop();
     const inp = this.audioIn;
+    if (inp.mode !== 'bridge' && this.proGesperrt(inp.mode === 'generator' ? 'testbild' : inp.mode === 'file' ? 'datei-8bit' : 'kamera')) return;
+    this.stop();
     if (inp.mode === 'bridge') {
       if (!inp.bridgeUrl) { this.set('idle', t('source.status.chooseDevice')); return; }
       if (!bridge) { this.set('error', t('source.status.bridgeNotConnected')); return; }
@@ -1205,6 +1259,7 @@ export class Source {
   }
 
   stop() {
+    this.faces = []; this.faceSel.clear(); this.ndiMeta = null;
     this.connectSeq++;
     Source.onStop?.(this);
     this.liveShown = false; this.resolveRoute = null;
@@ -1219,6 +1274,7 @@ export class Source {
     if (this.audioEl) { this.audioEl.pause(); this.audioEl.removeAttribute('src'); this.audioEl = null; }
     if (this.generatorBound) { generator.setLoopback(null); this.generatorBound = false; }
     this.audio = null;
+    this.videoMayHaveAlpha = false;
     if (this.videoEl) { this.videoEl.pause(); this.videoEl.srcObject = null; this.videoEl = null; }
     if (this.objectUrl) { URL.revokeObjectURL(this.objectUrl); this.objectUrl = null; }
     this.history.clear();
@@ -1344,9 +1400,10 @@ export class Source {
   /** Read one pixel as normalised R'G'B' (cached per frame – DOM readback is slow). */
   readPixel(x: number, y: number): [number, number, number] | null {
     const key = `${this.frameSeq}:${Math.floor(x)}:${Math.floor(y)}`;
-    if (this.probeCache.key === key) return this.probeCache.rgb;
+    if (this.probeCache.has(key)) return this.probeCache.get(key)!;
     const rgb = this.readPixelNow(x, y);
-    this.probeCache = { key, rgb };
+    if (this.probeCache.size >= 24) this.probeCache.clear();
+    this.probeCache.set(key, rgb);
     return rgb;
   }
 
@@ -1357,6 +1414,7 @@ export class Source {
     if (this.element) {
       const c = this.scratch(1, 1);
       const ctx = c.getContext('2d', { willReadFrequently: true })!;
+      ctx.clearRect(0, 0, 1, 1);
       ctx.drawImage(this.element, x, y, 1, 1, 0, 0, 1, 1);
       const d = ctx.getImageData(0, 0, 1, 1).data;
       return [d[0] / 255, d[1] / 255, d[2] / 255];
@@ -1380,10 +1438,11 @@ export class Source {
    * bridge frames and still pictures on the CPU (subsampled, ~130 k samples).
    */
   updateStats(kr: number, kb: number) {
-    const seqKey = `${this.frameSeq}:${this.activeRois().flat().join(',')}`;
+    const seqKey = `${JSON.stringify(this.qualifier)}:${this.frameSeq}:${this.activeRois().flat().join(',')}`;
     if (!this.ready) return;
     const t0 = performance.now();
-    if (!this.data && this.videoEl && debugFlags().stats !== 'cpu') {
+    if (!this.qualifier && !this.data && !this.videoMayHaveAlpha && this.videoEl && debugFlags().stats !== 'cpu') {
+      if (this.gpuStats?.lost) { this.gpuStats = undefined; this.statsSeq = ''; } // GPU process gone: start again
       if (this.gpuStats === undefined) this.gpuStats = GpuStats.create();
       const g = this.gpuStats;
       if (g) {
@@ -1406,10 +1465,10 @@ export class Source {
     const f = this.readbackFrame();
     if (!f) return;
     const pq = this.transfer === 'pq';
-    this.stats = computeStats(f.px, f.w, f.h, f.step, f.scale, kr, kb, f.roi, undefined, f.decode, pq ? pqDecode : undefined);
+    this.stats = computeStats(f.px, f.w, f.h, f.step, f.scale, kr, kb, f.roi, undefined, f.decode, pq ? pqDecode : undefined, this.qualifier, this.pack ? -1 : this.yuv ? 0 : 3);
     const lk = `${this.id}:${this.transfer}:${this.url}`;
     if (lk !== this.lightKey) { this.lightKey = lk; this.resetLightLevel(); }
-    if (pq && this.stats.cll && !f.roi) {
+    if (pq && this.stats.cll && !f.roi && !this.qualifier) {
       const l = this.lightLevel;
       l.maxCll = Math.max(l.maxCll, this.stats.cll.max); l.maxFall = Math.max(l.maxFall, this.stats.cll.avg); l.frames++;
     }
@@ -1441,12 +1500,13 @@ export class Source {
 }
 
 /** @param light signal → cd/m² (PQ): adds the frame's content light level (Stats.cll) */
-export function computeStats(px: ArrayLike<number>, w: number, h: number, step: number, scale: number, kr: number, kb: number, rois: [number, number, number, number] | [number, number, number, number][] | null = null, map?: (rgb: number[]) => number[], decode: Decode = rgbDecoder(scale), light?: (v: number) => number): Stats {
+export function computeStats(px: ArrayLike<number>, w: number, h: number, step: number, scale: number, kr: number, kb: number, rois: [number, number, number, number] | [number, number, number, number][] | null = null, map?: (rgb: number[]) => number[], decode: Decode = rgbDecoder(scale), light?: (v: number) => number, q?: Qualifier, alphaChannel = 3): Stats {
   // one rectangle or several (union); the bounding box limits the scan
   const list = !rois ? null : (typeof rois[0] === 'number' ? [rois as [number, number, number, number]] : rois as [number, number, number, number][]);
   const x0 = list ? Math.min(...list.map((r) => r[0])) : 0, y0 = list ? Math.min(...list.map((r) => r[1])) : 0;
   const x1 = list ? Math.max(...list.map((r) => r[2])) : w, y1 = list ? Math.max(...list.map((r) => r[3])) : h;
   const inside = (x: number, y: number) => !list || list.length === 1 || list.some((r) => x >= r[0] && y >= r[1] && x < r[2] && y < r[3]);
+  const alpha = { hist: new Float32Array(256), partial: 0, invalid: 0 };
   const hist = [0, 1, 2, 3].map(() => new Float32Array(256));
   const kg = 1 - kr - kb;
   const lo = 0.5 / 255, hi = 254.5 / 255;
@@ -1459,6 +1519,11 @@ export function computeStats(px: ArrayLike<number>, w: number, h: number, step: 
       let [r, g, b] = decode(px, i);
       if (map) [r, g, b] = map([r, g, b]);
       const Y = kr * r + kg * g + kb * b;
+      if (q && !accepts(q, (x + .5) / w, (y + .5) / h, r, g, b, Y)) continue;
+      const a = alphaChannel < 0 ? 1 : px[i + alphaChannel] / scale;
+      if (!Number.isFinite(a) || a < 0 || a > 1) alpha.invalid++;
+      else if (a > 0 && a < 1) alpha.partial++;
+      alpha.hist[Math.min(255, Math.max(0, Math.round(a * 255)))]++;
       hist[0][Math.max(0, Math.min(255, (r * 255 + 0.5) | 0))]++;
       hist[1][Math.max(0, Math.min(255, (g * 255 + 0.5) | 0))]++;
       hist[2][Math.max(0, Math.min(255, (b * 255 + 0.5) | 0))]++;
@@ -1474,7 +1539,8 @@ export function computeStats(px: ArrayLike<number>, w: number, h: number, step: 
     }
   }
   return {
-    hist, yMin, yMax, yAvg: n ? ySum / n : 0, samples: n, rgbAvg: n ? [rS / n, gS / n, bS / n] : [0, 0, 0],
+    alpha: { hist: alpha.hist, partial: alpha.partial / Math.max(1, n), invalid: alpha.invalid / Math.max(1, n) },
+    hist, yMin: n ? yMin : 0, yMax, yAvg: n ? ySum / n : 0, samples: n, rgbAvg: n ? [rS / n, gS / n, bS / n] : [0, 0, 0],
     clipLow: clipLow.map((c) => c / Math.max(1, n)), clipHigh: clipHigh.map((c) => c / Math.max(1, n)),
     ...(light ? { cll: { max: cllMax, avg: n ? cllSum / n : 0 } } : {}),
   };

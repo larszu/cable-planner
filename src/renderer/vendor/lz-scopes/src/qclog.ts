@@ -8,13 +8,15 @@
 import type { R103Result } from './ycbcr';
 import type { Stats } from './sources';
 import { lang, t } from './i18n';
+import { checkBlanking, NO_BORDER, type Blanking } from './blanking';
 
-export type QcType = 'r103' | 'r103total' | 'clip' | 'superwhite' | 'subblack' | 'black' | 'freeze' | 'silence' | 'tout' | 'vrep' | 'brng';
-export const QC_TYPES: QcType[] = ['r103', 'r103total', 'clip', 'superwhite', 'subblack', 'black', 'freeze', 'silence', 'tout', 'vrep', 'brng'];
+export type QcType = 'r103' | 'r103total' | 'clip' | 'superwhite' | 'subblack' | 'black' | 'freeze' | 'silence' | 'tout' | 'vrep' | 'brng' | 'bars' | 'alphaEdge' | 'alphaRange';
+export const QC_TYPES: QcType[] = ['r103', 'r103total', 'clip', 'superwhite', 'subblack', 'black', 'freeze', 'silence', 'tout', 'vrep', 'brng', 'bars', 'alphaEdge', 'alphaRange'];
 export const QC_LABELS: Record<QcType, string> = {
   r103: t('tools.qc.r103'), r103total: t('tools.qc.r103total'), clip: t('tools.qc.clip'),
   superwhite: t('tools.qc.superwhite'), subblack: t('tools.qc.subblack'), black: t('tools.qc.black'), freeze: t('tools.qc.freeze'), silence: t('tools.qc.silence'),
-  tout: t('tools.qc.tout'), vrep: t('tools.qc.vrep'), brng: t('tools.qc.brng'),
+  alphaEdge: t('tools.qc.alphaEdge'), alphaRange: t('tools.qc.alphaRange'),
+  tout: t('tools.qc.tout'), vrep: t('tools.qc.vrep'), brng: t('tools.qc.brng'), bars: t('tools.qc.bars'),
 };
 
 export interface QcSettings {
@@ -29,6 +31,8 @@ export interface QcSettings {
   freezeMs: number;
   /** ffmpeg signalstats (#202): share of pixels that are temporal outliers / repeated lines / outside 16–235 */
   tout: number; vrep: number; brng: number;
+  /** unexpected black bars (#310): expected border per side (% of width/height, order l t r b) and tolerance (%) */
+  barsExpect?: [number, number, number, number]; barsTol?: number; barsFrames?: number;
 }
 export const DEFAULT_QC: QcSettings = { on: true, clip: 0.005, black: 0.02, silenceDb: -60, silenceMs: 2000, freezeMs: 2000, tout: 0.0005, vrep: 0.01, brng: 0.02 };
 
@@ -43,6 +47,8 @@ export interface QcInput {
   unchangedMs: number;
   /** whether freezes count (live inputs; not test patterns or paused files) */
   freezeApplies: boolean;
+  /** edge measurement of the current picture, already confirmed over several checks (#310); null = none */
+  blanking?: Blanking | null;
 }
 
 export interface QcCondition { on: boolean; value: number; detail: string }
@@ -64,6 +70,9 @@ export function evaluate(i: QcInput, s: QcSettings): Record<QcType, QcCondition>
     // from the bridge (#202); without the metrics the conditions simply do not hold
     tout: c((i.signal?.tout ?? 0) > s.tout, i.signal?.tout ?? 0, i.signal?.tout !== undefined ? t('tools.qc.ofPixels', { v: pct(i.signal.tout) }) : ''),
     vrep: c((i.signal?.vrep ?? 0) > s.vrep, i.signal?.vrep ?? 0, i.signal?.vrep !== undefined ? t('tools.qc.ofLines', { v: pct(i.signal.vrep) }) : ''),
+    alphaEdge: c(!!st?.alpha?.partial, st?.alpha?.partial ?? 0, pct(st?.alpha?.partial ?? 0)),
+    alphaRange: c(!!st?.alpha?.invalid, st?.alpha?.invalid ?? 0, pct(st?.alpha?.invalid ?? 0)),
+    bars: (():  QcCondition => { const x = s.barsExpect ?? [0, 0, 0, 0], r = checkBlanking(i.blanking ?? null, { l: x[0] / 100, t: x[1] / 100, r: x[2] / 100, b: x[3] / 100, tol: (s.barsTol ?? NO_BORDER.tol * 100) / 100 }); return c(r.on, r.worstPx, r.detail); })(),
     brng: c((i.signal?.brng ?? 0) > s.brng, i.signal?.brng ?? 0, i.signal?.brng !== undefined ? t('tools.qc.ofPixels', { v: pct(i.signal.brng) }) : ''),
   };
 }
@@ -78,6 +87,9 @@ export interface QcEvent {
   tcStart: string | null; tcEnd: string | null;
   /** first detail text and the worst value seen */
   detail: string; worst: number;
+  /** small JPEG (data URL) of the picture when the event started (#303, #310) */
+  shot?: string;
+  position?: number;
 }
 
 /** Opens and closes events from the conditions of each check. */
@@ -88,11 +100,13 @@ export class QcLog {
   private next = 1;
   constructor(readonly max = 5000) {}
 
-  update(sourceId: string, sourceName: string, cond: Record<QcType, QcCondition>, tc: string | null, now = Date.now()) {
+  update(sourceId: string, sourceName: string, cond: Record<QcType, QcCondition>, tc: string | null, now = Date.now(), grab?: () => string | null, position?: number) {
     for (const type of QC_TYPES) {
       const k = `${sourceId}:${type}`, c = cond[type], ev = this.open.get(k);
       if (c.on && !ev) {
         const e: QcEvent = { id: this.next++, type, source: sourceName, sourceId, start: now, end: null, tcStart: tc, tcEnd: null, detail: c.detail, worst: c.value };
+        if (position !== undefined) e.position = position;
+        const shot = grab?.(); if (shot) e.shot = shot;
         this.events.push(e); this.open.set(k, e); this.version++;
         if (this.events.length > this.max) this.events.splice(0, this.events.length - this.max);
       } else if (c.on && ev) {

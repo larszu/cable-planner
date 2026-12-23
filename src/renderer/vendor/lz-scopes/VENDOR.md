@@ -1,6 +1,6 @@
 # LZ Scopes (vendored)
 
-Source: [larszu/lz-scopes](https://github.com/larszu/lz-scopes), commit `658414a7a4df6c34e52fef875dc919f62660aa2e` on `main` — the pin: `scopes:check` compares against exactly this commit, `scopes:sync` rewrites it.
+Source: [larszu/lz-scopes](https://github.com/larszu/lz-scopes), commit `1c15f3fe1d0e1c312ecd6a1bd1369fd179fa580e` on `main` — the pin: `scopes:check` compares against exactly this commit, `scopes:sync` rewrites it.
 Licence: proprietary, free to use in Lars Zumpe's own projects (see `LICENSE` upstream).
 
 The folder mirrors the upstream repo root (`src/`, `server/`), because the closure leaves `src/`: `src/clock/tai.ts` imports `../../server/leap.mjs` (with `leap.d.mts`). Relative imports stay untouched that way. Hosts import from `vendor/lz-scopes/src`.

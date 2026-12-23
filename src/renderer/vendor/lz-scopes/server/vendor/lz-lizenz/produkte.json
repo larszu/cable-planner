@@ -1,0 +1,278 @@
+{
+    "version": 2,
+    "hinweis": "Einzige Quelle für Produkte, Editionen und Pro-Funktionen. Kopien in pakete/*/ erzeugt `npm run katalog:sync`; `npm test` prüft den Gleichlauf. Preise sind ein VORSCHLAG (docs/preise.md). `lizenzpflicht: false` heißt: Pro-Funktionen sind ausgewiesen, aber noch nicht gesperrt (bis zum Shop-Start, docs/lizenzpflicht.md).",
+    "produkte": {
+        "lz-scopes": {
+            "name": "LZ Scopes",
+            "art": "verkauf",
+            "lizenzpflicht": false,
+            "free": [
+                "waveform",
+                "parade",
+                "vektorskop",
+                "histogramm",
+                "rtsp",
+                "rtmp"
+            ],
+            "pro": [
+                "kamera",
+                "bildschirm",
+                "datei-8bit",
+                "datei-16bit",
+                "srt",
+                "testbild",
+                "sdi",
+                "ndi",
+                "decklink",
+                "aja",
+                "st2110",
+                "hdr",
+                "cie",
+                "log-lut",
+                "abgleich",
+                "qc-log",
+                "aufnahme",
+                "companion",
+                "camera-bridge"
+            ],
+            "preis": {
+                "pro": {
+                    "betragCent": 7900,
+                    "verlaengerungCent": 3900,
+                    "waehrung": "EUR",
+                    "art": "einmalig",
+                    "updatesMonate": 12
+                }
+            }
+        },
+        "lz-cable-planner": {
+            "name": "LZ Cable Planner",
+            "art": "verkauf",
+            "lizenzpflicht": false,
+            "free": [
+                "zeichnen",
+                "katalog",
+                "kabelliste",
+                "ein-projekt",
+                "pdf-wasserzeichen"
+            ],
+            "pro": [
+                "projekte-unbegrenzt",
+                "device-library",
+                "eigene-racks",
+                "rentman",
+                "pdf-export",
+                "stromkreise",
+                "atem-konfig",
+                "videohub-konfig",
+                "geraetesteuerung",
+                "ki-assistent",
+                "mcp",
+                "buendel"
+            ],
+            "preis": {
+                "pro": {
+                    "betragCent": 24900,
+                    "verlaengerungCent": 11900,
+                    "waehrung": "EUR",
+                    "art": "einmalig",
+                    "updatesMonate": 12
+                }
+            },
+            "hinweis": "Ein Projekt = einmal „Neu anlegen“ und darin einen Plan gestalten. Ein zweites „Neu anlegen“ ist Pro; vorhandene Projekte bleiben immer öffnen- und exportierbar."
+        },
+        "lz-photobooth": {
+            "name": "LZ Fotobox",
+            "art": "verkauf",
+            "lizenzpflicht": false,
+            "nurPro": true,
+            "free": [],
+            "pro": [
+                "kiosk",
+                "kamera",
+                "druck",
+                "galerie",
+                "designs",
+                "qr-freigabe",
+                "collagen",
+                "spielmodus",
+                "editor",
+                "manager",
+                "fernwartung"
+            ],
+            "preis": {
+                "pro": {
+                    "betragCent": 8900,
+                    "verlaengerungCent": 4900,
+                    "waehrung": "EUR",
+                    "art": "einmalig",
+                    "updatesMonate": 12
+                }
+            },
+            "hinweis": "Keine Free-Version. Signierte Updates sind immer aktiv und keine Funktion. Eigene Vermietboxen laufen mit einer Hauslizenz (docs/lizenzpflicht.md)."
+        },
+        "lz-loops": {
+            "name": "LZ Loops",
+            "art": "verkauf",
+            "lizenzpflicht": false,
+            "free": [
+                "looks-basis",
+                "export-h264",
+                "export-png",
+                "aufloesung-1080p",
+                "ausgabefenster"
+            ],
+            "pro": [
+                "looks-alle",
+                "export-prores",
+                "export-hap",
+                "export-dxv",
+                "aufloesung-4k-plus",
+                "mitsingen",
+                "ltc",
+                "key-fill",
+                "decklink",
+                "wall",
+                "mcp",
+                "ohne-wasserzeichen"
+            ],
+            "preis": {
+                "pro": {
+                    "betragCent": 3900,
+                    "verlaengerungCent": 1900,
+                    "waehrung": "EUR",
+                    "art": "einmalig",
+                    "updatesMonate": 12
+                }
+            }
+        },
+        "lz-media-station": {
+            "name": "LZ Media Station",
+            "art": "verkauf",
+            "lizenzpflicht": false,
+            "free": [
+                "ein-bildschirm",
+                "playlist",
+                "vollbild",
+                "vorschau"
+            ],
+            "pro": [
+                "bildschirme-unbegrenzt",
+                "wochenprogramm",
+                "zeitplan",
+                "verwaltung",
+                "layouts",
+                "widgets",
+                "ausloeser",
+                "proof-of-play",
+                "gruppen",
+                "iptv",
+                "chromecast"
+            ],
+            "preis": {
+                "pro": {
+                    "betragCent": 7900,
+                    "verlaengerungCent": 3900,
+                    "waehrung": "EUR",
+                    "art": "einmalig",
+                    "updatesMonate": 12
+                }
+            },
+            "hinweis": "Free: ein Display, keine Wochen- und Zeitpläne. Pro: Verwaltung (Station Manager, mehrere Stationen) und alles Weitere. Eine Pro-Lizenz gilt je Standort für bis zu 5 Bildschirme (EULA); nicht technisch erzwungen. Bestehende Installationen laufen nach einem Update weiter (docs/lizenzpflicht.md)."
+        },
+        "lz-streamer": {
+            "name": "LZ Streamer",
+            "art": "verkauf",
+            "lizenzpflicht": false,
+            "free": [
+                "srt-encoder",
+                "srt-decoder",
+                "ein-kanal",
+                "hls"
+            ],
+            "pro": [
+                "mehrkanal",
+                "rist",
+                "fec",
+                "empfangsstelle",
+                "dash",
+                "scte35",
+                "untertitel",
+                "upload-ziele",
+                "plugins",
+                "metrics"
+            ],
+            "preis": {
+                "pro": {
+                    "betragCent": 14900,
+                    "verlaengerungCent": 6900,
+                    "waehrung": "EUR",
+                    "art": "einmalig",
+                    "updatesMonate": 12
+                }
+            }
+        },
+        "lz-camera-bridge": {
+            "name": "LZ Camera Bridge",
+            "art": "verkauf",
+            "lizenzpflicht": false,
+            "free": [
+                "visca-ip",
+                "atem",
+                "ptz",
+                "virtuelles-rcp",
+                "tally-basis"
+            ],
+            "pro": [
+                "kameras-weitere-protokolle",
+                "mischer-weitere",
+                "shading",
+                "szenen",
+                "kreuzschiene",
+                "nmos",
+                "tally-voll",
+                "optikdock",
+                "leitstand",
+                "mitschnitt"
+            ],
+            "hinweis": "Free steuert nur VISCA-over-IP-Kameras und ATEM-Mischer; alle anderen Kamera-Protokolle und Mischer sind Pro. Die OptikDock-Hardware enthält eine Pro-Lizenz der Camera Bridge (Ausstellung über Angebot/Rechnung, nicht über den Online-Checkout).",
+            "preis": {
+                "pro": {
+                    "betragCent": 24900,
+                    "verlaengerungCent": 11900,
+                    "waehrung": "EUR",
+                    "art": "einmalig",
+                    "updatesMonate": 12
+                }
+            }
+        },
+        "lz-multicam-planner": {
+            "name": "LZ Multicam Planner",
+            "art": "freeware"
+        },
+        "lz-transition-designer": {
+            "name": "LZ Transition Designer",
+            "art": "freeware"
+        },
+        "lz-display-cam": {
+            "name": "LZ DisplayCam",
+            "art": "freeware"
+        },
+        "lz-pixera-cue-buttons": {
+            "name": "LZ Pixera Cue Buttons",
+            "art": "freeware"
+        },
+        "lz-spotlight-presenter": {
+            "name": "LZ Spotlight",
+            "art": "freeware"
+        },
+        "lz-legacy-tls": {
+            "name": "LZ Legacy TLS",
+            "art": "freeware"
+        },
+        "lz-multicam-sync": {
+            "name": "LZ Multicam Sync",
+            "art": "freeware"
+        }
+    }
+}

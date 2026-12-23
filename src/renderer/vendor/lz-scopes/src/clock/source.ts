@@ -30,11 +30,11 @@ export function sourceTimecode(src: Source | null, now = performance.now()): Sou
   const tc = src.tc;
   const make = (ta: TimeAddress, rate: Rate, origin: string, at: number): SourceTimecode =>
     ({ ta, rate, origin, stale: now - at > 2000, text: formatTc(ta) });
-  if (tc?.kind === 'resolve' && tc.tc) {
+  if (tc && (tc.kind === 'resolve' || tc.kind === 'ndi') && tc.tc) {
     const ta = parseTc(tc.tc);
     if (!ta) return null;
     const rate = rateForFps(tc.fps ?? src.info?.fps ?? 25);
-    return make({ ...ta, df: ta.df || !!tc.df }, rate, KIND.resolve, tc.at);
+    return make({ ...ta, df: ta.df || !!tc.df }, rate, tc.kind === 'resolve' ? KIND.resolve : 'NDI', tc.at);
   }
   const fps = src.info?.sourceFps || src.info?.fps || 0;
   if (tc && fps) {

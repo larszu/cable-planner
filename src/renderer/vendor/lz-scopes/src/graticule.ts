@@ -266,7 +266,9 @@ export function drawWaveGraticule(ctx: CanvasRenderingContext2D, scope: ScopeTyp
     const y = Math.round(waveY(r, m.level, range)) + 0.5;
     ctx.strokeStyle = m.color; ctx.setLineDash([8, 3]);
     ctx.beginPath(); ctx.moveTo(r.x, y); ctx.lineTo(r.x + r.w, y); ctx.stroke();
-    ctx.fillStyle = m.color; ctx.fillText(m.label, r.x + r.w * 0.55, m.level < 0 ? y + 11 : y - 1);
+    ctx.fillStyle = m.color; 
+    // the top line belongs to channel names and unit: a mark up there is labelled below its line
+    ctx.fillText(m.label, r.x + r.w * 0.55, m.level < 0 || y - 1 < r.y + 24 ? y + 11 : y - 1);
   }
   ctx.setLineDash([]);
   const { n, names } = channelLayout(scope, o.channels);
@@ -289,7 +291,13 @@ export function drawWaveGraticule(ctx: CanvasRenderingContext2D, scope: ScopeTyp
   // reading then rests on an assumption about the surround
   const surround = transfer === 'hlg' && getHlgSurround() !== HLG_SURROUND_REF ? ` · ${t('scope.surround', { ls: num(getHlgSurround(), 1) })}` : '';
   const nits = isLog(transfer) ? t('scope.unitScene') : `cd/m² ${transferLabel(transfer)}${transfer === 'hlg' && (o.lw ?? 1000) !== 1000 ? ` ${o.lw}` : ''}${surround}`;
-  ctx.fillText(unit === 'nits' ? nits : unit === 'stop' ? t('scope.unitStop', { curve: transferLabel(transfer) }) : unit === 'percent' ? '%' : unit === 'bit8' ? '8 bit' : '10 bit', r.x + r.w - 4, r.y + 2);
+  const label = unit === 'nits' ? nits : unit === 'stop' ? t('scope.unitStop', { curve: transferLabel(transfer) }) : unit === 'percent' ? '%' : unit === 'bit8' ? '8 bit' : '10 bit';
+  // a long unit on a narrow parade ran over the name of the last channel: then it goes one line down
+  const nameEnd = names.length ? r.x + (r.w * (names.length - 1)) / n + 4 + ctx.measureText(names[names.length - 1]).width : r.x;
+  const lw = ctx.measureText(label).width, down = r.x + r.w - 4 - lw < nameEnd + 6;
+  // one line down it meets the 100 % line, so it gets a ground of its own there
+  if (down) { ctx.fillStyle = 'rgba(0, 0, 0, 0.75)'; ctx.fillRect(r.x + r.w - 6 - lw, r.y + 13, lw + 4, 12); ctx.fillStyle = LABEL; }
+  ctx.fillText(label, r.x + r.w - 4, down ? r.y + 14 : r.y + 2);
 }
 
 /** Luma window of the skin waveform (or, with green = true, of the green qualifier). */
@@ -343,14 +351,7 @@ export function vectorPoint(r: Rect, cb: number, cr: number, zoom: number) {
  * the six hues are 60° apart and saturation does not depend on brightness.
  * Same maths as the shader (renderer.ts, uMode 12).
  */
-export function hsl(r: number, g: number, b: number) {
-  r = Math.min(1, Math.max(0, r)); g = Math.min(1, Math.max(0, g)); b = Math.min(1, Math.max(0, b));
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
-  const s = d <= 1e-6 ? 0 : d / (1 - Math.abs(2 * l - 1));
-  let h = 0;
-  if (d > 1e-6) h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return { h: h / 6, s, l };
-}
+export { hsl } from './qualifier';
 /** Angle of pure red in the YUV vectorscope for this matrix (radians, counter-clockwise from +Cb). */
 export function hlsRedAngle(cs: Colorspace) {
   const { kr, kb } = LUMA[cs];
@@ -668,7 +669,10 @@ export function drawCieGraticule(ctx: CanvasRenderingContext2D, r: Rect, cs: Col
   for (const [nm, x, y] of SPECTRAL_LOCUS) {
     if (![460, 480, 500, 520, 540, 560, 580, 600, 620].includes(nm) || (r.w < 320 && nm % 40 !== 20 && nm !== 460)) continue;
     const [px, py] = cieToPlot(r, x, y, uv);
-    ctx.fillText(String(nm), px + (x < 0.3 ? -26 : 5), py);
+    // a small diagram: the wavelength at the top would run into the title in the corner
+    const lx = px + (x < 0.3 ? -26 : 5);
+    if (!uv && py < r.y + 20 && lx < r.x + 4 + ctx.measureText('CIE 1931 xy').width) continue;
+    ctx.fillText(String(nm), lx, py);
   }
   const src = o.gamut ?? cs;
   const tri: [GamutId, string][] = [['709', 'rgba(255,255,255,0.75)'], ['p3', 'rgba(255,200,60,0.7)'], ['2020', 'rgba(60,220,255,0.7)']];
@@ -719,7 +723,7 @@ export function drawCieGraticule(ctx: CanvasRenderingContext2D, r: Rect, cs: Col
 /**
  * @param ghost reference histograms (ghost.ts histOf) drawn as outlines in the reference colour
  */
-export function drawHistogram(ctx: CanvasRenderingContext2D, r: Rect, src: Source, mode: 'rgb' | 'luma' | 'split', log: boolean, ghost?: { hist: Float32Array[]; color: string; alpha: number }) {
+export function drawHistogram(ctx: CanvasRenderingContext2D, r: Rect, src: Source, mode: 'rgb' | 'luma' | 'split' | 'alpha', log: boolean, ghost?: { hist: Float32Array[]; color: string; alpha: number }) {
   const st = src.stats;
   ctx.strokeStyle = GRID_DIM; ctx.lineWidth = 1;
   for (let i = 0; i <= 10; i++) {
@@ -727,16 +731,21 @@ export function drawHistogram(ctx: CanvasRenderingContext2D, r: Rect, src: Sourc
     ctx.beginPath(); ctx.moveTo(x, r.y); ctx.lineTo(x, r.y + r.h); ctx.stroke();
   }
   ctx.fillStyle = LABEL; ctx.font = FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  for (let i = 0; i <= 10; i += 2) ctx.fillText(String(i * 10), r.x + (r.w * i) / 10, r.y + r.h + 4);
+  for (let i = 0; i <= 10; i += 2) {
+    // the outer labels stay inside the panel
+    const half = ctx.measureText(String(i * 10)).width / 2;
+    ctx.fillText(String(i * 10), Math.max(half + 1, Math.min(r.x + (r.w * i) / 10, ctx.canvas.clientWidth ? ctx.canvas.clientWidth - half - 1 : Infinity)), r.y + r.h + 4);
+  }
   if (!st) return;
-  const chans: [number, string][] = mode === 'luma' ? [[3, 'rgba(235,235,235,0.85)']]
+  const chans: [number, string][] = mode === 'alpha' ? [[4, 'rgba(80,230,220,0.9)']] : mode === 'luma' ? [[3, 'rgba(235,235,235,0.85)']]
     : [[0, 'rgba(255,70,70,0.75)'], [1, 'rgba(70,255,90,0.75)'], [2, 'rgba(80,120,255,0.8)']];
   const rows = mode === 'split' ? 3 : 1;
   const tf = (v: number) => (log ? Math.log1p(v) : v);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   chans.forEach(([c, col], i) => {
-    const h = st.hist[c];
+    const h = c === 4 ? st.alpha?.hist : st.hist[c];
+    if (!h) return;
     // ignore the extreme bins for scaling so that clipped areas do not flatten the rest
     let max = 1;
     for (let b = 1; b < 255; b++) max = Math.max(max, tf(h[b]));
@@ -745,7 +754,7 @@ export function drawHistogram(ctx: CanvasRenderingContext2D, r: Rect, src: Sourc
     ctx.beginPath(); ctx.moveTo(r.x, base);
     for (let b = 0; b < 256; b++) ctx.lineTo(r.x + ((b + 0.5) / 256) * r.w, base - Math.min(1, tf(h[b]) / max) * (rh - 2));
     ctx.lineTo(r.x + r.w, base); ctx.closePath(); ctx.fill();
-    if (ghost) {
+    if (ghost && c !== 4) {
       // reference: same scaling rule on its own counts (sample numbers differ between sources)
       const g = ghost.hist[c];
       let gm = 1;
@@ -777,6 +786,8 @@ export function probeLines(src: Source, rgb: [number, number, number], unit: Uni
     `Y' ${pct(y)}  Cb ${cb >= 0 ? '+' : ''}${(cb * 100).toFixed(1)}  Cr ${cr >= 0 ? '+' : ''}${(cr * 100).toFixed(1)}`,
     hexLine(rgb, src),
   ];
+  const alpha = src.alphaAt?.(src.probe!.x, src.probe!.y);
+  if (alpha !== undefined) lines.push('A ' + pct(alpha));
   if (!isGamma(src.transfer) || unit === 'nits') lines.push(`≈ ${levelText(y, src.transfer, src.hlgLw)}`);
   if (unit === 'stop') lines.push(t('scope.probeStop', { stops: stopLabel(stopsOf(y, src.transfer)) }));
   return lines;
@@ -933,7 +944,9 @@ export function drawCubeGraticule(ctx: CanvasRenderingContext2D, r: Rect, c: Cub
   ctx.setLineDash([]);
   if (probe) { ctx.strokeStyle = '#00dcff'; ctx.lineWidth = 1.5; const [x, y] = P(probe); ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.stroke(); }
   ctx.fillStyle = LABEL; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-  ctx.fillText(`${CUBE_SPACE_LABELS[c.space]}${SIGNAL_SPACES.includes(c.space) ? ' · 0–100 %' : ` · ${t('scope.cube.wireframe', { gamut: GAMUTS[c.gamut].name })}`} · ${t('scope.cube.hint')}`, r.x + 4, r.y + r.h - 4);
+  // What is plotted – and nothing else: the gesture sentence is an HTML hint above the panel,
+  // it was 700 px of text that ran off a panel below ~1000 px and over the smoothing note.
+  ctx.fillText(`${CUBE_SPACE_LABELS[c.space]}${SIGNAL_SPACES.includes(c.space) ? ' · 0–100 %' : ` · ${t('scope.cube.wireframe', { gamut: GAMUTS[c.gamut].name })}`}`, r.x + 4, r.y + r.h - 4, Math.max(1, r.w - 8));
   ctx.restore();
 }
 

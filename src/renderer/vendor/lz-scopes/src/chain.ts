@@ -263,7 +263,8 @@ vec3 lut${k}(vec3 c) {
 }`;
 
 /**
- * Chain stage for the shaders. Expects `fetchRaw(ivec2)`; defines `fetchRGB(ivec2)`.
+ * Chain stage for the shaders. Expects `fetchRaw(ivec2)`; defines `fetchRGB(ivec2)`. The chain is
+ * compiled in with `#define CHAIN` only (chainActive): it is large, and compilers inline it at every call.
  * uCstOn: CST active; uLuts: number of LUT slots to apply (0–2).
  */
 export const CHAIN_GLSL = `
@@ -324,18 +325,23 @@ ${lutGlsl(1)}
 ${lutGlsl(2)}
 vec3 fetchRGB(ivec2 p) {
   vec3 c = fetchRaw(p);
+#ifdef CHAIN
   if (uCstOn == 1) {
     vec3 l = uCstM * toLinearIn(c);
     c = encodeOut(toneMap(l));
   }
   if (uLuts >= 1) c = lut1(c);
   if (uLuts >= 2) c = lut2(c);
+#endif
   return c;
 }`;
 
 const transferId = (t: Transfer) => (t === 'pq' ? 1 : t === 'hlg' ? 2 : isLog(t) ? 3 : t === 'srgb' ? 4 : t === 'linear' ? 5 : 0);
 
 type U = (name: string) => WebGLUniformLocation | null;
+
+/** Does the chain change the signal? Otherwise the shaders leave it out (`#define CHAIN`). */
+export const chainActive = (c: Compiled | null) => !!c && (c.cstOn || c.luts.length > 0);
 
 /** Uniforms of linearGlsl(sfx) for a transfer/gamut/Lw. */
 export function setLinearUniforms(gl: WebGL2RenderingContext, u: U, sfx: string, s: Space) {

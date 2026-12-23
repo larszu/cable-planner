@@ -111,6 +111,9 @@ export class GpuStats {
     return this.u.get(name)!;
   }
 
+  /** Context lost (GPU process gone, driver reset): this instance is finished, create a new one. */
+  get lost() { return this.gl.isContextLost(); }
+
   /** A job is still on the GPU. */
   get busy() { return this.job !== null; }
 
