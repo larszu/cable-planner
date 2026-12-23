@@ -9421,6 +9421,7 @@ export const de: Dict = {
   'lizenz.pflicht.an': 'Pro-Funktionen brauchen eine Lizenzdatei. Geprüft wird offline, ohne Konto.',
   'lizenz.pflicht.aus': 'Alle Funktionen sind bis zum Verkaufsstart frei nutzbar.',
   'lizenz.einspielen': 'Lizenzdatei einspielen…',
+  'lizenz.behalten': 'Diese Lizenzdatei ist älter als die eingespielte. Die neuere (Updates bis {bis}) bleibt.',
   'lizenz.entfernt': 'Lizenz entfernt. Die App läuft als Free; deine Projekte bleiben unverändert.',
   'lizenz.entfernen': 'Lizenz entfernen',
   'lizenz.kaufen': 'Pro kaufen',

@@ -148,7 +148,9 @@ export async function ladeGespeicherte({
 /**
  * Neue Lizenzdatei einspielen. Gespeichert wird nur, was zum Cable Planner
  * gehört und echt signiert ist — auch mit abgelaufenen Updates, damit die
- * Verlängerung später nur die neue Datei braucht.
+ * Verlängerung später nur die neue Datei braucht. Danach hat man zwei Dateien:
+ * Die ältere ersetzt die neuere nicht, dann kommt das Ergebnis der neueren mit
+ * `behalten: true` zurück.
  */
 export async function einspielen(
   inhalt: string,
@@ -156,10 +158,19 @@ export async function einspielen(
     speicher = standardSpeicher(),
     schluessel = SCHLUESSEL,
   }: { speicher?: Speicher | null; schluessel?: Readonly<Record<string, string>> } = {},
-): Promise<Pruefergebnis> {
+): Promise<Pruefergebnis & { behalten?: true }> {
   const text = String(inhalt).trim()
   const ergebnis = await pruefe(text, schluessel)
   if (ergebnis.gueltig || ergebnis.grund === 'updates-abgelaufen') {
+    const da = speicher?.getItem(STORAGE_KEYS.lizenz)
+    const bisher = da ? await pruefe(da, schluessel) : undefined
+    if (
+      (bisher?.gueltig || bisher?.grund === 'updates-abgelaufen') &&
+      (bisher.lizenz?.updatesBis ?? '') > (ergebnis.lizenz?.updatesBis ?? '')
+    ) {
+      setzeLizenz(PRODUKT, bisher)
+      return { ...bisher, behalten: true }
+    }
     speicher?.setItem(STORAGE_KEYS.lizenz, text)
     setzeLizenz(PRODUKT, ergebnis)
   }
