@@ -1,7 +1,7 @@
 # katalog-quellen
 
-Vendorter Stand aus `larszu/lz-planner-suite` (`apps/light-planner`) fuer `npm run katalog:check`.
+Vendorter Stand des Licht-Katalogs fuer `npm run katalog:check`.
 Nicht von Hand aendern — `npm run katalog:light-sync -- --light <Pfad>` schreibt beides.
 
-- Quelle: `larszu/lz-planner-suite@ab1d6a58262a68a2945ee5db294496ecd9ae1d61`
+- Quelle: `larszu/lz-light-planner@d1e8f4af5519e5b33a326d2f6b14be7b6745e5da`
 - Leuchten: 84
