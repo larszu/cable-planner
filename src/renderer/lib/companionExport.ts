@@ -337,8 +337,8 @@ export const baueCompanionExport = (
       config: verbindungsConfig(device, modul),
       isFirstInit: false,
       lastUpgradeIndex: STAND[modul],
-      // Ohne Adresse abgeschaltet: sonst meldet Companion dauernd einen Fehler.
-      enabled: host !== '',
+      // Nicht automatisch verbinden: Adressen und Tasten müssen vor der Aktivierung geprüft werden.
+      enabled: false,
       sortOrder: zeilen.length,
     }
     const hinweise: Satz[] = []

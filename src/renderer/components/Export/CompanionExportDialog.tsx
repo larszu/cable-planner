@@ -78,7 +78,7 @@ const Inhalt = () => {
           <>
             <PanelHint className="text-cp-text-muted" text={t(
                 'companionExport.intro',
-                'Creates connections and button pages for Bitfocus Companion 4.0 or newer. Buttons use the names from the plan. Only a file is saved, nothing is sent.',
+                'Creates connections and button pages for Bitfocus Companion 4.0 or newer. Buttons use the names from the plan. Only a file is saved, nothing is sent. Connections start disabled; verify addresses and button mappings before enabling them.',
               )} />
             <table className="block w-full overflow-x-auto text-left text-cp-xs">
               <thead className="text-cp-text-muted">
@@ -118,7 +118,7 @@ const Inhalt = () => {
             </table>
             <PanelHint className="text-cp-xs text-cp-text-muted" text={t(
                 'companionExport.import',
-                'In Companion: Import / Export → Import. To keep an existing setup, import the pages one by one; a full import replaces it.',
+                'Import into a separate test profile first. Back up your existing Companion configuration and verify connections and button mappings before enabling them. A full import replaces the existing setup.',
               )} />
           </>
         )}

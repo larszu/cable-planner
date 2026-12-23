@@ -124,10 +124,10 @@ describe('Datei', () => {
     expect(Object.values(d.instances).map((i) => i.label)).toEqual(['HyperDeck_S_d', 'HyperDeck_S_d_2'])
   })
 
-  it('ohne IP abgeschaltet und mit Hinweis; abgewählte Geräte fehlen', () => {
+  it('alle Verbindungen auch mit IP abgeschaltet; abgewählte Geräte fehlen', () => {
     const eq = [geraet('a', 'HyperDeck A', 1, 1), geraet('b', 'HyperDeck B', 1, 1, { ipAddress: '192.0.2.30' })]
     const d = datei(eq)
-    expect([d.instances['cp-a'].enabled, d.instances['cp-b'].enabled]).toEqual([false, true])
+    expect([d.instances['cp-a'].enabled, d.instances['cp-b'].enabled]).toEqual([false, false])
     expect(baueCompanionExport({ equipment: eq, cables: [] }).zeilen[0].hinweise.map((h) => h.key)).toEqual(['companionExport.noIp'])
     expect(Object.keys(datei(eq, [], new Set(['b'])).instances)).toEqual(['cp-b'])
   })

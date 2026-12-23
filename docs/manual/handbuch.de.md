@@ -4683,9 +4683,9 @@ Der Dialog erzeugt aus dem Plan eine Datei für Bitfocus Companion ab Version 4.
 | Videohub | Verkabelte Ausgänge (Ziel wählen) und verkabelte Eingänge (Quelle auf das gewählte Ziel legen) |
 | HyperDeck | PLAY, STOP und REC |
 
-1. Haken wegnehmen bei Geräten, die nicht in die Datei sollen. Ohne IP-Adresse im Plan wird die Verbindung abgeschaltet exportiert.
+1. Haken wegnehmen bei Geräten, die nicht in die Datei sollen. Alle Verbindungen werden deaktiviert exportiert; Adressen und Tastenzuordnungen vor dem Aktivieren prüfen.
 2. *Companion-Datei speichern*.
-3. In Companion unter *Import / Export → Import* öffnen. Soll eine vorhandene Einrichtung bleiben, die Seiten einzeln importieren; ein vollständiger Import ersetzt sie.
+3. In Companion unter *Import / Export → Import* zuerst in ein separates Testprofil laden und die bestehende Konfiguration vorher sichern. Ein vollständiger Import ersetzt die vorhandene Einrichtung.
 
 Vor dem Einsatz jede Taste einmal am Gerät prüfen. Geräte mit IP-Adresse, für die es noch kein geprüftes Modul gibt, nennt der Dialog unten.
 
