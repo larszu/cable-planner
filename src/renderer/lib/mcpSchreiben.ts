@@ -405,7 +405,9 @@ const gruppenAus = (roh: unknown): PortGroupDraft[] | string => {
       gesamt += anzahl
       if (gesamt > PORT_EXPANSION_BUDGET) return `Too many ports to expand safely (${gesamt}); maximum is ${PORT_EXPANSION_BUDGET} per automatic expansion. Split the operation.`
     } catch (error) {
-      return `portGroups[${i}].count: ${error instanceof Error ? error.message : 'Invalid port count.'}`
+      const fallback = 'Invalid port count.'
+      const reason = error instanceof Error ? error.message : fallback
+      return `portGroups[${i}].count: ${reason}`
     }
     const stecker = String(o.connector ?? '')
     if (!(ALL_CONNECTOR_TYPES as readonly string[]).includes(stecker)) {
