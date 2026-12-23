@@ -210,12 +210,14 @@ The *Annotations* panel appears on the right. It filters by status with *all*, *
 | Message | Meaning |
 |---|---|
 | *Update check unavailable* | *Updates are only available in the installed desktop version.* In the browser and in a run that is not installed there is no check. |
-| *Update available* | *Version … is downloading in the background and will install on quit.* When the download is finished, the app offers a restart. |
+| *Update available* | Names the version and its changes and asks whether to download it. Without *Download* nothing happens and the app stays fully usable. |
 | *You are up to date* | The message names the running version. |
 | *Update check failed* | The check ended with an error. |
 | *Update available* with *Open download page* | On macOS (the app is not signed with an Apple Developer ID, so macOS does not let it install its own updates) and in the portable Windows edition. The app does not download anything; *Open download page* opens the release in the browser. On the Mac: download the DMG, quit the app, drag the new app into Applications. |
 
-Once an update is downloaded, *Update ready* asks: *Version … has been downloaded. Restart now to update?* with *Restart now* and *Later*. This also applies to updates the app downloaded by itself; without a restart it installs on quit.
+Once an update is downloaded, *Update ready* asks: *Version … has been downloaded. Restart now to update?* with *Restart now* and *Later*. The app also checks at start, but never downloads without consent and never installs on quit. After *Later* it asks again at the next start.
+
+If a version was released after the update period of the licence, the app says so and does not download it; the installed version stays Pro.
 
 If installing fails, *Update failed* shows what the updater reported. If the app is still running 20 seconds after *Restart now*, the same message says the update was not installed.
 

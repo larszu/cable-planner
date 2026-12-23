@@ -12,20 +12,29 @@ export type UpdaterStatusLike = {
   state: string
   version?: string
   reason?: 'mac-unsigned' | 'portable'
+  releaseDate?: string
+  notes?: string
 }
 
 export type UpdaterUiAction =
+  /** #1544 — Version gefunden, noch nichts geladen: erst fragen. */
+  | { kind: 'ask-download'; version: string; releaseDate?: string; notes?: string }
   | { kind: 'offer-restart'; version: string }
-  | { kind: 'offer-download'; version: string; reason: 'mac-unsigned' | 'portable' }
+  | { kind: 'offer-download'; version: string; reason: 'mac-unsigned' | 'portable'; releaseDate?: string }
   | { kind: 'show-error' }
   | { kind: 'none' }
 
 export function updaterUiAction(s: UpdaterStatusLike, userEngaged: boolean): UpdaterUiAction {
   switch (s.state) {
+    case 'available':
+      // Hat der Nutzer selbst geprüft, fragt schon dessen Ergebnis. Sonst kämen zwei Fragen.
+      return userEngaged
+        ? { kind: 'none' }
+        : { kind: 'ask-download', version: s.version ?? '', releaseDate: s.releaseDate, notes: s.notes }
     case 'downloaded':
       return { kind: 'offer-restart', version: s.version ?? '' }
     case 'manual-available':
-      return { kind: 'offer-download', version: s.version ?? '', reason: s.reason ?? 'mac-unsigned' }
+      return { kind: 'offer-download', version: s.version ?? '', reason: s.reason ?? 'mac-unsigned', releaseDate: s.releaseDate }
     case 'error':
       return userEngaged ? { kind: 'show-error' } : { kind: 'none' }
     default:

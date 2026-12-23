@@ -166,6 +166,27 @@ describe('mit eingeschalteter Lizenzpflicht, ohne Lizenz (Free)', () => {
   })
 })
 
+describe('Update innerhalb des Lizenz-Zeitraums (#1544)', () => {
+  const pro = (updatesBis: string) =>
+    ({ gueltig: true, grund: 'ok', edition: 'pro', verlaengerungFuerNeuere: false, lizenz: { v: 1, id: 'L', produkt: L.PRODUKT, edition: 'pro', kaeufer: 'k', ausgestellt: '2026-12-01', updatesBis } }) as const
+
+  it('letzter berechtigter Tag ja, erster Tag danach nein', () => {
+    setzeLizenzpflicht(L.PRODUKT, true)
+    expect(L.updateDeckt('2027-12-31T22:00:00.000Z', pro('2027-12-31'))).toBe(true)
+    expect(L.updateDeckt('2028-01-01T00:00:00.000Z', pro('2027-12-31'))).toBe(false)
+  })
+
+  it('ohne Lizenz oder Lizenzpflicht hält nichts auf, gültige Pro-Version bleibt bei unbekanntem Datum geschützt', () => {
+    expect(L.updateDeckt('2028-01-01', pro('2027-12-31'))).toBe(true)
+    setzeLizenzpflicht(L.PRODUKT, true)
+    expect(L.updateDeckt('2028-01-01', undefined)).toBe(true)
+    expect(L.updateDeckt(undefined, pro('2027-12-31'))).toBe(false)
+    expect(L.updateDeckt('2027-02-31', pro('2027-12-31'))).toBe(false)
+    expect(L.updateDeckt('unknown', pro('2027-12-31'))).toBe(false)
+    expect(L.updateDeckt(undefined, undefined)).toBe(true)
+  })
+})
+
 describe('Katalog und Code passen zusammen', () => {
   it('Tippfehler in Funktionsnamen werfen', () => {
     expect(() => L.darfFunktion('device-libary' as L.ProFunktion)).toThrow()

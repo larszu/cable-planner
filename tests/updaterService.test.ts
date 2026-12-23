@@ -15,6 +15,7 @@ const { handlers, sent, updater } = vi.hoisted(() => {
       autoInstallOnAppQuit: true,
       checkForUpdates: vi.fn(async () => ({ updateInfo: { version: '9.9.0' } })),
       checkForUpdatesAndNotify: vi.fn(async () => null),
+      downloadUpdate: vi.fn(async () => []),
       quitAndInstall: vi.fn(),
     }),
   }
@@ -46,6 +47,7 @@ beforeEach(() => {
   sent.length = 0
   updater.removeAllListeners()
   updater.quitAndInstall.mockReset()
+  updater.downloadUpdate.mockClear()
 })
 afterEach(() => {
   setPlatform(platform)
@@ -69,12 +71,43 @@ describe('updaterService', () => {
     expect(updater.autoInstallOnAppQuit).toBe(false)
   })
 
-  it('Windows installiert: lädt automatisch', async () => {
+  // #1544 — vorher lud diese Stelle automatisch und installierte beim Beenden.
+  it('Windows installiert: prüft nur, lädt erst auf Anforderung', async () => {
+    setPlatform('win32')
+    const mod = await load()
+    mod.initAutoUpdater(win as never)
+    const r = (await handlers.get('updater:check')!()) as { manual?: string; available: boolean }
+    expect(r).toMatchObject({ available: true })
+    expect(r.manual).toBeUndefined()
+    expect([updater.autoDownload, updater.autoInstallOnAppQuit]).toEqual([false, false])
+    expect(updater.checkForUpdatesAndNotify).not.toHaveBeenCalled()
+    expect(updater.downloadUpdate).not.toHaveBeenCalled()
+    expect(await handlers.get('updater:download')!()).toBe(true)
+    expect(updater.downloadUpdate).toHaveBeenCalledOnce()
+  })
+
+  it('lädt im manuellen Weg auch auf Anforderung nichts', async () => {
+    setPlatform('darwin')
+    await load()
+    expect(await handlers.get('updater:download')!()).toBe(false)
+    expect(updater.downloadUpdate).not.toHaveBeenCalled()
+  })
+
+  it('ein gescheiterter Download wirft nicht und lässt die App laufen', async () => {
     setPlatform('win32')
     await load()
-    const r = (await handlers.get('updater:check')!()) as { manual?: string }
-    expect(r.manual).toBeUndefined()
-    expect(updater.autoDownload).toBe(true)
+    updater.downloadUpdate.mockRejectedValueOnce(new Error('sha512 checksum mismatch'))
+    expect(await handlers.get('updater:download')!()).toBe(false)
+    expect(updater.quitAndInstall).not.toHaveBeenCalled()
+  })
+
+  it('meldet Version, Datum und Änderungen als Text', async () => {
+    setPlatform('win32')
+    const mod = await load()
+    mod.initAutoUpdater(win as never)
+    updater.emit('update-available', { version: '9.9.0', releaseDate: '2027-01-05T08:00:00Z', releaseNotes: '<h2>Neu</h2><ul><li>A &amp; B</li><li>C</li></ul>' })
+    expect(sent.at(-1)).toMatchObject({ state: 'available', version: '9.9.0', releaseDate: '2027-01-05T08:00:00Z', notes: 'Neu\n• A & B\n• C' })
+    expect(mod.releaseNotesText('x'.repeat(900)).length).toBeLessThan(610)
   })
 
   it('reicht einen Installationsfehler an den Renderer weiter', async () => {

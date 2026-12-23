@@ -14,7 +14,9 @@ const { autoUpdater } = electronUpdater
  * electron-builder.js) und prüft die GitHub-Releases auf neue Versionen.
  *
  * Zwei Wege (#1378, siehe util/updateInstallMode):
- *  - auto: lädt herunter, installiert beim Quit oder per "Jetzt neu starten".
+ *  - auto: prüfen, herunterladen und neu starten sind DREI Schritte, und die
+ *    letzten beiden löst der Nutzer aus (#1544). Kein stiller Download, keine
+ *    Installation beim Beenden, der niemand zugestimmt hat.
  *  - manuell (macOS ohne Developer-ID, Windows portable): kein Download; die
  *    App meldet die neue Version und öffnet auf Wunsch die Release-Seite.
  *    Ein "Neu starten", das nichts installiert, gibt es dort nicht mehr.
@@ -56,17 +58,51 @@ const installMode = (): UpdateInstallMode => {
 }
 
 const configure = () => {
-  const auto = installMode().auto
-  autoUpdater.autoDownload = auto
-  autoUpdater.autoInstallOnAppQuit = auto
+  autoUpdater.autoDownload = false
+  autoUpdater.autoInstallOnAppQuit = false
 }
+
+type UpdateInfoLike = {
+  version: string
+  releaseDate?: string
+  releaseNotes?: string | { version: string; note: string | null }[] | null
+}
+
+/**
+ * Die Änderungen als reiner Text. GitHub liefert sie als HTML; angezeigt werden
+ * sie in einem Dialog, der nur Text kennt.
+ */
+export const releaseNotesText = (notes: UpdateInfoLike['releaseNotes'], max = 600): string => {
+  const roh = Array.isArray(notes) ? notes.map((n) => n.note ?? '').join('\n') : (notes ?? '')
+  const text = roh
+    .replace(/<li[^>]*>/gi, '\n• ')
+    .replace(/<br\s*\/?>|<\/(p|h\d|ul|ol|div)>/gi, '\n')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{2,}/g, '\n')
+    .trim()
+  return text.length > max ? `${text.slice(0, max).trimEnd()}…` : text
+}
+
+const details = (info: UpdateInfoLike | undefined) => ({
+  releaseDate: info?.releaseDate,
+  notes: releaseNotesText(info?.releaseNotes),
+})
 
 const wireEvents = (win: BrowserWindow): void => {
   activeWin = win
   if (eventsWired) return
   eventsWired = true
   autoUpdater.on('checking-for-update', () => send('checking'))
-  autoUpdater.on('update-available', (info: { version: string }) => send('available', info.version))
+  autoUpdater.on('update-available', (info: UpdateInfoLike) => {
+    // Im manuellen Weg meldet `manual-available` die Version samt Grund.
+    if (installMode().auto) send('available', info.version, details(info))
+  })
   autoUpdater.on('update-not-available', (info: { version: string }) => send('not-available', info.version))
   autoUpdater.on('download-progress', (p: { percent: number }) => send('downloading', undefined, { percent: Math.round(p.percent) }))
   autoUpdater.on('update-downloaded', (info: { version: string }) => send('downloaded', info.version))
@@ -81,7 +117,7 @@ export function initAutoUpdater(win: BrowserWindow): void {
   wireEvents(win)
   const m = installMode()
   if (m.auto) {
-    autoUpdater.checkForUpdatesAndNotify().catch((err: Error) => {
+    autoUpdater.checkForUpdates().catch((err: Error) => {
       console.error('[updater] auto-check failed:', err?.message ?? err)
     })
     return
@@ -91,7 +127,7 @@ export function initAutoUpdater(win: BrowserWindow): void {
     .then((result) => {
       const latest = result?.updateInfo?.version
       if (latest && isNewerVersion(latest, app.getVersion())) {
-        send('manual-available', latest, { reason: m.reason })
+        send('manual-available', latest, { reason: m.reason, ...details(result?.updateInfo as UpdateInfoLike | undefined) })
       }
     })
     .catch((err: Error) => {
@@ -119,10 +155,24 @@ export function registerUpdaterIpc(getWin: () => BrowserWindow | null): void {
         latest: latest ?? current,
         available,
         manual: m.auto ? undefined : m.reason,
+        ...details(result?.updateInfo as UpdateInfoLike | undefined),
       }
     } catch (err) {
       // Dev/unpackaged (keine app-update.yml), offline, kein Release → sauber melden.
       return { ok: false, current, message: (err as Error)?.message ?? String(err) }
+    }
+  })
+
+  ipcMain.handle('updater:download', async () => {
+    // Im manuellen Weg gibt es nichts zu laden: die App könnte es nicht einspielen.
+    if (!installMode().auto) return false
+    try {
+      await autoUpdater.downloadUpdate()
+      return true
+    } catch (err) {
+      // electron-updater meldet Ladefehler auch als `error`-Ereignis; das zeigt die Oberfläche.
+      console.error('[updater] download failed:', (err as Error)?.message ?? err)
+      return false
     }
   })
 
