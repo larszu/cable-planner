@@ -163,9 +163,9 @@ const basis = {
     // outright with "Cable Planner is damaged and can't be opened" on
     // Apple Silicon. arm64 macOS refuses to load completely-unsigned
     // binaries; a placeholder ("-") signature is enough for the OS to
-    // accept the binary structure. Users still see the standard
-    // "unidentified developer" prompt on first launch and need to
-    // right-click → Open (no paid Apple Developer ID required).
+    // accept the binary structure. This is only the fallback for builds
+    // without a certificate; releases are signed with a Developer ID and
+    // notarised (see the signing step in release.yml).
     identity: '-',
     hardenedRuntime: false,
     gatekeeperAssess: false,

@@ -513,7 +513,7 @@ The macOS and Windows minimums follow from the bundled Electron version (42).
 
 ## Updates
 
-*Help → Check for updates…* On Windows (installer) and Linux the app downloads the update and installs it on restart. On macOS and in the portable Windows edition it cannot replace itself (the Mac build is not signed with an Apple Developer ID), so it names the new version and opens the release page instead.
+*Help → Check for updates…* On Windows (installer) and Linux the app downloads the update and installs it on restart. On macOS and in the portable Windows edition it does not replace itself; it names the new version and opens the release page instead.
 
 Updates come from the GitHub releases of this repository (`publish` in `electron-builder.js`, `electron-updater`).
 
