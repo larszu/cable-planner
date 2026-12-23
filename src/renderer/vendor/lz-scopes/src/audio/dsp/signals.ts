@@ -113,20 +113,23 @@ class Noise {
     const q = [0.5411961, 1.3065630];
     this.band = kind === 'pink-band' ? [...q.map((x) => new Biq('hp', 500, x, fs)), ...q.map((x) => new Biq('lp', 2000, x, fs))] : [];
     if (kind !== 'white' && calibrate) {
-      // calibrate the RMS numerically on a fixed seed
-      const cal = new Noise(12345, kind, fs, false);
-      let s = 0;
-      const n = Math.round(fs * 4);
-      for (let i = 0; i < n; i++) { const v = cal.next(); if (i > fs / 2) s += v * v; }
-      this.gain = 1 / Math.sqrt(s / (n - fs / 2 - 1));
+      // exact RMS for white noise of unit variance: the energy of the filter's impulse response.
+      // (Measuring a few seconds of noise is off by some tenths of a dB: its lowest frequencies are slow.)
+      const f = new Noise(1, kind, fs, false);
+      let e = 0;
+      for (let i = 0; i < fs; i++) { const v = f.filter(i === 0 ? 1 : 0); e += v * v; }
+      this.gain = 1 / Math.sqrt(e);
     }
   }
   next() {
     const w = this.rng.gauss();
     if (this.kind === 'white') return w;
+    return this.filter(w) * this.gain;
+  }
+  private filter(w: number) {
     let y = this.pink.next(w);
     for (const f of this.band) y = f.next(y);
-    return y * this.gain;
+    return y;
   }
 }
 

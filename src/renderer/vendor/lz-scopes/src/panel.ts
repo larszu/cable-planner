@@ -1,4 +1,8 @@
 // @ts-nocheck -- vendort aus larszu/lz-scopes, dort geprueft (scripts/lz-scopes-vendor.mjs)
+import { shortFormat } from './sourceList';
+import { pixelProbes, type SavedProbe } from './probes';
+import { stopLabel, stopsOf } from './stops';
+import { WAVE_MIN, WAVE_MAX } from './renderer';
 // Draws one scope panel (WebGL trace + 2D overlay). Shared by the full app and the
 // embeddable ScopeView (src/embed.ts).
 
@@ -8,7 +12,7 @@ import { legendBox, splitPos, type Box } from './overlayDrag';
 import { drawGenlockPanel, type GenlockOptions } from './genlock';
 import { DISPLAY_LABELS, FALSE_COLOR_PRESETS, GAMUTS, mul3, rgbToXyzMatrix, bandRange, gamutConvert, isLog, logBarTargets, transferLabel, ycbcr, type DisplaySpace, type GamutId, type HdrPreview } from './color';
 import {
-  drawChannelPlotGraticule, drawCubeGraticule, drawLutVolume, drawDiamondGraticule, drawSatLumGraticule, diamondPoint, diamondScale, DIAMOND_SPLIT, drawVectorExtras, type VectorTarget, drawSkinRange, drawCieGraticule, drawHistogram, drawTextBox, drawVectorGraticule, drawHlsGraticule, hsl, hlsPoint, drawWaveGraticule, drawWaveProbe,
+  cieToPlot, drawChannelPlotGraticule, drawCubeGraticule, drawLutVolume, drawDiamondGraticule, drawSatLumGraticule, diamondPoint, diamondScale, DIAMOND_SPLIT, drawVectorExtras, type VectorTarget, drawSkinRange, drawCieGraticule, drawHistogram, drawTextBox, drawVectorGraticule, drawHlsGraticule, hsl, hlsPoint, drawWaveGraticule, drawWaveProbe,
   WAVE_ZOOMS, channelLayout, isAudio, isWaveform, plotRect, type WaveChannels, type WaveOpts, type WaveZoom, probeLines, statsLines, vectorPoint, vectorBands, vectorBandRects, FONT, LABEL, type ScopeType, type Unit, type BarTargetSet,
 } from './graticule';
 import { drawAudioBar, drawAudioPanel, type AudioPanelOptions } from './audio/panels';
@@ -31,12 +35,12 @@ export const neutralParams = (p: PanelState) => {
 };
 import { drawTimeline, type TimelineSpan } from './history';
 import { drawStrip, type StripSettings } from './strip';
-import { CUBE_SPACE_ID, DEFAULT_CUBE, cubeNits, cubeQOf, cubeRotation, type CubeSettings } from './cube';
+import { CUBE_SPACE_ID, DEFAULT_CUBE, cubeNits, cubeProject, cubeQOf, cubeRotation, type CubeSettings } from './cube';
 import { DEFAULT_SURFACE, SURFACE_AXIS_ID, drawSurfaceGraticule, surfaceValue, type SurfaceSettings } from './hecto';
 import { DEFAULT_CRT, PHOSPHORS, type CrtSettings } from './crt';
 import { STAGE_LABELS, autoPeaks, baseOf, chainOf, stageView, type Stage } from './chain';
 import { clockOpts, drawClockOverlay, drawClockPanel, type ClockOptions } from './clock/panel';
-import { GREEN_DEFAULT, targetSignal } from './match/core';
+import { GREEN_DEFAULT, hexLine, targetSignal } from './match/core';
 import { drawMatchPanel, matchSignature, type MatchSettings } from './match/panel';
 import { cropPlan, regionOf } from './match/crop';
 import { drawDriftPanel, driftSignature, type DriftSettings } from './match/driftPanel';
@@ -50,7 +54,7 @@ import { drawNetTimingPanel } from './st2110Timing';
 import { num, t } from './i18n';
 import { IDENTITY, isIdentity, viewRect, waveRange, type View, type ViewLimits } from './view';
 import { GHOST_CSS, GHOST_TINT, deltaRows, ghostChannels, hasGhost, histOf, levelDeltas, traceLevels } from './ghost';
-import { LUMA } from './color';
+import { LUMA, signalToLinear, levelText } from './color';
 import { drawGuidePanel, type GuideState } from './shading/guidePanel';
 import { GS_MODE, drawGsCompare, drawGsInfo, gsCompareSignature, gsRender, isGsMode, type GsPanel } from './greenscreen/panel';
 import { drawZones, isZoneMode } from './greenscreen/zones';
@@ -62,7 +66,8 @@ import { TILE_HEAD, sanitizeTiles, tileAspect, tileGrid, tileLabel, tileSources,
 
 export interface PanelState {
   scope: ScopeType; sourceId: string; gain: number; colorize: boolean; zoom: number;
-  picture: PictureMode; hist: 'rgb' | 'luma' | 'split'; log: boolean;
+  picture: PictureMode; hist: 'rgb' | 'luma' | 'split' | 'alpha'; log: boolean;
+  alpha?: boolean; alphaBg?: number; alphaColor?: string;
   /** diamond: magnifier preset (graticule.ts diamondZoomView) */
   diamondZoom?: import('./graticule').DiamondZoom;
   /** diamond: Tek "Split Diamond" – the two diamonds apart, black ends separated (#248) */
@@ -153,6 +158,9 @@ export interface PanelState {
   clockOverlay?: boolean;
   /** picture: video frame rate, display rate and dropped frames in the corner */
   fpsOverlay?: boolean;
+  /** Picture probe readouts in the corners, independent of measurement and markers. */
+  probeInfo?: boolean;
+  probes?: SavedProbe[];
   /** picture: captions of the per-frame ancillary stream on the picture (#235): 608 CC1–4, 708 service 1–6, teletext */
   captions?: CaptionPick;
   /** light scopes (light meter, src/opple/scopes.ts) */
@@ -421,9 +429,23 @@ export function setPanelView(p: PanelState, v: View) {
 }
 /** Waveform level range on screen: magnifier preset plus gesture zoom. */
 export const waveRangeOf = (p: PanelState): [number, number] => waveRange(WAVE_ZOOMS[p.waveZoom ?? 'full'], isWaveform(p.scope) ? p.view : undefined);
+// Keep the CIE readout below the tick labels, even on a zoomed plot. The reserved
+// lines never depend on the live percentage, so changing pictures cannot move the trace.
+const CIE_LINE = 16;
+const cieRows = (w: number) => w < 380 ? 2 : 1;
+function cieFooter(p: PanelState, w: number) {
+  if (p.scope !== 'cie') return 0;
+  return CIE_LINE * (p.gamutShare === false ? 0 : cieRows(w));
+}
+
+/** Unzoomed panel frame, shared by the GL trace, graticule and gesture anchors. */
+export function panelFrame(p: PanelState, w: number, h: number, aspect = 16 / 9): Rect {
+  return plotRect(p.scope, w, h - cieFooter(p, w), aspect);
+}
+
 /** 2D scopes and the picture: the plot rect with the gesture view applied (pointer mapping, overlay). */
 export function contentRect(p: PanelState, w: number, h: number, aspect = 16 / 9): Rect {
-  const r = plotRect(p.scope, w, h, aspect), v = xyView(p);
+  const r = panelFrame(p, w, h, aspect), v = xyView(p);
   return v ? viewRect(r, v) : r;
 }
 /** The gesture view of a 2D scope or the picture (not waveforms, not the 3D volume); null = none. */
@@ -476,13 +498,15 @@ export interface DrawOptions {
   sourceList?: () => Source[];
 }
 
+/** One tile as a panel of its own: the panel's settings on the inner scope. */
+const tilePanel = (p: PanelState, scope: ScopeType, sourceId: string): PanelState => ({ ...p, scope, sourceId, tiles: undefined, view: undefined });
 /** Sources of a tile panel with their camera number (index in the source list). */
 export function tilePlan(p: PanelState, body: { w: number; h: number }, o: DrawOptions) {
   const ts = sanitizeTiles(p.tiles);
   const all = o.sourceList?.() ?? [];
   const list = tileSources(all.filter((s) => s.kind !== 'audio'), ts.sources);
   const cells = tileGrid(list.length, body.w, body.h, tileAspect(ts.scope));
-  return { ts, cells, tiles: list.map((s, i) => ({ src: s, no: all.indexOf(s), cell: cells[i], sub: { ...p, scope: ts.scope, sourceId: s.id, tiles: undefined, view: undefined } as PanelState })) };
+  return { ts, cells, tiles: list.map((s, i) => ({ src: s, no: all.indexOf(s), cell: cells[i], sub: tilePanel(p, ts.scope, s.id) })) };
 }
 /** Body rect of one tile's scope (below its ID strip), absolute like `body`. */
 const tileBody = (body: Rect, c: Rect): Rect => ({ x: body.x + c.x, y: body.y + c.y + TILE_HEAD, w: c.w, h: Math.max(1, c.h - TILE_HEAD) });
@@ -701,7 +725,7 @@ export function panelSignature(p: PanelState, src: Source | null, body: Rect, o:
   // the frame has to be redrawn when the state changes, even if nothing else did (#182)
   const alarm = p.alarm?.on ? `|A${alarmOf(p, src)}` : '';
   if (src) src = stageView(src, p.stage ?? o.stage ?? 'signal');
-  const s = src ? `${chainOf(src)?.sig ?? ''}:${src.id}:${src.frameSeq}:${src.status}:${src.message}:${src.width}x${src.height}:${src.colorspace}:${src.transfer}:${src.gamut}:${src.hlgLw}:${src.probe?.x},${src.probe?.y}:${src.roi?.join(',')}:${src.faceMode}:${src.faces.map((f) => f.id + '/' + f.box.join(',')).join(';')}:${[...src.faceSel].join(',')}:${p.scope === 'hist' || p.scope === 'stats' ? src.statsVersion : ''}${p.scope === 'timeline' ? `h${src.history.version}` : ''}${p.scope === 'match' ? matchSignature(p.match, src, matchCtx(o)) : ''}` : '-';
+  const s = src ? `${chainOf(src)?.sig ?? ''}:${src.id}:${src.frameSeq}:${src.status}:${src.message}:${src.width}x${src.height}:${src.colorspace}:${src.transfer}:${src.gamut}:${src.hlgLw}:${src.probe?.x},${src.probe?.y}:${JSON.stringify(src.qualifier)}:${(src.extraProbes ?? []).map((q) => `${q.x},${q.y}`).join(';')}:${src.roi?.join(',')}:${src.faceMode}:${src.faces.map((f) => f.id + '/' + f.box.join(',')).join(';')}:${[...src.faceSel].join(',')}:${p.scope === 'hist' || p.scope === 'stats' ? src.statsVersion : ''}${p.scope === 'timeline' ? `h${src.history.version}` : ''}${p.scope === 'match' ? matchSignature(p.match, src, matchCtx(o)) : ''}` : '-';
   const bs = p.scope === 'picture' && src && p.ab && p.ab.mode !== 'off' ? abSource(p.ab.b, src, p, o) : null;
   const abSig = bs ? `|B${bs.id}:${bs.frameSeq}:${bs.status}:${chainOf(bs)?.sig ?? ''}` : '';
   const { displayFps, ...rest } = o;
@@ -742,6 +766,55 @@ export function drawPanel(renderer: Renderer, ctx: CanvasRenderingContext2D, key
 export function alarmOf(p: PanelState, src: Source | null, now = Date.now()): AlarmState {
   if (!src) return 'ok';
   return qcLog.alarm(src.id, p.alarm?.types ?? QC_TYPES, Math.max(0, p.alarm?.hold ?? DEFAULT_ALARM.hold), now);
+}
+
+const pointColors = ['#00dcff','#ffd400','#fa86fd','#8ef078','#ff9765','#a5baff','#fb707c','#57ead0','#eee'];
+function pointRows(s: Source, o: DrawOptions) {
+  const lines: string[] = [];
+  if (!s.probe) return lines;
+  const pct = (n: number) => (n*100).toFixed(1);
+  [s.probe, ...s.extraProbes].forEach((q,i) => {
+    const rgb = s.readPixel(q.x,q.y);
+    if (!rgb) return;
+    const { y } = ycbcr(...rgb,s.colorspace), { h, s:sat } = hsl(...rgb);
+    const hdr = s.transfer === 'pq' || s.transfer === 'hlg' ? levelText(y,s.transfer,s.hlgLw) : '';
+    lines.push([String(i+1),q.name,'Y′ '+pct(y),'RGB '+rgb.map(pct).join('/'),hexLine(rgb,s)].filter(Boolean).join('  '),
+      ['   S '+pct(sat)+'%', 'H '+Math.round(h*360)+'°',stopLabel(stopsOf(y,s.transfer)),hdr,...deLines(s,rgb,o)].filter(Boolean).join('  '));
+  });
+  return lines;
+}
+function drawPoints(ctx: CanvasRenderingContext2D,p: PanelState,r: Rect,s: Source) {
+  if (!s.probe) return;
+  ctx.save();
+  ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  [s.probe,...(s.extraProbes ?? [])].forEach((q,i) => {
+    const v = s.readPixel(q.x,q.y);
+    if (!v) return;
+    const {y:luma,cb,cr} = ycbcr(...v,s.colorspace);
+    let x = r.x+(q.x+.5)/s.width*r.w, y = r.y+(q.y+.5)/s.height*r.h;
+    if (p.scope === 'vector') [x,y] = vectorPoint(r,cb,cr,p.zoom);
+    if (p.scope === 'cie') {
+      const [X,Y,Z] = mul3(rgbToXyzMatrix(GAMUTS[s.gamut]),signalToLinear(v,s.transfer,s.hlgLw));
+      const sum = X+Y+Z;
+      if (sum <= 0) return;
+      [x,y] = cieToPlot(r,X/sum,Y/sum,p.cieUv);
+    }
+    if (p.scope === 'cube') {
+      const c = { ...DEFAULT_CUBE,...p.cube };
+      const [u,w] = cubeProject(cubeRotation(c.yaw,c.pitch),cubeQOf(c.space,v,s),
+        { zoom:c.zoom ?? 1, panX:c.panX ?? 0, panY:c.panY ?? 0 });
+      x = r.x + (.5+u*.5)*r.w; y = r.y + (.5-w*.5)*r.h;
+    }
+    if (p.scope === 'satlum') {
+      x = r.x+(luma-WAVE_MIN)/(WAVE_MAX-WAVE_MIN)*r.w;
+      y = r.y+(1-Math.hypot(cb,cr)/.6)*r.h;
+    }
+    ctx.lineWidth = 3; ctx.strokeStyle = '#111'; ctx.fillStyle = pointColors[i];
+    ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.stroke();
+    ctx.strokeText(String(i+1),x+11,y-7); ctx.fillText(String(i+1),x+11,y-7);
+    ctx.strokeStyle = pointColors[i]; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+  ctx.restore();
 }
 
 function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: string, p: PanelState, src: Source | null, body: Rect, o: DrawOptions) {
@@ -841,8 +914,12 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
     return;
   }
   if (src) src = stageView(src, p.stage ?? o.stage ?? 'signal');
+  if (src && p.scope === 'picture' && (src.probe || p.probes?.length)) {
+    const pts = pixelProbes(p.probes, src.width, src.height);
+    src = Object.assign(Object.create(src), { probe: pts[0] ?? null, extraProbes:pts.slice(1) });
+  }
   const aspect = src && src.width ? src.width / src.height : 16 / 9;
-  const frame = plotRect(p.scope, body.w, body.h, aspect);
+  const frame = panelFrame(p, body.w, body.h, aspect);
   const abs = { x: body.x + frame.x, y: body.y + frame.y, w: frame.w, h: frame.h };
   // the diamond's plot is a narrow 1:2 strip; a black strip of that shape on the app background
   // looked squashed (feedback 11/2026), so its black field is the whole panel, like a Tek tile
@@ -862,7 +939,7 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
   }
   if (xv) {
     ctx.save();
-    const c = LABELS_OUTSIDE.includes(p.scope) ? { x: 0, y: 0, w: body.w, h: body.h } : frame;
+    const c = LABELS_OUTSIDE.includes(p.scope) ? { x: 0, y: 0, w: body.w, h: Math.max(0, body.h - cieFooter(p, body.w)) } : frame;
     ctx.beginPath(); ctx.rect(c.x, c.y, c.w, c.h); ctx.clip();
   }
   const probeRgb = src.probe ? src.readPixel(src.probe.x, src.probe.y) : null;
@@ -874,8 +951,8 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
     const surf = p.scope === 'surface' ? { ...DEFAULT_SURFACE, ...p.surface } : null;
     const params = (s: Source): ScatterParams => ({
       ...(crt ? { crt } : {}),
-      ...(!crt && p.persist ? { persist: p.persist } : {}),
-      ...(p.smooth ? { smooth: p.smooth } : {}),
+      ...(!crt && p.persist && canPersist(p.scope) ? { persist: p.persist } : {}),
+      ...(p.smooth && canSmooth(p.scope) ? { smooth: p.smooth } : {}),
       ...(isWaveform(p.scope) && p.waveFilter === 'lowpass' ? { lowPass: waveLowPass(src) } : {}),
       ...(isWaveform(p.scope) && p.waveFilter === 'recon' ? { recon: RECON_FACTOR } : {}),
       ...(p.scope === 'diamond' ? { diamond: (({ sx, sy, off }) => [sx, sy, off] as [number, number, number])(diamondScale(frame, p.diamondSplit ? DIAMOND_SPLIT : 0)) } : {}),
@@ -891,7 +968,7 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
       } } : {}),
       ...(xv ? { view: [xv.z, xv.x, xv.y] as [number, number, number], density: xv.z * xv.z } : wz !== 1 ? { density: wz } : {}),
       mode, gain: p.gain, colorize: PARADE.includes(p.scope) ? ({ mono: 0, channel: 1, source: 2 } as const)[p.paradeColor ?? (p.colorize ? 'channel' : 'mono')] : p.scope === 'wf-color' || p.colorize || (o.tint === 'picture' && !crt), zoom: p.zoom, tint: crt ? [...PHOSPHORS[crt.phosphor].color] as [number, number, number] : [...TINTS[o.tint]] as [number, number, number],
-      maxSamples: o.maxSamples, roi: s.activeRois(), skin: p.scope === 'wf-green' ? greenOf(o) : o.skin, cieUv: p.scope === 'cie' && !!p.cieUv,
+      alpha: p.scope === 'wf-luma' && p.alpha, maxSamples: o.maxSamples, roi: s.activeRois(), skin: p.scope === 'wf-green' ? greenOf(o) : o.skin, cieUv: p.scope === 'cie' && !!p.cieUv,
       ...(isWaveform(p.scope) ? { range: waveRangeOf(p), ...(({ sec, n }) => ({ sec, secN: n }))(channelLayout(p.scope, p.channels)) } : {}),
     });
     if (p.scope === 'vector3') {
@@ -955,17 +1032,6 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
   } else if (p.scope === 'cie') {
     const target = p.gamutTarget ?? '709';
     drawCieGraticule(ctx, r, src.colorspace, { uv: p.cieUv, gamut: src.gamut, target: p.gamutShare === false ? undefined : target });
-    // share of the picture outside the target gamut (#181): the number to the picture's gamut warning
-    if (p.gamutShare !== false) {
-      const g = src.gamutOutside(target);
-      ctx.font = FONT; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-      if (!g) ctx.fillStyle = 'rgba(230, 215, 170, 0.6)';
-      else ctx.fillStyle = g.share > 0.01 ? '#ffb300' : LABEL;
-      const pct = (v: number) => `${(v * 100).toFixed(v >= 0.01 ? 1 : 2)} %`;
-      // the overlay context is relative to the panel body
-      ctx.fillText(g ? t('panel.cie.outside', { pct: pct(g.share), gamut: GAMUTS[target].name }) + (g.far > 0 ? ` · ${pct(g.far)} ${t('panel.cie.far')}` : '') : t('panel.cie.outsideWait'),
-        4, body.h - 4);
-    }
   } else if (p.scope === 'minmax') {
     const lim = p.minmax?.limits === 'legal' ? [0, 1] : [-0.05, 1.05];
     drawMinMax(ctx, r, src.lineExtremes(), { lo: lim[0], hi: lim[1], targets: (p.minmax?.targets ?? []).slice(0, 4).map((t) => t / 100) });
@@ -1001,7 +1067,7 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
   } else if (p.scope === 'picture') {
     legendBoxes.delete(p);
     const pic = (s: Source, rgcOn = !!p.rgc): PictureParams => ({
-      mode: p.picture, bands: FALSE_COLOR_PRESETS[o.falsePreset] ?? [], zebra: o.zebra, zebraLow: o.zebraLow,
+      alphaBg: p.alphaBg, alphaColor: p.alphaColor, mode: p.picture, bands: FALSE_COLOR_PRESETS[o.falsePreset] ?? [], zebra: o.zebra, zebraLow: o.zebraLow,
       roi: s.activeRois(), skin: p.picture === 'green' ? greenOf(o) : o.skin, display: displayParams(s, o.display, o.hdrPreview), warn: warnMatrix(s, p.gamutTarget),
       ...(p.picture === 'neutral' ? { neutral: neutralParams(p) } : {}),
       ...(isGsMode(p.picture) ? { gs: gsRender(p.gs, s) } : {}),
@@ -1032,7 +1098,7 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
     const cropped = ab?.mode === 'crop' || ab?.mode === 'butterfly';
     if (cropped) { /* regions fill the panel */ } else if (src.faceTrack) {
       // detected faces, numbered left to right; active ones highlighted
-      src.faces.forEach(({ id, box: f }, i) => {
+      src.faces.forEach(({ id, slot, box: f }, i) => {
         const on = src.faceMode === 'all' || src.faceSel.has(id);
         const rx = r.x + (f[0] / src.width) * r.w, ry = r.y + (f[1] / src.height) * r.h;
         const rw = ((f[2] - f[0]) / src.width) * r.w, rh = ((f[3] - f[1]) / src.height) * r.h;
@@ -1041,7 +1107,7 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
         ctx.fillStyle = on ? '#ffb840' : 'rgba(255,255,255,0.7)';
         ctx.fillRect(rx, ry - 15, 18, 15);
         ctx.fillStyle = '#111'; ctx.font = '600 11px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(String(i + 1), rx + 9, ry - 7);
+        ctx.fillText(String(slot ?? i + 1), rx + 9, ry - 7);
       });
       if (!src.faces.length) drawTextBox(ctx, frame.x + 6, frame.y + frame.h - 28, [t('panel.draw.searchFaces')]);
       else if (src.faceMode === 'detect' && !src.faceSel.size) drawTextBox(ctx, frame.x + 6, frame.y + frame.h - 28, [t('panel.draw.clickFace')]);
@@ -1105,15 +1171,24 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
       ];
       drawLegend(ctx, frame, p, legend, 200);
     }
-    if (src.probe && probeRgb) {
-      const x = r.x + ((src.probe.x + 0.5) / src.width) * r.w, y = r.y + ((src.probe.y + 0.5) / src.height) * r.h;
-      ctx.strokeStyle = '#00dcff'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(x - 10, y); ctx.lineTo(x - 3, y); ctx.moveTo(x + 3, y); ctx.lineTo(x + 10, y);
-      ctx.moveTo(x, y - 10); ctx.lineTo(x, y - 3); ctx.moveTo(x, y + 3); ctx.lineTo(x, y + 10); ctx.stroke();
-      drawTextBox(ctx, frame.x + frame.w - 6, frame.y + 6, [...probeLines(src, probeRgb, p.unit ?? o.unit), ...deLines(src, probeRgb, o)], 'right');
+    if (probeRgb && p.probeInfo !== false) {
+      if (!src.extraProbes?.length) drawTextBox(ctx, frame.x + frame.w - 6, frame.y + 6,
+        [...probeLines(src, probeRgb, p.unit ?? o.unit), ...deLines(src, probeRgb, o)], 'right');
+      else {
+        const lines = pointRows(src,o);
+        if (frame.w >= 360 && frame.h >= lines.length * 15 + 12)
+          drawTextBox(ctx, frame.x + frame.w - 6, frame.y + frame.h - 12 - lines.length * 15, lines, 'right');
+      }
     }
     if (o.frozen) drawTextBox(ctx, frame.x + 6, frame.y + 6, [t('panel.draw.frozen')]);
-    if (p.fpsOverlay) drawTextBox(ctx, frame.x + 6, frame.y + (o.frozen ? 30 : 6), [t('panel.draw.fps', { video: src.fps, shown: o.displayFps, dropped: src.dropped })]);
+    if (p.fpsOverlay) {
+      const lines = [t('panel.draw.fps', { video: src.fps, shown: o.displayFps, dropped: src.dropped })];
+      const input = src.info?.sourceFps;
+      if (src.info?.interlaced && input) lines.unshift(t('panel.draw.fields', {
+        format: shortFormat(src), frames: Math.round(input * 100) / 100, fields: Math.round(input * 200) / 100,
+      }));
+      drawTextBox(ctx, frame.x + 6, frame.y + (o.frozen ? 30 : 6), lines);
+    }
     if (p.clockOverlay) drawClockOverlay(ctx, clockOpts(p.clock), src, frame.x + frame.w - 6, frame.y + frame.h - 6);
     if (p.audioBar !== false && src.audio) drawAudioBar(ctx, src.audio, frame);
     drawCaptions(ctx, r, src, p.captions ?? 'off');
@@ -1127,16 +1202,32 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
     drawGuidePanel(ctx, p.shguide ?? {}, src, body.w, wrapText);
   } else if (p.scope === 'stats') {
     const lines = statsLines(src, o.displayFps);
-    if (probeRgb) lines.push('', t('settings.stage.point'), ...[...probeLines(src, probeRgb, p.unit ?? o.unit), ...deLines(src, probeRgb, o)]);
+    if (probeRgb && src.extraProbes?.length) lines.unshift(...pointRows(src,o), '');
+    else if (probeRgb) lines.push('', t('settings.stage.point'), ...[...probeLines(src, probeRgb, p.unit ?? o.unit), ...deLines(src, probeRgb, o)]);
     ctx.font = '11px ui-monospace, Menlo, monospace'; ctx.fillStyle = '#d6d6d6'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     lines.forEach((l, i) => ctx.fillText(l, 12, 10 + i * 15));
   }
+  if (src.probe && ['picture','vector','cie','cube','satlum'].includes(p.scope)) drawPoints(ctx,p,r,src);
   if (xv) ctx.restore();
-  // smoothing changes what is measured, so the panel says it (#179)
-  const note = smoothNote(p, src);
-  if (note) {
-    ctx.fillStyle = '#ffb300'; ctx.font = FONT; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-    ctx.fillText(note, body.w - 6, body.h - 6);
+  // Smoothing changes what is measured, so the panel says it (#179) – in the head, not here:
+  // the bottom strip belongs to the tick labels, the magnifier badge and the gamut legends.
+  // Gamut warning (#181) in panel coordinates, outside the zoom clip.
+  if (p.scope === 'cie' && p.gamutShare !== false) {
+    const target = p.gamutTarget ?? '709';
+    const g = src.gamutOutside(target);
+    const pct = (v: number) => `${(v * 100).toFixed(v >= 0.01 ? 1 : 2)} %`;
+    const share = g ? t('panel.cie.outside', { pct: pct(g.share), gamut: GAMUTS[target].name }) : t('panel.cie.outsideWait');
+    const far = g && g.far > 0 ? `${pct(g.far)} ${t('panel.cie.far')}` : '';
+    const y = body.h - 4;
+    const room = Math.max(1, body.w - 12);
+    ctx.font = FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillStyle = !g ? 'rgba(230, 215, 170, 0.6)' : g.share > 0.01 ? '#ffb300' : LABEL;
+    if (far && cieRows(body.w) === 2) {
+      ctx.fillText(share, body.w / 2, y - CIE_LINE, room);
+      ctx.fillText(far, body.w / 2, y, room);
+    } else {
+      ctx.fillText(far ? `${share} · ${far}` : share, body.w / 2, y - (cieRows(body.w) - 1) * CIE_LINE / 2, room);
+    }
   }
   if (ref) drawGhostDeltas(ctx, p.scope === 'hist' ? { ...frame, y: frame.y + 16 } : frame, p.scope, src, ref, o);
 }
@@ -1156,6 +1247,14 @@ export function waveLowPass(src: Source | null): number {
 }
 
 /**
+ * Scopes the signal low-pass (3×3 / 5×5) applies to: the scatter plots and the waveforms. The one
+ * list for the settings, the renderer and the note – a value left over from another scope is kept
+ * for the way back, but neither applied nor claimed.
+ */
+export const canSmooth = (s: ScopeType) => isWaveform(s) || s === 'vector' || s === 'vector3' || s === 'hls' || s === 'cie' || s === 'diamond' || s === 'cube' || s === 'surface' || s === 'satlum' || s === 'chplot';
+/** Scopes with a trace time: the waveforms and the scatter plots whose settings offer it (not the surface). */
+export const canPersist = (s: ScopeType) => isWaveform(s) || s === 'vector' || s === 'vector3' || s === 'hls' || s === 'cie' || s === 'diamond' || s === 'cube' || s === 'satlum' || s === 'chplot';
+/**
  * What the panel has to admit about its own reading (#179): a signal low-pass averages noise
  * away – and a real single-pixel spike with it – and a smoothed trace is older than this frame.
  * Empty when nothing is smoothed; the CRT look is a look, not a filter, and says so itself.
@@ -1167,7 +1266,34 @@ export function smoothNote(p: PanelState, src?: Source | null): string {
   const sw = src?.info?.sourceWidth ?? 0;
   if (isWaveform(p.scope) && src && src.width > 0 && sw > src.width) parts.push(t('panel.sig.noteScaled', { w: src.width, sw }));
   if (isWaveform(p.scope) && p.waveFilter === 'lowpass') parts.push(t('panel.sig.noteLowPass'));
-  if (p.smooth) parts.push(t('panel.sig.noteSignal', { grid: p.smooth === 2 ? '5×5' : '3×3' }));
-  if (p.persist && !p.crt?.on) parts.push(t('panel.sig.noteTrace', { s: p.persist < 0 ? '∞' : num(p.persist / 1000, 1) }));
+  if (p.smooth && canSmooth(p.scope)) parts.push(t('panel.sig.noteSignal', { grid: p.smooth === 2 ? '5×5' : '3×3' }));
+  if (p.persist && canPersist(p.scope) && !p.crt?.on) parts.push(t('panel.sig.noteTrace', { s: p.persist < 0 ? '∞' : num(p.persist / 1000, 1) }));
   return parts.length ? `${t('panel.sig.note')} ${parts.join(' · ')}` : '';
+}
+
+/** The note of a whole panel: a multiviewer says once what holds for its tiles. */
+export function panelNote(p: PanelState, src: Source | null, all: readonly Source[] = []): string {
+  if (p.scope !== 'tiles') return smoothNote(p, src);
+  const ts = sanitizeTiles(p.tiles);
+  const list = tileSources(all.filter((s) => s.kind !== 'audio'), ts.sources);
+  return [...new Set(list.map((s) => smoothNote(tilePanel(p, ts.scope, s.id), s)).filter(Boolean))].join('\n');
+}
+
+/** Line under a panel that has no head to say it (output windows, NDI, widgets). */
+const NOTE_LINE = 16;
+/**
+ * `drawPanel` for views without a panel head: the note the head's flag carries elsewhere gets a
+ * line of its own below the panel, which is drawn that much shorter. It cannot sit on a readout.
+ */
+export function drawPanelNoted(renderer: Renderer, ctx: CanvasRenderingContext2D, key: string, p: PanelState, src: Source | null, body: Rect, o: DrawOptions) {
+  const note = panelNote(p, src, o.sourceList?.() ?? []).split('\n')[0];
+  if (!note) { drawPanel(renderer, ctx, key, p, src, body, o); return; }
+  const h = Math.max(1, body.h - NOTE_LINE), room = Math.max(1, body.w - 12);
+  drawPanel(renderer, ctx, key, p, src, { ...body, h }, o);
+  renderer.clearRect({ x: body.x, y: body.y + h, w: body.w, h: body.h - h });
+  ctx.save();
+  ctx.font = FONT; ctx.fillStyle = '#ffb300'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+  // too narrow for the sentence: the one word, legible, instead of the sentence squeezed
+  ctx.fillText(ctx.measureText(note).width <= room ? note : t('panel.sig.chip'), body.w - 6, body.h - 3, room);
+  ctx.restore();
 }

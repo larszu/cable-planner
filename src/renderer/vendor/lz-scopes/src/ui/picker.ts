@@ -10,6 +10,8 @@ import { popover, type PopoverEl } from './popover';
 export interface PickItem {
   value: string;
   label: string;
+  /** A source number for narrow heads. The full label stays in the list and tooltip. */
+  compactLabel?: string;
   /** group heading; items without one come first, ungrouped */
   group?: string;
   /** identity colour shown as a bar before the label */
@@ -73,11 +75,12 @@ export function picker(o: PickerOpts): PopoverEl {
   const trigger = [
     cur?.colour && h('span', { class: 'pk-bar', style: `background:${cur.colour}` }),
     cur?.status && h('span', { class: 'dot', 'data-status': cur.status }),
+    cur?.compactLabel && h('span', { class: 'pk-number', 'aria-hidden': 'true' }, cur.compactLabel),
     h('span', { class: 'pk-label' }, cur?.label ?? o.value),
     h('span', { class: 'pk-caret', 'aria-hidden': 'true' }, '▾'),
   ];
   const pop: PopoverEl = popover({
-    label: trigger.filter((x) => x), title: o.title, cls: `picker-pop ${o.cls ?? ''}`, triggerCls: `picker-trigger ${o.cls ?? ''}`,
+    label: trigger.filter((x) => x), title: cur ? `${cur.label} · ${o.title}` : o.title, cls: `picker-pop ${o.cls ?? ''}`, triggerCls: `picker-trigger ${o.cls ?? ''}`,
     content: () => {
       let q = '';
       const recent = o.recentKey ? readRecent(o.recentKey) : [];

@@ -59,7 +59,7 @@ export function decodeRow(s: Source, ui: BridgeUi): Node | null {
   if (s.kind !== 'stream' || s.url === 'resolve:' || s.url.startsWith('test:') || s.url.startsWith('st2110:')) return null;
   const set = s.settings;
   const auto = (s.info as { decodeMatrix?: string } | null)?.decodeMatrix;
-  return row(
+  return h('div', { class: 'field-order' },
     select(set.decodeMatrix ?? 'auto', [['auto', `${t('bridgeui.convAuto')}${auto ? ` (${auto})` : ''}`], ['bt709', t('bridgeui.conv', { m: 'BT.709' })], ['bt601', t('bridgeui.conv', { m: 'BT.601' })], ['bt2020', t('bridgeui.conv', { m: 'BT.2020' })]],
       (v) => ui.upd({ decodeMatrix: v as SourceSettings['decodeMatrix'] }, true), t('bridgeui.matrixTitle')),
     select(set.decodeRange ?? 'auto', [['auto', t('bridgeui.rangeAuto')], ['tv', t('bridgeui.rangeTv')], ['pc', t('bridgeui.rangePc')]],
@@ -75,12 +75,17 @@ export function interlaceRow(s: Source, ui: BridgeUi): Node | null {
   const set = s.settings, info = s.info;
   const field = set.fieldOrder ?? 'auto';
   const reported = info?.sourceFields ? t(info.sourceFields === 'bff' ? 'bridgeui.fieldsBff' : 'bridgeui.fieldsTff') : info ? t('bridgeui.fieldsProgressive') : '';
+  const fps = info?.sourceFps || (info?.fps ?? 0) / (info?.perField ? 2 : 1);
+  const rate = (n: number) => fps ? Math.round(fps * n * 100) / 100 + 'p' : (n === 1 ? '1×' : '2×');
   const interlaced = !!info?.interlaced || field === 'tff' || field === 'bff' || !!set.deinterlace;
-  return row(
+  return h('div', { class: 'field-order' },
     select(field, [['auto', `${t('bridgeui.fieldsAuto')}${reported ? ` (${reported})` : ''}`], ['progressive', t('bridgeui.fieldsProgressive')], ['tff', t('bridgeui.fieldsTff')], ['bff', t('bridgeui.fieldsBff')]],
       (v) => ui.upd({ fieldOrder: v as SourceSettings['fieldOrder'] }, true), t('bridgeui.fieldsTitle')),
-    interlaced ? select(set.deinterlace ? '1' : '0', [['0', t('bridgeui.deintOff')], ['1', t('bridgeui.deintOn')]],
-      (v) => ui.upd({ deinterlace: v === '1' }, true), t('bridgeui.deintTitle')) : '');
+    interlaced ? h('label', { class: 'source-field' }, h('span', {}, 'Deinterlacing'),
+      select(set.deinterlace === 'fields' ? '2' : set.deinterlace ? '1' : '0', [
+        ['0', t('bridgeui.deintOff')], ['1', rate(1) + ' · ' + t('bridgeui.deintOn')], ['2', rate(2) + ' · ' + t('bridgeui.deintFields')]],
+        (v) => ui.upd({ deinterlace: v === '2' ? 'fields' : v === '1' }, true), t('bridgeui.deintTitle'),
+        { 'data-deint': s.id, disabled: field === 'progressive' })) : '');
 }
 
 /**
@@ -135,7 +140,7 @@ export async function addDeckLink(http: () => string, hud: (m: string) => void, 
 /** 8/10 bit for DeckLink sources. */
 export function deckLinkRow(s: Source, ui: BridgeUi): Node | null {
   if (!s.url.startsWith('decklink:')) return null;
-  return row(
+  return h('div', { class: 'deck-controls' },
     // capture and transport together: 10 bit from the card needs the 16-bit transport, 8 bit is enough with 8
     select(String(s.settings.deckLinkBits ?? 10), [['10', t('bridgeui.decklink10')], ['8', t('bridgeui.decklink8')]], (v) => ui.upd({ deckLinkBits: Number(v) as 8 | 10, depth: v === '10' ? 16 : 8, yuv: false }, true), t('bridgeui.decklinkFormatTitle')),
     inputSelect(s, ui),
@@ -281,7 +286,9 @@ export function wincapRow(s: Source): Node | null {
 /** Link and trademark notice on NDI sources (NDI SDK licence). */
 export function ndiRow(s: Source): Node | null {
   if (!s.url.startsWith('ndi:')) return null;
-  return h('div', { class: 'row hint' }, `${t('bridgeui.ndiVia')} · `, ndiLink(), ` · ${NDI_NOTICE}`);
+  return h('div', { class: 'row hint' }, `${t('bridgeui.ndiVia')} · `, ndiLink(), ` · ${NDI_NOTICE}`,
+    // sender metadata (#306): text is written in place by updateSourceText() (src/main.ts)
+    h('details', { 'data-ndimeta-box': s.id, style: 'display:none' }, h('summary', {}, t('bridgeui.ndiMeta')), h('div', { 'data-ndimeta-fields': s.id }), h('pre', { 'data-ndimeta': s.id, style: 'max-height:12em;overflow:auto;font-size:11px' })));
 }
 
 /** Watch folders of the bridge (released with --watch-dir, in the desktop app by dialog). */

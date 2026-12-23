@@ -2,6 +2,7 @@
 // Declarative controls (docs/architecture/ui.md). One builder per pattern; the look lives in
 // src/ui/components.css. Labels and titles are passed in already translated (t(...)).
 
+import { symbolIcon, type IconName } from './icons';
 import { h, type Attrs, type Kid } from './dom';
 
 export type Option = readonly [value: string, label: string];
@@ -111,9 +112,14 @@ export function button(label: Kid, onClick: (e: MouseEvent) => void, o: ButtonOp
   }, label);
 }
 
+const symbols: Record<string, IconName> = {
+  '⚙': 'settings', '⛶': 'expand', '⤢': 'solo', '📌': 'pin', '⇅': 'move', '🔗': 'link', '◫': 'group', '✕': 'close',
+};
+
 /** Icon-only button: the glyph is decorative, `label` names it for screen readers and the tooltip. */
 export function iconButton(glyph: string, label: string, onClick: (e: MouseEvent) => void, o: ButtonOpts = {}) {
-  const b = button(h('span', { 'aria-hidden': 'true' }, glyph), onClick, { ...o, title: o.title ?? label });
+  const name = symbols[glyph];
+  const b = button(name ? symbolIcon(name) : h('span', { 'aria-hidden': 'true' }, glyph), onClick, { ...o, title: o.title ?? label });
   b.classList.add('icon');
   b.setAttribute('aria-label', label);
   return b;
