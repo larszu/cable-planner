@@ -127,7 +127,7 @@ export function initAutoUpdater(win: BrowserWindow): void {
     .then((result) => {
       const latest = result?.updateInfo?.version
       if (latest && isNewerVersion(latest, app.getVersion())) {
-        send('manual-available', latest, { reason: m.reason })
+        send('manual-available', latest, { reason: m.reason, ...details(result?.updateInfo as UpdateInfoLike | undefined) })
       }
     })
     .catch((err: Error) => {

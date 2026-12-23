@@ -152,11 +152,14 @@ describe('Update innerhalb des Lizenz-Zeitraums (#1544)', () => {
     expect(L.updateDeckt('2028-01-01T00:00:00.000Z', pro('2027-12-31'))).toBe(false)
   })
 
-  it('ohne Lizenz, ohne Lizenzpflicht oder ohne Datum hält nichts auf', () => {
+  it('ohne Lizenz oder Lizenzpflicht hält nichts auf, gültige Pro-Version bleibt bei unbekanntem Datum geschützt', () => {
     expect(L.updateDeckt('2028-01-01', pro('2027-12-31'))).toBe(true)
     setzeLizenzpflicht(L.PRODUKT, true)
     expect(L.updateDeckt('2028-01-01', undefined)).toBe(true)
-    expect(L.updateDeckt(undefined, pro('2027-12-31'))).toBe(true)
+    expect(L.updateDeckt(undefined, pro('2027-12-31'))).toBe(false)
+    expect(L.updateDeckt('2027-02-31', pro('2027-12-31'))).toBe(false)
+    expect(L.updateDeckt('unknown', pro('2027-12-31'))).toBe(false)
+    expect(L.updateDeckt(undefined, undefined)).toBe(true)
   })
 })
 

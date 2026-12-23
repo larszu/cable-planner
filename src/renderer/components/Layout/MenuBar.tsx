@@ -607,7 +607,8 @@ export const MenuBar = ({
   // erscheinen als Dialog, sobald der Nutzer ihn angefasst hat.
   const updaterEngaged = useRef(false)
 
-  const offerUpdateDownload = async (version: string, reason: 'mac-unsigned' | 'portable') => {
+  const offerUpdateDownload = async (version: string, reason: 'mac-unsigned' | 'portable', releaseDate?: string) => {
+    if (!(await updateGedeckt(version, releaseDate))) return
     const body =
       reason === 'portable'
         ? t(
@@ -634,7 +635,7 @@ export const MenuBar = ({
       body: format(
         t(
           'app.menu.help.updateNotCoveredBody',
-          'Version {version} was released after your update period. The installed version stays Pro and keeps working. You can extend the update period under Settings → Licence.',
+          'We could not confirm that version {version} is covered by your update period. The installed version stays Pro and keeps working. Check your update period under Settings → Licence.',
         ),
         { version },
       ),
@@ -676,7 +677,7 @@ export const MenuBar = ({
         return
       }
       if (r.available && r.manual) {
-        await offerUpdateDownload(r.latest ?? '', r.manual)
+        await offerUpdateDownload(r.latest ?? '', r.manual, r.releaseDate)
       } else if (r.available) {
         await askUpdateDownload(r.latest ?? '', r.releaseDate, r.notes)
       } else {
@@ -716,7 +717,7 @@ export const MenuBar = ({
           void cablePlannerApi.updater.quitAndInstall()
         })
       } else if (action.kind === 'offer-download') {
-        void offerUpdateDownload(action.version, action.reason)
+        void offerUpdateDownload(action.version, action.reason, action.releaseDate)
       } else if (action.kind === 'show-error') {
         void infoDialog(t('app.menu.help.updateInstallFailed', 'Update failed'), {
           tone: 'error',

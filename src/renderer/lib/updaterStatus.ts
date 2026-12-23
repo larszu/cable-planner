@@ -20,7 +20,7 @@ export type UpdaterUiAction =
   /** #1544 — Version gefunden, noch nichts geladen: erst fragen. */
   | { kind: 'ask-download'; version: string; releaseDate?: string; notes?: string }
   | { kind: 'offer-restart'; version: string }
-  | { kind: 'offer-download'; version: string; reason: 'mac-unsigned' | 'portable' }
+  | { kind: 'offer-download'; version: string; reason: 'mac-unsigned' | 'portable'; releaseDate?: string }
   | { kind: 'show-error' }
   | { kind: 'none' }
 
@@ -34,7 +34,7 @@ export function updaterUiAction(s: UpdaterStatusLike, userEngaged: boolean): Upd
     case 'downloaded':
       return { kind: 'offer-restart', version: s.version ?? '' }
     case 'manual-available':
-      return { kind: 'offer-download', version: s.version ?? '', reason: s.reason ?? 'mac-unsigned' }
+      return { kind: 'offer-download', version: s.version ?? '', reason: s.reason ?? 'mac-unsigned', releaseDate: s.releaseDate }
     case 'error':
       return userEngaged ? { kind: 'show-error' } : { kind: 'none' }
     default:

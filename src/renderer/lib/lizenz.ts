@@ -123,12 +123,16 @@ export const zustand = (): Pruefergebnis | undefined => lizenzZustand(PRODUKT)
  * #1544 — Bliebe die App mit einer Version von diesem Tag Pro? Wer eine gültige
  * Lizenz hat und auf eine Version nach `updatesBis` aktualisiert, verlöre Pro;
  * das muss vor dem Laden und vor dem Installieren auffallen. Ohne Lizenz und
- * ohne Lizenzpflicht gibt es nichts zu verlieren. Ein fehlendes Datum sperrt nicht.
+ * ohne Lizenzpflicht gibt es nichts zu verlieren. Ein fehlendes oder ungültiges Datum
+ * sperrt die Aktualisierung einer gültigen Pro-Version.
  */
 export const updateDeckt = (releaseDatum: string | undefined, ergebnis = zustand()): boolean => {
   const tag = releaseDatum?.slice(0, 10) ?? ''
   if (!lizenzpflichtAn() || !ergebnis?.gueltig || !ergebnis.lizenz) return true
-  return !/^\d{4}-\d{2}-\d{2}$/.test(tag) || tag <= ergebnis.lizenz.updatesBis
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tag)) return false
+  const parsed = new Date(`${tag}T00:00:00.000Z`)
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== tag) return false
+  return tag <= ergebnis.lizenz.updatesBis
 }
 
 /** Verständlicher Satz zum Prüfergebnis (aus lz-lizenz, deutsch oder englisch). */

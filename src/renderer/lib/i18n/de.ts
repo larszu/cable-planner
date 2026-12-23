@@ -748,7 +748,7 @@ export const de: Dict = {
   'app.menu.help.updateAskBody': 'Version {version} ist verfügbar. Jetzt herunterladen? Installiert wird erst, wenn du neu startest.',
   'app.menu.help.updateDownload': 'Herunterladen',
   'app.menu.help.updateNotCovered': 'Update nicht von deiner Lizenz abgedeckt',
-  'app.menu.help.updateNotCoveredBody': 'Version {version} ist nach deinem Update-Zeitraum erschienen. Die installierte Version bleibt Pro und läuft weiter. Verlängern kannst du unter Einstellungen → Lizenz.',
+  'app.menu.help.updateNotCoveredBody': 'Für Version {version} konnte die Abdeckung durch deinen Update-Zeitraum nicht bestätigt werden. Die installierte Version bleibt Pro und läuft weiter. Deinen Update-Zeitraum findest du unter Einstellungen → Lizenz.',
   'app.menu.help.updateCurrent': 'Aktuelle Version',
   'app.menu.help.updateCurrentBody': 'Du verwendest bereits die neueste Version ({current}).',
   'app.menu.help.updateError': 'Update-Prüfung fehlgeschlagen',
