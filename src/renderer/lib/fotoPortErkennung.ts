@@ -24,6 +24,7 @@
 import { ALL_CONNECTOR_TYPES, type ConnectorType } from '../types/equipment'
 import { ALL_SIGNAL_STANDARDS, type SignalStandard } from '../types/cableSpec'
 import { completeWithAI } from './aiSuggestions'
+import { portCount, validatePortExpansion } from './portResourceBudget'
 
 export type ErkannteRichtung = 'in' | 'out' | 'bidirectional'
 
@@ -157,7 +158,7 @@ const text = (v: unknown): string | undefined => {
   return t && t.toLowerCase() !== 'null' ? t : undefined
 }
 
-/** Die Antwort des Modells lesen. Wirft nur bei unlesbarem JSON. */
+/** Die Antwort des Modells lesen. Wirft bei unlesbarem JSON oder nicht sicher expandierbaren Anzahlen. */
 export const leseFotoAntwort = (
   antwort: string,
   vokabular: readonly string[] = ALL_CONNECTOR_TYPES,
@@ -182,7 +183,7 @@ export const leseFotoAntwort = (
     const { connectorType, sicher } = steckerAbbilden(connectorRoh, vokabular)
     const standardRoh = text(p.standard)
     const standard = ALL_SIGNAL_STANDARDS.find((s) => s === standardRoh)
-    const count = Math.max(1, Math.min(64, Math.round(Number(p.count) || 1)))
+    const count = portCount(p.count ?? 1)
     const label = (text(p.label) ?? '').slice(0, 40)
     return {
       direction: direction ?? 'in',
@@ -194,6 +195,7 @@ export const leseFotoAntwort = (
       ...(!sicher && connectorRoh ? { connectorRoh } : {}),
     }
   })
+  validatePortExpansion(ports.map((p) => p.count))
   const manufacturer = text(roh.manufacturer)
   const model = text(roh.model)
   return {
