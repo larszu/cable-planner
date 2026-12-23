@@ -8,7 +8,8 @@
  * bitfocus/companion v4.0.0/v4.1.0/v4.3.0 (`Data/Upgrade.ts`,
  * `ImportExport/Controller.ts`, `Model/ExportModel.ts`): Companion lehnt eine
  * NEUERE Version ab und hebt jede ältere selbst an. Geschrieben wird deshalb
- * Version 8, das Format von Companion 4.0 — alles ab 4.0 liest es.
+ * Dateiversion 7 (FILE_VERSION in Companion 4.0.0). Die Datenbank-Version 8
+ * wird beim Import intern angehoben; als Dateiversion 8 würde 4.0.0 sie ablehnen.
  *
  * ─── ZÄHLT DAS MODUL AB 0 ODER AB 1? ──────────────────────────────────────
  *
@@ -353,6 +354,6 @@ export const baueCompanionExport = (
 
   return {
     zeilen,
-    datei: { version: 8, type: 'full', companionBuild: 'cable-planner', pages, instances },
+    datei: { version: 7, type: 'full', companionBuild: 'cable-planner', pages, instances },
   }
 }

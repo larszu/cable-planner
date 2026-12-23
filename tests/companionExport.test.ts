@@ -111,7 +111,8 @@ describe('Videohub', () => {
 describe('Datei', () => {
   it('jede Taste zeigt auf eine Verbindung der Datei, Kennungen sind eindeutig', () => {
     const d = datei([geraet('a', 'ATEM', 8, 2), geraet('h', 'HyperDeck', 1, 1)])
-    expect(d).toMatchObject({ version: 8, type: 'full' })
+    // Companion v4.0.0 ImportExport/Controller.ts FILE_VERSION=7 rejects raw file version 8.
+    expect(d).toMatchObject({ version: 7, type: 'full' })
     const tasten = Object.values(d.pages).flatMap((s) => Object.values(s.controls).flatMap((z) => Object.values(z))).filter((b) => b.type === 'button')
     expect(tasten.length).toBe(5)
     for (const b of tasten) for (const e of [druck(b), ...b.feedbacks]) expect(d.instances[e.connectionId]).toBeDefined()
