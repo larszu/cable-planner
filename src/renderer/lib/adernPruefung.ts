@@ -46,7 +46,8 @@ const leseMessung = (text: string): string[] | null => {
   const s = text.trim()
   if (!s) return null
   if (FREI.test(s)) return []
-  return s.split(/[\s,;+/]+/).filter(Boolean)
+  const pins = s.split(/[\s,;+/]+/).filter(Boolean)
+  return pins.length > 0 ? pins : null
 }
 
 const gleich = (a: readonly string[], b: readonly string[]): boolean => {
@@ -88,7 +89,7 @@ export const pruefListe = (cable: PruefKabel): PruefZeile[] => {
   return [...jePin].map(([pin, zeilen]) => {
     const ziele = zeilen.map((z) => (z.pinB?.trim() ? z.pinB.trim() : pin))
     const soll = ziele.some((p) => UNBEKANNT.test(p)) ? null : [...new Set(ziele.filter((p) => !FREI.test(p)))]
-    const ist = gemessen[pin] ?? ''
+    const ist = Object.hasOwn(gemessen, pin) && typeof gemessen[pin] === 'string' ? gemessen[pin] : ''
     const messung = leseMessung(ist)
     const text = (feld: 'ader' | 'signal') => [...new Set(zeilen.map((z) => z[feld]).filter(Boolean))].join(', ')
     return {
@@ -122,7 +123,7 @@ export const pruefErgebnis = (cable: PruefKabel): PruefErgebnis | null => {
  */
 export const mitMessung = (cable: PruefKabel, pin: string, wert: string, am: string): AdernPruefung | undefined => {
   const gemessen = { ...(pruefungAktuell(cable) ? cable.adernPruefung!.gemessen : {}) }
-  if (wert.trim()) gemessen[pin] = wert
+  if (wert.trim()) Object.defineProperty(gemessen, pin, { value: wert, enumerable: true, writable: true, configurable: true })
   else delete gemessen[pin]
   if (Object.keys(gemessen).length === 0) return undefined
   return { kabelId: cable.id, stand: belegungsStand(cable.belegung?.zeilen ?? []), am, gemessen }

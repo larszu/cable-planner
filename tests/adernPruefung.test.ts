@@ -56,6 +56,17 @@ describe('Sonderfälle', () => {
     expect(pruefErgebnis(miss(kabel([{ pin: '1' }]), { 1: 'offen' }))).toBe('abweichung')
   })
 
+  it('bloße Trennzeichen gelten nie als explizit offen gemessen', () => {
+    const c = kabel([{ pin: '4', pinB: '-' }])
+    expect(pruefErgebnis(miss(c, { 4: ', / ; +' }))).toBe('unvollstaendig')
+  })
+
+  it('frei benannte Pins werden ohne geerbte Objekteigenschaften gelesen', () => {
+    const c = kabel([{ pin: '__proto__', pinB: '7' }])
+    expect(pruefListe(c)[0].ist).toBe('')
+    expect(pruefErgebnis(miss(c, { ['__proto__']: '7' }))).toBe('bestanden')
+  })
+
   it('unbekannte Belegung wird nicht beurteilt und nie bestanden', () => {
     const c = miss(kabel([{ pin: '1' }, { pin: '2', pinB: '?' }]), { 1: '1', 2: '7' })
     expect(pruefListe(c)[1].ergebnis).toBe('unbekannt')
