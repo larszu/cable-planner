@@ -75,6 +75,14 @@ describe('Entwürfe', () => {
     for (const s of [text, anfrageCsv(nord, kopf)]) expect(s).not.toMatch(/150|300/)
   })
 
+  it('Katalogmodell beginnt nicht als Tabellenformel beim Verleiher', () => {
+    const [nord] = mietGruppen(pos(), [NORD, SUED])
+    const modell = '=1+2'
+    const g = { ...nord, positionen: [{ ...nord.positionen[0], modell }] }
+    expect(anfrageCsv(g, kopf)).toContain(";'=1+2;")
+    expect(anfrageText(g, kopf, t)).toContain(modell)
+  })
+
   it('mailto trägt Umlaute und Umbrüche richtig', () => {
     const url = new URL(mailtoLink('a@example.org', 'Größe & Preis', 'Zeile 1\nZeile 2'))
     expect(url.pathname).toBe('a@example.org')

@@ -149,9 +149,12 @@ export const anfrageBetreff = (k: AnfrageKopf, t: Uebersetzen): string =>
 export const mailtoLink = (email: string, betreff: string, text: string): string =>
   `mailto:${encodeURIComponent(email.trim()).replace(/%40/g, '@')}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(text.replace(/\n/g, '\r\n'))}`
 
+/** Untrusted catalog labels remain text when a supplier opens the CSV in a spreadsheet. */
+const csvModell = (modell: string): string => /^[\s\uFEFF]*[=+@-]/.test(modell) || /^[\t\r\n]/.test(modell) ? `'${modell}` : modell
+
 /** CSV für den Verleiher: Menge und Modell, der Preis bleibt zum Ausfüllen leer. */
 export const anfrageCsv = (g: MietGruppe, k: AnfrageKopf): string =>
   toCsv(
     spalten(['Quantity', 'Model', 'Rental days', 'Price per day (net)', 'Your note']),
-    g.positionen.map((p) => [p.menge, p.modell, k.tage, '', '']),
+    g.positionen.map((p) => [p.menge, csvModell(p.modell), k.tage, '', '']),
   )
