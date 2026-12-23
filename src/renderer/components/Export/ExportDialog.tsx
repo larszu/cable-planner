@@ -8,6 +8,7 @@
 //     "Öffnen…"-Schaltfläche mehr)
 //   - Print-Tab entfernt — Drucken passiert jetzt pro Sektion
 
+import { MietanfrageDialog } from './MietanfrageDialog'
 import { bomSchluessel } from '../../lib/kabelEnden'
 import { useMemo, useState } from 'react'
 import {
@@ -1799,6 +1800,7 @@ const OUTCOME_STYLE: Record<string, string> = {
 
 const DeviceBomSection = () => {
   const t = useTranslation()
+  const [mietanfrage, setMietanfrage] = useState(false)
   const equipment = useProjectStore((s) => s.project.equipment)
   const projectName = useProjectStore((s) => s.project.metadata?.name)
   const items = useBestand()
@@ -2007,6 +2009,16 @@ const DeviceBomSection = () => {
         >
           {t('export.devicebom.pick', 'Pick list (CSV)')}
         </button>
+        <button
+          type="button"
+          onClick={() => setMietanfrage(true)}
+          disabled={bom.missing.length === 0}
+          className="border border-cp-border px-3 py-1.5 text-cp-xs text-cp-text-secondary hover:bg-cp-surface-3 disabled:opacity-40"
+          title={t('mietanfrage.buttonTitle', 'Ask rental companies for what the stock does not cover')}
+        >
+          {t('mietanfrage.button', 'Rental request…')}
+        </button>
+        {mietanfrage && <MietanfrageDialog bom={bom} onClose={() => setMietanfrage(false)} />}
       </div>
     </div>
   )
