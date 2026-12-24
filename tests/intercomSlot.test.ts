@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { useProjectStore } from '../src/renderer/store/projectStore'
 import {
   greengoFromPlan,
   nurHoerend,
@@ -225,7 +226,6 @@ describe('der Slot steht im Projekt und `greengoConfig` nicht mehr', () => {
     // nicht beim Speichern: ein Projekt, das nur geoeffnet und angesehen wird,
     // lebte sonst mit der alten Form weiter — und die Oberflaeche liest sie
     // nicht mehr. Der Nutzer saehe seine Sprechstellen verschwinden.
-    const { useProjectStore } = await import('../src/renderer/store/projectStore')
     const alt = {
       metadata: { name: 'Alt' },
       equipment: [],
@@ -255,7 +255,6 @@ describe('der Slot steht im Projekt und `greengoConfig` nicht mehr', () => {
     // Beides zu fuehren waere die zweite Wahrheit, gegen die dieser Umbau
     // geschrieben ist: der naechste Leser griffe auf das Feld, das er kennt,
     // und die beiden liefen auseinander.
-    const { useProjectStore } = await import('../src/renderer/store/projectStore')
     useProjectStore.getState().loadProject({
       metadata: { name: 'Alt' },
       equipment: [],
@@ -270,7 +269,6 @@ describe('der Slot steht im Projekt und `greengoConfig` nicht mehr', () => {
   it('schreibt `updateGreenGoConfig` in den Slot', async () => {
     // Der Name bleibt, weil die Aufrufer Green-GO sprechen (Dialog,
     // Preset-Bibliothek, Beltpack-Leiste). Das Ziel ist ein anderes.
-    const { useProjectStore } = await import('../src/renderer/store/projectStore')
     useProjectStore.getState().updateGreenGoConfig({
       systemName: 'Neu',
       multicastAddress: '239.1.160.1',
