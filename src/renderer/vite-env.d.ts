@@ -11,3 +11,6 @@ declare const __APP_BUILD_DATE__: string
 declare const __LZ_RELEASE_DATUM__: string | undefined
 /** Free/Pro: '1' schaltet die Lizenzpflicht zum Ausprobieren vorab ein (LZ_LIZENZPFLICHT=1). */
 declare const __LZ_LIZENZPFLICHT__: string | undefined
+
+/** Locked at renderer build time; protected is a local candidate, not a published release. */
+declare const __LZ_DISTRIBUTION_CHANNEL__: string | undefined

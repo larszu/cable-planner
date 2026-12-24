@@ -1,7 +1,7 @@
 {
   "name": "cable-planner",
   "private": true,
-  "version": "9.20.1",
+  "version": "9.20.2-private.1",
   "description": "Electron desktop app for planning and visualizing broadcast equipment cabling",
   "author": {
     "name": "Lars Zumpe",

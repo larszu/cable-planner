@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { handleNativePro } from './nativeEntitlementIpc.js'
 import { credentialsService } from '../services/credentialsService.js'
 import { createRentmanApiClient } from '../services/rentmanApiClient.js'
 
@@ -13,27 +13,27 @@ const getClient = async () => {
 }
 
 export const registerRentmanIpc = () => {
-  ipcMain.handle('rentman:get-projects', async () => {
+  handleNativePro('rentman:get-projects', async () => {
     const client = await getClient()
     return client.getProjects()
   })
 
-  ipcMain.handle('rentman:get-project-equipment', async (_event, projectId: string) => {
+  handleNativePro('rentman:get-project-equipment', async (_event, projectId: string) => {
     const client = await getClient()
     return client.getProjectEquipment(projectId)
   })
 
-  ipcMain.handle('rentman:get-equipment', async () => {
+  handleNativePro('rentman:get-equipment', async () => {
     const client = await getClient()
     return client.getEquipment()
   })
 
-  ipcMain.handle('rentman:get-equipment-folders', async () => {
+  handleNativePro('rentman:get-equipment-folders', async () => {
     const client = await getClient()
     return client.getEquipmentFolders()
   })
 
-  ipcMain.handle(
+  handleNativePro(
     'rentman:add-project-equipment',
     async (_event, projectId: string, equipmentId: string, quantity?: number) => {
       const client = await getClient()
@@ -46,7 +46,7 @@ export const registerRentmanIpc = () => {
   // und fuegt alle items dort ein. Idempotent: mehrfaches Ausfuehren
   // fuegt in dieselbe Gruppe. Failure pro item bricht den Batch NICHT
   // ab — der Renderer sieht im Ergebnis was geklappt hat + was nicht.
-  ipcMain.handle(
+  handleNativePro(
     'rentman:export-to-cableplanner-group',
     async (
       _event,
@@ -60,7 +60,7 @@ export const registerRentmanIpc = () => {
 
   // Eigener Kanal und nicht Teil des Exports: der Aufruf gleicht das Material
   // des GANZEN Projekts im Lager ab. Die Oberflaeche fragt vorher.
-  ipcMain.handle('rentman:reserve-project', async (_event, projectId: string) => {
+  handleNativePro('rentman:reserve-project', async (_event, projectId: string) => {
     const client = await getClient()
     await client.reserveProjectEquipment(projectId)
     return true

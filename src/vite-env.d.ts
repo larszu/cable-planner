@@ -3,6 +3,7 @@
 declare global {
   interface Window {
     cablePlanner?: {
+      nativeLicenceSync?: (text: string | null) => Promise<boolean>
       credentials: {
         hasToken: () => Promise<boolean>
         saveToken: (token: string) => Promise<boolean>
@@ -21,7 +22,7 @@ declare global {
         ) => Promise<unknown>
       }
       project: {
-        newProject: () => Promise<void>
+        newProject: () => Promise<boolean>
         openProject: () => Promise<unknown | null>
         saveProject: (project: unknown, currentPath?: string) => Promise<string | null>
         saveProjectAs: (project: unknown) => Promise<string | null>

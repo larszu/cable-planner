@@ -1,0 +1,156 @@
+name: One-off private Cable macOS pilot signing
+# Deliberately isolated: no tags, releases, PRs, dispatch or ordinary main job.
+on:
+  push:
+    branches: [dot/private-paid-cable-signing-20261224]
+permissions:
+  contents: read
+concurrency:
+  group: private-paid-cable-signing-20261224
+  cancel-in-progress: false
+jobs:
+  sign-private-cable:
+    if: github.repository == 'larszu/cable-planner' && github.actor_id == '209382770' && github.ref == 'refs/heads/dot/private-paid-cable-signing-20261224' && github.event_name == 'push'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    environment: private-cable-upload-20261224
+    env:
+      LZ_PRIVATE_SOURCE_SHA: ${{ vars.LZ_PRIVATE_SOURCE_SHA }}
+      LZ_PRIVATE_SOURCE_TREE: ${{ vars.LZ_PRIVATE_SOURCE_TREE }}
+      LZ_PRIVATE_SIGNING_LANE: one-time-cable-20261224
+      LZ_DISTRIBUTION_CHANNEL: protected
+      LZ_RELEASE_DATUM: '2026-12-24'
+      LZ_PRIVATE_VERSION: 9.20.2-private.1
+    steps:
+      - name: Checkout exact branch commit
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5 official pin
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5 official pin
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify environment pin and exact nonpublic package lane
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$LZ_PRIVATE_SOURCE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$LZ_PRIVATE_SOURCE_TREE"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          node --input-type=module -e "import {isExactPrivateSigningCI} from './scripts/distribution-channel.mjs'; if(!isExactPrivateSigningCI()) process.exit(1)"
+          node -e "const p=require('./package.json');if(p.version!==process.env.LZ_PRIVATE_VERSION)process.exit(1)"
+          dir=$(mktemp -d "$RUNNER_TEMP/cable-private-output.XXXXXX")
+          chmod 700 "$dir"
+          dir=$(cd "$dir" && pwd -P)
+          printf 'LZ_PRIVATE_OUTPUT=%s\n' "$dir" >> "$GITHUB_ENV"
+      - name: Install pinned dependencies and verify source
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run lizenz:check
+          npx vitest run tests/dokuErreichbar.test.ts tests/architekturAussagen.test.ts tests/protectedDistribution.test.ts tests/privateSigningLane.test.ts tests/privateMacSigning.test.ts tests/nativeEntitlement.test.ts tests/nativeControlIpc.test.ts tests/nativeRentmanIpc.test.ts tests/nativeProjectAllowance.test.ts tests/freePdfWatermark.test.ts tests/updaterService.test.ts
+          npm run build
+          node --input-type=module -e "import {assertBuiltLicenceKeys} from './scripts/lizenz-schluessel.mjs';assertBuiltLicenceKeys(process.cwd())"
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Sign, notarize and independently verify private pilot
+        shell: bash
+        env:
+          MAC_CERT_P12_BASE64: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$MAC_CERT_P12_BASE64" && test -n "$MAC_CERT_PASSWORD" && test -n "$APPLE_API_KEY_P8_BASE64" && test -n "$APPLE_API_KEY_ID" && test -n "$APPLE_API_ISSUER"
+          cred=$(mktemp -d "$RUNNER_TEMP/lz-apple.XXXXXX")
+          mount=$(mktemp -d "$RUNNER_TEMP/lz-dmg.XXXXXX")
+          zipdir=$(mktemp -d "$RUNNER_TEMP/lz-zip.XXXXXX")
+          mounted=0
+          cleanup() {
+            if [ "$mounted" = 1 ]; then hdiutil detach "$mount" -quiet || true; fi
+            rm -rf -- "$cred" "$mount" "$zipdir"
+          }
+          trap cleanup EXIT
+          printf '%s' "$MAC_CERT_P12_BASE64" | tr -d '[:space:]' | base64 --decode > "$cred/sign.p12"
+          printf '%s' "$APPLE_API_KEY_P8_BASE64" | tr -d '[:space:]' | base64 --decode > "$cred/AuthKey.p8"
+          chmod 600 "$cred/sign.p12" "$cred/AuthKey.p8"
+          export CSC_LINK="$cred/sign.p12" CSC_KEY_PASSWORD="$MAC_CERT_PASSWORD" APPLE_API_KEY="$cred/AuthKey.p8"
+          unset MAC_CERT_P12_BASE64 APPLE_API_KEY_P8_BASE64 MAC_CERT_PASSWORD
+          # Fixed CLI, no publishing. Build tool stdout/stderr stays in private runner files,
+          # never public Actions logs; report only generic success/failure.
+          if ! node node_modules/electron-builder/cli.js --config electron-builder.private-mac.js --mac --universal --publish never > "$cred/build.log" 2>&1; then
+            echo 'Private macOS build/sign/notarization failed; no upload.'
+            exit 1
+          fi
+          dmg="$LZ_PRIVATE_OUTPUT/LZ-Cable-Planner-$LZ_PRIVATE_VERSION-universal.dmg"
+          zip="$LZ_PRIVATE_OUTPUT/LZ-Cable-Planner-$LZ_PRIVATE_VERSION-universal.zip"
+          test -s "$dmg" && test -s "$zip"
+          requirement='anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "2BNUJ32453"'
+          codesign --verify --strict "-R=$requirement" "$dmg" >/dev/null 2>&1
+          if ! xcrun notarytool submit "$dmg" --key "$APPLE_API_KEY" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER" --wait --output-format json > "$cred/notary.json" 2>&1; then
+            echo 'DMG notarization failed; no upload.'
+            exit 1
+          fi
+          node -e 'const fs=require("node:fs");if(JSON.parse(fs.readFileSync(process.argv[1])).status!=="Accepted")process.exit(1)' "$cred/notary.json"
+          xcrun stapler staple "$dmg" >/dev/null 2>&1
+          xcrun stapler validate "$dmg" >/dev/null 2>&1
+          codesign --verify --strict "-R=$requirement" "$dmg" >/dev/null 2>&1
+          spctl --assess --type open --context context:primary-signature "$dmg" >/dev/null 2>&1
+          hdiutil attach "$dmg" -readonly -nobrowse -mountpoint "$mount" -quiet
+          mounted=1
+          app="$mount/LZ Cable Planner.app"
+          test -d "$app"
+          node scripts/verify-private-mac-app.mjs "$app" "$LZ_PRIVATE_VERSION" "$LZ_RELEASE_DATUM"
+          hdiutil detach "$mount" -quiet
+          mounted=0
+          ditto -x -k "$zip" "$zipdir"
+          test -d "$zipdir/LZ Cable Planner.app"
+          node scripts/verify-private-mac-app.mjs "$zipdir/LZ Cable Planner.app" "$LZ_PRIVATE_VERSION" "$LZ_RELEASE_DATUM"
+          echo 'Private Mac DMG and ZIP signatures, notarization, packaged universal protected marker and native entitlement verified.'
+          # No credentials or public release information in this manifest.
+          node --input-type=module - "$dmg" "$zip" "$LZ_PRIVATE_OUTPUT/private-manifest.json" <<'NODE'
+          import fs from 'node:fs'; import path from 'node:path'; import {createHash} from 'node:crypto';
+          const files=[];for(const f of process.argv.slice(2,4)){const h=createHash('sha256');for await(const p of fs.createReadStream(f))h.update(p);files.push({name:path.basename(f),bytes:fs.statSync(f).size,sha256:h.digest('hex')})}
+          const m={sourceTree:process.env.LZ_PRIVATE_SOURCE_TREE,schema:'lz-private-pilot/1',product:'lz-cable-planner',component:'desktop',version:process.env.LZ_PRIVATE_VERSION,releaseCandidateDate:process.env.LZ_RELEASE_DATUM,platform:'macos',architecture:'universal',sourceCommit:process.env.LZ_PRIVATE_SOURCE_SHA,status:'private-test-candidate-not-authorized-for-sale',licenceRequired:true,verified:{developerId:true,notarizedDmg:true,stapledApp:true,protectedMarker:true},files};fs.writeFileSync(process.argv[4],JSON.stringify(m,null,2)+'\n',{mode:0o600});
+          NODE
+      - name: Write once to the dedicated private receiver
+        shell: bash
+        env:
+          LZ_UPLOAD_PRIVATE_KEY: ${{ secrets.LZ_UPLOAD_PRIVATE_KEY }}
+          LZ_UPLOAD_KNOWN_HOSTS: ${{ secrets.LZ_UPLOAD_KNOWN_HOSTS }}
+          LZ_UPLOAD_DESTINATION: ${{ secrets.LZ_UPLOAD_DESTINATION }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$LZ_UPLOAD_PRIVATE_KEY" && test -n "$LZ_UPLOAD_KNOWN_HOSTS" && test -n "$LZ_UPLOAD_DESTINATION"
+          tmp=$(mktemp -d "$RUNNER_TEMP/lz-upload.XXXXXX")
+          trap 'rm -rf -- "$tmp"' EXIT
+          printf '%s\n' "$LZ_UPLOAD_PRIVATE_KEY" > "$tmp/key"
+          printf '%s\n' "$LZ_UPLOAD_KNOWN_HOSTS" > "$tmp/hosts"
+          chmod 600 "$tmp/key" "$tmp/hosts"
+          unset LZ_UPLOAD_PRIVATE_KEY LZ_UPLOAD_KNOWN_HOSTS
+          upload() {
+            slot="$1"; f="$2"
+            test -f "$f" && test ! -L "$f"
+            sha=$(shasum -a 256 "$f"|awk '{print $1}')
+            bytes=$(stat -f %z "$f")
+            receipt=$(ssh -F /dev/null -i "$tmp/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o GlobalKnownHostsFile=/dev/null -o ConnectTimeout=15 "$LZ_UPLOAD_DESTINATION" "upload $slot $sha $bytes" < "$f" 2> "$tmp/error")
+            test "$receipt" = "accepted sha256=$sha bytes=$bytes"
+            printf 'Private slot %s accepted.\n' "$slot"
+          }
+          upload dmg "$LZ_PRIVATE_OUTPUT/LZ-Cable-Planner-$LZ_PRIVATE_VERSION-universal.dmg"
+          upload zip "$LZ_PRIVATE_OUTPUT/LZ-Cable-Planner-$LZ_PRIVATE_VERSION-universal.zip"
+          upload manifest "$LZ_PRIVATE_OUTPUT/private-manifest.json"
+      - name: Remove temporary private builder output
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          if [ -n "${LZ_PRIVATE_OUTPUT:-}" ] && [ -d "$LZ_PRIVATE_OUTPUT" ]; then
+            case "$(basename "$LZ_PRIVATE_OUTPUT")" in cable-private-output.*) rm -rf -- "$LZ_PRIVATE_OUTPUT" ;; *) exit 1 ;; esac
+          fi

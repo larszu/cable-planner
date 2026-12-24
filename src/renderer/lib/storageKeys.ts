@@ -107,6 +107,8 @@ export const STORAGE_KEYS = {
   lizenz: 'cable-planner:lizenz',
   /** Free/Pro: Kennungen der Projekte, die hier mit „Neu anlegen“ entstanden sind (Zähler für `ein-projekt`). */
   lizenzNeuAngelegt: 'cable-planner:lizenz:neu-angelegt:v1',
+  /** Separate Free allowance for protected launch; old unrestricted projects never consume it. */
+  lizenzNeuAngelegtGeschuetzt: 'cable-planner:lizenz:neu-angelegt:protected-v1',
 } as const
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS]

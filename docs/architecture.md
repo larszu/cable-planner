@@ -51,6 +51,7 @@ Alle IPC-Channels sind nach Domäne präfixiert. Definitionen in
 
 | Domäne | Datei | Hauptkanäle |
 |---|---|---|
+| `licence:native-sync` | `nativeEntitlementIpc.ts` | Offline-Prüfung der signierten Produktlizenz gegen den eingebetteten Produktionsschlüssel und das geschützte Release-Datum. Native Pro-Routen und laufende Integrationen bleiben ohne gültige Lizenz gesperrt; öffentliche Alt-Builds bleiben unverändert. |
 | `project:*` | `projectIpc.ts` | `new`, `open`, `save`, `save-as`, `get-recent`, `export-viewer`, `import-annotations` |
 | `library:*` | `libraryIpc.ts` | `get-folder-path`, `reveal-folder`, `scan`, `write`, `delete` |
 | `rentman:*` | `rentmanIpc.ts` | `get-projects`, `get-project-equipment`, `get-equipment`, `get-equipment-folders`, `add-project-equipment`, `export-to-cableplanner-group`, `reserve-project` (eigener, bestätigter Schritt). **Kein `add-project-file`**: die Rentman Open API 1.23.0 bietet keinen Datei-Upload (`/files` nur lesend). |

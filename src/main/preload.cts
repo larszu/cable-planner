@@ -12,6 +12,7 @@ type UpdaterStatus = {
 }
 
 contextBridge.exposeInMainWorld('cablePlanner', {
+  nativeLicenceSync: (text: string | null) => ipcRenderer.invoke('licence:native-sync', text) as Promise<boolean>,
   // Initiative 9 — Stream-Keys je Ausspielziel. Eigener Namensraum, weil ein
   // Kanal eine Domaene ist: `credentials:*` gehoert den Integrationen
   // (Rentman, NetBox), `streamKey:*` den Zielen des Projekts.
@@ -186,7 +187,7 @@ contextBridge.exposeInMainWorld('cablePlanner', {
       } | null>,
   },
   project: {
-    newProject: () => ipcRenderer.invoke('project:new') as Promise<void>,
+    newProject: () => ipcRenderer.invoke('project:new') as Promise<boolean>,
     openProject: () => ipcRenderer.invoke('project:open') as Promise<unknown | null>,
     saveProject: (project: unknown, currentPath?: string) =>
       ipcRenderer.invoke('project:save', project, currentPath) as Promise<string | null>,

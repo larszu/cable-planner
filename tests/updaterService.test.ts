@@ -4,10 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // verschluckt er Fehler nach "Jetzt neu starten" noch, und lädt er im
 // manuellen Weg (ad-hoc signierter Mac) trotzdem herunter?
 
-const { handlers, sent, updater } = vi.hoisted(() => {
+const { handlers, sent, updater, state, openExternal } = vi.hoisted(() => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { EventEmitter } = require('node:events') as typeof import('node:events')
   return {
+    state: { packaged: false, marker: undefined as unknown },
+    openExternal: vi.fn(async () => undefined),
     handlers: new Map<string, (...args: unknown[]) => unknown>(),
     sent: [] as Array<{ state: string; message?: string; stuck?: boolean }>,
     updater: Object.assign(new EventEmitter(), {
@@ -23,10 +25,11 @@ const { handlers, sent, updater } = vi.hoisted(() => {
 
 vi.mock('electron-updater', () => ({ default: { autoUpdater: updater } }))
 vi.mock('electron', () => ({
-  app: { getVersion: () => '9.0.0', getPath: () => '/Applications/X.app/Contents/MacOS/X' },
+  app: { get isPackaged() { return state.packaged }, getVersion: () => '9.0.0', getPath: () => '/Applications/X.app/Contents/MacOS/X' },
   ipcMain: { handle: (ch: string, fn: (...a: unknown[]) => unknown) => handlers.set(ch, fn) },
-  shell: { openExternal: vi.fn(async () => undefined) },
+  shell: { openExternal },
 }))
+vi.mock('../src/main/util/distributionMarker.js', () => ({ readDistributionMarker: () => state.marker }))
 vi.mock('node:child_process', () => {
   // So signiert electron-builder mit `identity: '-'` (ad-hoc).
   const spawnSync = () => ({ stdout: '', stderr: 'Signature=adhoc\nTeamIdentifier=not set\n' })
@@ -48,6 +51,10 @@ beforeEach(() => {
   updater.removeAllListeners()
   updater.quitAndInstall.mockReset()
   updater.downloadUpdate.mockClear()
+  updater.checkForUpdates.mockClear()
+  openExternal.mockClear()
+  state.packaged = false
+  state.marker = undefined
 })
 afterEach(() => {
   setPlatform(platform)
@@ -61,6 +68,31 @@ const load = async () => {
 }
 
 describe('updaterService', () => {
+  it.each([undefined, null, {}, { channel: 'protected', preview: false, releaseDate: '2026-12-24' }, { channel: 'public', preview: true, releaseDate: null }])('packaged invalid/paid/preview marker blocks every public updater path: %j', async (marker) => {
+    setPlatform('win32')
+    state.packaged = true
+    state.marker = marker
+    const mod = await load()
+    mod.initAutoUpdater(win as never)
+    expect(await handlers.get('updater:check')!()).toMatchObject({ ok: false, current: '9.0.0' })
+    expect(await handlers.get('updater:download')!()).toBe(false)
+    expect(await handlers.get('updater:open-download')!(null, '9.9.0')).toBe(false)
+    expect(await handlers.get('updater:quit-and-install')!()).toBe(false)
+    expect(updater.checkForUpdates).not.toHaveBeenCalled()
+    expect(updater.downloadUpdate).not.toHaveBeenCalled()
+    expect(openExternal).not.toHaveBeenCalled()
+    expect(updater.quitAndInstall).not.toHaveBeenCalled()
+  })
+
+  it('packaged public channel retains normal updater path', async () => {
+    state.packaged = true
+    state.marker = { channel: 'public', preview: false, releaseDate: null }
+    setPlatform('win32')
+    const mod = await load()
+    mod.initAutoUpdater(win as never)
+    expect(updater.checkForUpdates).toHaveBeenCalledOnce()
+    expect(await handlers.get('updater:download')!()).toBe(true)
+  })
   it('ad-hoc signierter Mac: kein Download, Ergebnis sagt "manuell"', async () => {
     setPlatform('darwin')
     await load()

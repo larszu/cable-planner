@@ -114,7 +114,7 @@ import { updaterUiAction } from '../../lib/updaterStatus'
 import { LzmLogo } from '../Brand/LzmLogo'
 import { satzText } from '../../lib/satz'
 import { acceptFuerGeraet } from '../../lib/pickFile'
-import { darfNeuAnlegen, updateDeckt, useGesperrt, useLizenzStand } from '../../lib/lizenz'
+import { darfNeuAnlegen, GESCHUETZTE_AUSGABE, updateDeckt, useGesperrt, useLizenzStand } from '../../lib/lizenz'
 import { zeigeProHinweis } from '../../lib/proHinweis'
 
 interface MenuBarProps {
@@ -664,6 +664,13 @@ export const MenuBar = ({
   }
 
   const handleCheckUpdates = async () => {
+    if (GESCHUETZTE_AUSGABE) {
+      await infoDialog(t('app.menu.help.updateUnavailable', 'Update check unavailable'), {
+        tone: 'info',
+        body: t('app.menu.help.updateProtectedHold', 'Protected updates are not available in this test build. Your installed version remains unchanged.'),
+      })
+      return
+    }
     updaterEngaged.current = true
     try {
       const r = await cablePlannerApi.updater.check()
@@ -698,7 +705,7 @@ export const MenuBar = ({
   // Download fertig → Neustart anbieten; manuelles Update → Release-Seite
   // anbieten; Fehler → zeigen (gilt für Auto- UND manuellen Check).
   useEffect(() => {
-    if (!hasDesktopBridge) return
+    if (!hasDesktopBridge || GESCHUETZTE_AUSGABE) return
     return cablePlannerApi.updater.onStatus((s) => {
       const action = updaterUiAction(s, updaterEngaged.current)
       if (action.kind === 'ask-download') {

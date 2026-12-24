@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react'
+import { markFreePdf } from '../../lib/freePdfWatermark'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { SlidersHorizontal, List, Link, Wand2, ClipboardList, Search, Lock, Download, Loader2, Upload, Tag, ChevronDown, ChevronRight, RotateCcw, Grid3x3} from 'lucide-react'
 import { Icon } from '../shared/Icon'
 import { useProjectStore } from '../../store/projectStore'
@@ -795,7 +796,7 @@ export const VideohubExportDialog = ({ onClose, preselectedDeviceId, initialShow
       `${preset.key}_control-labels`,
       'pdf',
     )
-    downloadBlob(fileName, pdf.output('blob') as Blob, 'application/pdf')
+    downloadBlob(fileName, markFreePdf(pdf).output('blob') as Blob, 'application/pdf')
   }
 
   const handleCopy = () => {

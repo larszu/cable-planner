@@ -639,3 +639,13 @@ Jedes Installationspaket enthält diese Datei und `LICENSE.txt` im Ordner `resou
 Das Windows-Installationsprogramm zeigt eine Lizenzseite mit
 [`build/LICENSE-ENTWURF.txt`](build/LICENSE-ENTWURF.txt) — ein Entwurf, nicht die
 geltende Fassung; maßgeblich ist [LICENSE](LICENSE).
+
+### Protected commercial channel / Geschützter Vertrieb
+
+Protective desktop candidates do not query or install public GitHub updates. A purchased package requires a distinct signed, entitlement-checked update feed before public-update functionality can be restored.
+
+Geschützte Desktop-Kandidaten fragen keine öffentlichen GitHub-Updates ab und installieren sie nicht. Für Kaufpakete ist ein eigener signierter, lizenzgeprüfter Updatekanal erforderlich.
+
+Der gesonderte lokale macOS-Signierentwurf (`electron-builder.private-mac.js`) gehört nicht in einen öffentlichen Release-Workflow. Er erfordert den exakten sauberen Quellcommit, einen privaten 0700-Ausgabeordner, echte vorhandene Developer-ID- und Notarisierungsdaten sowie die exakten CLI-Argumente `--config electron-builder.private-mac.js --mac --universal --publish never`. Freigabe und sichere Kundenauslieferung sind separate Schritte. Bis zur tatsächlichen Signatur-/Installerprüfung ist der Kandidat nicht verkaufsfertig.
+
+The dedicated branch `dot/private-paid-cable-signing-20261224` is a private **candidate** lane only. No ordinary public packaging or update route is enabled. Version `9.20.2-private.1` cannot be sold or added to the production registry. The exact CI exception requires the owner-controlled workflow/environment commit pin and is not a general CI release mode.

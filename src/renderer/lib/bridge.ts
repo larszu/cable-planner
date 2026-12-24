@@ -404,7 +404,7 @@ export type CablePlannerApi = {
     onEvent: (cb: (msg: Record<string, unknown>) => void) => () => void
   }
   project: {
-    newProject: () => Promise<void>
+    newProject: () => Promise<boolean>
     openProject: () => Promise<OpenProjectResponse | null>
     saveProject: (project: CablePlannerProject, currentPath?: string) => Promise<string | null>
     saveProjectAs: (project: CablePlannerProject) => Promise<string | null>
@@ -1285,7 +1285,7 @@ const webFallbackApi: CablePlannerApi = {
     }
   })(),
   project: {
-    newProject: async () => {},
+    newProject: async () => true,
     openProject: async () => {
       const input = document.createElement('input')
       input.type = 'file'
