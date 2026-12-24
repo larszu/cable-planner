@@ -511,6 +511,36 @@ Full comparison: [`docs/comparison.html`](docs/comparison.html).
 
 The macOS and Windows minimums follow from the bundled Electron version (42).
 
+## Product and release provenance
+
+Production renderer builds write `dist/renderer/lz-provenance.json`. It is a
+passive origin marker, bundled with the renderer; no network request, tracking,
+customer identifier, or license check is required. The schema identifies the
+product, package version, Git commit/tree (if available), whether tracked files
+were modified, and SHA-256 fingerprints of a small explicit set of public
+project screenshots and license/notice files. These are fingerprints of the
+bytes, **not** claims to own third-party equipment images or dependencies.
+Missing Git information is marked unavailable rather than invented. The manifest
+is not a signature and cannot on its own prove copying or authenticate a release.
+
+For archiving an existing authorised build, make and verify a separate manifest
+of the named installer/update assets (not arbitrary files in a user folder).
+It reuses the product manifest produced during the renderer build, not a newly
+claimed source revision. Use a fresh manifest filename (existing files are not
+overwritten):
+
+```bash
+npm run provenance -- release release release/lz-release-provenance.json
+npm run provenance -- verify release release/lz-release-provenance.json
+```
+
+Use the same source revision that built the assets, keep the original manifest
+with the independently backed-up release, and retain the historic license and
+third-party notices. The verifier detects changed, missing and unexpected
+recognised release assets; unrelated files are ignored. No original artifact or
+license is modified. This pilot does not upload/package new Pro installers or
+change the signing, update, or pricing policy. See [#1592](https://github.com/larszu/cable-planner/issues/1592).
+
 ## Updates
 
 *Help → Check for updates…* On Windows (installer) and Linux the app downloads the update and installs it on restart. On macOS and in the portable Windows edition it does not replace itself; it names the new version and opens the release page instead.
