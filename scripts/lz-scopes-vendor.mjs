@@ -50,6 +50,8 @@ const EIGENE = new Set(['VENDOR.md'])
  * site. Cable Planner's form gate requires a named design token instead.
  * Preserve the same computed radius without weakening that gate or changing
  * the pin. Remove these exact patches once the upstream token is available.
+ * One other exact transformation removes a trailing space from a graticule
+ * statement to meet git diff --check; retire it when upstream removes it.
  */
 export const PATCHES = [
   {
@@ -61,6 +63,11 @@ export const PATCHES = [
     datei: 'src/ui/components.css',
     alt: 'border-radius: calc(var(--radius) + 2px);',
     neu: 'border-radius: var(--radius-segment);',
+  },
+  {
+    datei: 'src/graticule.ts',
+    alt: '    ctx.fillStyle = m.color; \n    // the top line belongs to channel names and unit: a mark up there is labelled below its line',
+    neu: '    ctx.fillStyle = m.color;\n    // the top line belongs to channel names and unit: a mark up there is labelled below its line',
   },
 ]
 

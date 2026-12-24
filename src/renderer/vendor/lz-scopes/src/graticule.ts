@@ -266,7 +266,7 @@ export function drawWaveGraticule(ctx: CanvasRenderingContext2D, scope: ScopeTyp
     const y = Math.round(waveY(r, m.level, range)) + 0.5;
     ctx.strokeStyle = m.color; ctx.setLineDash([8, 3]);
     ctx.beginPath(); ctx.moveTo(r.x, y); ctx.lineTo(r.x + r.w, y); ctx.stroke();
-    ctx.fillStyle = m.color; 
+    ctx.fillStyle = m.color;
     // the top line belongs to channel names and unit: a mark up there is labelled below its line
     ctx.fillText(m.label, r.x + r.w * 0.55, m.level < 0 || y - 1 < r.y + 24 ? y + 11 : y - 1);
   }

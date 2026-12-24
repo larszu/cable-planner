@@ -28,6 +28,15 @@ describe('Scopes-Vendor: transitive Javascript imports', () => {
     expect(() => gepatcht('src/ui/components.css', '.seg { border-radius: var(--radius-lg); }')).toThrow('Patch passt nicht mehr')
   })
 
+  it('cleans only the exact pinned graticule statement whitespace and fails on upstream drift', () => {
+    const context = '    // the top line belongs to channel names and unit: a mark up there is labelled below its line'
+    const source = `    ctx.fillStyle = m.color; \n${context}\n    ctx.stroke(); \n`
+    const transformed = gepatcht('src/graticule.ts', source)
+    expect(transformed).toBe(`// @ts-nocheck -- vendort aus larszu/lz-scopes, dort geprueft (scripts/lz-scopes-vendor.mjs)\n    ctx.fillStyle = m.color;\n${context}\n    ctx.stroke(); \n`)
+    expect(() => gepatcht('src/graticule.ts', source.replace('m.color; ', 'm.color;'))).toThrow('Patch passt nicht mehr')
+    expect(() => gepatcht('src/graticule.ts', source.replace('top line', 'upper line'))).toThrow('Patch passt nicht mehr')
+  })
+
   it('fails rather than silently dropping a missing module in the JS closure', () => {
     const source = new Map([
       ['src/index.ts', "import '../server/index.mjs';"],
