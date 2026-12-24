@@ -34,7 +34,14 @@ describe('local protected channel cannot become an ordinary public release', () 
       expect(() => assertPublicPackaging(dir, {})).toThrow(/marker/)
       writeFileSync(marker, JSON.stringify(distributionConfig(localProtected)))
       const config = (await import('../electron-builder.js')).default
-      expect(() => config.beforePack({ packager: { projectDir: dir } })).toThrow('protected/preview')
+      expect(() => config.beforePack({ packager: { projectDir: dir } })).toThrow(/protected\/preview/i)
+      // The public-packager positive fixture must not inherit the dedicated
+      // paid signing job's ambient channel. First assertion above tested the
+      // actual inherited environment; the following explicitly test public.
+      vi.stubEnv('LZ_DISTRIBUTION_CHANNEL', 'public')
+      vi.stubEnv('LZ_RELEASE_DATUM', undefined)
+      vi.stubEnv('LZ_LIZENZPFLICHT', undefined)
+      expect(() => config.beforePack({ packager: { projectDir: dir } })).toThrow(/protected\/preview/i)
       expect(() => assertPublicPackaging(dir, {})).toThrow('protected/preview')
       expect(() => assertPublicPackaging(dir, localProtected)).toThrow(/blocked/)
       writeFileSync(marker, JSON.stringify(distributionConfig({ LZ_LIZENZPFLICHT: '1' })))
@@ -69,6 +76,7 @@ const fakeLicence = { gueltig: true, grund: 'ok', edition: 'pro', verlaengerungF
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
   vi.resetModules()
 })
 async function protectedModule() {
