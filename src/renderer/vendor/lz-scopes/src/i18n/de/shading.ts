@@ -4,6 +4,15 @@ import type en from '../en/shading';
 import type { Translation } from '../types';
 
 export default {
+  'shading.drag': 'Zum Verschieben ziehen. Doppelklick setzt die Position zurück.',
+  'shading.trySim': 'Simulator starten',
+  'shading.connectionOptions': 'Verbindung und Steuerweg',
+  'shading.stepTarget': '1 · Ziel wählen',
+  'shading.stepArm': '2 · Steuerung aktivieren',
+  'shading.stepLive': '3 · Live shaden',
+  'shading.targetHint': 'Wähle die Kamera, die du steuern möchtest, oder probiere den Simulator aus.',
+  'shading.armHint': 'Prüfe das Ziel und schalte „Shading aktiv“ ein. Die KI-Freigabe ist optional.',
+  'shading.gestureHint': 'Ziehe in der RGB-Parade oder Waveform für die Helligkeit. Im Vectorscope änderst du Farbton und Sättigung.',
   'shading.menu': 'Touch Shading …',
   'shading.buttonTitle': 'Touch Shading: Kamera über Parade, Waveform und Vectorscope steuern',
   'shading.simName': 'Shading-Simulator',

@@ -121,7 +121,6 @@ export function drawSurfaceGraticule(ctx: CanvasRenderingContext2D, r: Rect, s: 
     ctx.fillStyle = LABEL; ctx.textAlign = 'left';
     for (const v of [0, 0.5, 1]) ctx.fillText(`${v * 100}`, lx + lw + 4, ly + lh - v * lh);
   }
-  ctx.fillStyle = LABEL; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-  ctx.fillText(t('scope.surface.hint'), r.x + 4, r.y + r.h - 4);
+  // the gesture sentence is an HTML hint above the panel, not 460 px of text across the plot
   ctx.restore();
 }

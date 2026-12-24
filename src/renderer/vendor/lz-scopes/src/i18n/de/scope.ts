@@ -80,7 +80,7 @@ export default {
   'scope.stats.interlaced': 'interlaced – beide Halbbilder als ein Bild, feldweise skaliert',
   'scope.stats.tff': 'oberes Halbbild zuerst',
   'scope.stats.bff': 'unteres Halbbild zuerst',
-  'scope.stats.deinterlaced': 'interlaced, in der Bridge deinterlaced (bwdif) – Zeilen des zweiten Halbbilds in bewegten Stellen errechnet',
+  'scope.stats.deinterlaced': 'Interlaced-Eingang, progressive Ausgabe mit bwdif',
   'scope.stats.forced': 'an der Quelle eingestellt',
   'scope.stats.progressive': 'progressiv (bzw. nicht als interlaced gemeldet)',
   'scope.stats.wholeFrames': 'Scopes messen immer ganze Bilder',

@@ -72,6 +72,9 @@ export class AsyncReadback {
     this.pbo = gl.createBuffer()!;
   }
 
+  /** Context lost (GPU process gone, driver reset): this instance is finished, create a new one. */
+  get lost() { return this.gl.isContextLost(); }
+
   /** A job is still on the GPU. */
   get busy() { return this.job !== null; }
 

@@ -46,11 +46,29 @@ const EIGENE = new Set(['VENDOR.md'])
 
 /**
  * Gezielte Ersetzungen `{ datei, alt, neu }`, angewandt nach dem Kopieren.
- * Heute leer: was frueher hier stand (Parameter-Properties, unbenutzte
- * Parameter), deckt die Kopfzeile `NOCHECK` allgemein ab. Gebraucht nur noch,
- * wenn upstream etwas enthaelt, das hier nicht LAEUFT — nicht fuer Typfragen.
+ * The current upstream pin computes the segmented-control radius at the use
+ * site. Cable Planner's form gate requires a named design token instead.
+ * Preserve the same computed radius without weakening that gate or changing
+ * the pin. Remove these exact patches once the upstream token is available.
+ * One other exact transformation removes a trailing space from a graticule
+ * statement to meet git diff --check; retire it when upstream removes it.
  */
 export const PATCHES = [
+  {
+    datei: 'src/ui/tokens.css',
+    alt: '--radius: 6px; --radius-lg: 10px;',
+    neu: '--radius: 6px; --radius-lg: 10px; --radius-segment: calc(var(--radius) + 2px);',
+  },
+  {
+    datei: 'src/ui/components.css',
+    alt: 'border-radius: calc(var(--radius) + 2px);',
+    neu: 'border-radius: var(--radius-segment);',
+  },
+  {
+    datei: 'src/graticule.ts',
+    alt: '    ctx.fillStyle = m.color; \n    // the top line belongs to channel names and unit: a mark up there is labelled below its line',
+    neu: '    ctx.fillStyle = m.color;\n    // the top line belongs to channel names and unit: a mark up there is labelled below its line',
+  },
 ]
 
 const IMPORT = /(?:import|export)\s[^;]*?from\s+['"](\.[^'"]+)['"]|import\s+['"](\.[^'"]+)['"]|\/\/\/\s*<reference\s+path=['"]([^'"]+)['"]/g
@@ -66,15 +84,22 @@ export function huelle(lies) {
     const text = lies(rel)
     if (text === null) throw new Error(`upstream fehlt ${rel}`)
     gesehen.set(rel, text)
-    // Ein Import auf `x.mjs` zieht dessen Typen `x.d.mts` mit.
-    const typen = rel.replace(/\.mjs$/, '.d.mts')
+    // JavaScript-Module können eigene relative Imports und Typdeklarationen haben.
+    // Die gesamte Import-Hülle muss in der Kopie enthalten sein.
+    const typen = rel.replace(/\.mjs$/, '.d.mts').replace(/\.js$/, '.d.ts')
     if (typen !== rel && !gesehen.has(typen) && lies(typen) !== null) offen.push(typen)
-    if (!/\.(ts|mts)$/.test(rel)) continue
+    if (!/\.(ts|mts|js|mjs)$/.test(rel)) continue
     for (const m of text.matchAll(IMPORT)) {
       let ziel = (m[1] ?? m[2] ?? m[3]).split('?')[0]
       let pfad = posix.normalize(posix.join(posix.dirname(rel), ziel))
       // `./i18n` kann `i18n.ts` oder `i18n/index.ts` sein (upstream seit 10/2026 ein Ordner).
       if (!/\.(ts|mts|mjs|js|css|json)$/.test(ziel)) pfad = lies(`${pfad}.ts`) === null && lies(`${pfad}/index.ts`) !== null ? `${pfad}/index.ts` : `${pfad}.ts`
+      // Generierte .d.ts-Dateien aus lz-lizenz referenzieren die ursprünglichen
+      // .ts-Namen. In der ausgelieferten Quelle existiert nur .d.ts daneben.
+      if (/\.d\.(ts|mts)$/.test(rel) && /\.(ts|mts)$/.test(pfad) && lies(pfad) === null) {
+        const deklaration = pfad.replace(/\.(ts|mts)$/, '.d.$1')
+        if (lies(deklaration) !== null) pfad = deklaration
+      }
       offen.push(pfad)
     }
   }

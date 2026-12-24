@@ -10,6 +10,7 @@ export default {
   'output.uncalibrated': '(unkalibriert)',
   'output.keys': '← → wechseln · F Vollbild · L Label · R Pegel/Codes',
   'output.labelPrompt': 'Label / Kennung',
+  'output.floatGrip': 'Hier ziehen zum Verschieben · Strg/Cmd+Alt+O aus-/einblenden · Strg/Cmd+Alt+P Maus durchlassen',
   'output.needsMain': 'Dieses Ausgabefenster braucht das geöffnete LZ-Scopes-Hauptfenster.',
   'output.noScene': 'Keine Szene',
   'output.sceneName': 'Name der Szene',
