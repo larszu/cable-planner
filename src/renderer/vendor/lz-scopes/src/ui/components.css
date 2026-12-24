@@ -88,7 +88,7 @@ label.inline { display: inline-flex; gap: var(--sp-1); align-items: center; colo
 .slider { display: inline-flex; align-items: center; gap: var(--sp-1); }
 
 /* segmented control */
-.seg { display: inline-flex; gap: 2px; padding: 2px; background: var(--field); border-radius: calc(var(--radius) + 2px); flex-wrap: wrap; }
+.seg { display: inline-flex; gap: 2px; padding: 2px; background: var(--field); border-radius: var(--radius-segment); flex-wrap: wrap; }
 .seg > button { border-radius: var(--radius); background: transparent; color: var(--text-muted); border-color: transparent; margin: 0; }
 .seg > button:enabled:hover { background: var(--hover); color: var(--text); }
 .seg > button[aria-pressed='true'] { position: relative; z-index: 1; background: var(--sel-bg); color: var(--sel-text); border-color: var(--line-2); }

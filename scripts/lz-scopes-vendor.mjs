@@ -46,11 +46,22 @@ const EIGENE = new Set(['VENDOR.md'])
 
 /**
  * Gezielte Ersetzungen `{ datei, alt, neu }`, angewandt nach dem Kopieren.
- * Heute leer: was frueher hier stand (Parameter-Properties, unbenutzte
- * Parameter), deckt die Kopfzeile `NOCHECK` allgemein ab. Gebraucht nur noch,
- * wenn upstream etwas enthaelt, das hier nicht LAEUFT — nicht fuer Typfragen.
+ * The current upstream pin computes the segmented-control radius at the use
+ * site. Cable Planner's form gate requires a named design token instead.
+ * Preserve the same computed radius without weakening that gate or changing
+ * the pin. Remove these exact patches once the upstream token is available.
  */
 export const PATCHES = [
+  {
+    datei: 'src/ui/tokens.css',
+    alt: '--radius: 6px; --radius-lg: 10px;',
+    neu: '--radius: 6px; --radius-lg: 10px; --radius-segment: calc(var(--radius) + 2px);',
+  },
+  {
+    datei: 'src/ui/components.css',
+    alt: 'border-radius: calc(var(--radius) + 2px);',
+    neu: 'border-radius: var(--radius-segment);',
+  },
 ]
 
 const IMPORT = /(?:import|export)\s[^;]*?from\s+['"](\.[^'"]+)['"]|import\s+['"](\.[^'"]+)['"]|\/\/\/\s*<reference\s+path=['"]([^'"]+)['"]/g

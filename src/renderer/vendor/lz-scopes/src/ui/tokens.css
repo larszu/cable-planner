@@ -74,7 +74,7 @@
   --err-text: #ffbbb5;
   --dot-idle: #828282;
   --dot-radius: 50%; --dot-skew: 0deg; --live-glow: none;
-  --radius: 6px; --radius-lg: 10px;
+  --radius: 6px; --radius-lg: 10px; --radius-segment: calc(var(--radius) + 2px);
   --elev-float: 0 12px 32px rgba(0,0,0,.32), 0 2px 6px rgba(0,0,0,.16);
   --src-border: 1px solid var(--line-1); --src-top: var(--src-border);
   --kicker-rule: 0; --kicker-track: .09em;

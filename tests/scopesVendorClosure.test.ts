@@ -20,6 +20,14 @@ describe('Scopes-Vendor: transitive Javascript imports', () => {
     expect(gepatcht('server/vendor/config.json', source.get('server/vendor/config.json'))).toBe(source.get('server/vendor/config.json'))
   })
 
+  it('moves the segmented-control radius into an exact vendor token, without changing its calculation', () => {
+    const tokens = ':root { --radius: 6px; --radius-lg: 10px; }'
+    const components = '.seg { border-radius: calc(var(--radius) + 2px); }'
+    expect(gepatcht('src/ui/tokens.css', tokens)).toBe(':root { --radius: 6px; --radius-lg: 10px; --radius-segment: calc(var(--radius) + 2px); }')
+    expect(gepatcht('src/ui/components.css', components)).toBe('.seg { border-radius: var(--radius-segment); }')
+    expect(() => gepatcht('src/ui/components.css', '.seg { border-radius: var(--radius-lg); }')).toThrow('Patch passt nicht mehr')
+  })
+
   it('fails rather than silently dropping a missing module in the JS closure', () => {
     const source = new Map([
       ['src/index.ts', "import '../server/index.mjs';"],
