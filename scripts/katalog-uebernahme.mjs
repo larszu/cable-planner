@@ -406,17 +406,23 @@ const rigs = async () => {
   const RIGS = await lade(join(MULTICAM, 'src', 'data', 'rigs.ts'), 'RIGS')
   const eintraege = []
   const verknuepfung = []
+  let mitBeleg = 0
   for (const r of RIGS) {
     const id = geraetetypId('rig', r.id)
     verknuepfung.push({ quellId: r.id, deviceTypeId: id })
     const name = r.manufacturer && !r.name.startsWith(r.manufacturer)
       ? `${r.manufacturer} ${r.name}`
       : r.name
+    const url = herstellerUrl(r.manufacturerUrl)
+    if (url) mitBeleg++
+    const cameraWeight = url && r.payloadDocumented === true && Number.isFinite(r.payloadKg) && r.payloadKg > 0
+      ? `camera weight per data sheet ${r.payloadKg} kg`
+      : 'camera weight not verified'
     eintraege.push(
       eintrag({
         deviceTypeId: id,
         match: [norm(name), norm(r.name)],
-        url: herstellerUrl(r.manufacturerUrl),
+        url,
         kategorie: 'RIG',
         felder: {
           name,
@@ -426,9 +432,10 @@ const rigs = async () => {
             r.armLengthM ? `arm ${r.armLengthM} m` : null,
             r.telescopeM ? `telescope ${r.telescopeM} m` : null,
             r.trackLengthM ? `travel ${r.trackLengthM} m` : null,
-            r.payloadKg ? `payload ${r.payloadKg} kg` : null,
+            cameraWeight,
             r.footprintM ? `footprint ${r.footprintM.w}x${r.footprintM.d} m` : null,
             r.notes,
+            'Planning geometry only; verify dimensions and the actual rig before use. No load or clearance approval.',
           ]
             .filter(Boolean)
             .join(' · '),
@@ -441,18 +448,12 @@ const rigs = async () => {
   return {
     inhalt: datei(
       'RigEntry',
-      ERZEUGT('multicam-planner src/data/rigs.ts', eintraege.length, 0) +
+      ERZEUGT('multicam-planner src/data/rigs.ts', eintraege.length, mitBeleg) +
         `//
-// ─── OHNE DATENBLATT-LINK, UND DAS STEHT HIER ──────────────────────────────
-//
-// Die Quelle fuehrt fuer keines dieser Rigs eine Hersteller-Adresse. Eine zu
-// erfinden waere schlimmer als keine; \`catalogueEvidence\` zaehlt sie deshalb
-// vollstaendig als unbelegt, und \`catalogSourceUrls.test.ts\` fuehrt diese
-// Datei in der Liste der Kataloge ohne Beleg.
-//
-// Die Maße dagegen SIND belegt — sie stehen im Kopf von \`rigs.ts\` mit ihrer
-// Herkunft, einschliesslich der Stellen, an denen die Objektivhoehe geschaetzt
-// ist. Diese Schaetzungen sind dort im \`notes\`-Feld markiert und kommen mit.`,
+// Only the documented camera weight of a linked manufacturer source is
+// carried over. Generic payload values are not manufacturer load ratings.
+// The dimensions describe the planning model, not a physical rig approval.
+// The source's estimate notes remain attached to each entry.`,
       'RIG_CATALOG',
       'rigTemplates',
       'RIG',
@@ -461,7 +462,7 @@ const rigs = async () => {
     ),
     verknuepfung,
     anzahl: eintraege.length,
-    mitBeleg: 0,
+    mitBeleg,
   }
 }
 

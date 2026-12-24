@@ -146,7 +146,8 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
     // 2102 -> 2107 am 2026-12-02: OGX-FR, HPF-9000, 7800FR und zwei Evertz-Karten (#1393).
     // 2107 -> 2109 am 2026-12-02: Kamera + Objektiv aus multicam-planner nachgezogen.
     // 2091 -> 2102 am 2026-12-01: openGear-Rahmen OG3-FR und neun Karten (#1393).
-    expect(pairs().length).toBe(2109)
+    // +18: documented rig source links from Multicam Planner.
+    expect(pairs().length).toBe(2127)
   })
 
   it('deckt die Kataloge ab, die Belege fuehren', () => {
@@ -195,6 +196,7 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
       'projDisplayEventCatalog.ts',
       'projectorCatalog.ts',
       'projektionNachtragCatalog.ts',
+      'rigCatalog.ts',
       'rossCatalog.ts',
       'routingNachtragCatalog.ts',
       'signalNachtragCatalog.ts',
@@ -249,10 +251,6 @@ describe('was der Test NICHT behauptet', () => {
     const ohne = catalogs().filter((f) => !mitBeleg.has(f))
     expect(ohne.sort()).toEqual([
       'connectorCatalog.ts',
-      // Die Kamera-Rigs aus dem multicam-planner: die Quelle nennt fuer
-      // KEINES der 49 eine Hersteller-Adresse — nachgemessen, nicht
-      // vermutet. Die Masse dagegen sind dort belegt.
-      'rigCatalog.ts',
       'wirelessCatalog.ts',
     ])
   })
@@ -338,6 +336,6 @@ describe('der Beleg zeigt auf den Hersteller, nicht auf einen Haendler', () => {
     // 2071 -> 2074 am 2026-11-26: For-A HVS-100, HVS-2000, HVS-6000 (#1240)
     // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
     // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
-    expect(pairs().filter((p) => p.field).length).toBe(2109)
+    expect(pairs().filter((p) => p.field).length).toBe(2127)
   })
 })

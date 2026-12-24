@@ -115,14 +115,9 @@ describe('B-11 — der Kopf einer Katalog-Datei sagt seine Beleglage', () => {
 
   it('1. ein Katalog ohne Beleg trägt die BELEGLAGE-Zeile', () => {
     const ohne = bericht.perCatalogue.filter((c) => c.entries > 0 && c.sourced === 0)
-    // Gegenprobe zur Prüfung selbst: gäbe es keinen einzigen belegloosen
-    // Katalog, liefe die Schleife leer und bewiese nichts. Heute sind es
-    // keinem mehr (B-11 abgeschlossen: kein Katalog steht ganz ohne Beleg). Wird die Lücke geschlossen, fällt DIESE
-    // Zeile zuerst — und dann gehört die ganze Datei weg, nicht die Zeile.
-    // 2026-09-24: einer. `rigCatalog.ts` kommt aus dem multicam-planner, und
-    // dort fuehrt keines der 49 Rigs eine Hersteller-Adresse. Er traegt die
-    // BELEGLAGE-Zeile im Kopf, und genau das prueft die Schleife unten.
-    expect(ohne.length, 'kein belegloser Katalog mehr — dann ist B-11 erledigt').toBe(1)
+    // Seit dem Rig-Herstellerabgleich hat jeder Katalog im Bericht mindestens
+    // einen belegten Eintrag. Neue beleglose Kataloge bleiben sichtbar rot.
+    expect(ohne.map((c) => c.name), 'Alle Kataloge im Bericht haben jetzt mindestens einen Beleg').toEqual([])
 
     for (const c of ohne) {
       const text = kopf(dateiFuer(c.name))
@@ -181,6 +176,6 @@ describe('B-11 — der Kopf einer Katalog-Datei sagt seine Beleglage', () => {
     // 99 -> 94 am 2026-11-13: fuenf Atomos-Monitor-Recorder belegt.
     // 94 -> 91 am 2026-11-16: NEC MultiSync P402, P461, X461S belegt.
     // 91 -> 82 am 2026-11-18: acht Objektive und Sony PMW-EX3 belegt.
-    expect(bericht.unsourced).toBe(82)
+    expect(bericht.unsourced).toBe(64)
   })
 })
