@@ -36,7 +36,7 @@ import { venueScopeDialog } from '../../lib/venueScopeDialog'
 import { JOB_BASIS_LABEL, latestAsBuilt } from '../../lib/jobHandover'
 import { PanelHint } from '../shared/PanelHint'
 import { satzText } from '../../lib/satz'
-import { darfNeuAnlegen, merkeNeuAngelegt } from '../../lib/lizenz'
+import { darfNeuAnlegen, bestaetigeNeuAnlage } from '../../lib/lizenz'
 import { zeigeProHinweis } from '../../lib/proHinweis'
 
 export const TemplatesDialog = () => {
@@ -104,7 +104,11 @@ export const TemplatesDialog = () => {
       label(tpl),
     )
     if (name === null) return
-    merkeNeuAngelegt(crypto.randomUUID())
+    // Recheck after the asynchronous prompts, before replacing the current project.
+    if (!await bestaetigeNeuAnlage()) {
+      zeigeProHinweis('projekte-unbegrenzt')
+      return
+    }
     loadProject(instantiateTemplate(tpl, name))
     projectHistory.reset()
     close()

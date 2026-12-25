@@ -1,3 +1,4 @@
+import { markFreePdf } from './freePdfWatermark'
 import { mitAllenElementen } from './alleElementeRendern'
 import { toJpeg, toPng } from 'html-to-image'
 import jsPDF from 'jspdf'
@@ -195,7 +196,7 @@ export const exportCanvasToPdf = async (
 ) => {
   const pdf = await buildCanvasPdf(metadata, quality, options)
   // v7.9.116 — Einheitlicher Filename-Stempel: YYYYMMDD_<name>_NNN.pdf
-  pdf.save(buildExportFilename(projectName, 'pdf'))
+  markFreePdf(pdf).save(buildExportFilename(projectName, 'pdf'))
 }
 
 /**
@@ -210,7 +211,7 @@ export const exportCanvasToPdfBytes = async (
 ): Promise<Uint8Array> => {
   const pdf = await buildCanvasPdf(metadata, quality, options)
   // jsPDF returns an ArrayBuffer when format is 'arraybuffer'.
-  const buffer = pdf.output('arraybuffer') as ArrayBuffer
+  const buffer = markFreePdf(pdf).output('arraybuffer') as ArrayBuffer
   return new Uint8Array(buffer)
 }
 
@@ -700,7 +701,7 @@ export const exportCanvasToPdfJeEbene = async (
         },
       })
     }
-    pdf.save(
+    markFreePdf(pdf).save(
       buildExportFilenameWithSuffix(
         projectName,
         translate(lang, 'export.layerSheets.fileSuffix', 'layers'),

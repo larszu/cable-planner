@@ -1,3 +1,4 @@
+import { markFreePdf } from '../../lib/freePdfWatermark'
 import { useMemo, useState } from 'react'
 import { bomSchluessel } from '../../lib/kabelEnden'
 import { Package, AlertTriangle, ArrowRight, Check } from 'lucide-react'
@@ -410,7 +411,7 @@ export const CableBomDialog = ({ open, onClose }: CableBomDialogProps) => {
     }
 
     // v7.9.116 — Einheitlicher Stempel: YYYYMMDD_<name>_NNN_kabel-bom.pdf
-    pdf.save(buildExportFilenameWithSuffix(project.metadata.name || 'cable-planner', 'kabel-bom', 'pdf'))
+    markFreePdf(pdf).save(buildExportFilenameWithSuffix(project.metadata.name || 'cable-planner', 'kabel-bom', 'pdf'))
   }
 
   return (

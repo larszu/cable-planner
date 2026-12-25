@@ -1,3 +1,4 @@
+import { markFreePdf } from '../../lib/freePdfWatermark'
 // v7.9.0 / Issue #110 — Unified Export Dialog (Hub).
 // v7.9.4 — User-Iteration: jede Sektion enthält jetzt direkt die volle
 //          Funktionalität (kein Delegate an Standalone-Dialoge mehr):
@@ -1132,7 +1133,7 @@ const BomSection = () => {
       y = nextY
     }
     // v7.9.116 — Einheitlicher Stempel.
-    pdf.save(buildExportFilenameWithSuffix(project.metadata.name || 'cable-planner', 'kabel-bom', 'pdf'))
+    markFreePdf(pdf).save(buildExportFilenameWithSuffix(project.metadata.name || 'cable-planner', 'kabel-bom', 'pdf'))
   }
 
   const printPdf = () => {
@@ -1208,7 +1209,7 @@ const BomSection = () => {
       pdf.line(margin, nextY - 6, pageWidth - margin, nextY - 6)
       y = nextY
     }
-    const blob = pdf.output('blob') as Blob
+    const blob = markFreePdf(pdf).output('blob') as Blob
     void printPdfBlob(blob)
   }
 

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { resolve } from 'node:path'
 import { readFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
+import { distributionConfig, MARKER } from './scripts/distribution-channel.mjs'
 
 // Read version from package.json at build time so the renderer can show
 // it in the About dialog + StatusBar without an IPC round-trip. Build
@@ -47,11 +48,13 @@ const resolveAppVersion = (): string => {
 }
 
 const appVersion = resolveAppVersion()
+const distribution = distributionConfig()
 
 // Free/Pro (src/renderer/lib/lizenz.ts): Erscheinungsdatum dieser Version.
 // Lizenzen mit Updates bis mindestens zu diesem Tag schalten sie frei. Im
 // Release-Lauf ist das der Commit des Tags; `LZ_RELEASE_DATUM` uebersteuert.
 const resolveReleaseDatum = (): string => {
+  if (distribution.channel === 'protected') return distribution.releaseDate
   const env = process.env.LZ_RELEASE_DATUM
   if (env && /^\d{4}-\d{2}-\d{2}$/.test(env)) return env
   try {
@@ -74,11 +77,18 @@ export default defineConfig({
     ),
     __APP_BUILD_DATE__: JSON.stringify(new Date().toISOString()),
     __LZ_RELEASE_DATUM__: JSON.stringify(resolveReleaseDatum()),
+    __LZ_DISTRIBUTION_CHANNEL__: JSON.stringify(distribution.channel),
     // Entwickler-Schalter: `LZ_LIZENZPFLICHT=1 npm run dev` zeigt die spaetere Free/Pro-Grenze.
     __LZ_LIZENZPFLICHT__: JSON.stringify(process.env.LZ_LIZENZPFLICHT ?? ''),
   },
   plugins: [
     react(),
+    {
+      name: 'distribution-channel-marker',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: MARKER, source: JSON.stringify(distribution) })
+      },
+    },
     // Remove crossorigin attribute so file:// loading works in packaged Electron
     {
       name: 'remove-crossorigin',

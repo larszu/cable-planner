@@ -1,4 +1,5 @@
 import { app, dialog, ipcMain, type BrowserWindow } from 'electron'
+import { hasNativePro } from './nativeEntitlementIpc.js'
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { atomicWriteFile } from '../util/atomicWrite.js'
@@ -119,7 +120,16 @@ export const openExternalProject = async (
 }
 
 export const registerProjectIpc = () => {
-  ipcMain.handle('project:new', async () => null)
+  ipcMain.handle('project:new', async () => {
+    if (hasNativePro()) return true
+    // Exclusive creation is atomic across windows and restarts. This is a
+    // dedicated protected-edition marker, unrelated to recents or saved plans.
+    // On a filesystem error, deny a new project rather than destroying one.
+    try {
+      await mkdir(path.join(app.getPath('userData'), 'protected-free-project-used-v1'))
+      return true
+    } catch { return false }
+  })
 
   ipcMain.handle('project:open', async () => {
     const { canceled, filePaths } = await dialog.showOpenDialog({

@@ -1,11 +1,25 @@
 import electronUpdater from 'electron-updater'
 import { app, ipcMain, shell, type BrowserWindow } from 'electron'
 import { spawnSync } from 'node:child_process'
+import { readDistributionMarker } from '../util/distributionMarker.js'
 import path from 'node:path'
 import { isNewerVersion } from '../util/versionCompare.js'
 import { decideInstallMode, releasePageUrl, type UpdateInstallMode } from '../util/updateInstallMode.js'
 
 const { autoUpdater } = electronUpdater
+
+// Purchased packages must never ingest the public GitHub channel: an older
+// public release is unrestricted and can replace a licence-protected build.
+// Private entitlement-aware updates remain disabled until a signed feed exists.
+export function usesPublicUpdateChannel(marker: unknown, packaged: boolean): boolean {
+  if (!marker || typeof marker !== 'object') return !packaged
+  const m = marker as Record<string, unknown>
+  return m.channel === 'public' && m.preview === false && m.releaseDate === null
+}
+const publicUpdatesAllowed = (): boolean => {
+  return usesPublicUpdateChannel(readDistributionMarker(), app.isPackaged === true)
+}
+const privateUpdateMessage = 'Public updates are disabled for the protected edition. Use the licensed download service when available.'
 
 /**
  * #pre-sale — In-App-Auto-Update via electron-updater.
@@ -114,6 +128,7 @@ const wireEvents = (win: BrowserWindow): void => {
 
 export function initAutoUpdater(win: BrowserWindow): void {
   configure()
+  if (!publicUpdatesAllowed()) return
   wireEvents(win)
   const m = installMode()
   if (m.auto) {
@@ -138,6 +153,7 @@ export function initAutoUpdater(win: BrowserWindow): void {
 export function registerUpdaterIpc(getWin: () => BrowserWindow | null): void {
   ipcMain.handle('updater:check', async () => {
     const current = app.getVersion()
+    if (!publicUpdatesAllowed()) return { ok: false, current, message: privateUpdateMessage }
     try {
       const win = getWin()
       if (win) wireEvents(win)
@@ -165,7 +181,7 @@ export function registerUpdaterIpc(getWin: () => BrowserWindow | null): void {
 
   ipcMain.handle('updater:download', async () => {
     // Im manuellen Weg gibt es nichts zu laden: die App könnte es nicht einspielen.
-    if (!installMode().auto) return false
+    if (!publicUpdatesAllowed() || !installMode().auto) return false
     try {
       await autoUpdater.downloadUpdate()
       return true
@@ -177,14 +193,17 @@ export function registerUpdaterIpc(getWin: () => BrowserWindow | null): void {
   })
 
   ipcMain.handle('updater:open-download', async (_e, version?: unknown) => {
+    if (!publicUpdatesAllowed()) return false
     await shell.openExternal(releasePageUrl(typeof version === 'string' ? version : undefined))
     return true
   })
 
   ipcMain.handle('updater:quit-and-install', () => {
+    if (!publicUpdatesAllowed()) return false
     // Nach dem Renderer-Return ausführen, damit das IPC sauber zurückkehrt.
     errorSinceQuit = false
     setImmediate(() => {
+      if (!publicUpdatesAllowed()) return
       try {
         autoUpdater.quitAndInstall()
       } catch (err) {

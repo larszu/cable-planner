@@ -1,3 +1,4 @@
+import { markFreePdf } from '../../lib/freePdfWatermark'
 /**
  * Roadmap #76 follow-up — "Patchliste als eigene Ansicht".
  *
@@ -484,7 +485,7 @@ export const PatchListDialog = () => {
     })
     downloadBlob(
       buildExportFilenameWithSuffix(projectName || 'cable-planner', 'etiketten', 'pdf'),
-      doc.output('blob'),
+      markFreePdf(doc).output('blob'),
       'application/pdf',
     )
   }
