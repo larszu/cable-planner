@@ -181,6 +181,7 @@ describe('B-11 — der Kopf einer Katalog-Datei sagt seine Beleglage', () => {
     // 99 -> 94 am 2026-11-13: fuenf Atomos-Monitor-Recorder belegt.
     // 94 -> 91 am 2026-11-16: NEC MultiSync P402, P461, X461S belegt.
     // 91 -> 82 am 2026-11-18: acht Objektive und Sony PMW-EX3 belegt.
-    expect(bericht.unsourced).toBe(82)
+    // 82 -> 81 am 2026-12-22: JVC DT-V24L3D belegt.
+    expect(bericht.unsourced).toBe(81)
   })
 })
