@@ -76,6 +76,8 @@ unter `docs/` muss von einer Einstiegsseite aus über Links erreichbar sein.
 
 ## Domänen-Konzepte
 
+- [`konzepte/geschuetzte-ausgabe.md`](konzepte/geschuetzte-ausgabe.md) — isolierter Lizenz- und Auslieferungskandidat; keine Verkaufsfreigabe.
+
 - [`konzept-mischer-kreuzschienen-simulation.md`](konzept-mischer-kreuzschienen-simulation.md)
   — ein Funktionsmodell für alle Mischer und Kreuzschienen (Ebenen, Breakaway,
   M/E, Keyer, SuperSource, Mediaplayer), Innenansicht am Gerät, Simulation mit

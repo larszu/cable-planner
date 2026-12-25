@@ -1,6 +1,8 @@
 // electron-builder config. Signing is enabled automatically when CSC_LINK +
 // CSC_KEY_PASSWORD are set (see scripts/generate-cert.ps1). Without those
 // env vars the build is unsigned.
+import { assertPublicPackaging } from './scripts/distribution-channel.mjs'
+import { assertBuiltLicenceKeys } from './scripts/lizenz-schluessel.mjs'
 const year = new Date().getFullYear()
 
 const basis = {
@@ -14,6 +16,10 @@ const basis = {
   // doppelt hochladen" — die publish-CONFIG bleibt im Paket eingebettet.
   publish: [{ provider: 'github', owner: 'larszu', repo: 'cable-planner', releaseType: 'release' }],
   files: ['dist/**/*', 'package.json'],
+  beforePack: (context) => {
+    assertPublicPackaging(context.packager.projectDir)
+    assertBuiltLicenceKeys(context.packager.projectDir)
+  },
   // Fremdlizenzen und eigene Lizenz liegen in jedem Paket unter resources/
   // (macOS: LZ Cable Planner.app/Contents/Resources/). THIRD_PARTY_NOTICES.md
   // erzeugt `npm run notices` (scripts/generate-notices.mjs).

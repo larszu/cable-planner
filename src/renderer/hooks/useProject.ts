@@ -28,7 +28,7 @@ export const useProject = () => {
   }, [setRecentProjects])
 
   const newProject = useCallback(async () => {
-    await cablePlannerApi.project.newProject()
+    if (await cablePlannerApi.project.newProject() !== true) return
     clear()
     projectHistory.reset()
     await refreshRecent()

@@ -766,6 +766,7 @@ export const de: Dict = {
   'app.menu.help.updateRestart': 'Jetzt neu starten',
   'app.menu.help.updateStuck':
     'Die App hat nicht neu gestartet, das Update ist also nicht installiert. Lade es stattdessen von der Release-Seite.',
+  'app.menu.help.updateProtectedHold': 'Geschützte Updates sind in diesem Test-Build nicht verfügbar. Deine installierte Version bleibt unverändert.',
   'app.menu.help.updateUnavailable': 'Update-Prüfung nicht möglich',
   'app.menu.help.updateUnavailableBody':
     'Updates sind nur in der installierten Desktop-Version verfügbar.',

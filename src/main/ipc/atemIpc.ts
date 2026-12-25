@@ -1,3 +1,4 @@
+import { handleNativePro, onNativeProRevoked } from './nativeEntitlementIpc.js'
 import { ipcMain } from 'electron'
 import { Bonjour, type Service } from 'bonjour-service'
 import { mapAtemWindowIndexToCp, mapCpWindowIndexToAtem } from '../util/mvWindowMapping.js'
@@ -110,7 +111,8 @@ const summarizeState = () => {
 }
 
 export const registerAtemIpc = () => {
-  ipcMain.handle('atem:connect', async (_event, ip: string) => {
+  onNativeProRevoked(() => { void disconnectAtem().catch(() => undefined) })
+  handleNativePro('atem:connect', async (_event, ip: string) => {
     await connectAtem(ip)
     return { ip, summary: summarizeState() }
   })
@@ -120,9 +122,9 @@ export const registerAtemIpc = () => {
     return { ok: true }
   })
 
-  ipcMain.handle('atem:state', async () => summarizeState())
+  handleNativePro('atem:state', async () => summarizeState())
 
-  ipcMain.handle(
+  handleNativePro(
     'atem:set-input-name',
     async (
       _event,
@@ -141,7 +143,7 @@ export const registerAtemIpc = () => {
     },
   )
 
-  ipcMain.handle(
+  handleNativePro(
     'atem:bulk-set-input-names',
     async (
       _event,
@@ -168,16 +170,16 @@ export const registerAtemIpc = () => {
     },
   )
 
-  ipcMain.handle('atem:get-events', async () => atemEvents())
+  handleNativePro('atem:get-events', async () => atemEvents())
 
-  ipcMain.handle('atem:get-status', async () => atemStatus())
+  handleNativePro('atem:get-status', async () => atemStatus())
 
   // #288 — MV-Setup vom live verbundenen ATEM auslesen und in das
   // CP-Quadranten-Schema konvertieren. Spiegel zu atem:apply-mv-config:
   // dort schickt der Renderer CP-Indices an die Hardware, hier lesen wir
   // die Hardware-Indices zurueck und uebersetzen sie zur CP-Form damit
   // sie 1:1 in den AtemMvConfig-State passen.
-  ipcMain.handle(
+  handleNativePro(
     'atem:read-mv-config',
     async (): Promise<{
       multiViewers: Array<{
@@ -227,7 +229,7 @@ export const registerAtemIpc = () => {
 
   // #1457 — Safe-Title / Audiometer je Multiviewer-Fenster schalten.
   // windowIndex ist der ATEM-Index (wie ihn atem:get-state liefert).
-  ipcMain.handle(
+  handleNativePro(
     'atem:set-mv-window-flag',
     async (
       _event,
@@ -249,7 +251,7 @@ export const registerAtemIpc = () => {
     },
   )
 
-  ipcMain.handle(
+  handleNativePro(
     'atem:apply-mv-config',
     async (
       _event,
@@ -330,7 +332,7 @@ export const registerAtemIpc = () => {
   // atem-connection legt den State unter atem.state.audio (Classic) /
   // atem.state.fairlight + atem.state.fairlight.audioRouting (Matrix
   // auf Extreme/Constellation). Wir mappen direkt darauf.
-  ipcMain.handle('atem:read-audio-config', async () => {
+  handleNativePro('atem:read-audio-config', async () => {
     const atem = connectedAtem()
     if (!atem) {
       throw new Error('ATEM not connected')
@@ -416,7 +418,7 @@ export const registerAtemIpc = () => {
   // Classic UND/ODER Labels). Keine Validierung gegen Mixer-Capabilities —
   // wenn etwas nicht unterstützt wird, fängt atem-connection den Fehler
   // und wir loggen ihn ins event-Log; gesendet wird trotzdem alles.
-  ipcMain.handle(
+  handleNativePro(
     'atem:apply-audio-config',
     async (
       _event,
@@ -504,7 +506,7 @@ export const registerAtemIpc = () => {
   // Bewusst kein langlebiger Browser — Discovery ist ein User-getriggerter
   // One-Shot ("Suchen"-Button), damit wir nicht im Hintergrund einen
   // mDNS-Listener auf der CPU haben.
-  ipcMain.handle(
+  handleNativePro(
     'atem:discover',
     async (
       _event,

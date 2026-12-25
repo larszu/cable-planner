@@ -8,10 +8,18 @@
 //
 // Liest die Datei als Text statt sie zu importieren: lizenz.ts zieht React und
 // die Vendor-Kopie nach, das braucht hier niemand.
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const QUELLE = new URL('../src/renderer/lib/lizenz.ts', import.meta.url)
+
+// Public fixture key, deliberately not imported by the application. Fixed
+// here rather than read from renderer source: renaming its key ID or removing
+// a local test table must never make this known test key trusted.
+export const TESTSCHLUESSEL = Object.freeze({
+  'test-1': 'aBPtOveDiiI5u7i9dyZpcYDzCbBld9yeAWl-JVpIHR0',
+})
 
 /** Liest ein `export const NAME … = Object.freeze({ 'id': 'wert', … })` aus dem Quelltext. */
 export function leseTabelle(text, name) {
@@ -25,11 +33,13 @@ export function leseTabelle(text, name) {
 export function pruefeSchluessel(text = readFileSync(QUELLE, 'utf8')) {
   const fehler = []
   const schluessel = leseTabelle(text, 'SCHLUESSEL')
-  const testschluessel = leseTabelle(text, 'TESTSCHLUESSEL') ?? {}
   if (!schluessel) return ['SCHLUESSEL nicht gefunden (src/renderer/lib/lizenz.ts).']
   const eintraege = Object.entries(schluessel)
   if (!eintraege.length) fehler.push('Kein öffentlicher Produktivschlüssel eingetragen (SCHLUESSEL ist leer).')
-  const test = new Set(Object.values(testschluessel))
+  const test = new Set(Object.values(TESTSCHLUESSEL))
+  for (const wert of test) {
+    if (text.includes(wert)) fehler.push('Bekannter Testschlüssel steht im Renderer-Quelltext.')
+  }
   for (const [id, wert] of eintraege) {
     if (/^test/i.test(id) || test.has(wert)) fehler.push(`Testschlüssel „${id}“ darf in keinem Release stehen.`)
     let laenge = -1
@@ -43,6 +53,27 @@ export function pruefeSchluessel(text = readFileSync(QUELLE, 'utf8')) {
     }
   }
   return fehler
+}
+
+// Packager additionally checks the actual renderer bytes, not just source.
+// Every currently trusted key must survive the build; the known fixture key
+// must not survive it at all (even if it would not be selectable).
+export function assertBuiltLicenceKeys(projectDir) {
+  const renderer = join(projectDir, 'dist', 'renderer')
+  const source = readFileSync(join(projectDir, 'src', 'renderer', 'lib', 'lizenz.ts'), 'utf8')
+  const fehler = pruefeSchluessel(source)
+  if (fehler.length) throw new Error(fehler.join(' '))
+  const trusted = Object.values(leseTabelle(source, 'SCHLUESSEL'))
+  const files = readdirSync(join(renderer, 'assets')).filter((name) => /\.(?:js|mjs|cjs)$/.test(name))
+  const seen = new Set()
+  for (const name of files) {
+    const bytes = readFileSync(join(renderer, 'assets', name))
+    for (const fixture of Object.values(TESTSCHLUESSEL)) {
+      if (bytes.includes(fixture)) throw new Error('Known test key is present in the compiled renderer.')
+    }
+    for (const key of trusted) if (bytes.includes(key)) seen.add(key)
+  }
+  if (seen.size !== trusted.length) throw new Error('One or more trusted public licence keys are missing from the compiled renderer.')
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

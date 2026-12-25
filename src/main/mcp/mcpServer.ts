@@ -40,6 +40,7 @@
 // das Token aus dem Schluesselbund lesen darf. Wer so weit ist, hat ohnehin
 // Zugriff auf die Plandateien.
 // ───────────────────────────────────────────────────────────────────────────
+import { hasNativePro, requireNativePro } from '../ipc/nativeEntitlementIpc.js'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { randomBytes } from 'node:crypto'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
@@ -123,6 +124,7 @@ export const setMcpPlanFrager = (frager: PlanFrager | null): void => {
 }
 
 const werkzeugAntwort = async (werkzeug: string, args: Record<string, unknown>) => {
+  if (!hasNativePro()) return { content: [{ type: 'text' as const, text: 'A valid Cable Planner Pro licence is required.' }], isError: true }
   if (!state.frager) {
     // Kein „leeres Ergebnis": ein Modell liest eine leere Liste als „es gibt
     // nichts" und sagt das dem Menschen weiter.
@@ -696,15 +698,22 @@ const authed = (req: IncomingMessage): boolean => {
 }
 
 export const startMcpServer = async (wunschPort = 0): Promise<McpStatus & { token: string }> => {
+  requireNativePro()
   if (state.server) return { ...getMcpStatus(), token: state.token }
 
   state.token = await mcpTokenService.ensure(() => randomBytes(24).toString('hex'))
 
+  requireNativePro()
   const mcp = baueServer()
   const server = createServer((req, res) => {
     // Erst das Token, dann alles andere: eine Antwort, die ohne Token schon
     // verraet, welche Werkzeuge es gibt, ist eine Auskunft.
     if (!authed(req)) return unauthorized(res)
+    if (!hasNativePro()) {
+      res.statusCode = 403
+      res.end('{"error":"Pro licence required"}')
+      return
+    }
 
     const transport = new StreamableHTTPServerTransport({
       // Zustandslos: jede Anfrage steht fuer sich. Der Plan liegt ohnehin im
@@ -746,6 +755,7 @@ export const startMcpServer = async (wunschPort = 0): Promise<McpStatus & { toke
     state.ausweichPort = true
   }
 
+  if (!hasNativePro()) { server.close(); requireNativePro() }
   const adresse = server.address()
   state.server = server
   state.port = typeof adresse === 'object' && adresse ? adresse.port : 0

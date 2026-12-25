@@ -12,6 +12,7 @@
 // PrintBackend direkt — robuster als die iframe-Variante.
 
 import { BrowserWindow, app, ipcMain } from 'electron'
+import { hasNativePro } from './nativeEntitlementIpc.js'
 import { writeFile, unlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -105,6 +106,14 @@ export const registerPrintIpc = (): void => {
         }
         let buffer: Buffer
         try {
+          // Main inserts its own Free watermark, not a caller-controlled flag.
+          // User-origin !important styles override the supplied document's CSS.
+          if (!hasNativePro()) {
+            await win.webContents.insertCSS(
+              '@media print { html::after { content: "LZ Cable Planner FREE" !important; position: fixed !important; left: 0 !important; right: 0 !important; bottom: 1mm !important; text-align: center !important; color: #777 !important; font: bold 9pt Arial, sans-serif !important; display: block !important; visibility: visible !important; z-index: 2147483647 !important; opacity: 1 !important; } }',
+              { cssOrigin: 'user' },
+            )
+          }
           buffer = await win.webContents.printToPDF(printOptions)
         } catch (printErr) {
           const printMsg = printErr instanceof Error ? printErr.message : String(printErr)

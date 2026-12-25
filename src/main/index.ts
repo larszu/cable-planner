@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import { registerCredentialsIpc } from './ipc/credentialsIpc.js'
 import { appendLogCapped } from './util/appendLogCapped.js'
 import { absturzDialog, istAbsturz } from './util/rendererAbsturz.js'
+import { registerNativeEntitlementIpc } from './ipc/nativeEntitlementIpc.js'
 import { registerRentmanIpc } from './ipc/rentmanIpc.js'
 import { registerDeviceLibraryIpc } from './ipc/deviceLibraryIpc.js'
 import { registerStreamPreviewIpc } from './ipc/streamPreviewIpc.js'
@@ -435,6 +436,7 @@ app.whenReady().then(async () => {
     })
   }
 
+  registerNativeEntitlementIpc()
   registerCredentialsIpc()
   registerRentmanIpc()
   registerNetboxIpc()

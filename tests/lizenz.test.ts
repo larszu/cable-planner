@@ -1,6 +1,6 @@
 // Free/Pro nach lz-lizenz (#1485): echte Ed25519-Lizenzen mit einem
 // Wegwerf-Schlüssel aus diesem Test — der öffentliche Testschlüssel aus
-// lz-lizenz/testvektoren steht nur in TESTSCHLUESSEL und nie in SCHLUESSEL.
+// lz-lizenz/testvektoren steht nur im Build-/Test-Guard und nie im Renderer.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { generateKeyPairSync, sign, type KeyObject } from 'node:crypto'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
@@ -12,7 +12,7 @@ import { STORAGE_KEYS } from '../src/renderer/lib/storageKeys'
 import { modulAktiv } from '../src/renderer/store/settingsStore'
 import { DEFAULT_ENABLED } from '../src/renderer/lib/modules'
 // @ts-expect-error — .mjs ohne Typen
-import { pruefeSchluessel, leseTabelle } from '../scripts/lizenz-schluessel.mjs'
+import { pruefeSchluessel, leseTabelle, TESTSCHLUESSEL } from '../scripts/lizenz-schluessel.mjs'
 
 const { privateKey, publicKey } = generateKeyPairSync('ed25519')
 const roh = publicKey.export({ format: 'jwk' }).x as string
@@ -228,9 +228,10 @@ describe('Release-Sperre (scripts/lizenz-schluessel.mjs)', () => {
   })
 
   it('Testschlüssel oder leere Liste sperren den Release', () => {
-    const mitTest = `export const SCHLUESSEL: X = Object.freeze({ 'test-1': '${L.TESTSCHLUESSEL['test-1']}' })\nexport const TESTSCHLUESSEL: X = Object.freeze({ 'test-1': '${L.TESTSCHLUESSEL['test-1']}' })`
+    const mitTest = `export const SCHLUESSEL: X = Object.freeze({ 'test-1': '${TESTSCHLUESSEL['test-1']}' })\nexport const TESTSCHLUESSEL: X = Object.freeze({ 'test-1': '${TESTSCHLUESSEL['test-1']}' })`
     expect(pruefeSchluessel(mitTest).length).toBeGreaterThan(0)
+    expect(pruefeSchluessel(`export const SCHLUESSEL = Object.freeze({ 'prod-alias': '${TESTSCHLUESSEL['test-1']}' })`).length).toBeGreaterThan(0)
     expect(pruefeSchluessel('export const SCHLUESSEL = Object.freeze({})').length).toBeGreaterThan(0)
-    expect(leseTabelle(mitTest, 'SCHLUESSEL')).toEqual({ 'test-1': L.TESTSCHLUESSEL['test-1'] })
+    expect(leseTabelle(mitTest, 'SCHLUESSEL')).toEqual({ 'test-1': TESTSCHLUESSEL['test-1'] })
   })
 })
