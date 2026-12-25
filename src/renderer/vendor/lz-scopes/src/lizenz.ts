@@ -6,9 +6,10 @@
 // localStorage lzs.lizenzpflicht=1 (or LZ_LIZENZPFLICHT=1 for the bridge, which the page follows).
 
 import {
-  FUNKTIONEN, beobachte, KAUFEN, PRODUKT, SCHLUESSEL, darfFunktion, funktionFuerQuelle, funktionFuerScope, funktionFuerUrl, gesperrtFunktion,
+  FUNKTIONEN, beobachte, bleibt, KAUFEN, PRODUKT, SCHLUESSEL, darfFunktion, funktionFuerQuelle, funktionFuerScope, funktionFuerUrl, gesperrtFunktion,
   pflicht, pro, proFunktion, pruefe, setzeLizenz, setzePflicht, text, zustand, type Pruefergebnis,
 } from '../server/lizenz.mjs';
+import { OFFICIAL_PAID_BUILD } from '../server/officialPaidBuild.mjs';
 import { filePicker, h } from './ui/dom';
 import { button } from './ui/controls';
 import { openModal } from './ui/modal';
@@ -33,6 +34,7 @@ export const gesperrtKurz = (f: string) => `🔒 ${t('lizenz.inPro')}: ${funktio
 
 /** Preview switch of the page: ?lizenzpflicht=1|0 or localStorage lzs.lizenzpflicht. */
 export function pflichtVorschau(search = globalThis.location?.search ?? '', s: Store | null = store()): boolean | undefined {
+  if (OFFICIAL_PAID_BUILD) return true;
   const q = new URLSearchParams(search).get('lizenzpflicht');
   const v = q ?? s?.getItem(PFLICHT) ?? null;
   if (v === '1' || v === 'true') return true;
@@ -69,12 +71,19 @@ export async function initLizenz(bridgeHttp?: () => string, s: Store | null = st
 
 /**
  * Install a licence file: kept only when it belongs to LZ Scopes and is genuinely signed (also when
- * its update period ended before this version). The bridge gets it too, so both agree.
+ * its update period ended before this version). The bridge gets it too, so both agree. An older
+ * file does not replace a newer one: the result is then the installed one with `behalten: true`.
  */
-export async function einspielen(inhalt: string, bridgeHttp?: () => string, s: Store | null = store(), schluessel = SCHLUESSEL): Promise<Pruefergebnis> {
+export async function einspielen(inhalt: string, bridgeHttp?: () => string, s: Store | null = store(), schluessel = SCHLUESSEL): Promise<Pruefergebnis & { behalten?: true }> {
   const textIn = String(inhalt).trim();
   const e = await pruefe(textIn, schluessel);
   if (e.gueltig || e.grund === 'updates-abgelaufen') {
+    const da = s?.getItem(SPEICHER);
+    const bisher = da ? await pruefe(da, schluessel) : undefined;
+    if (bisher && bleibt(bisher, e)) {
+      setzeLizenz(PRODUKT, bisher);
+      return { ...bisher, behalten: true };
+    }
     s?.setItem(SPEICHER, textIn);
     setzeLizenz(PRODUKT, e);
     if (bridgeHttp) {
@@ -112,12 +121,12 @@ export function proLabel(label: string, f: string | null): string {
 export function openLizenzDialog(bridgeHttp?: () => string) {
   const sprache = lang() === 'de' ? 'de' : 'en';
   const out = h('p', { class: 'hint', 'data-lizenz-meldung': '' });
-  const zeigen = (e?: Pruefergebnis) => {
+  const zeigen = (e?: Pruefergebnis & { behalten?: true }) => {
     const z = e ?? zustand();
     edition.textContent = pro() ? t('lizenz.editionPro') : t('lizenz.editionFree');
     nummer.textContent = z?.lizenz ? t('lizenz.nummer', { id: z.lizenz.id, bis: z.lizenz.updatesBis }) : '';
     nummer.hidden = !z?.lizenz;
-    out.textContent = z ? text(z, sprache) : t('lizenz.ohne');
+    out.textContent = e?.behalten ? t('lizenz.behalten', { bis: e.lizenz?.updatesBis ?? '' }) : z ? text(z, sprache) : t('lizenz.ohne');
   };
   const edition = h('p', { 'data-lizenz-edition': '' });
   const nummer = h('p', { class: 'hint' });

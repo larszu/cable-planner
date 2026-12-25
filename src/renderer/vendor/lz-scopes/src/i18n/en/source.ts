@@ -15,6 +15,7 @@ export default {
   'source.status.connectionEnded': 'Connection ended',
   'source.status.folderNeedsChrome': 'Folder watching needs Chrome, Edge or the desktop app',
   'source.status.waitPermission': 'Waiting for permission …',
+  'source.status.needsHttps': 'This browser only hands out cameras, microphones and the screen on the computer itself or over https',
   'source.status.captureEnded': 'Capture ended',
   'source.status.chooseDevice': 'Choose a device',
   'source.status.bridgeNotConnected': 'Bridge not connected',

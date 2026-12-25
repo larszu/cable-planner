@@ -66,6 +66,7 @@ export default {
   'menu.src.audio': 'Audio',
   'menu.layoutN': 'Layout {name}',
   'menu.manual': 'Anleitung: Eingänge (Resolve, Fenster, Ordner, Capture-Karten)',
+  'menu.simulatorShort': 'Üben',
   'menu.simulator': 'Üben: Shading-Simulator',
   'menu.scopes': 'Scopes',
   'key.space': 'Leertaste',

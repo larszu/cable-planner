@@ -70,6 +70,7 @@ export function guideLines(src: Source, g: GuideState): string[] {
   if (step === 'flare' && !g.closed) lines.push(t('shguide.needClosed'));
   lines.push(t(`shguide.state.${r.state}` as Key));
   for (const a of r.advice) lines.push(`  ${a.field === 'iris' ? t('shguide.iris') : FIELDS[a.field].label} ${a.dir > 0 ? '↑' : '↓'}`);
+  if (step === 'flare' && r.state === 'adjust') lines.push(`  ${t('shguide.flareTurn', { r: sgn(v.liftR), g: sgn(v.liftG), b: sgn(v.liftB) })}`);
   if (pr.done === pr.total) lines.push('', t('shguide.finished'));
   return lines;
 }

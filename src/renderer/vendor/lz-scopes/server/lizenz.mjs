@@ -13,7 +13,11 @@ import {
   pruefeLizenz, setzeLizenz, beobachteLizenz, darf, gesperrt, istPro, istProFunktion, lizenzpflicht, setzeLizenzpflicht, lizenzZustand, meldung, produkt,
 } from './vendor/lz-lizenz/index.js';
 
+import { OFFICIAL_PAID_BUILD } from './officialPaidBuild.mjs';
+
 export const PRODUKT = 'lz-scopes';
+// An official paid build is locked before any feature checks or asynchronous licence reads.
+if (OFFICIAL_PAID_BUILD) setzeLizenzpflicht(PRODUKT, true);
 export const KAUFEN = 'https://lizenz.zumpelars.de/kaufen/lz-scopes';
 
 // Release date of this version: licences with updates until at least this day unlock it.
@@ -95,7 +99,7 @@ export const pro = () => istPro(PRODUKT);
 export const pflicht = () => lizenzpflicht(PRODUKT);
 export const zustand = () => lizenzZustand(PRODUKT);
 /** Preview / tests: switch the licence duty on or off (undefined = catalogue). */
-export const setzePflicht = (an) => setzeLizenzpflicht(PRODUKT, an);
+export const setzePflicht = (an) => setzeLizenzpflicht(PRODUKT, OFFICIAL_PAID_BUILD ? true : an);
 
 /** The error a locked input or function reports (bridge message, translated in the page as bridge.lizenz.pro). */
 export function proFehler(f) {
@@ -114,6 +118,16 @@ export function sperre(f) {
  */
 export function pruefe(text, schluessel = SCHLUESSEL) {
   return pruefeLizenz(String(text ?? ''), { produkt: PRODUKT, releaseDatum: RELEASE_DATUM, schluessel });
+}
+
+/**
+ * After a renewal there are two files: does the installed licence stay, because its update period
+ * ends later than the one of the file being installed? Both must be genuine.
+ * @param {import('./vendor/lz-lizenz/index.js').Pruefergebnis | undefined} bisher
+ * @param {import('./vendor/lz-lizenz/index.js').Pruefergebnis} neu
+ */
+export function bleibt(bisher, neu) {
+  return !!(bisher?.gueltig || bisher?.grund === 'updates-abgelaufen') && bisher.lizenz.updatesBis > neu.lizenz.updatesBis;
 }
 
 /** Sentence about a result for the licence dialog (German or English). */

@@ -21,6 +21,7 @@ export declare function setzePflicht(an: boolean | undefined): void;
 export declare function proFehler(f: string): { code: 'lizenz.pro'; message: string; params: { funktion: string } };
 export declare function sperre(f: string | null): { code: 'lizenz.pro'; message: string; params: { funktion: string } } | null;
 export declare function pruefe(text: string, schluessel?: Readonly<Record<string, string>>): Promise<Pruefergebnis>;
+export declare function bleibt(bisher: Pruefergebnis | undefined, neu: Pruefergebnis): boolean;
 export declare function text(ergebnis: Pruefergebnis, sprache?: 'de' | 'en'): string;
 export declare function setzeLizenz(produkt: string, ergebnis: Pruefergebnis | undefined): void;
 export declare function beobachte(f: () => void): () => void;

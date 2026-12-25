@@ -1,16 +1,16 @@
 # LZ Scopes (vendored)
 
-Source: [larszu/lz-scopes](https://github.com/larszu/lz-scopes), commit `1c15f3fe1d0e1c312ecd6a1bd1369fd179fa580e` on `main` — the pin: `scopes:check` compares against exactly this commit, `scopes:sync` rewrites it.
+Source: [larszu/lz-scopes](https://github.com/larszu/lz-scopes), commit `e0da23d935821c794009d9f1fa522fc470888257` on `main` — the pin: `scopes:check` compares against exactly this commit, `scopes:sync` rewrites it.
 Licence: proprietary, free to use in Lars Zumpe's own projects (see `LICENSE` upstream).
 
 The folder mirrors the upstream repo root (`src/`, `server/`), because the closure leaves `src/`: `src/clock/tai.ts` imports `../../server/leap.mjs` (with `leap.d.mts`). Relative imports stay untouched that way. Hosts import from `vendor/lz-scopes/src`.
 
 | What | State |
 |---|---|
-| The import closure of `src/index.ts` upstream (291 files, incl. JS/MJS and their declarations) | byte-identical except the TS header and three documented transformations below |
+| The import closure of `src/index.ts` upstream (303 files, incl. JS/MJS and their declarations) | byte-identical except the TS header and one documented transformation below |
 | `public/patterns/lz-display/*.png` (repo `public/`) | the 20 LZ display test images (1080p, ~500 KB), copied from upstream `public/patterns/lz-display/`; `patterns.ts` loads them by relative URL |
 
-Why `@ts-nocheck`: `tsconfig.app.json` requires `erasableSyntaxOnly` and `noUnusedParameters`, upstream does not, and `tsc` checks imported files too — there is no per-folder exception. Upstream type-checks its own code in its build. Until 2026-10-06 single patches bridged the gap; after 25 upstream commits the next sync needed eight new ones. The exported types stay intact; only diagnostics inside the copy are suppressed. The header is applied by `scripts/lz-scopes-vendor.mjs` on sync and on check. `PATCHES` contains two exact transformations for the segmented-control radius: move `calc(var(--radius) + 2px)` into the named `--radius-segment` token while preserving its computed value. The original pin remains unchanged and `form:check` retains its existing rules. Remove the radius transformations when a subsequent upstream sync supplies that token. A third, exact transformation removes one trailing space after `ctx.fillStyle = m.color;` in `src/graticule.ts` to keep `git diff --check` clean without changing behavior; retire it when upstream removes the space.
+Why `@ts-nocheck`: `tsconfig.app.json` requires `erasableSyntaxOnly` and `noUnusedParameters`, upstream does not, and `tsc` checks imported files too — there is no per-folder exception. Upstream type-checks its own code in its build. Until 2026-10-06 single patches bridged the gap; after 25 upstream commits the next sync needed eight new ones. The exported types stay intact; only diagnostics inside the copy are suppressed. The header is applied by `scripts/lz-scopes-vendor.mjs` on sync and on check. The upstream pin now supplies `--radius-segment` and uses it directly, so the two former radius transformations are no longer necessary; `form:check` retains its existing rules. `PATCHES` retains one exact transformation that removes a trailing space after `ctx.fillStyle = m.color;` in `src/graticule.ts` to keep `git diff --check` clean without changing behavior; retire it when upstream removes the space.
 
 Not vendored: the standalone app (`main.ts`, `dock.ts`, `output*.ts`, `face.ts`, …) and the rest of `server/`. The main-process side (ffmpeg, probe, frame splitting) lives in `src/main/services/streamScopeService.ts` and speaks the frame format of `docs/frame-protocol.md` upstream over a `MessagePort` instead of a WebSocket.
 

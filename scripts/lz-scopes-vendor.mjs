@@ -46,24 +46,11 @@ const EIGENE = new Set(['VENDOR.md'])
 
 /**
  * Gezielte Ersetzungen `{ datei, alt, neu }`, angewandt nach dem Kopieren.
- * The current upstream pin computes the segmented-control radius at the use
- * site. Cable Planner's form gate requires a named design token instead.
- * Preserve the same computed radius without weakening that gate or changing
- * the pin. Remove these exact patches once the upstream token is available.
- * One other exact transformation removes a trailing space from a graticule
- * statement to meet git diff --check; retire it when upstream removes it.
+ * The segmented-control radius token is now defined by upstream itself.
+ * Keep only the exact whitespace transformation for the graticule until
+ * upstream removes that trailing space.
  */
 export const PATCHES = [
-  {
-    datei: 'src/ui/tokens.css',
-    alt: '--radius: 6px; --radius-lg: 10px;',
-    neu: '--radius: 6px; --radius-lg: 10px; --radius-segment: calc(var(--radius) + 2px);',
-  },
-  {
-    datei: 'src/ui/components.css',
-    alt: 'border-radius: calc(var(--radius) + 2px);',
-    neu: 'border-radius: var(--radius-segment);',
-  },
   {
     datei: 'src/graticule.ts',
     alt: '    ctx.fillStyle = m.color; \n    // the top line belongs to channel names and unit: a mark up there is labelled below its line',

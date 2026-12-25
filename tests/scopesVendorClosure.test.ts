@@ -20,12 +20,11 @@ describe('Scopes-Vendor: transitive Javascript imports', () => {
     expect(gepatcht('server/vendor/config.json', source.get('server/vendor/config.json'))).toBe(source.get('server/vendor/config.json'))
   })
 
-  it('moves the segmented-control radius into an exact vendor token, without changing its calculation', () => {
-    const tokens = ':root { --radius: 6px; --radius-lg: 10px; }'
-    const components = '.seg { border-radius: calc(var(--radius) + 2px); }'
-    expect(gepatcht('src/ui/tokens.css', tokens)).toBe(':root { --radius: 6px; --radius-lg: 10px; --radius-segment: calc(var(--radius) + 2px); }')
-    expect(gepatcht('src/ui/components.css', components)).toBe('.seg { border-radius: var(--radius-segment); }')
-    expect(() => gepatcht('src/ui/components.css', '.seg { border-radius: var(--radius-lg); }')).toThrow('Patch passt nicht mehr')
+  it('preserves the upstream segmented-control radius token without adding a duplicate', () => {
+    const tokens = ':root { --radius: 6px; --radius-lg: 10px; --radius-segment: calc(var(--radius) + 2px); }'
+    const components = '.seg { border-radius: var(--radius-segment); }'
+    expect(gepatcht('src/ui/tokens.css', tokens)).toBe(tokens)
+    expect(gepatcht('src/ui/components.css', components)).toBe(components)
   })
 
   it('cleans only the exact pinned graticule statement whitespace and fails on upstream drift', () => {
