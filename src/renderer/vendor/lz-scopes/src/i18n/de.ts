@@ -31,6 +31,10 @@ import scene from './de/scene';
 import scope from './de/scope';
 import shading from './de/shading';
 import shsim from './de/shsim';
+import shdev from './de/shdev';
+import shplay from './de/shplay';
+import shmis from './de/shmis';
+import shlap from './de/shlap';
 import source from './de/source';
 import testmedia from './de/testmedia';
 import native from './de/native';
@@ -52,6 +56,7 @@ import sdi from './de/sdi';
 import net from './de/net';
 import ops from './de/ops';
 import greenscreen from './de/greenscreen';
+import tablet from './de/tablet';
 import type { Key } from './en';
 import type { Msg } from './types';
 
@@ -82,6 +87,10 @@ export const de: Record<Key, Msg> = {
   ...scope,
   ...shading,
   ...shsim,
+  ...shdev,
+  ...shplay,
+  ...shmis,
+  ...shlap,
   ...source,
   ...testmedia,
   ...native,
@@ -103,4 +112,5 @@ export const de: Record<Key, Msg> = {
   ...net,
   ...ops,
   ...greenscreen,
+  ...tablet,
 };

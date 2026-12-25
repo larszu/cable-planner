@@ -14,6 +14,7 @@ export default {
   'lizenz.offline': 'The check runs offline on this computer: no account, no online check, no telemetry.',
   'lizenz.nummer': 'Licence {id} · updates until {bis}',
   'lizenz.einspielen': 'Install licence file …',
+  'lizenz.behalten': 'This licence file is older than the installed one. The newer one (updates until {bis}) stays.',
   'lizenz.kaufen': 'Buy Pro',
   'lizenz.pro': 'Pro',
   'lizenz.inPro': 'In Pro',

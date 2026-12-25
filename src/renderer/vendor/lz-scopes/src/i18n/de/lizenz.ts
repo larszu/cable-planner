@@ -15,6 +15,7 @@ export default {
   'lizenz.offline': 'Die Prüfung läuft offline auf diesem Rechner: kein Konto, keine Online-Prüfung, keine Telemetrie.',
   'lizenz.nummer': 'Lizenz {id} · Updates bis {bis}',
   'lizenz.einspielen': 'Lizenzdatei einspielen …',
+  'lizenz.behalten': 'Diese Lizenzdatei ist älter als die eingespielte. Die neuere (Updates bis {bis}) bleibt.',
   'lizenz.kaufen': 'Pro kaufen',
   'lizenz.pro': 'Pro',
   'lizenz.inPro': 'In Pro',

@@ -214,6 +214,15 @@ export interface ResolveRoute { route: 'still' | 'window' | 'none'; why?: 'remot
 export const CPU_FRAME_HZ = 15;
 export const DEFAULT_SETTINGS: SourceSettings = { transfer: 'auto', colorspace: 'auto', gamut: 'auto', hlgLw: 1000, width: 960, fps: 0, depth: 8, transport: 'tcp', audio: true };
 
+/**
+ * Cameras, microphones and screen capture. Browsers hand them out on https and on the computer
+ * itself only – a page a tablet opened over the local network (#355) has none of them, and says so.
+ */
+function captureDevices(): MediaDevices {
+  if (!navigator.mediaDevices) throw new Error(t('source.status.needsHttps'));
+  return navigator.mediaDevices;
+}
+
 let nextId = 1;
 
 export class Source {
@@ -1034,11 +1043,11 @@ export class Source {
     this.set('connecting', t('source.status.waitPermission'));
     try {
       this.media = kind === 'webcam'
-        ? await navigator.mediaDevices.getUserMedia({ video: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60 } }, audio: false })
+        ? await captureDevices().getUserMedia({ video: { ...(deviceId ? { deviceId: { exact: deviceId } } : {}), width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60 } }, audio: false })
         : desktopId
           // desktop app: a specific window/screen chosen in our own picker (Electron desktopCapturer id)
-          ? await navigator.mediaDevices.getUserMedia({ audio: false, video: { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: desktopId, maxWidth: 3840, maxHeight: 2160, maxFrameRate: 30 } } } as unknown as MediaStreamConstraints)
-          : await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false });
+          ? await captureDevices().getUserMedia({ audio: false, video: { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: desktopId, maxWidth: 3840, maxHeight: 2160, maxFrameRate: 30 } } } as unknown as MediaStreamConstraints)
+          : await captureDevices().getDisplayMedia({ video: { frameRate: 30 }, audio: false });
       const v = document.createElement('video');
       v.muted = true; v.playsInline = true; v.srcObject = this.media;
       await v.play();
@@ -1240,7 +1249,7 @@ export class Source {
         return;
       }
       this.set('connecting', t('source.status.waitPermission'));
-      this.media = await navigator.mediaDevices.getUserMedia({ audio: measurementConstraints(inp.deviceId || undefined), video: false });
+      this.media = await captureDevices().getUserMedia({ audio: measurementConstraints(inp.deviceId || undefined), video: false });
       const track = this.media.getAudioTracks()[0];
       const st = track.getSettings();
       const tap = await AudioTap.fromStream(this.media, (chs, n, rate) => this.feed(chs, n, rate, `${track.label} · ${rate / 1000} kHz`));

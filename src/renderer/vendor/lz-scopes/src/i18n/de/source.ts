@@ -16,6 +16,7 @@ export default {
   'source.status.connectionEnded': 'Verbindung beendet',
   'source.status.folderNeedsChrome': 'Ordner-Überwachung braucht Chrome, Edge oder die Desktop-App',
   'source.status.waitPermission': 'Warte auf Freigabe …',
+  'source.status.needsHttps': 'Kamera, Mikrofon und Bildschirm gibt der Browser nur am Rechner selbst oder über https frei',
   'source.status.captureEnded': 'Aufnahme beendet',
   'source.status.chooseDevice': 'Gerät wählen',
   'source.status.bridgeNotConnected': 'Bridge nicht verbunden',
