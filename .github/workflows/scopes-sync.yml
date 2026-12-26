@@ -81,13 +81,15 @@ jobs:
           sudo apt-get update && sudo apt-get install -y libsecret-1-dev
           npm ci
           zeile() { if eval "$2" > /dev/null 2>&1; then echo "- [x] $1"; else echo "- [ ] $1 — **rot**"; fi; }
+          # The docs reachability test scans every root Markdown file. Keep
+          # this ephemeral gate summary outside the checked-out project.
           {
             zeile 'Typen (`tsc -p tsconfig.app.json`)' 'npx tsc -p tsconfig.app.json --noEmit'
             zeile 'Lint' 'npm run lint'
             zeile 'Tests (`npm test`)' 'npm test'
             zeile 'Build' 'npm run build'
-          } > gates.md
-          cat gates.md
+          } > "$RUNNER_TEMP/scopes-gates.md"
+          cat "$RUNNER_TEMP/scopes-gates.md"
 
       - name: Branch schreiben
         if: steps.sync.outputs.ok == 'true' && steps.sync.outputs.geaendert == 'true'
@@ -118,7 +120,7 @@ jobs:
               echo
               echo "Nachgezogen auf [\`$BRANCH\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1) (Link legt den PR an). Gates in [diesem Lauf]($lauf):"
               echo
-              cat gates.md
+              cat "$RUNNER_TEMP/scopes-gates.md"
               echo
               echo "Neue Testbilder brauchen einen englischen Namen in \`src/renderer/lib/testPatternNames.ts\`; die Tests sagen, welche."
             } > body.md

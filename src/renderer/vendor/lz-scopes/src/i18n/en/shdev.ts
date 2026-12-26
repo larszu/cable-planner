@@ -9,6 +9,7 @@ export default {
   'shdev.src.cam4': 'camera 4',
   'shdev.src.line1': 'line 1, outside',
   'shdev.src.line2': 'line 2, concert',
+  'shdev.src.lyrics': 'lyrics playback',
   'shdev.src.gfx': 'caption',
   'shdev.src.bars': 'colour bars',
   'shdev.src.black': 'black',

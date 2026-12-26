@@ -10,6 +10,7 @@ export default {
   'shdev.src.cam4': 'Kamera 4',
   'shdev.src.line1': 'Leitung 1, außen',
   'shdev.src.line2': 'Leitung 2, Konzert',
+  'shdev.src.lyrics': 'Liedtext-Zuspieler',
   'shdev.src.gfx': 'Bauchbinde',
   'shdev.src.bars': 'Farbbalken',
   'shdev.src.black': 'Schwarz',
