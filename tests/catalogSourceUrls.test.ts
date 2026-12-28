@@ -147,7 +147,8 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
     // 2107 -> 2109 am 2026-12-02: Kamera + Objektiv aus multicam-planner nachgezogen.
     // 2091 -> 2102 am 2026-12-01: openGear-Rahmen OG3-FR und neun Karten (#1393).
     // 2109 -> 2110 am 2026-12-22: JVC DT-V24L3D am Handbuch belegt.
-    expect(pairs().length).toBe(2110)
+    // 2110 -> 2128 am 2026-12-28: 18 Rig-Eintraege aus dem Multicam Planner mit Herstellerquellen.
+    expect(pairs().length).toBe(2128)
   })
 
   it('deckt die Kataloge ab, die Belege fuehren', () => {
@@ -196,6 +197,7 @@ describe('jeder Quellen-Kommentar steht auch als Feld im Eintrag', () => {
       'projDisplayEventCatalog.ts',
       'projectorCatalog.ts',
       'projektionNachtragCatalog.ts',
+      'rigCatalog.ts',
       'rossCatalog.ts',
       'routingNachtragCatalog.ts',
       'signalNachtragCatalog.ts',
@@ -240,20 +242,16 @@ describe('der Beleg kommt wirklich beim Geraet an', () => {
 
 describe('was der Test NICHT behauptet', () => {
   it('sagt, wie viele Kataloge weiterhin ohne Beleg dastehen', () => {
-    // ADR-005 Regel 3 — melden, wo es passiert. Acht Kataloge fuehren keine
+    // ADR-005 Regel 3 — melden, wo es passiert. Zwei Kataloge fuehren keine
     // Quellen je Eintrag; das ist Schritt 3 der Initiative und echte
     // Recherche, nicht Mechanik. Diese Zahl hier festzuhalten heisst: die
-    // Luecke ist bekannt und benannt, nicht uebersehen. Wer einen der acht
+    // Luecke ist bekannt und benannt, nicht uebersehen. Wer einen davon
     // mit Quellen versieht, laesst diesen Test fallen und traegt ihn oben
     // in die Liste ein.
     const mitBeleg = new Set(pairs().map((p) => p.file))
     const ohne = catalogs().filter((f) => !mitBeleg.has(f))
     expect(ohne.sort()).toEqual([
       'connectorCatalog.ts',
-      // Die Kamera-Rigs aus dem multicam-planner: die Quelle nennt fuer
-      // KEINES der 49 eine Hersteller-Adresse — nachgemessen, nicht
-      // vermutet. Die Masse dagegen sind dort belegt.
-      'rigCatalog.ts',
       'wirelessCatalog.ts',
     ])
   })
@@ -340,6 +338,7 @@ describe('der Beleg zeigt auf den Hersteller, nicht auf einen Haendler', () => {
     // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
     // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
     // 2109 -> 2110 am 2026-12-22: JVC DT-V24L3D am Handbuch belegt.
-    expect(pairs().filter((p) => p.field).length).toBe(2110)
+    // 2110 -> 2128 am 2026-12-28: 18 Rig-Eintraege mit Herstellerquellen.
+    expect(pairs().filter((p) => p.field).length).toBe(2128)
   })
 })
