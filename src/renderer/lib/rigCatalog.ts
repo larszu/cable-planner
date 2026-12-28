@@ -100,14 +100,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.vinten.com/ja/product/%E3%82%AA%E3%82%B9%E3%83%97%E3%83%AC%E3%82%A4-%E3%82%A8%E3%83%AA%E3%83%BC%E3%83%88-%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%AA-%E5%8F%B0%E5%BA%A7/
   {
-    match: ['vintenospreyelite'],
+    match: ['vintenospreyelite35743c'],
     deviceTypeId: '6a13db76-e534-519c-9af2-954a836a2f91',
     template: {
-      name: 'Vinten Osprey Elite',
+      manufacturerUrl: 'https://www.vinten.com/ja/product/%E3%82%AA%E3%82%B9%E3%83%97%E3%83%AC%E3%82%A4-%E3%82%A8%E3%83%AA%E3%83%BC%E3%83%88-%E3%82%B9%E3%82%BF%E3%82%B8%E3%82%AA-%E5%8F%B0%E5%BA%A7/',
+      name: 'Vinten Osprey Elite (3574-3C)',
       category: RIG,
       subtitle: 'pedestal',
-      notes: '0.62-1.62 m · payload 80 kg · footprint 1x1 m',
+      notes: '0.66-1.62 m · footprint 1x1 m · Kopfaufnahme laut Datenblatt; Objektivhöhe und Stellfläche geschätzt. Nutzlast gilt für den Aufbau, nicht nur die Kamera.',
       width: 200,
       height: 120,
       inputs: [],
@@ -115,14 +117,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.sachtler.com/zh-hans/product/combi-ped-1-40/
   {
-    match: ['sachtlercombipedestal'],
+    match: ['sachtlercombiped140'],
     deviceTypeId: '9f27017b-897d-5efa-b264-85ed2383b03c',
     template: {
-      name: 'Sachtler Combi-Pedestal',
+      manufacturerUrl: 'https://www.sachtler.com/zh-hans/product/combi-ped-1-40/',
+      name: 'Sachtler Combi Ped 1-40',
       category: RIG,
       subtitle: 'pedestal',
-      notes: '0.6-1.55 m · payload 60 kg · footprint 1x1 m',
+      notes: '0.79-1.55 m · footprint 1x1 m · Kopfaufnahme laut Hersteller; Objektivhöhe und Stellfläche geschätzt. Nutzlast gilt für den Aufbau, nicht nur die Kamera.',
       width: 200,
       height: 120,
       inputs: [],
@@ -145,14 +149,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf
   {
     match: ['jimmyjibtriangle6ft'],
     deviceTypeId: 'c1ac4913-1b83-5f3c-888f-9a72dc59c6d2',
     template: {
+      manufacturerUrl: 'https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf',
       name: 'Jimmy Jib Triangle 6 ft',
       category: RIG,
       subtitle: 'jib',
-      notes: '0.3-3 m · arm 1.83 m · travel 1.4 m · payload 23 kg · footprint 3.66x7.32 m · Ausleger aus 3-ft-Sektionen. Objektivhöhe geschätzt (Drehpunkt 1.5 m, ~55°). Bis 30 ft ~23 kg Nutzlast.',
+      notes: '0.3-3.22 m · arm 2.12 m · travel 1.7 m · footprint 3.66x7.32 m · Geometrie der Hersteller-Tabelle mit Stativ und Dolly; Mindesthöhe und Stellfläche geschätzt. Keine bestätigte Kranlast.',
       width: 200,
       height: 120,
       inputs: [],
@@ -160,14 +166,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf
   {
     match: ['jimmyjibtriangle9ft'],
     deviceTypeId: 'fd5e7cb4-be7e-59f5-9cdd-b0854d4fc5b0',
     template: {
+      manufacturerUrl: 'https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf',
       name: 'Jimmy Jib Triangle 9 ft',
       category: RIG,
       subtitle: 'jib',
-      notes: '0.3-3.7 m · arm 2.74 m · travel 2.2 m · payload 23 kg · footprint 3.66x7.32 m · Ausleger aus 3-ft-Sektionen. Objektivhöhe geschätzt (Drehpunkt 1.5 m, ~55°). Bis 30 ft ~23 kg Nutzlast.',
+      notes: '0.3-3.97 m · arm 3 m · travel 2.4 m · footprint 3.66x7.32 m · Geometrie der Hersteller-Tabelle mit Stativ und Dolly; Mindesthöhe und Stellfläche geschätzt. Keine bestätigte Kranlast.',
       width: 200,
       height: 120,
       inputs: [],
@@ -175,14 +183,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf
   {
     match: ['jimmyjibtriangle12ft'],
     deviceTypeId: 'bbfcb2e6-60d0-5d82-b10b-8ce6d3f7712a',
     template: {
+      manufacturerUrl: 'https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf',
       name: 'Jimmy Jib Triangle 12 ft',
       category: RIG,
       subtitle: 'jib',
-      notes: '0.3-4.5 m · arm 3.66 m · travel 2.9 m · payload 23 kg · footprint 3.66x7.32 m · Ausleger aus 3-ft-Sektionen. Objektivhöhe geschätzt (Drehpunkt 1.5 m, ~55°). Bis 30 ft ~23 kg Nutzlast.',
+      notes: '0.3-4.72 m · arm 3.95 m · travel 3.1 m · footprint 3.66x7.32 m · Geometrie der Hersteller-Tabelle mit Stativ und Dolly; Mindesthöhe und Stellfläche geschätzt. Keine bestätigte Kranlast.',
       width: 200,
       height: 120,
       inputs: [],
@@ -197,7 +207,7 @@ export const RIG_CATALOG: RigEntry[] = [
       name: 'Jimmy Jib Triangle 15 ft',
       category: RIG,
       subtitle: 'jib',
-      notes: '0.3-5.2 m · arm 4.57 m · travel 3.6 m · payload 23 kg · footprint 3.66x7.32 m · Ausleger aus 3-ft-Sektionen. Objektivhöhe geschätzt (Drehpunkt 1.5 m, ~55°). Bis 30 ft ~23 kg Nutzlast.',
+      notes: '0.3-5.2 m · arm 4.57 m · travel 3.6 m · footprint 3.66x7.32 m · Höhe, Reichweite und Stellfläche geschätzt; keine bestätigte Kranlast.',
       width: 200,
       height: 120,
       inputs: [],
@@ -205,14 +215,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf
   {
     match: ['jimmyjibtriangle18ft'],
     deviceTypeId: '8ef1b59b-972f-5885-8f75-3c25dcc1d702',
     template: {
+      manufacturerUrl: 'https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf',
       name: 'Jimmy Jib Triangle 18 ft',
       category: RIG,
       subtitle: 'jib',
-      notes: '0.3-6 m · arm 5.49 m · travel 4.3 m · payload 23 kg · footprint 3.66x7.32 m · Ausleger aus 3-ft-Sektionen. Objektivhöhe geschätzt (Drehpunkt 1.5 m, ~55°). Bis 30 ft ~23 kg Nutzlast.',
+      notes: '0.3-6.11 m · arm 5.78 m · travel 4.5 m · footprint 3.66x7.32 m · Geometrie der Hersteller-Tabelle mit Stativ und Dolly; Mindesthöhe und Stellfläche geschätzt. Keine bestätigte Kranlast.',
       width: 200,
       height: 120,
       inputs: [],
@@ -220,14 +232,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf
   {
     match: ['jimmyjibtriangle24ft'],
     deviceTypeId: '5956aa01-35fc-5f0e-aef4-2a4d7c27900d',
     template: {
+      manufacturerUrl: 'https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf',
       name: 'Jimmy Jib Triangle 24 ft',
       category: RIG,
       subtitle: 'jib',
-      notes: '0.3-7.5 m · arm 7.32 m · travel 5.7 m · payload 23 kg · footprint 7.32x7.32 m · Ausleger aus 3-ft-Sektionen. Objektivhöhe geschätzt (Drehpunkt 1.5 m, ~55°). Bis 30 ft ~23 kg Nutzlast.',
+      notes: '0.3-7.57 m · arm 7.61 m · travel 6 m · footprint 7.32x7.32 m · Geometrie der Hersteller-Tabelle mit Stativ und Dolly; Mindesthöhe und Stellfläche geschätzt. Keine bestätigte Kranlast.',
       width: 200,
       height: 120,
       inputs: [],
@@ -235,14 +249,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf
   {
     match: ['jimmyjibtriangle30ft'],
     deviceTypeId: 'ed63eb97-1cd2-53e2-8f48-6446f2eff75b',
     template: {
+      manufacturerUrl: 'https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf',
       name: 'Jimmy Jib Triangle 30 ft',
       category: RIG,
       subtitle: 'jib',
-      notes: '0.3-9 m · arm 9.14 m · travel 7.2 m · payload 23 kg · footprint 7.32x7.32 m · Ausleger aus 3-ft-Sektionen. Objektivhöhe geschätzt (Drehpunkt 1.5 m, ~55°). Bis 30 ft ~23 kg Nutzlast.',
+      notes: '0.3-6.93 m · arm 9.44 m · travel 7.4 m · footprint 7.32x7.32 m · Geometrie der Hersteller-Tabelle mit Stativ und Dolly; Mindesthöhe und Stellfläche geschätzt. Keine bestätigte Kranlast.',
       width: 200,
       height: 120,
       inputs: [],
@@ -250,14 +266,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf
   {
     match: ['jimmyjibtriangle40ft'],
     deviceTypeId: '07e9e834-0f94-5748-a95c-6cb38cfb08e5',
     template: {
+      manufacturerUrl: 'https://www.jimmyjib.com/docs/triangle-jib-specs_combined_v2.pdf',
       name: 'Jimmy Jib Triangle 40 ft',
       category: RIG,
       subtitle: 'jib',
-      notes: '0.3-11.5 m · arm 12.19 m · travel 9.6 m · payload 11 kg · footprint 7.32x7.32 m · Ausleger aus 3-ft-Sektionen. Objektivhöhe geschätzt (Drehpunkt 1.5 m, ~55°). Bei 40 ft nur leichte Kameras (~11 kg).',
+      notes: '0.3-8.4 m · arm 12.18 m · travel 9.6 m · footprint 7.32x7.32 m · Geometrie der Hersteller-Tabelle mit Stativ und Dolly; Mindesthöhe und Stellfläche geschätzt. Keine bestätigte Kranlast.',
       width: 200,
       height: 120,
       inputs: [],
@@ -272,7 +290,7 @@ export const RIG_CATALOG: RigEntry[] = [
       name: 'Technocrane 15′',
       category: RIG,
       subtitle: 'technocrane',
-      notes: '0.5-4.57 m · arm 4.95 m · telescope 2.49 m · travel 2.49 m · payload 36 kg · footprint 0.79x3 m · Basisbreite 2′7″, Türdurchfahrt ab 6′.',
+      notes: '0.5-4.57 m · arm 4.95 m · telescope 2.49 m · travel 2.49 m · footprint 0.79x3 m · Legacy-Modell: Maße geschätzt; keine bestätigte Kameralast.',
       width: 200,
       height: 120,
       inputs: [],
@@ -280,14 +298,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.supertechno.com/products/technocrane-22.html
   {
     match: ['technocrane22'],
     deviceTypeId: '94eee811-1bae-555f-864e-baf41139f005',
     template: {
+      manufacturerUrl: 'https://www.supertechno.com/products/technocrane-22.html',
       name: 'Technocrane 22′',
       category: RIG,
       subtitle: 'technocrane',
-      notes: '0.5-7.32 m · arm 8.25 m · telescope 4.72 m · travel 4.72 m · payload 16 kg · footprint 0.79x3.5 m · Teleskopiert mit ~4′9″/s (1.45 m/s). Nutzlast 35 lb.',
+      notes: '0.5-6.7 m · arm 6.33 m · telescope 4.72 m · travel 4.72 m · payload 13 kg · footprint 1.23x1.1 m · 2026-Ausführung, unterschlagene Kamera; Mindesthöhe geschätzt, Basismaß ohne Schwenkraum.',
       width: 200,
       height: 120,
       inputs: [],
@@ -302,7 +322,7 @@ export const RIG_CATALOG: RigEntry[] = [
       name: 'SuperTechno 15′',
       category: RIG,
       subtitle: 'technocrane',
-      notes: '0.5-5.18 m · arm 5.87 m · telescope 2.87 m · travel 2.87 m · payload 36 kg · footprint 0.85x3.2 m · 15′ unterschlagen, 17′ überschlagen.',
+      notes: '0.5-5.18 m · arm 5.87 m · telescope 2.87 m · travel 2.87 m · footprint 0.85x3.2 m · Legacy-Modell: Maße geschätzt; keine bestätigte Kameralast.',
       width: 200,
       height: 120,
       inputs: [],
@@ -310,14 +330,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.supertechno.com/products/supertechno-30.html
   {
     match: ['supertechno30'],
     deviceTypeId: '2f9c8a22-5315-5865-af16-d140b755056e',
     template: {
+      manufacturerUrl: 'https://www.supertechno.com/products/supertechno-30.html',
       name: 'SuperTechno 30′',
       category: RIG,
       subtitle: 'technocrane',
-      notes: '0.6-9.14 m · arm 11.94 m · telescope 6.91 m · travel 6.91 m · payload 36 kg · footprint 1.1x4.5 m',
+      notes: '0.6-9.2 m · arm 9.56 m · telescope 6.87 m · travel 6.87 m · payload 35 kg · footprint 1.95x1.65 m · 2026-Plus-Ausführung, unterschlagene Kamera; Mindesthöhe geschätzt, Basismaß ohne Schwenkraum.',
       width: 200,
       height: 120,
       inputs: [],
@@ -325,14 +347,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.supertechno.com/products/supertechno-50.html
   {
     match: ['supertechno50'],
     deviceTypeId: 'b8e2fccd-ecac-5d1f-bc90-d6019ffee4f8',
     template: {
+      manufacturerUrl: 'https://www.supertechno.com/products/supertechno-50.html',
       name: 'SuperTechno 50′',
       category: RIG,
       subtitle: 'technocrane',
-      notes: '0.8-15.24 m · arm 18.29 m · telescope 12.19 m · travel 12.19 m · payload 36 kg · footprint 1.3x6 m · Zwischengröße der Baureihe — Maße überschlägig.',
+      notes: '0.8-15.1 m · arm 14.77 m · telescope 11.3 m · travel 11.3 m · payload 35 kg · footprint 2.46x2.45 m · 2026-Plus-Ausführung, unterschlagene Kamera; Mindesthöhe geschätzt, Basismaß ohne Schwenkraum.',
       width: 200,
       height: 120,
       inputs: [],
@@ -340,14 +364,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.supertechno.com/products/supertechno-75.html
   {
     match: ['supertechno75'],
     deviceTypeId: '313d004d-7448-5278-a4a7-5b33e0ee1328',
     template: {
+      manufacturerUrl: 'https://www.supertechno.com/products/supertechno-75.html',
       name: 'SuperTechno 75′',
       category: RIG,
       subtitle: 'technocrane',
-      notes: '1-24.38 m · arm 27.15 m · telescope 19.1 m · travel 19.1 m · payload 36 kg · footprint 1.6x8 m · 80′ überschlagene Objektivhöhe.',
+      notes: '1-22.86 m · arm 22.65 m · telescope 19.1 m · travel 19.1 m · payload 35 kg · footprint 3.51x3.12 m · 2026-Ausführung, unterschlagene Kamera; Mindesthöhe geschätzt, Basismaß ohne Schwenkraum.',
       width: 200,
       height: 120,
       inputs: [],
@@ -355,14 +381,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://scorpio.servicevision.es/en/product/grips-en/telescopic-cranes/scorpio-45-en/scorpio-45/?attachment_id=2907&download_file=xgygfnuj8m2ro
   {
     match: ['scorpio45'],
     deviceTypeId: '27fe1fb9-86aa-55aa-8707-31bca666fd68',
     template: {
+      manufacturerUrl: 'https://scorpio.servicevision.es/en/product/grips-en/telescopic-cranes/scorpio-45-en/scorpio-45/?attachment_id=2907&download_file=xgygfnuj8m2ro',
       name: 'Scorpio 45′',
       category: RIG,
       subtitle: 'technocrane',
-      notes: '0.8-13.72 m · arm 15.85 m · telescope 9.14 m · travel 9.14 m · payload 36 kg · footprint 1.3x5.5 m · Maße überschlägig.',
+      notes: '0.8-13 m · arm 14 m · telescope 11.74 m · travel 11.74 m · footprint 1.56x5.19 m · Technische Zeichnung: unterschlagene Kamera, eingefahrenes Außenmaß. Andere Herstellerunterlagen nennen abweichende Maße; Aufbau und Kameralast prüfen.',
       width: 200,
       height: 120,
       inputs: [],
@@ -370,14 +398,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.jlfisher.com/_files/ugd/9e1783_3451e2d0ff094b56b0cf67ba05f9f45a.pdf
   {
     match: ['jlfisherfishermodel10', 'fishermodel10'],
     deviceTypeId: '7f98d865-4ef7-5e2a-b73a-d876d030c2cf',
     template: {
+      manufacturerUrl: 'https://www.jlfisher.com/_files/ugd/9e1783_3451e2d0ff094b56b0cf67ba05f9f45a.pdf',
       name: 'J.L. Fisher Fisher Model 10',
       category: RIG,
       subtitle: 'dolly',
-      notes: '0.58-1.75 m · travel 4.88 m · payload 90 kg · footprint 0.78x1.35 m · Spurweite 24.5″ (0.62 m).',
+      notes: '0.58-1.75 m · travel 4.88 m · footprint 0.81x1.37 m · Außenmaß mit Rädern außen; Objektivhöhe und Schiene geschätzt. Hubarm- und Gesamtlast sind keine Kameralast.',
       width: 200,
       height: 120,
       inputs: [],
@@ -385,14 +415,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.jlfisher.com/_files/ugd/9e1783_0c33778dd4f54791a264136a5522237c.pdf
   {
     match: ['jlfisherfishermodel11', 'fishermodel11'],
     deviceTypeId: '9caef1b2-b639-50a8-8b3d-60bb27552ee5',
     template: {
+      manufacturerUrl: 'https://www.jlfisher.com/_files/ugd/9e1783_0c33778dd4f54791a264136a5522237c.pdf',
       name: 'J.L. Fisher Fisher Model 11',
       category: RIG,
       subtitle: 'dolly',
-      notes: '0.53-1.68 m · travel 4.88 m · payload 80 kg · footprint 0.74x1.25 m · Spurweite 24.5″ (0.62 m).',
+      notes: '0.53-1.68 m · travel 4.88 m · footprint 0.65x1.02 m · Außenmaß mit Rädern außen laut Zeichnung; Objektivhöhe und Schiene geschätzt. Hubarm- und Gesamtlast sind keine Kameralast.',
       width: 200,
       height: 120,
       inputs: [],
@@ -505,14 +537,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://danadolly.com/faq/
   {
     match: ['danadollyspeedrail'],
     deviceTypeId: '9fa2bcf3-209a-5a7f-aac0-67368c051c4c',
     template: {
+      manufacturerUrl: 'https://danadolly.com/faq/',
       name: 'Dana Dolly (Speedrail)',
       category: RIG,
       subtitle: 'slider',
-      notes: '0.3-1.8 m · travel 1.8 m · payload 20 kg · Länge über Speedrail-Rohre frei wählbar.',
+      notes: '0.3-1.8 m · travel 1.8 m · Schienenlänge und Objektivhöhe geschätzt. Rollen-Arbeitslast ist keine Kameralast; Aufbau prüfen.',
       width: 200,
       height: 120,
       inputs: [],
@@ -640,14 +674,16 @@ export const RIG_CATALOG: RigEntry[] = [
       portsUnknown: true,
     },
   },
+  // Quelle: https://www.mrmoco.com/broadcast-solutions/bullhead-studio/
   {
     match: ['slidekamerabullheadstudioremotehead', 'bullheadstudioremotehead'],
     deviceTypeId: '6759e7c6-420f-5852-a99e-774e98770097',
     template: {
+      manufacturerUrl: 'https://www.mrmoco.com/broadcast-solutions/bullhead-studio/',
       name: 'Slidekamera Bullhead Studio (Remote-Head)',
       category: RIG,
       subtitle: 'remotehead',
-      notes: '0.3-3 m · payload 10 kg · 2-Achs-Kopf für Kräne und Slider.',
+      notes: '0.3-3 m · payload 10 kg · 2-Achs-Kopf für Kräne und Slider, Höhe vom Aufbau abhängig (Planannahme).',
       width: 200,
       height: 120,
       inputs: [],
