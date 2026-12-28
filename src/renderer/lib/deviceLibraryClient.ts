@@ -366,6 +366,30 @@ export interface UploadResult {
 /** Hoechstens so viele Eintraege je Anfrage; `upload` teilt groessere Mengen selbst. */
 export const UPLOAD_BATCH = 100
 
+/** Und hoechstens so viele Zeichen je Anfrage (Ein- und Ausgaenge zaehlen ohne
+ *  Obergrenze: ein 576x576-Router allein ist rund 76 KB). Ein einzelnes Geraet
+ *  geht immer raus, auch wenn es groesser ist. */
+export const UPLOAD_BATCH_ZEICHEN = 1024 * 1024
+
+/** Eintraege in Anfragen aufteilen — nach Anzahl UND Groesse. */
+export function pakete<T>(items: readonly T[]): T[][] {
+  const out: T[][] = []
+  let paket: T[] = []
+  let zeichen = 0
+  for (const item of items) {
+    const n = JSON.stringify(item).length
+    if (paket.length && (paket.length >= UPLOAD_BATCH || zeichen + n > UPLOAD_BATCH_ZEICHEN)) {
+      out.push(paket)
+      paket = []
+      zeichen = 0
+    }
+    paket.push(item)
+    zeichen += n
+  }
+  if (paket.length) out.push(paket)
+  return out
+}
+
 /**
  * Lokale Eintraege hochladen. Gleiches Geraet (Hersteller + Modell) wird
  * nicht doppelt angelegt: die Ansicht dieses Planners kommt als naechste
@@ -379,11 +403,11 @@ export async function upload(
   items: UploadItem[],
 ): Promise<UploadResult[]> {
   const out: UploadResult[] = []
-  for (let i = 0; i < items.length; i += UPLOAD_BATCH) {
+  for (const paket of pakete(items)) {
     const res = await anfrage(server, '/api/upload', {
       method: 'POST',
       token,
-      body: { planner, items: items.slice(i, i + UPLOAD_BATCH) },
+      body: { planner, items: paket },
       timeoutMs: UPLOAD_TIMEOUT_MS,
     })
     const body = await jsonOderNull(res)

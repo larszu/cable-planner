@@ -36,6 +36,12 @@ const REGELN: Regel[] = [
   { praefix: 'OM System', hersteller: 'OM System' },
   { praefix: 'Z CAM', hersteller: 'Z CAM' },
   { praefix: 'Clay Paky', hersteller: 'Clay Paky' },
+  // Mit den Event- und Verleihkatalogen dazugekommen (22.12.2026): „AV
+  // Stumpfl PIXERA one" waere als Hersteller „AV" hochgeladen worden.
+  { praefix: 'AV Stumpfl', hersteller: 'AV Stumpfl' },
+  { praefix: 'Analog Way', hersteller: 'Analog Way' },
+  { praefix: 'Looking Glass', hersteller: 'Looking Glass' },
+  { praefix: 'ROE Visual', hersteller: 'ROE Visual' },
   // Vom naechtlichen Geraetepruefer gemeldet (12.11.2026): „P+S Technik
   // Evolution 2x 40mm" wurde zu Hersteller „P+S" und Modell „Technik
   // Evolution …".

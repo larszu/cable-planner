@@ -105,6 +105,8 @@ const HARMLOS = new Set(
     // aus dem „OE" kein „Ö".
     'segoe', 'poe', 'poestandard', 'poestandards', 'poebudget', 'poebudgetw',
     'erpoe', 'upoe', 'aes', 'aea', 'aearibbonmics',
+    // ARRI „AEM-1": das Audio-Erweiterungsmodul der ALEXA 35.
+    'aem',
     // Ein Paar fuer sich ist nie ein deutsches Wort: es kommt aus einer UUID,
     // aus einem URL-Pfad („/ue_US/") oder aus `danteNaming`, das genau diese
     // Ersetzung VORNIMMT, weil Dante-Namen ASCII sein muessen.
