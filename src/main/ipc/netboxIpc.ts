@@ -17,14 +17,15 @@ import {
  */
 
 const getClient = async (baseUrl: string) => {
-  const token = await netboxCredentialsService.getToken()
+  // Wirft bei ungültiger/nicht-http(s)-URL.
+  const url = normalizeNetboxBaseUrl(baseUrl)
+  const token = await netboxCredentialsService.getTokenFuer(url)
   if (!token) {
     throw new Error(
       'Kein NetBox-Token hinterlegt — Einstellungen → Integrationen → NetBox.',
     )
   }
-  // Wirft bei ungültiger/nicht-http(s)-URL.
-  return createNetboxApiClient(baseUrl, token)
+  return createNetboxApiClient(url, token)
 }
 
 const asId = (value: unknown, label: string): number => {

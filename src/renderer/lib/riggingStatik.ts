@@ -14,7 +14,8 @@
 import type { CheckFinding } from '../types/checkFinding'
 import type { RaumObjekt } from '../types/raum'
 import { einsetzen } from './platzhalter'
-import { STANDARD_ANSCHLAG_TOLERANZ_M, STANDARD_DYNAMIKFAKTOR, STANDARD_GELB_SCHWELLE, type Querschnitt, type RiggingOptionen } from './rigging'
+import { STANDARD_ANSCHLAG_TOLERANZ_M, STANDARD_DYNAMIKFAKTOR, STANDARD_GELB_SCHWELLE, type RiggingOptionen } from './rigging'
+import type { Querschnitt } from '../avplan/rigging'
 import { raumSzene, type RaumSzene } from './raumSzene'
 import { G_ERDE, loeseStabwerk, type SErgebnis, type SModell } from './stabwerk'
 

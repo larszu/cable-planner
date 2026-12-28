@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { handleNativePro } from './nativeEntitlementIpc.js'
 import net from 'net'
 import { Bonjour, type Service } from 'bonjour-service'
 
@@ -162,7 +162,7 @@ export function registerVideohubIpc() {
    * @param port  TCP port (default 9990)
    * @param block Raw protocol block to send (must end with \n\n)
    */
-  ipcMain.handle(
+  handleNativePro(
     'videohub:send',
     (_, { host, port, block }: { host: string; port: number; block: string }) => {
       return new Promise<{ ok: boolean; message: string }>((resolve) => {
@@ -281,7 +281,7 @@ export function registerVideohubIpc() {
    * gerade im Hub vs. was hat der User in der Matrix konfiguriert"
    * wichtig.
    */
-  ipcMain.handle(
+  handleNativePro(
     'videohub:read-state',
     (_, { host, port }: { host: string; port: number }) => {
       return new Promise<{ ok: boolean; message: string; state: VideohubState | null }>(
@@ -357,7 +357,7 @@ export function registerVideohubIpc() {
   // Service-Type wie ATEM-Discovery (#248: "bei Atem live Integration
   // findet er den Videohub in der Suche") und filtern client-seitig
   // auf videohub-typische Modellnamen/TXT-Records aus.
-  ipcMain.handle(
+  handleNativePro(
     'videohub:discover',
     async (
       _event,

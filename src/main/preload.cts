@@ -7,9 +7,12 @@ type UpdaterStatus = {
   message?: string
   reason?: 'mac-unsigned' | 'portable'
   stuck?: boolean
+  releaseDate?: string
+  notes?: string
 }
 
 contextBridge.exposeInMainWorld('cablePlanner', {
+  nativeLicenceSync: (text: string | null) => ipcRenderer.invoke('licence:native-sync', text) as Promise<boolean>,
   // Initiative 9 — Stream-Keys je Ausspielziel. Eigener Namensraum, weil ein
   // Kanal eine Domaene ist: `credentials:*` gehoert den Integrationen
   // (Rentman, NetBox), `streamKey:*` den Zielen des Projekts.
@@ -60,9 +63,9 @@ contextBridge.exposeInMainWorld('cablePlanner', {
         groupId: string | null
         groupCreated: boolean
         subprojectId: string | null
-        reserved: boolean
-        reserveError: string | null
       }>,
+    reserveProject: (projectId: string) =>
+      ipcRenderer.invoke('rentman:reserve-project', projectId) as Promise<boolean>,
   },
   // #597 — NetBox-Instanz (self-hosted). Die Basis-URL kommt aus den
   // Renderer-Settings und wird bei jedem Aufruf mitgegeben; das Token
@@ -87,6 +90,23 @@ contextBridge.exposeInMainWorld('cablePlanner', {
       ipcRenderer.invoke('netbox:get-racks', baseUrl, siteId) as Promise<Record<string, unknown>[]>,
     fetchSnapshot: (baseUrl: string, scope: 'site' | 'rack', scopeId: number) =>
       ipcRenderer.invoke('netbox:fetch-snapshot', baseUrl, scope, scopeId) as Promise<unknown>,
+  },
+  // Uebrige Mietsoftware (easyjob, HireHop, OnRent Events, Flex). Wie `netbox`:
+  // offene Felder je Aufruf, Geheimnisse bleiben in main -- es gibt bewusst
+  // kein `getSecret`.
+  erp: {
+    vendors: () => ipcRenderer.invoke('erp:vendors') as Promise<unknown[]>,
+    hasSecrets: (vendor: string) =>
+      ipcRenderer.invoke('erp:has-secrets', vendor) as Promise<Record<string, boolean>>,
+    saveSecret: (vendor: string, field: string, value: string, fields: Record<string, string>) =>
+      ipcRenderer.invoke('erp:save-secret', vendor, field, value, fields) as Promise<boolean>,
+    deleteSecrets: (vendor: string) => ipcRenderer.invoke('erp:delete-secrets', vendor) as Promise<boolean>,
+    test: (vendor: string, fields: Record<string, string>) =>
+      ipcRenderer.invoke('erp:test', vendor, fields) as Promise<unknown>,
+    projects: (vendor: string, fields: Record<string, string>, search?: string) =>
+      ipcRenderer.invoke('erp:projects', vendor, fields, search) as Promise<unknown>,
+    lines: (vendor: string, fields: Record<string, string>, projectId: string) =>
+      ipcRenderer.invoke('erp:lines', vendor, fields, projectId) as Promise<unknown[]>,
   },
   // Geraetebibliothek. Wie `netbox`: URL je Aufruf, Token bleibt in main.
   // Die Antworttypen stehen in `src/renderer/lib/bridge.ts`.
@@ -167,7 +187,7 @@ contextBridge.exposeInMainWorld('cablePlanner', {
       } | null>,
   },
   project: {
-    newProject: () => ipcRenderer.invoke('project:new') as Promise<void>,
+    newProject: () => ipcRenderer.invoke('project:new') as Promise<boolean>,
     openProject: () => ipcRenderer.invoke('project:open') as Promise<unknown | null>,
     saveProject: (project: unknown, currentPath?: string) =>
       ipcRenderer.invoke('project:save', project, currentPath) as Promise<string | null>,
@@ -474,7 +494,10 @@ contextBridge.exposeInMainWorld('cablePlanner', {
         available?: boolean
         manual?: 'mac-unsigned' | 'portable'
         message?: string
+        releaseDate?: string
+        notes?: string
       }>,
+    download: () => ipcRenderer.invoke('updater:download') as Promise<boolean>,
     quitAndInstall: () => ipcRenderer.invoke('updater:quit-and-install') as Promise<boolean>,
     openDownload: (version?: string) => ipcRenderer.invoke('updater:open-download', version) as Promise<boolean>,
     onStatus: (

@@ -1,0 +1,12 @@
+{
+  "paket": "@avplan/rigging",
+  "version": "1.0.0",
+  "quelle": "av-planner-suite/packages/rigging/src",
+  "hinweis": "Kopie eines Suite-Pakets (ADR-015). Nicht hier aendern: in av-planner-suite/packages aendern und mit `npm run pakete:verteilen` neu kopieren.",
+  "dateien": {
+    "index.ts": "41aa6b066e7b1d5a76228faaf187e4d29efca16a8ff8d93d39855193d7cc9bd8",
+    "profile.ts": "0455616bee1899fde13b2a9b0a0bda6f24d76235f47c9e2df99eb942ff0e7717",
+    "querschnitte.ts": "d6dc4f68245950edf62e3a2657c13cf9ce3b7922e9bb3d0d50c9095589731002",
+    "typen.ts": "6b6fcc5b99e2ef72e3137d5bb2d3a7fe7ce49fd62671f9f5cc7a755e5cd60c0b"
+  }
+}

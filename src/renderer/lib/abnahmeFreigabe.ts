@@ -1,3 +1,4 @@
+import { markFreePdf } from './freePdfWatermark'
 // #1464 — Digitale Abnahme für einen festen Planstand.
 //
 // Die Crew bestätigt die Ausführung, der Kunde gibt genau diesen Stand frei.
@@ -199,5 +200,5 @@ export const abnahmePdf = (a: Abnahme, t: Uebersetzer = (_k, en) => en): Blob =>
   unterschrieben(a.crew, t('freigabe.pdf.crewOpen', 'not yet confirmed'))
   zeile(t('freigabe.client', 'Client approval'), 11, true)
   unterschrieben(a.kunde, t('freigabe.pdf.clientOpen', 'not yet approved'))
-  return pdf.output('blob')
+  return markFreePdf(pdf).output('blob')
 }

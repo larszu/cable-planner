@@ -1,4 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest'
+import { useProjectStore } from '../src/renderer/store/projectStore'
 import {
   upsertCachedRentmanTemplateFromEquipment,
   getCachedRentmanTemplate,
@@ -80,7 +81,6 @@ describe('healRentmanLibraryFromProject — Synthese verliert die Modelldaten ni
     }) as never
 
   const synthesize = async (item: Partial<EquipmentItem>) => {
-    const { useProjectStore } = await import('../src/renderer/store/projectStore')
     useProjectStore.setState({ customLibrary: [] })
     useProjectStore.getState().loadProject(project(item))
     return useProjectStore

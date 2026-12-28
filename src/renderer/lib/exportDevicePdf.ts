@@ -1,3 +1,4 @@
+import { markFreePdf } from './freePdfWatermark'
 // Per-device "patch sheet" PDF (issue #74).
 //
 // One A4 portrait page per device, intended to be printed and stuck on
@@ -369,7 +370,7 @@ export const exportDevicePatchSheet = async (
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format, compress: true })
   drawDevicePage(pdf, device, allEquipment, allCables, options)
   // v7.9.116 — Einheitlicher Stempel: YYYYMMDD_<device>_NNN_patch.pdf
-  pdf.save(buildExportFilenameWithSuffix(device.name || 'device', 'patch', 'pdf'))
+  markFreePdf(pdf).save(buildExportFilenameWithSuffix(device.name || 'device', 'patch', 'pdf'))
 }
 
 /** Same as `exportDevicePatchSheet` but returns the PDF as a Blob
@@ -384,7 +385,7 @@ export const buildDevicePatchSheetBlob = (
   const format = options?.format ?? 'a4'
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format, compress: true })
   drawDevicePage(pdf, device, allEquipment, allCables, options)
-  return pdf.output('blob')
+  return markFreePdf(pdf).output('blob')
 }
 
 /**
@@ -410,7 +411,7 @@ export const exportDevicesPatchSheetsBatch = async (
   // sonst Stempel mit 'patch-sammlung' suffix.
   const fileName =
     options?.fileName ?? buildExportFilename('cable-planner-patch-sammlung', 'pdf')
-  pdf.save(fileName)
+  markFreePdf(pdf).save(fileName)
 }
 
 /** Blob variant of the batch export for the Drucken-Dialog (#print
@@ -428,5 +429,5 @@ export const buildDevicesPatchSheetsBatchBlob = (
     if (idx > 0) pdf.addPage()
     drawDevicePage(pdf, device, allEquipment, allCables, options)
   })
-  return pdf.output('blob')
+  return markFreePdf(pdf).output('blob')
 }

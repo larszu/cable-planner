@@ -1,3 +1,4 @@
+import { markFreePdf } from './freePdfWatermark'
 // Rechenprotokoll Rigging als PDF (#1408). jsPDF wird erst beim Export geladen.
 import { protokollText, type Rechenprotokoll } from './riggingStatik'
 
@@ -15,5 +16,5 @@ export async function protokollPdf(p: Rechenprotokoll): Promise<ArrayBuffer> {
       y += 5
     }
   }
-  return doc.output('arraybuffer')
+  return markFreePdf(doc).output('arraybuffer')
 }

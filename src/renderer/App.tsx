@@ -26,6 +26,7 @@ import { OnboardingTour } from './components/Onboarding/OnboardingTour'
 import { hasSeenTour } from './components/Onboarding/onboardingState'
 import { SettingsDialog } from './components/Settings/SettingsDialog'
 import { VideohubExportDialog } from './components/Export/VideohubExportDialog'
+import { CompanionExportDialog } from './components/Export/CompanionExportDialog'
 import { CameraMultiviewDialog } from './components/Camera/CameraMultiviewDialog'
 import { GreenGoExportDialog } from './components/Export/GreenGoExportDialog'
 import { RegieSignaleDialog } from './components/Export/RegieSignaleDialog'
@@ -115,7 +116,7 @@ import { AiPlanGenDialog } from './components/Project/AiPlanGenDialog'
 import { KiVorschlagDialog } from './components/Project/KiVorschlagDialog'
 import { PlanFrageDialog } from './components/Help/PlanFrageDialog'
 import { CsvImportDialog } from './components/Import/CsvImportDialog'
-import { ErpCsvAbgleichDialog } from './components/Import/ErpCsvAbgleichDialog'
+import { ErpAbgleichDialog } from './components/Import/ErpAbgleichDialog'
 import { GdtfMvrImportDialog } from './components/Import/GdtfMvrImportDialog'
 import { IfcImportDialog } from './components/Import/IfcImportDialog'
 import { Toast } from './components/shared/Toast'
@@ -185,7 +186,7 @@ import { useLabelFollowSync } from './components/Properties/sections/useLabelFol
 import { BodyPortal } from './components/shared/BodyPortal'
 import { DialogActions, ModalShell } from './components/shared/ModalShell'
 import { Button } from './components/shared/Button'
-import { darfNeuAnlegen, merkeNeuAngelegt } from './lib/lizenz'
+import { darfNeuAnlegen, bestaetigeNeuAnlage } from './lib/lizenz'
 import { proSatz, zeigeProHinweis } from './lib/proHinweis'
 import { istGesperrt } from './lib/lizenz'
 import { ProSchranke } from './components/shared/ProSchloss'
@@ -320,7 +321,6 @@ export default function App() {
   const atemMvLayout = useUiStore((state) => state.atemMvLayout)
   const closeAtemMvLayout = useUiStore((state) => state.closeAtemMvLayout)
   const {
-    newProject,
     openProject,
     openLaunchFile,
     applyOpenedProject,
@@ -1037,24 +1037,14 @@ export default function App() {
   const handleMetaConfirm = async (patch: Partial<ProjectMetadata>) => {
     if (!metaDialog) return
     if (metaDialog.mode === 'new') {
-      merkeNeuAngelegt(crypto.randomUUID())
-      // Reset the canvas synchronously via the store's `clear()`. We avoid
-      // `await newProject()` here because that also awaits IPC + recent-list
-      // refresh; if any of those hang or throw on a fresh install, the dialog
-      // would never close and the user couldn't create a new project at all.
-      // `clear()` is purely local state and always succeeds.
+      // Permission may have changed while the dialog was open. Do not clear the current project.
+      if (!await bestaetigeNeuAnlage()) {
+        zeigeProHinweis('projekte-unbegrenzt')
+        return
+      }
       useProjectStore.getState().clear()
-      // Best-effort: also notify the main process and refresh recents, but
-      // don't block the dialog on it.
-      // #496 — `newProject()` ruft intern (nach seinem await) erneut `clear()`
-      // auf und würde damit die unten gesetzten Metadaten (v.a. den Projekt-
-      // Namen aus diesem Dialog) wieder verwerfen. Deshalb den Patch nach
-      // Abschluss von newProject() erneut anwenden, damit der Name bleibt.
-      void newProject()
-        .catch(() => {
-          /* ignore — clear() already did the local reset */
-        })
-        .then(() => useProjectStore.getState().updateProjectMetadata(patch))
+      projectHistory.reset()
+      void refreshRecent().catch(() => undefined)
     }
     useProjectStore.getState().updateProjectMetadata(patch)
     setMetaDialog(null)
@@ -1675,6 +1665,7 @@ export default function App() {
         </ProSchranke>
       )}
       {cameraMultiview.open && <CameraMultiviewDialog onClose={closeCameraMultiview} />}
+      <CompanionExportDialog />
       {greengoExport.open && (
         <GreenGoExportDialog onClose={closeGreenGoExport} />
       )}
@@ -1741,7 +1732,7 @@ export default function App() {
       <KiVorschlagDialog />
       <PlanFrageDialog />
       <CsvImportDialog />
-      <ErpCsvAbgleichDialog />
+      <ErpAbgleichDialog />
       <GdtfMvrImportDialog />
       <IfcImportDialog />
       <Toast />

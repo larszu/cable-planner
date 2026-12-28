@@ -51,9 +51,10 @@ export type ErpCsvFeld =
   /** Die Menge. Fehlt sie, gilt 1 — eine Zeile ohne Menge ist eine Position. */
   | 'qty'
   /**
-   * Die Geräte-Id im Quellsystem. Optional, aber das Wertvollste an der Datei:
-   * mit ihr ist die Zuordnung eine TATSACHE, ohne sie ein Vorschlag über den
-   * Namen. Entspricht `rentmanId` am Plan-Gerät.
+   * Die Geräte-Id im Quellsystem. Optional. Sie sagt, welche Zeilen DASSELBE
+   * Gerät meinen, und deren Mengen werden summiert. Zuordnen lässt sich
+   * darüber nicht: am Plan-Gerät steht nur die Rentman-Id, und eine fremde
+   * Nummer daneben zu halten träfe zufällig irgendein Gerät.
    */
   | 'equipmentId'
   /** Markiert Options-/Alternativpositionen. */
@@ -90,8 +91,10 @@ export const ERP_CSV_ALIASES: Record<ErpCsvFeld, string[]> = {
     'product',
     'product name',
     'stock item',
+    'title',
     // easyjob
     'artikelbezeichnung',
+    'caption',
   ],
   qty: [
     'menge',
@@ -104,8 +107,10 @@ export const ERP_CSV_ALIASES: Record<ErpCsvFeld, string[]> = {
     'quantity_total',
     'quantity total',
     'count',
-    'number',
     'anz',
+    // HireHop. `number` steht hier mit Absicht NICHT: in easyjob und HireHop
+    // ist „Number" die Artikel- bzw. Auftragsnummer, keine Menge.
+    'ordered',
   ],
   equipmentId: [
     'equipment',
@@ -153,7 +158,7 @@ export interface ErpCsvErgebnis {
   mapping: Partial<Record<ErpCsvFeld, number>>
   /** Spaltenüberschriften, die auf kein Feld zeigen. */
   unmapped: string[]
-  /** Zeilen ohne Name — die einzigen, die gar nicht verwertbar sind. */
+  /** Nicht verwertbare Zeilen: ohne Name oder mit unlesbarer Menge. */
   uebersprungen: ErpCsvUebersprungen[]
 }
 
@@ -298,6 +303,17 @@ export const erpLinesAusCsv = (table: ErpCsvTabelle): ErpCsvErgebnis => {
       uebersprungen.push({
         zeile: r + 1,
         reason: satz('erpCsv.skipped.noName', 'No name in the name column — cannot be matched'),
+      })
+      continue
+    }
+
+    // Leer heisst „eine Position" (siehe `mengeAusZelle`). Steht dagegen
+    // etwas da, das keine Zahl ist, waere jede Menge geraten.
+    const mengenZelle = mapping.qty !== undefined ? String(zeile[mapping.qty] ?? '').trim() : ''
+    if (mengenZelle && !/\d/.test(mengenZelle)) {
+      uebersprungen.push({
+        zeile: r + 1,
+        reason: satz('erpCsv.skipped.badQty', 'Quantity is not a number — cannot be compared'),
       })
       continue
     }

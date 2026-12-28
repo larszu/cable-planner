@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import { registerCredentialsIpc } from './ipc/credentialsIpc.js'
 import { appendLogCapped } from './util/appendLogCapped.js'
 import { absturzDialog, istAbsturz } from './util/rendererAbsturz.js'
+import { registerNativeEntitlementIpc } from './ipc/nativeEntitlementIpc.js'
 import { registerRentmanIpc } from './ipc/rentmanIpc.js'
 import { registerDeviceLibraryIpc } from './ipc/deviceLibraryIpc.js'
 import { registerStreamPreviewIpc } from './ipc/streamPreviewIpc.js'
@@ -15,6 +16,7 @@ import { registerTestPatternIpc } from './ipc/testPatternIpc.js'
 import { stopAllScopes } from './services/streamScopeService.js'
 import { registerCloudIpc } from './ipc/cloudIpc.js'
 import { registerNetboxIpc } from './ipc/netboxIpc.js'
+import { registerErpIpc } from './ipc/erpIpc.js'
 import { openExternalProject, registerProjectIpc } from './ipc/projectIpc.js'
 import { findProjectPathInArgv, setPendingLaunchPath } from './services/fileOpenService.js'
 import { registerAtemIpc } from './ipc/atemIpc.js'
@@ -434,9 +436,11 @@ app.whenReady().then(async () => {
     })
   }
 
+  registerNativeEntitlementIpc()
   registerCredentialsIpc()
   registerRentmanIpc()
   registerNetboxIpc()
+  registerErpIpc()
   registerDeviceLibraryIpc()
   registerStreamPreviewIpc()
   registerStreamScopeIpc()

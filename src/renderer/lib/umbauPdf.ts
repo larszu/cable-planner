@@ -1,3 +1,4 @@
+import { markFreePdf } from './freePdfWatermark'
 // #1382 — Die Umbauliste als PDF. Inhalt kommt aus `umbauTabelle`, damit CSV
 // und PDF nicht zwei Wahrheiten über denselben Umbau erzählen.
 
@@ -56,5 +57,5 @@ export const umbauPdf = (
   pdf.setDrawColor(160)
   pdf.line(margin, y - 8, pageW - margin, y - 8)
   for (const r of tabelle.rows) zeile(r)
-  return pdf.output('blob')
+  return markFreePdf(pdf).output('blob')
 }

@@ -1,3 +1,4 @@
+import { markFreePdf } from '../../lib/freePdfWatermark'
 /**
  * Festinstallation — Doku-/Übergabe-Dialog.
  *
@@ -542,7 +543,7 @@ export const InstallationDocsDialog = () => {
       cover: rows.length > 1,
       fonts,
     })
-    save(doc.output('blob'), suffix, 'pdf', 'application/pdf')
+    save(markFreePdf(doc).output('blob'), suffix, 'pdf', 'application/pdf')
   }
   const exportXlsx = async (rows: ExportRow[], suffix: string) => {
     const XLSX = await import('xlsx-js-style')
@@ -618,7 +619,7 @@ export const InstallationDocsDialog = () => {
         }
       }
       // jsPDF liefert einen binären Blob — direkt herunterladen (kein .text()).
-      const blob = doc.output('blob')
+      const blob = markFreePdf(doc).output('blob')
       downloadBlob(
         buildExportFilenameWithSuffix(baseName, 'qr-etiketten', 'pdf'),
         blob,

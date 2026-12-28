@@ -271,6 +271,8 @@ export const BRIDGE_PAINT_CAPS: Record<string, string[]> = {
   demo: ['masterBlack', 'blackBalance', 'whiteBalance', 'masterGamma', 'saturation'],
   tcp: ['masterBlack', 'blackBalance', 'whiteBalance', 'masterGamma', 'saturation'],
   serial: ['masterBlack', 'blackBalance', 'whiteBalance', 'masterGamma', 'saturation'],
+  'sony-700': ['masterBlack', 'blackBalance', 'whiteBalance', 'masterGamma'],
+  'sony-cna1': ['masterBlack', 'blackBalance', 'whiteBalance', 'masterGamma'],
   'lumix-http': ['masterBlack', 'whiteBalance', 'saturation'],
   blackmagic: ['masterBlack', 'blackBalance', 'whiteBalance', 'masterGamma', 'saturation'],
   // HTTP-CGI with the Sony family (capabilitiesForMode(mode, family), lz-camera-bridge #77):

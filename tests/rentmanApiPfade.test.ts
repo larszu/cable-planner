@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import axios from 'axios'
 import clientSrc from '../src/main/services/rentmanApiClient.ts?raw'
 import bridgeSrc from '../src/renderer/lib/bridge.ts?raw'
-import credentialsIpcSrc from '../src/main/ipc/credentialsIpc.ts?raw'
 import spec from './fixtures/rentman-openapi-pfade.json'
 import { stripComments } from './support/stripComments'
 
@@ -92,7 +92,6 @@ const pfadeAus = (rohSrc: string): Set<string> => {
 const quellen: Array<[string, string]> = [
   ['src/main/services/rentmanApiClient.ts', clientSrc],
   ['src/renderer/lib/bridge.ts', bridgeSrc],
-  ['src/main/ipc/credentialsIpc.ts', credentialsIpcSrc],
 ]
 
 describe('Rentman-Pfade stehen in der Open API', () => {
@@ -135,7 +134,7 @@ describe('Rentman-Pfade stehen in der Open API', () => {
   })
 
   it('der Schreibweg benutzt die Pfade, die schreiben dürfen', () => {
-    // Positivprobe: die drei Schritte des Exports plus das Reservieren.
+    // Positivprobe: die drei Schritte des Exports und das getrennte Reservieren.
     expect(pfade['/projects/{id}/projectequipmentgroup']).toContain('POST')
     expect(pfade['/projectequipmentgroup/{id}/:addEquipment']).toContain('POST')
     expect(pfade['/subprojects/{id}/projectequipmentgroup']).toContain('GET')
@@ -148,17 +147,6 @@ describe('Rentman-Pfade stehen in der Open API', () => {
     expect(clientSrc).toContain('/folders?itemtype=equipment')
   })
 
-  it('Hinzufügen reserviert nicht — deshalb reserviert der Export selbst', () => {
-    // Die Spezifikation sagt es woertlich: „Adding or changing equipment
-    // through the API does not reserve." Ohne diesen Aufruf steht Material im
-    // Projekt, das im Lager als frei gilt — und die naechste Anfrage bekommt
-    // es noch einmal zugesagt. Der Test haelt fest, dass der Export den
-    // Schritt geht UND sein Ergebnis meldet, statt es zu verschlucken.
-    expect(clientSrc).toMatch(/reserveProjectEquipment\(projectId\)/)
-    expect(clientSrc).toMatch(/reserved: boolean/)
-    expect(clientSrc).toMatch(/reserveError: string \| null/)
-  })
-
   it('/files hat keinen Upload — die App behauptet das auch nicht mehr', () => {
     // In der ganzen Spezifikation kommt kein multipart vor. Wer die Funktion
     // wieder einbaut, soll hier sehen, dass sie nicht an der App scheitert.
@@ -166,5 +154,64 @@ describe('Rentman-Pfade stehen in der Open API', () => {
     expect(pfade['/projects/{id}/files']).toEqual(['GET'])
     expect(stripComments(clientSrc)).not.toContain('FormData')
     expect(stripComments(bridgeSrc)).not.toContain('addProjectFile')
+  })
+})
+
+describe('Export und Reservierung sind zwei Schritte', () => {
+  /** Ein Client, dessen Aufrufe mitgeschrieben statt verschickt werden. */
+  const mitschnitt = async (antworte: (methode: string, url: string) => { status: number; data: unknown }) => {
+    const aufrufe: string[] = []
+    const erzeugen = axios.create.bind(axios)
+    vi.spyOn(axios, 'create').mockImplementation((cfg) =>
+      erzeugen({
+        ...cfg,
+        adapter: async (c) => {
+          const methode = (c.method ?? 'get').toUpperCase()
+          aufrufe.push(`${methode} ${c.url}`)
+          const { status, data } = antworte(methode, c.url ?? '')
+          const antwort = { data, status, statusText: '', headers: {}, config: c }
+          if (!c.validateStatus?.(status)) throw new axios.AxiosError(`HTTP ${status}`, 'ERR', c, null, antwort)
+          return antwort
+        },
+      }),
+    )
+    const { createRentmanApiClient } = await import('../src/main/services/rentmanApiClient')
+    return { client: createRentmanApiClient('TOKEN'), aufrufe }
+  }
+
+  const projekt = (methode: string, url: string) => {
+    if (url.includes('/subprojects?') || url.endsWith('/subprojects')) return { status: 200, data: { data: [{ id: 42 }] } }
+    if (methode === 'GET') return { status: 200, data: { data: [{ id: 7, name: 'CablePlanner' }] } }
+    return { status: 200, data: { data: { id: 1 } } }
+  }
+
+  it('der Export reserviert nicht', async () => {
+    // `:reserveEquipment` gleicht das GANZE Projekt ab und entfernt dabei auch
+    // Reservierungen, die der Cable Planner nie angefasst hat. v9.20.0 rief es
+    // nach jedem Export selbst auf, ohne dass jemand gefragt wurde.
+    const { client, aufrufe } = await mitschnitt(projekt)
+    await client.exportEquipmentToCablePlannerGroup('5', [{ equipmentId: '12', quantity: 2 }])
+    expect(aufrufe.some((a) => a.includes(':addEquipment'))).toBe(true)
+    expect(aufrufe.filter((a) => a.includes(':reserveEquipment'))).toEqual([])
+  })
+
+  it('Reservieren ist ein eigener Aufruf', async () => {
+    const { client, aufrufe } = await mitschnitt(projekt)
+    await client.reserveProjectEquipment('5')
+    expect(aufrufe).toEqual(['POST /projects/5/:reserveEquipment'])
+  })
+
+  it.each([
+    // Das Recht wird vor der Gruppe geprüft: 404 heisst, der Token dürfte.
+    [404, 'ja'],
+    [403, 'nein'],
+    // Kein Urteil über das Recht. Bis v9.20.0 stand hier „Lesen und Schreiben".
+    [429, 'unklar'],
+    [500, 'unklar'],
+  ])('Verbindungstest: Schreibprobe %i ergibt „%s"', async (status, erwartet) => {
+    const { client } = await mitschnitt((methode) =>
+      methode === 'POST' ? { status, data: {} } : { status: 200, data: { data: [] } },
+    )
+    expect(await client.testAccess()).toMatchObject({ schreiben: erwartet })
   })
 })

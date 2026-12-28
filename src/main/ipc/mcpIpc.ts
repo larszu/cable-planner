@@ -1,3 +1,4 @@
+import { handleNativePro, hasNativePro, requireNativePro, onNativeProRevoked } from './nativeEntitlementIpc.js'
 // ───────────────────────────────────────────────────────────────────────────
 // Die Bruecke zum Plan (#872).
 //
@@ -43,9 +44,18 @@ interface Offen {
 const offene = new Map<string, Offen>()
 
 export const registerMcpIpc = (): void => {
+  onNativeProRevoked(() => {
+    stopMcpServer()
+    for (const [id, warten] of offene) {
+      clearTimeout(warten.uhr)
+      warten.fehler(new Error('A valid Cable Planner Pro licence is required.'))
+      offene.delete(id)
+    }
+  })
   setMcpPlanFrager(
     (werkzeug, args) =>
       new Promise((fertig, fehler) => {
+        requireNativePro()
         const fenster = BrowserWindow.getAllWindows().find((w) => !w.isDestroyed())
         if (!fenster) {
           fehler(new Error('No planner window is open.'))
@@ -74,7 +84,7 @@ export const registerMcpIpc = (): void => {
 
   // #1068 — Start und Stopp merken sich den Schalter; beim naechsten
   // App-Start geht der Server von selbst wieder an, mit demselben Port.
-  ipcMain.handle('mcp:start', async () => {
+  handleNativePro('mcp:start', async () => {
     const e = await speichereMcpEinstellungen({ an: true })
     return startMcpServer(e.port)
   })
@@ -83,16 +93,16 @@ export const registerMcpIpc = (): void => {
     await speichereMcpEinstellungen({ an: false })
     return { ok: true }
   })
-  ipcMain.handle('mcp:einstellungen', () => ladeMcpEinstellungen())
+  handleNativePro('mcp:einstellungen', () => ladeMcpEinstellungen())
   // Wirkt beim naechsten Start des Servers, wie der Schreibmodus.
-  ipcMain.handle('mcp:setPort', async (_event, port: unknown) => {
+  handleNativePro('mcp:setPort', async (_event, port: unknown) => {
     if (!gueltigerPort(port)) throw new Error('Port must be a whole number between 1024 and 65535.')
     return speichereMcpEinstellungen({ port })
   })
-  ipcMain.handle('mcp:status', () => getMcpStatus())
+  handleNativePro('mcp:status', () => getMcpStatus())
   // #873 — der zweite Schalter. Er wirkt beim naechsten Start des Servers;
   // die Werkzeugliste ist dann eine andere.
-  ipcMain.handle('mcp:setSchreibmodus', async (_event, an: unknown) => {
+  handleNativePro('mcp:setSchreibmodus', async (_event, an: unknown) => {
     setMcpSchreibmodus(an === true)
     await speichereMcpEinstellungen({ schreibenErlaubt: an === true })
     return getMcpStatus()
@@ -100,12 +110,12 @@ export const registerMcpIpc = (): void => {
   // Das Token geht ueber einen EIGENEN Weg und nicht im Status: der Status
   // wird alle paar Sekunden abgefragt und landet in jedem Zustand, der ihn
   // anfasst. Das Token soll dorthin, wo jemand es sehen WILL.
-  ipcMain.handle('mcp:token', async () => ({ token: (await mcpTokenService.get()) ?? '' }))
-  ipcMain.handle('mcp:resetToken', async () => ({ token: await resetMcpToken() }))
+  handleNativePro('mcp:token', async () => ({ token: (await mcpTokenService.get()) ?? '' }))
+  handleNativePro('mcp:resetToken', async () => ({ token: await resetMcpToken() }))
 
   void (async () => {
     const e = await ladeMcpEinstellungen()
     setMcpSchreibmodus(e.schreibenErlaubt)
-    if (e.an) await startMcpServer(e.port).catch(() => undefined)
+    if (e.an && hasNativePro()) await startMcpServer(e.port).catch(() => undefined)
   })()
 }

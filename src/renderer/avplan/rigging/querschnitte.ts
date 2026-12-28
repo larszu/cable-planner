@@ -15,7 +15,7 @@
 // Eurotruss FD34 fuer Spannweiten ausser 6/9/12/14/15/16 m, Global Truss
 // F33/F34 oberhalb 12 m. Siehe Issue #1407.
 // ───────────────────────────────────────────────────────────────────────────
-import type { Querschnitt, Stuetzstelle } from './rigging'
+import type { Querschnitt, Stuetzstelle } from './typen'
 
 const LB_KG = 0.45359237
 const FT_M = 0.3048

@@ -12,6 +12,7 @@ import lut from './en/lut';
 import main from './en/main';
 import match from './en/match';
 import colormatch from './en/colormatch';
+import lightmatch from './en/lightmatch';
 import menu from './en/menu';
 import output from './en/output';
 import panel from './en/panel';
@@ -20,9 +21,13 @@ import render from './en/render';
 import scene from './en/scene';
 import scope from './en/scope';
 import shading from './en/shading';
+import shsim from './en/shsim';
+import shdev from './en/shdev';
+import shplay from './en/shplay';
+import shmis from './en/shmis';
+import shlap from './en/shlap';
 import source from './en/source';
 import testmedia from './en/testmedia';
-import theme from './en/theme';
 import native from './en/native';
 import sysprofile from './en/sysprofile';
 import perf from './en/perf';
@@ -42,6 +47,7 @@ import sdi from './en/sdi';
 import net from './en/net';
 import ops from './en/ops';
 import greenscreen from './en/greenscreen';
+import tablet from './en/tablet';
 
 
 import tools from './en/tools';
@@ -49,6 +55,7 @@ import clock from './en/clock';
 import audio from './en/audio';
 import ui from './en/ui';
 import record from './en/record';
+import lizenz from './en/lizenz';
 
 export const en = {
   ...common,
@@ -58,6 +65,7 @@ export const en = {
   ...audio,
   ...ui,
   ...record,
+  ...lizenz,
   ...bridgeui,
   ...chain,
   ...color,
@@ -66,6 +74,7 @@ export const en = {
   ...main,
   ...match,
   ...colormatch,
+  ...lightmatch,
   ...menu,
   ...output,
   ...panel,
@@ -74,9 +83,13 @@ export const en = {
   ...scene,
   ...scope,
   ...shading,
+  ...shsim,
+  ...shdev,
+  ...shplay,
+  ...shmis,
+  ...shlap,
   ...source,
   ...testmedia,
-  ...theme,
   ...native,
   ...sysprofile,
   ...perf,
@@ -96,6 +109,7 @@ export const en = {
   ...net,
   ...ops,
   ...greenscreen,
+  ...tablet,
 };
 
 export type Key = keyof typeof en;

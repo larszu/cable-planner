@@ -4,7 +4,7 @@ import { raumSzene } from '../src/renderer/lib/raumSzene'
 import { raumVorlage } from '../src/renderer/lib/raumVorlagen'
 import { kabelLast } from '../src/renderer/lib/kabelLast'
 import { riggingStatik } from '../src/renderer/lib/riggingStatik'
-import { RIGGING_QUERSCHNITTE } from '../src/renderer/lib/riggingQuerschnitte'
+import { RIGGING_QUERSCHNITTE } from '../src/renderer/avplan/rigging'
 import type { RaumObjekt } from '../src/renderer/types/raum'
 import type { Cable } from '../src/renderer/types/cable'
 

@@ -81,7 +81,7 @@ strukturellen Änderungen.** Hier nur das Nötigste zum schnellen Einstieg:
 
 **IPC:** Alle Channels sind domain-präfixiert (`project:*`, `library:*`,
 `atem:*`, `videohub:*`, `sync:*`, `mobileShare:*`, `credentials:*`, `rentman:*`,
-`netbox:*`, `graphml:*`, `print:*`, `logs:*`, `signaling:*`, `collabDiscovery:*`,
+`erp:*`, `netbox:*`, `graphml:*`, `print:*`, `logs:*`, `signaling:*`, `collabDiscovery:*`,
 `documentLog:*`, `streamKey:*`, `receipt:*`, `attachment:*`, `ifcModel:*`, `showControl:*`, `deviceLibrary:*`, `cloud:*`, `streamPreview:*`, `streamScope:*`, `testPattern:*`, `streamCredential:*`, `camera:*`, `greengo:*`, `emulator:*`, `atemLabelFollow:*`, `webSearch:*`, `nmos:*`). Definition in `src/main/ipc/<domain>Ipc.ts`,
 Aufruf via `window.cablePlanner.<domain>.<action>`. Ein Channel = eine Domäne.
 Pfad-Validierung passiert **immer in main**, nie im Renderer.
@@ -187,7 +187,7 @@ Pfad-Validierung passiert **immer in main**, nie im Renderer.
   Hell/Dunkel/Auto: `lib/themeChoice.ts` + `shared/ThemeSwitch.tsx`.
   Rohes `slate-*`/Inline-Hex nur noch in Canvas-/Print-Komponenten,
   die über einen `isLight`-Prop themen (EquipmentNode, Rack3DView …).
-- **Externe Tokens** (Rentman, NetBox, Gerätebibliothek), die **Stream-Keys der
+- **Externe Tokens** (Rentman, übrige Mietsoftware, NetBox, Gerätebibliothek), die **Stream-Keys der
   Ausspielziele** und die **Zugangsdaten der Geräte-Streams** (#946) liegen im OS-Credential-Store via `keytar` — niemals loggen
   oder ins Projekt-File schreiben. Das Projekt trägt höchstens die Tatsache,
   dass eines hinterlegt ist, und die wird beim Laden nachgefragt statt aus der

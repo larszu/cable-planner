@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { useProjectStore } from '../src/renderer/store/projectStore'
 import type { CablePlannerProject } from '../src/renderer/types/project'
 import { withSentQty, type RentmanCableMap } from '../src/renderer/lib/rentmanCableMap'
 import dialogSrc from '../src/renderer/components/Rentman/RentmanCableExportDialog.tsx?raw'
@@ -28,7 +29,6 @@ const project = (
   }) as unknown as CablePlannerProject
 
 const loadAndRead = async (map: Record<string, unknown> | undefined) => {
-  const { useProjectStore } = await import('../src/renderer/store/projectStore')
   useProjectStore.getState().loadProject(project(map))
   return useProjectStore.getState().project.metadata.rentmanCableMap
 }

@@ -19,8 +19,8 @@ unter `docs/` muss von einer Einstiegsseite aus über Links erreichbar sein.
 ## Betrieb & Einrichtung
 
 - [`ios.md`](ios.md) — die iPhone- und iPad-App (Capacitor, `ios/`): was auf dem
-  Telefon geht und was nicht, wohin die Exporte gehen, wie man sie baut, und was
-  Signierung und TestFlight kosten würden.
+  Telefon geht und was nicht, wohin die Exporte gehen, wie man sie baut, und wie die
+  App signiert nach TestFlight kommt.
 
 - [`self-hosted-relay.md`](self-hosted-relay.md) — eigener Signaling-Relay und
   eigener TURN-Server für die Live-Zusammenarbeit über Mobilfunk oder zwischen
@@ -75,6 +75,8 @@ unter `docs/` muss von einer Einstiegsseite aus über Links erreichbar sein.
   `av-planner-suite`; der Monorepo ist inzwischen umgesetzt.
 
 ## Domänen-Konzepte
+
+- [`konzepte/geschuetzte-ausgabe.md`](konzepte/geschuetzte-ausgabe.md) — isolierter Lizenz- und Auslieferungskandidat; keine Verkaufsfreigabe.
 
 - [`konzept-mischer-kreuzschienen-simulation.md`](konzept-mischer-kreuzschienen-simulation.md)
   — ein Funktionsmodell für alle Mischer und Kreuzschienen (Ebenen, Breakaway,

@@ -5,6 +5,9 @@
 //   npm run katalog:light-sync  -- --light ../lz-planner-suite/apps/light-planner   Stand schreiben
 //   npm run katalog:light-sync  -- --light ../lz-planner-suite/apps/light-planner --pruefen   Abweichung melden (Exit 1)
 //
+// Auch ein Checkout des Originals `larszu/lz-light-planner` geht als Quelle; dort
+// stehen berichtigte Werte zuerst, die Kopie in der Suite folgt spaeter.
+//
 // Bewusst KEIN `*:check`-Skript: `ci:complete` verlangt jeden `*:check` im CI
 // dieses Repos, und hier kann er nicht laufen — die Quelle ist privat.
 //
@@ -80,9 +83,14 @@ const main = async () => {
     process.exit(1)
   }
   writeFileSync(STAND, neu)
+  // Welches Repo die Quelle war, sagt der Checkout selbst: das Original
+  // `lz-light-planner` oder die Kopie in `lz-planner-suite`.
   let commit = 'unbekannt'
+  let repo = 'unbekannt'
   try {
-    commit = execFileSync('git', ['-C', resolve(light), 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+    const git = (...a) => execFileSync('git', ['-C', resolve(light), ...a], { encoding: 'utf8' }).trim()
+    commit = git('rev-parse', 'HEAD')
+    repo = /github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?$/.exec(git('remote', 'get-url', 'origin'))?.[1] ?? repo
   } catch {
     /* kein Git-Checkout */
   }
@@ -91,10 +99,10 @@ const main = async () => {
     [
       '# katalog-quellen',
       '',
-      'Vendorter Stand aus `larszu/lz-planner-suite` (`apps/light-planner`) fuer `npm run katalog:check`.',
+      'Vendorter Stand des Licht-Katalogs fuer `npm run katalog:check`.',
       'Nicht von Hand aendern — `npm run katalog:light-sync -- --light <Pfad>` schreibt beides.',
       '',
-      `- Quelle: \`larszu/lz-planner-suite@${commit}\``,
+      `- Quelle: \`${repo}@${commit}\``,
       `- Leuchten: ${Object.keys(JSON.parse(neu).abgeleitet).length}`,
       '',
     ].join('\n'),

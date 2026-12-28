@@ -6,6 +6,8 @@ const ACCOUNT_NAME = 'rentman-api-token'
  *  eigenem Account. Getrennt von Rentman, damit das Loeschen der einen
  *  Integration die andere nicht mitnimmt. */
 const NETBOX_ACCOUNT_NAME = 'netbox-api-token'
+/** Die Instanz, fuer die das NetBox-Token gilt (siehe `getTokenFuer`). */
+const NETBOX_ZIEL_ACCOUNT_NAME = 'netbox-api-token-ziel'
 /** #872 — das Paarungs-Token des MCP-Servers. Es liegt im Schluesselbund
  *  und nicht in den Einstellungen: wer es hat, darf den ganzen Plan lesen,
  *  und eine JSON-Datei im Benutzerordner ist keine Stelle fuer so etwas. */
@@ -46,8 +48,25 @@ export const credentialsService = {
  * es wird ausschliesslich für ausgehende NetBox-Requests genutzt.
  */
 export const netboxCredentialsService = {
-  async getToken(): Promise<string | null> {
-    return keytar.getPassword(SERVICE_NAME, NETBOX_ACCOUNT_NAME)
+  /**
+   * Das Token -- aber nur fuer die Instanz, an die es gebunden ist.
+   *
+   * Die Adresse kommt je Aufruf aus dem Renderer. Ohne Bindung genuegte ein
+   * `netbox:test-connection` mit fremder Adresse, um das Token abzuholen,
+   * obwohl kein Kanal es herausgibt. Gebunden wird beim ersten Aufruf nach dem
+   * Speichern; wer die Adresse danach aendert, traegt das Token neu ein.
+   */
+  async getTokenFuer(baseUrl: string): Promise<string | null> {
+    const token = await keytar.getPassword(SERVICE_NAME, NETBOX_ACCOUNT_NAME)
+    if (!token) return null
+    const ziel = await keytar.getPassword(SERVICE_NAME, NETBOX_ZIEL_ACCOUNT_NAME)
+    if (ziel === null) await keytar.setPassword(SERVICE_NAME, NETBOX_ZIEL_ACCOUNT_NAME, baseUrl)
+    else if (ziel !== baseUrl) {
+      throw new Error(
+        'Die NetBox-Adresse hat sich geändert. Das Token gilt nur für die alte — bitte unter Einstellungen → Integrationen → NetBox neu eintragen.',
+      )
+    }
+    return token
   },
 
   async hasToken(): Promise<boolean> {
@@ -57,6 +76,7 @@ export const netboxCredentialsService = {
 
   async saveToken(token: string): Promise<boolean> {
     const clean = sanitizeToken(token)
+    await keytar.deletePassword(SERVICE_NAME, NETBOX_ZIEL_ACCOUNT_NAME)
     if (!clean) {
       await keytar.deletePassword(SERVICE_NAME, NETBOX_ACCOUNT_NAME)
       return false
@@ -66,6 +86,7 @@ export const netboxCredentialsService = {
   },
 
   async deleteToken(): Promise<boolean> {
+    await keytar.deletePassword(SERVICE_NAME, NETBOX_ZIEL_ACCOUNT_NAME)
     return keytar.deletePassword(SERVICE_NAME, NETBOX_ACCOUNT_NAME)
   },
 }

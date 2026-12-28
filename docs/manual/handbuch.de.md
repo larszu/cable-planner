@@ -426,12 +426,14 @@ Das Panel *Anmerkungen* erscheint rechts. Es filtert nach *alle*, *offen*, *geba
 | Meldung | Bedeutung |
 |---|---|
 | *Update-Prüfung nicht möglich* | *Updates sind nur in der installierten Desktop-Version verfügbar.* Im Browser und in einem nicht installierten Lauf gibt es keine Prüfung. |
-| *Update verfügbar* | *Version … wird im Hintergrund geladen und beim Beenden installiert.* Ist der Download fertig, bietet die App einen Neustart an. |
+| *Update verfügbar* | Nennt Version und Änderungen und fragt, ob sie geladen werden soll. Ohne *Herunterladen* passiert nichts, die App bleibt voll nutzbar. |
 | *Du verwendest bereits die neueste Version* | Die Meldung nennt die laufende Version. |
 | *Update-Prüfung fehlgeschlagen* | Die Prüfung ist mit einem Fehler abgebrochen. |
 | *Update verfügbar* mit *Download-Seite öffnen* | Auf dem Mac (die App ist nicht mit einer Apple Developer ID signiert, macOS lässt sie ihre Updates deshalb nicht selbst einspielen) und in der portablen Windows-Ausgabe. Die App lädt nichts; *Download-Seite öffnen* öffnet das Release im Browser. Auf dem Mac: DMG laden, App beenden, neue App in „Programme“ ziehen. |
 
-Ist ein Update geladen, fragt *Update bereit*: *Version … ist geladen. Jetzt neu starten und aktualisieren?* mit *Jetzt neu starten* und *Später*. Das gilt auch für Updates, die die App von selbst geladen hat; ohne Neustart installiert sie beim Beenden.
+Ist ein Update geladen, fragt *Update bereit*: *Version … ist geladen. Jetzt neu starten und aktualisieren?* mit *Jetzt neu starten* und *Später*. Die App prüft auch beim Start, lädt aber nie ohne Zustimmung und installiert nie beim Beenden. Nach *Später* fragt sie beim nächsten Start wieder.
+
+Ist eine Version nach dem Update-Zeitraum der Lizenz erschienen, sagt die App das und lädt sie nicht; die installierte Version bleibt Pro.
 
 Scheitert die Installation, zeigt *Update fehlgeschlagen*, was der Updater meldet. Läuft die App 20 Sekunden nach *Jetzt neu starten* noch, sagt dieselbe Meldung, dass das Update nicht installiert ist.
 
@@ -1426,7 +1428,7 @@ Beim Anlegen eines Kabels prüft die App, ob die Stecker zusammenpassen. Der Dia
 
 - gleiches Geschlecht an beiden Enden: ein Geschlechtswandler,
 - Stecker, die nicht ineinandergehen: ein Adapter,
-- verschiedene Signalfamilien: ein Konverter, ein Gerät mit Strom und Bandbreitengrenze, das Sie selbst wählen.
+- verschiedene Signalfamilien: ein Konverter, ein Gerät mit Strom und Bandbreitengrenze, das Sie selbst wählen. Beispiel HDMI-Ausgang an SDI-Eingang: in der Bibliothek nach *HDMI to SDI* suchen, den Konverter in den Plan ziehen, dann ein HDMI-Kabel hinein und ein SDI-Kabel heraus. Mischer-Labels und Tally tragen weiter den Namen der Quelle vor dem Konverter.
 
 Nach dem Anlegen bietet der Inspector des Kabels *Einsetzen*; es setzt den Adapter als eigenes Gerät in die Strecke (*In diesen Lauf einsetzen — ein Undo nimmt es wieder heraus*). Ein Adapter gehört als Gerät in den Plan, sonst steht er weder im Signalweg noch auf der Packliste.
 
@@ -2376,6 +2378,8 @@ Ein Klick auf ein Kabel zeigt seine Eigenschaften.
 *Steckerbelegung* legt fest, welche Ader auf welchen Pin geht. *Standardbelegung* übernimmt eine Vorlage — XLR 3-pol symmetrisch (AES14), DMX512 XLR 5-pol (ANSI E1.11), RJ45 T568A und T568B (ANSI/TIA-568) —, gefiltert nach dem Steckertyp des Ports und der Polzahl des Steckers an Ende A. Danach darf das Kabel abweichen; die Zeile unter der Auswahl sagt dann *Aus …, für dieses Kabel geändert.*, sonst nennt sie die Norm. Je Zeile stehen *Pin A*, *Pin B* (leer heißt derselbe Pin wie an A), *Ader* und *Signal*; *+ Pin* fügt eine Zeile an, der Papierkorb entfernt sie. Eine Zeile anklicken markiert ihren Pin im Pinbild, ein Pin markiert seine Zeile. Das Pinbild ist schematisch — Anzahl und Nummerierung; die echte Lage steht im Datenblatt des Steckers. Nur beim RJ45 stehen die Kontakte wie in der Norm nebeneinander.
 
 *Konfektionsblatt* druckt ein Blatt je Steckerende: Kabel und Ziel, Stecker mit Datenblatt, die Teile der Konfektion, Pinbild und Belegung samt Quelle der Vorlage.
+
+*Adernprüfung* ist die Liste zum Durchmessen des abgesteckten Kabels: je Pin an Ende A der Sollwert an Ende B aus der Belegung, daneben das Feld für den gemessenen Pin (mehrere mit Komma, oder *offen*). Gekreuzte Adern gelten als richtig, wenn der Plan sie so vorsieht. In der Belegung heißt `-` bei Pin B „absichtlich frei“ und `?` „unbekannt“; unbekannte Adern werden nicht beurteilt. Fehlt eine Messung, ist die Prüfung *Unvollständig*. Wird die Belegung danach geändert, verlangt die App eine neue Prüfung. *Prüfblatt* druckt Kabelnummer, Stand der Belegung, Datum und Ergebnis. Die Liste sagt nichts über Spannungsfestigkeit oder Signalqualität.
 #### Ausstattung
 
 *Ausstattung* hält fest, was um das Kabel herum sitzt: *Geflechtschlauch*, *Wellrohr*, *Gewebeband* oder *Schrumpfschlauch*, je Abschnitt mit *Ab A (m)*, *Länge (m)* und *Material*. Leer gelassen beginnt der Abschnitt bei A und reicht bis B. *+ Ausstattung* fügt einen Abschnitt an, der Papierkorb entfernt ihn. Im Canvas liegt jeder Abschnitt als Band unter dem Kabel, an seiner Stelle entlang des Wegs; die Kabel-Stückliste führt Art, Material, Stück und Länge.
@@ -2746,6 +2750,8 @@ Eine Datei, die keine gültige Kameraliste ist, meldet *Kamera-Import fehlgeschl
 *Datei → NMOS-Registry einlesen (IS-04)…* übernimmt eine vorhandene 2110-Anlage als Bestandsaufnahme. Gelesen wird eine JSON-Datei mit der Antwort einer IS-04-Registry: die Listen `nodes`, `devices`, `senders`, `receivers` und `flows` der Query API, eine einzelne Liste dieser Ressourcen oder die NMOS-Datei, die der Planer selbst exportiert. In der Desktop-App liest das Feld *Adresse der Query API* die Registry auch direkt, etwa `http://registry:8235/x-nmos/query/v1.3`. Erlaubt sind nur http und https ohne Zugangsdaten in der Adresse.
 
 Vor der Übernahme zeigt eine Vorschau jedes IS-04-Device mit der Zahl seiner Sender und Empfänger. Abgewählte Geräte bleiben draußen. Aus jedem Device wird ein Gerät; seine Sender werden Ausgänge, seine Empfänger Eingänge, jeweils mit dem ST-2110-Standard aus dem Medientyp (`video/raw` wird ST 2110-20, `video/jxsv` ST 2110-22, `audio/L24` ST 2110-30, `audio/AM824` ST 2110-31, `video/smpte291` ST 2110-40). Die IP-Adresse kommt aus dem Node. Geräte, deren NMOS-Kennung schon im Plan steht, sind als *schon im Plan* markiert und werden nicht doppelt angelegt.
+
+Für Geräte, die schon im Plan stehen, zeigt *Namen vergleichen* den Namen im Plan neben dem empfangenen Namen, für das Gerät und jeden Sender und Empfänger. Die Liste lässt sich nach Gerät und nach Abweichung filtern. Zugeordnet wird nur über die NMOS-Kennung: Heißen zwei Empfänger gleich, steht *(mehrfach vergeben)* dabei, und jeder behält seine eigene Zeile. Fehlt eine Kennung, bleibt die Zeile *ungeklärt*. Angehakte Namen übernimmt die App in einem Undo-Schritt in den Plan, oder sie speichert die Plannamen als CSV-Änderungsliste. An die Geräte schreibt sie nichts.
 
 Kabel entstehen nicht. Eine Registry weiß, wer wen abonniert hat, aber nicht, was gesteckt ist.
 
@@ -3383,6 +3389,8 @@ Sind im Projekt Lagerlängen hinterlegt (*Einstellungen → Projekt*, Abschnitt 
 #### Geräte-Stückliste
 
 *Geräte-Stückliste* zählt die Geräte, die der Plan braucht, nach Modell und prüft sie gegen den Lagerbestand. Drei Zustände bleiben getrennt: *gedeckt* (über die Katalog-Identität), *Vorschläge* (Namenstreffer, wartet auf Bestätigung) und *nicht im Lager*. Die Zeilen nennen *Menge*, *Modell*, *Deckung*, *Bestand* und *Lagerort*. *Typ zuweisen…* ordnet einem Gerät ohne Katalogtyp einen zu, *Bestätigen* übernimmt einen Vorschlag. *Stückliste als CSV* schreibt die Liste; *Kommissionier-Liste (CSV)* enthält nur sicher gedeckte Posten, nach Lagerort sortiert, zum Packen.
+
+*Mietanfrage…* fragt Verleiher nach dem, was der Bestand nicht deckt. Legen Sie Verleiher mit Name, Ort und E-Mail an und ordnen Sie jeder Position einen zu; Menge, Miettage und Satz je Tag ergeben eine Schätzung. Positionen ohne Satz zählen nicht als null, sie werden extra genannt. Je Verleiher entsteht ein bearbeitbarer Text: *Als E-Mail-Entwurf öffnen* übergibt ihn dem Mailprogramm, *Als CSV speichern* schreibt eine Liste zum Ausfüllen. Die eigene Schätzung steht in keinem der beiden. Die App sendet nichts. Verleiher, Zuordnung und Preise liegen nur auf diesem Rechner und nicht in der Projektdatei.
 
 ![Geräte-Stückliste](bilder/de/export-49-geraete-bom-oeffnen.jpg)
 
@@ -4686,6 +4694,24 @@ Der Dialog *Videohub konfigurieren · Labels + Routing* plant Beschriftung und K
 7. Unten zeigt die *Vorschau* den Inhalt der Datei. *In Zwischenablage* kopiert ihn, *Als Datei speichern* schreibt die `.txt`-Datei; neben der Datei entsteht ein Herkunftsblatt mit der Endung `.herkunft.txt`, das Projekt, Stand und eine Prüfsumme nennt. Im Format *Nur Labels* liest *Labels.txt importieren* eine Labels-Datei (zum Beispiel aus Videohub Setup) und schreibt die Namen auf die Ports des Geräts; *Labels-PDF* erzeugt druckbare Beschriftungsstreifen im Smart-Control-Raster.
 
    ![Format Nur Labels](bilder/de/werkzeuge-bauen-videohub-08-nur-labels.jpg)
+
+#### Companion-Tasten
+
+*Werkzeuge → Companion-Tasten…* (sichtbar, sobald ein ATEM, ein Videohub oder ein HyperDeck im Plan steht)
+
+Der Dialog erzeugt aus dem Plan eine Datei für Bitfocus Companion ab Version 4.0: je Gerät eine Verbindung mit dem passenden Modul und Seiten mit Tasten. Die Tasten tragen die Namen der Geräte am anderen Kabelende. Gespeichert wird nur eine Datei (`.companionconfig`, dazu ein Herkunftsblatt), an die Geräte geht nichts.
+
+| Gerät | Tasten |
+| --- | --- |
+| ATEM | Je verkabeltem Eingang eine Taste für Programm und Vorschau auf M/E 1, dazu CUT und AUTO |
+| Videohub | Verkabelte Ausgänge (Ziel wählen) und verkabelte Eingänge (Quelle auf das gewählte Ziel legen) |
+| HyperDeck | PLAY, STOP und REC |
+
+1. Haken wegnehmen bei Geräten, die nicht in die Datei sollen. Alle Verbindungen werden deaktiviert exportiert; Adressen und Tastenzuordnungen vor dem Aktivieren prüfen.
+2. *Companion-Datei speichern*.
+3. In Companion unter *Import / Export → Import* zuerst in ein separates Testprofil laden und die bestehende Konfiguration vorher sichern. Ein vollständiger Import ersetzt die vorhandene Einrichtung.
+
+Vor dem Einsatz jede Taste einmal am Gerät prüfen. Geräte mit IP-Adresse, für die es noch kein geprüftes Modul gibt, nennt der Dialog unten.
 
 #### GreenGo-Intercom
 

@@ -100,6 +100,19 @@ export interface KabelBelegung {
   zeilen: BelegungsZeile[]
 }
 
+/**
+ * #1543 — die Messung eines Kabels gegen seine Belegung (`lib/adernPruefung.ts`).
+ * `kabelId` und `stand` binden sie an dieses Kabel und diese Belegung.
+ */
+export interface AdernPruefung {
+  kabelId: string
+  stand: string
+  /** Zeitpunkt der letzten Eintragung, ISO. */
+  am: string
+  /** Pin an Ende A → gemessener Gegenpin, mehrere mit Komma, oder „offen". */
+  gemessen: Record<string, string>
+}
+
 /** Eine Standardbelegung — nur mit Norm oder Herstellerdoku als `quelle`. */
 export interface Standardbelegung {
   id: string

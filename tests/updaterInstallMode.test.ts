@@ -89,6 +89,15 @@ describe('updaterUiAction', () => {
       version: '9.5.0',
     })
   })
+  it('fragt nach dem stillen Start-Check, ob geladen werden soll (#1544)', () => {
+    expect(updaterUiAction({ state: 'available', version: '9.5.0', notes: 'Neu' }, false)).toMatchObject({
+      kind: 'ask-download',
+      version: '9.5.0',
+      notes: 'Neu',
+    })
+    // Nach „Auf Updates prüfen“ fragt schon das Ergebnis der Prüfung.
+    expect(updaterUiAction({ state: 'available', version: '9.5.0' }, true)).toEqual({ kind: 'none' })
+  })
   it('bietet im manuellen Weg die Download-Seite an', () => {
     expect(updaterUiAction({ state: 'manual-available', version: '9.5.0', reason: 'portable' }, false)).toEqual({
       kind: 'offer-download',

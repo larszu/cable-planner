@@ -904,6 +904,8 @@ interface UiState extends PersistedUiState {
   openCameraMultiview: (deviceId?: string) => void
   closeCameraMultiview: () => void
   greengoExport: { open: boolean }
+  companionExportOpen: boolean
+  setCompanionExportOpen: (open: boolean) => void
   openGreenGoExport: () => void
   closeGreenGoExport: () => void
   /** Export der Signale fuer die Auto-Regie (`avplan-regie`). */
@@ -1164,8 +1166,8 @@ interface UiState extends PersistedUiState {
   setKiVorschlag: (v: UiState['kiVorschlag']) => void
   /** Generischer Equipment-CSV-Import in die Library (#354). */
   csvImport: { open: boolean }
-  /** Plan gegen eine CSV-Reservierung (Current RMS, HireHop, Flex, easyjob). */
-  erpCsvAbgleich: { open: boolean }
+  /** Plan gegen eine Reservierung (API der Mietsoftware oder CSV). */
+  erpAbgleich: { open: boolean }
   /** #1206 — GDTF/MVR-Import. */
   gdtfImport: { open: boolean }
   openGdtfImport: () => void
@@ -1175,8 +1177,8 @@ interface UiState extends PersistedUiState {
   openIfcImport: () => void
   closeIfcImport: () => void
   openCsvImport: () => void
-  openErpCsvAbgleich: () => void
-  closeErpCsvAbgleich: () => void
+  openErpAbgleich: () => void
+  closeErpAbgleich: () => void
   closeCsvImport: () => void
   /** "Neu aus Vorlage" — Projekt-Vorlagen-Galerie (#343). */
   templates: { open: boolean }
@@ -1616,6 +1618,8 @@ export const useUiStore = create<UiState>((set) => ({
   openCameraMultiview: (deviceId) => set({ cameraMultiview: { open: true, deviceId } }),
   closeCameraMultiview: () => set({ cameraMultiview: { open: false } }),
   greengoExport: { open: false },
+  companionExportOpen: false,
+  setCompanionExportOpen: (companionExportOpen) => set({ companionExportOpen }),
   openGreenGoExport: () => set({ greengoExport: { open: true } }),
   closeGreenGoExport: () => set({ greengoExport: { open: false } }),
   regieSignaleOpen: false,
@@ -1773,7 +1777,7 @@ export const useUiStore = create<UiState>((set) => ({
   kiVorschlag: null,
   setKiVorschlag: (kiVorschlag) => set({ kiVorschlag }),
   csvImport: { open: false },
-  erpCsvAbgleich: { open: false },
+  erpAbgleich: { open: false },
   gdtfImport: { open: false },
   openGdtfImport: () => set({ gdtfImport: { open: true } }),
   closeGdtfImport: () => set({ gdtfImport: { open: false } }),
@@ -1781,8 +1785,8 @@ export const useUiStore = create<UiState>((set) => ({
   openIfcImport: () => set({ ifcImportOpen: true }),
   closeIfcImport: () => set({ ifcImportOpen: false }),
   openCsvImport: () => set({ csvImport: { open: true } }),
-  openErpCsvAbgleich: () => set({ erpCsvAbgleich: { open: true } }),
-  closeErpCsvAbgleich: () => set({ erpCsvAbgleich: { open: false } }),
+  openErpAbgleich: () => set({ erpAbgleich: { open: true } }),
+  closeErpAbgleich: () => set({ erpAbgleich: { open: false } }),
   closeCsvImport: () => set({ csvImport: { open: false } }),
   templates: { open: false },
   openTemplates: () => set({ templates: { open: true } }),

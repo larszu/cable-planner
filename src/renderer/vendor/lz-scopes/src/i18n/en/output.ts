@@ -9,6 +9,7 @@ export default {
   'output.uncalibrated': '(uncalibrated)',
   'output.keys': '← → switch · F full screen · L label · R levels/codes',
   'output.labelPrompt': 'Label / identifier',
+  'output.floatGrip': 'Drag here to move · Ctrl/Cmd+Alt+O hide/show · Ctrl/Cmd+Alt+P mouse passes through',
   'output.needsMain': 'This output window needs the open LZ Scopes main window.',
   'output.noScene': 'No scene',
   'output.sceneName': 'Name of the scene',

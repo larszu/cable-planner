@@ -79,7 +79,7 @@ export default {
   'scope.stats.interlaced': 'interlaced – both fields as one frame, scaled per field',
   'scope.stats.tff': 'upper field first',
   'scope.stats.bff': 'lower field first',
-  'scope.stats.deinterlaced': 'interlaced, de-interlaced in the bridge (bwdif) – lines of the second field interpolated in moving areas',
+  'scope.stats.deinterlaced': 'Interlaced input, progressive output with bwdif',
   'scope.stats.forced': 'set on the source card',
   'scope.stats.progressive': 'progressive (or not reported as interlaced)',
   'scope.stats.wholeFrames': 'scopes always measure whole frames',

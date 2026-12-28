@@ -11,6 +11,7 @@ import clock from './de/clock';
 import audio from './de/audio';
 import ui from './de/ui';
 import record from './de/record';
+import lizenz from './de/lizenz';
 
 import bridgeui from './de/bridgeui';
 import chain from './de/chain';
@@ -20,6 +21,7 @@ import lut from './de/lut';
 import main from './de/main';
 import match from './de/match';
 import colormatch from './de/colormatch';
+import lightmatch from './de/lightmatch';
 import menu from './de/menu';
 import output from './de/output';
 import panel from './de/panel';
@@ -28,9 +30,13 @@ import render from './de/render';
 import scene from './de/scene';
 import scope from './de/scope';
 import shading from './de/shading';
+import shsim from './de/shsim';
+import shdev from './de/shdev';
+import shplay from './de/shplay';
+import shmis from './de/shmis';
+import shlap from './de/shlap';
 import source from './de/source';
 import testmedia from './de/testmedia';
-import theme from './de/theme';
 import native from './de/native';
 import sysprofile from './de/sysprofile';
 import perf from './de/perf';
@@ -50,6 +56,7 @@ import sdi from './de/sdi';
 import net from './de/net';
 import ops from './de/ops';
 import greenscreen from './de/greenscreen';
+import tablet from './de/tablet';
 import type { Key } from './en';
 import type { Msg } from './types';
 
@@ -61,6 +68,7 @@ export const de: Record<Key, Msg> = {
   ...audio,
   ...ui,
   ...record,
+  ...lizenz,
   ...bridgeui,
   ...chain,
   ...color,
@@ -69,6 +77,7 @@ export const de: Record<Key, Msg> = {
   ...main,
   ...match,
   ...colormatch,
+  ...lightmatch,
   ...menu,
   ...output,
   ...panel,
@@ -77,9 +86,13 @@ export const de: Record<Key, Msg> = {
   ...scene,
   ...scope,
   ...shading,
+  ...shsim,
+  ...shdev,
+  ...shplay,
+  ...shmis,
+  ...shlap,
   ...source,
   ...testmedia,
-  ...theme,
   ...native,
   ...sysprofile,
   ...perf,
@@ -99,4 +112,5 @@ export const de: Record<Key, Msg> = {
   ...net,
   ...ops,
   ...greenscreen,
+  ...tablet,
 };

@@ -222,3 +222,54 @@ describe('Erreichbarkeit im Rentman-Dialog', () => {
     expect(dialogQuelle).toMatch(/csvFromTable\(erpReconcileTable\(erpReport\)\)/)
   })
 })
+
+describe('ein Gerät in mehreren Zeilen', () => {
+  it('summiert dieselbe Id über Gruppen hinweg', () => {
+    // Zwei Kameras in „Bühne", eine in „FOH". Bis v9.20.0 gewann die letzte
+    // Zeile, und der Abgleich meldete „Plan 3, Reservierung 1".
+    const r = reconcileErp(
+      [demand('Kamera', 3, ['e1'])],
+      [eq('e1', 'r1')],
+      [erp({ qty: 2 }), erp({ qty: 1 })],
+    )
+    expect(r.rows).toHaveLength(1)
+    expect(r.rows[0]).toMatchObject({ verdict: 'matched', erpQty: 3 })
+  })
+
+  it('verändert die übergebenen Zeilen nicht', () => {
+    const zeilen = [erp({ qty: 2 }), erp({ qty: 1 })]
+    reconcileErp([], [], zeilen)
+    expect(zeilen.map((z) => z.qty)).toEqual([2, 1])
+  })
+
+  it('verschluckt keine Zeile ohne Id, wenn eine andere ohne Id trifft', () => {
+    const r = reconcileErp(
+      [demand('Kamera', 1)],
+      [],
+      [erp({ equipmentId: '', name: 'Kamera', qty: 1 }), erp({ equipmentId: '', name: 'Stativ', qty: 9 })],
+    )
+    expect(r.onlyInErp).toBe(1)
+    expect(r.rows.find((z) => z.verdict === 'only-in-erp')).toMatchObject({ label: 'Stativ', erpQty: 9 })
+  })
+
+  it('hält zwei Plan-Namen desselben Rentman-Geräts zusammen gegen die Reservierung', () => {
+    const r = reconcileErp(
+      [demand('Kamera A', 1, ['e1']), demand('Kamera B', 1, ['e2'])],
+      [eq('e1', 'r1'), eq('e2', 'r1')],
+      [erp({ qty: 2 })],
+    )
+    expect(r.rows).toEqual([
+      { verdict: 'matched', basis: 'rentman-id', label: 'Kamera A + Kamera B', planQty: 2, erpQty: 2 },
+    ])
+  })
+})
+
+describe('fremde Ids', () => {
+  it('sind keine Rentman-Ids, auch wenn die Nummer passt', () => {
+    // „r1" in easyjob ist eine Traverse. Sie als Kamera zu melden, hiesse
+    // „stimmt" für ein Gerät, das niemand reserviert hat.
+    const zeilen = [erp({ name: 'Traverse 3m', qty: 1 })]
+    const r = reconcileErp([demand('Kamera', 1, ['e1'])], [eq('e1', 'r1')], zeilen, 'fremd')
+    expect(r.rows.map((z) => z.verdict)).toEqual(['only-in-plan', 'only-in-erp'])
+  })
+})

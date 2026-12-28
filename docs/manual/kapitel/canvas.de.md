@@ -782,7 +782,7 @@ Beim Anlegen eines Kabels prüft die App, ob die Stecker zusammenpassen. Der Dia
 
 - gleiches Geschlecht an beiden Enden: ein Geschlechtswandler,
 - Stecker, die nicht ineinandergehen: ein Adapter,
-- verschiedene Signalfamilien: ein Konverter, ein Gerät mit Strom und Bandbreitengrenze, das Sie selbst wählen.
+- verschiedene Signalfamilien: ein Konverter, ein Gerät mit Strom und Bandbreitengrenze, das Sie selbst wählen. Beispiel HDMI-Ausgang an SDI-Eingang: in der Bibliothek nach *HDMI to SDI* suchen, den Konverter in den Plan ziehen, dann ein HDMI-Kabel hinein und ein SDI-Kabel heraus. Mischer-Labels und Tally tragen weiter den Namen der Quelle vor dem Konverter.
 
 Nach dem Anlegen bietet der Inspector des Kabels *Einsetzen*; es setzt den Adapter als eigenes Gerät in die Strecke (*In diesen Lauf einsetzen — ein Undo nimmt es wieder heraus*). Ein Adapter gehört als Gerät in den Plan, sonst steht er weder im Signalweg noch auf der Packliste.
 

@@ -425,12 +425,14 @@ The *Annotations* panel appears on the right. It filters by status with *all*, *
 | Message | Meaning |
 |---|---|
 | *Update check unavailable* | *Updates are only available in the installed desktop version.* In the browser and in a run that is not installed there is no check. |
-| *Update available* | *Version … is downloading in the background and will install on quit.* When the download is finished, the app offers a restart. |
+| *Update available* | Names the version and its changes and asks whether to download it. Without *Download* nothing happens and the app stays fully usable. |
 | *You are up to date* | The message names the running version. |
 | *Update check failed* | The check ended with an error. |
 | *Update available* with *Open download page* | On macOS (the app is not signed with an Apple Developer ID, so macOS does not let it install its own updates) and in the portable Windows edition. The app does not download anything; *Open download page* opens the release in the browser. On the Mac: download the DMG, quit the app, drag the new app into Applications. |
 
-Once an update is downloaded, *Update ready* asks: *Version … has been downloaded. Restart now to update?* with *Restart now* and *Later*. This also applies to updates the app downloaded by itself; without a restart it installs on quit.
+Once an update is downloaded, *Update ready* asks: *Version … has been downloaded. Restart now to update?* with *Restart now* and *Later*. The app also checks at start, but never downloads without consent and never installs on quit. After *Later* it asks again at the next start.
+
+If a version was released after the update period of the licence, the app says so and does not download it; the installed version stays Pro.
 
 If installing fails, *Update failed* shows what the updater reported. If the app is still running 20 seconds after *Restart now*, the same message says the update was not installed.
 
@@ -1400,7 +1402,7 @@ When a cable is created, the app checks whether the connectors fit together. The
 
 - same gender at both ends: a gender changer,
 - connectors that do not mate: an adapter,
-- different signal families: a converter, a device with power and a bandwidth limit that you choose yourself.
+- different signal families: a converter, a device with power and a bandwidth limit that you choose yourself. Example HDMI output to SDI input: search the library for *HDMI to SDI*, drag the converter into the plan, then one HDMI cable in and one SDI cable out. Switcher labels and tally keep the name of the source in front of the converter.
 
 After creating the cable, the inspector of the cable offers *Insert*; it puts the adapter into the run as a device of its own (*Insert it into this run — one undo step removes it again*). An adapter belongs in the plan as a device, otherwise it is neither in the signal path nor on the pick list.
 
@@ -2350,6 +2352,8 @@ Clicking a cable shows its properties.
 *Pinout* sets which wire goes to which pin. *Standard pinout* takes a template — XLR 3-pin balanced (AES14), DMX512 XLR 5-pin (ANSI E1.11), RJ45 T568A and T568B (ANSI/TIA-568) — filtered by the connector type of the port and the pole count of the connector at end A. The cable may deviate afterwards; the line below the choice then says *From …, modified for this cable.*, otherwise it names the standard. Each row has *Pin A*, *Pin B* (empty means the same pin as at A), *Wire* and *Signal*; *+ Pin* adds a row, the bin removes it. Clicking a row marks its pin in the pin picture, a pin marks its row. The pin picture is schematic — number of pins and numbering; the real position is in the connector datasheet. Only for RJ45 the contacts sit side by side as in the standard.
 
 *Assembly sheet* prints one sheet per connector end: cable and destination, connector with datasheet, the parts of the assembly, pin picture and pinout with the source of the template.
+
+*Wire test* is the list for measuring the unplugged cable: for each pin at end A the expected pin at end B from the pinout, next to it the field for the measured pin (several with a comma, or *open*). Crossed wires count as correct when the plan has them that way. In the pinout, `-` at pin B means “intentionally free” and `?` “unknown”; unknown wires are not judged. If a measurement is missing, the test is *Incomplete*. If the pinout changes afterwards, the app asks for a new test. *Test sheet* prints cable number, pinout state, date and result. The list says nothing about dielectric strength or signal quality.
 #### Coverings
 
 *Coverings* records what sits around the cable: *Braided sleeve*, *Corrugated conduit*, *Cloth tape* or *Heat shrink*, per section with *From A (m)*, *Length (m)* and *Material*. Left empty, a section starts at A and runs to B. *+ Covering* adds a section, the bin removes it. On the canvas each section lies as a band under the cable, at its place along the route; the cable BOM lists kind, material, pieces and length.
@@ -2720,6 +2724,8 @@ A file that is not a valid camera list reports *Camera import failed — not a v
 *File → Import NMOS registry (IS-04)…* takes an existing 2110 installation into the plan as an inventory. It reads a JSON file holding an IS-04 registry response: the `nodes`, `devices`, `senders`, `receivers` and `flows` lists of the Query API, a single list of these resources, or the NMOS file the planner exports itself. In the desktop app the *Query API address* field also reads a registry directly, for example `http://registry:8235/x-nmos/query/v1.3`. Only http and https without credentials in the address are allowed.
 
 Before anything is added, a preview lists every IS-04 device with its number of senders and receivers. Deselected devices stay out. Each device becomes a device in the plan; its senders become outputs, its receivers inputs, each with the ST 2110 standard taken from the media type (`video/raw` becomes ST 2110-20, `video/jxsv` ST 2110-22, `audio/L24` ST 2110-30, `audio/AM824` ST 2110-31, `video/smpte291` ST 2110-40). The IP address comes from the node. Devices whose NMOS id is already in the plan are marked *already in the plan* and are not added twice.
+
+For devices already in the plan, *Compare names* shows the name in the plan next to the received name, for the device and every sender and receiver. The list can be filtered by device and by difference. Matching uses the NMOS id only: if two receivers have the same name, *(used more than once)* is shown and each keeps its own row. If an id is missing, the row stays *unclear*. Ticked names are taken into the plan in one undo step, or the plan names are saved as a CSV change list. Nothing is written to the devices.
 
 No cables are created. A registry knows who subscribes to whom, not what is plugged in.
 
@@ -3357,6 +3363,8 @@ If stock lengths are stored in the project (*Settings → Project*, section *Ava
 #### Device BOM
 
 *Device BOM* counts the devices the plan needs by model and checks them against stock. Three states stay separate: *covered* (via catalogue identity), *proposals* (name match, awaiting confirmation) and *not in stock*. The rows give *Qty*, *Model*, *Coverage*, *Stock* and *Location*. *Assign type…* assigns a type to a device without a catalogue type, *Confirm* adopts a proposal. *Device BOM as CSV* writes the list; *Pick list (CSV)* contains only safely covered items, sorted by storage location, for packing.
+
+*Rental request…* asks rental companies for what the stock does not cover. Add companies with name, place and e-mail and assign one to each item; quantity, rental days and rate per day give an estimate. Items without a rate do not count as zero, they are listed separately. Each company gets an editable text: *Open as e-mail draft* hands it to the mail program, *Save as CSV* writes a list to fill in. Your own estimate is in neither. The app sends nothing. Companies, assignments and prices stay on this computer and are not in the project file.
 
 ![Device BOM](bilder/en/export-49-geraete-bom-oeffnen.jpg)
 
@@ -4660,6 +4668,24 @@ The dialog *Configure Videohub · Labels + Routing* plans labels and crosspoints
 7. At the bottom the *Preview* shows the content of the file. *To clipboard* copies it, *Save as file* writes the `.txt` file; next to the file a provenance sheet with the ending `.herkunft.txt` is created that names project, state and a checksum. In the format *Labels only*, *Import Labels.txt* reads a labels file (for example from Videohub Setup) and writes the names onto the ports of the device; *Labels PDF* produces printable label strips in the Smart Control grid.
 
    ![Format Labels only](bilder/en/werkzeuge-bauen-videohub-08-nur-labels.jpg)
+
+#### Companion buttons
+
+*Tools → Companion buttons…* (visible as soon as an ATEM, a Videohub or a HyperDeck is in the plan)
+
+The dialog creates a file for Bitfocus Companion 4.0 or newer from the plan: one connection per device with the matching module, and pages with buttons. The buttons carry the names of the devices at the other end of the cable. Only a file is saved (`.companionconfig` plus a provenance sheet); nothing is sent to the devices.
+
+| Device | Buttons |
+| --- | --- |
+| ATEM | One button per connected input for program and preview on M/E 1, plus CUT and AUTO |
+| Videohub | Connected outputs (select destination) and connected inputs (route the source to the selected destination) |
+| HyperDeck | PLAY, STOP and REC |
+
+1. Clear the tick for devices that should not go into the file. All connections are exported disabled; verify addresses and button mappings before enabling them.
+2. *Save Companion file*.
+3. Open it in Companion under *Import / Export → Import*. Import into a separate test profile first and back up your existing setup. A full import replaces it.
+
+Check every button on the device before use. The dialog names devices with an IP address that have no checked module yet.
 
 #### GreenGo intercom
 

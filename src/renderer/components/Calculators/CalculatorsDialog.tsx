@@ -1,3 +1,4 @@
+import { markFreePdf } from '../../lib/freePdfWatermark'
 /**
  * Roadmap #76 follow-up — three small standalone utility calculators:
  *   • Cable-Length: Euclidean + vertical-rise + slack reserve
@@ -594,7 +595,7 @@ const PowerTab = () => {
     for (const a of distribution.assignments) {
       line(`${a.pinned ? `[${t('calc.pdf.fixed', 'fixed')}] ` : ''}${a.name}  —  ${a.watts} W  —  L${a.phase}`, 8, 60, 8)
     }
-    pdf.save(buildExportFilenameWithSuffix(projectName || 'cable-planner', 'stromverteilung', 'pdf'))
+    markFreePdf(pdf).save(buildExportFilenameWithSuffix(projectName || 'cable-planner', 'stromverteilung', 'pdf'))
   }
 
   return (

@@ -3,9 +3,10 @@
 // GPU by scattering every sampled pixel as a point into a float accumulation buffer
 // (additive blending), then tone-mapped into the panel's plot rectangle.
 
+import { QUALIFIER_GLSL } from './qualifier';
 import { glDeepBuffer } from './deep';
 import { GAMUTS, HDR_PREVIEW_GLSL, LUMA, hexToRgb, rgbToXyzMatrix, type FalseColorBand, type HdrPreview } from './color';
-import { CHAIN_GLSL, baseOf, chainOf, linearGlsl, setChainUniforms, setLinearUniforms, type LutTex } from './chain';
+import { CHAIN_GLSL, baseOf, chainActive, chainOf, linearGlsl, setChainUniforms, setLinearUniforms, type LutTex } from './chain';
 import type { Lut } from './lut';
 import type { Source } from './sources';
 import { RGC, RGC_GLSL, rgcScale } from './rgc';
@@ -41,6 +42,7 @@ export type Roi = [number, number, number, number] | null;
 export type Rois = [number, number, number, number][];
 const MAX_ROIS = 8;
 const ROI_GLSL = `
+${QUALIFIER_GLSL}
 uniform ivec4 uRois[8]; uniform int uRoiCount;
 bool inRoi(ivec2 p) {
   for (int i = 0; i < 8; i++) {
@@ -91,7 +93,9 @@ const FETCH = (k: TexKind) => (k === 'yuv' ? YUV_FETCH_GLSL : k === '16'
   ? `uniform highp usampler2D uSrc;
      vec3 fetchRaw(ivec2 p) { return vec3(texelFetch(uSrc, p, 0).rgb) / 65535.0; }`
   : `uniform highp sampler2D uSrc;
-     vec3 fetchRaw(ivec2 p) { return texelFetch(uSrc, p, 0).rgb; }`) + CHAIN_GLSL;
+     vec3 fetchRaw(ivec2 p) { return texelFetch(uSrc, p, 0).rgb; }`) + CHAIN_GLSL + `
+float fetchAlpha(ivec2 p) { return ${k === 'yuv' ? 'float(texelFetch(uSrc, p, 0).r) / 65535.0' : k === '16' ? 'float(texelFetch(uSrc, p, 0).a) / 65535.0' : 'texelFetch(uSrc, p, 0).a'}; }
+`;
 
 /** Shared by the point scatter and the CRT beam (crt.ts): uniforms and plotSample(). */
 const SAMPLE_GLSL = (k: TexKind) => `
@@ -107,6 +111,7 @@ uniform mat3 uToXYZ;
 uniform vec4 uCie;
 ${ROI_GLSL}
 uniform vec4 uSkin;
+uniform int uAlpha;
 uniform float uLowPass; // waveform filter "Low Pass" (Tek, #246): Gaussian σ in analysis px, 0 = Flat
 uniform int uRecon; // waveform "Flat reconstructed" (#257): points per sample (1 = samples only, 4 = Lanczos-3)
 float gSub = 0.0; // position between this sample and the next (0 … 1), set by the scatter for uRecon > 1
@@ -201,6 +206,8 @@ bool plotSample(ivec2 p, int ch, out vec2 pos, out vec3 col) {
   vec3 srcCol = mx > 0.002 ? clamp(rgb / mx, 0.0, 1.0) : vec3(1.0);
   col = mono;
   // only one band of the picture (#180): shadows, mids or highlights of the same frame
+  if (uShape != 0 && (!qualified((vec2(p)+0.5)/vec2(uSize), rgb, Y) || (uRoiCount > 0 && !inRoi(p)))) return false;
+  if (uAlpha == 1) { pos = vec2(x * 2.0 - 1.0, waveY(fetchAlpha(p))); col = vec3(0.3, 0.9, 0.85); return true; }
   if (Y < uLumaWin.x || Y > uLumaWin.y) return false;
 
   if (uMode == 7) {
@@ -356,13 +363,14 @@ void main() {
  * `r103`: variant with the R 103 overlay. Its 7×3 filter makes the shader much larger, which
  * software GL (SwiftShader) needs seconds to compile – so it is only built when that overlay is used.
  */
-const PICTURE_FS = (k: TexKind, r103: boolean) => `#version 300 es
-precision highp float; precision highp int;
+const PICTURE_FS = (k: TexKind, r103: boolean, defs = '') => `#version 300 es
+${defs}precision highp float; precision highp int;
 ${FETCH(k)}
 ${r103 ? R103_GLSL : ''}
 ${RGC_GLSL}
 uniform ivec2 uSize; uniform int uMode; uniform vec2 uK;
 uniform vec4 uBand[12]; uniform int uBands;
+uniform int uAlphaBg; uniform vec3 uAlphaColor;
 uniform float uZebra, uZebraLow;
 uniform vec4 uNeutral;
 uniform vec4 uPeak; // focus peaking (focus.ts): threshold, colour
@@ -455,9 +463,15 @@ void main() {
     // focus peaking (focus.ts sharpness): Sobel gradient of Y′ at source resolution, 1 = full black→white step
     vec3 kw = vec3(uK.x, 1.0 - uK.x - uK.y, uK.y);
     ivec2 hi = uSize - 1;
-    #define YQ(dx, dy) dot(fetchRGB(clamp(p + ivec2(dx, dy), ivec2(0), hi)), kw)
-    float a = YQ(-1, -1), b = YQ(0, -1), cc = YQ(1, -1), d = YQ(-1, 0), f = YQ(1, 0), g = YQ(-1, 1), hh = YQ(0, 1), k = YQ(1, 1);
-    float gx = (cc + 2.0 * f + k - a - 2.0 * d - g) / 4.0, gy = (g + 2.0 * hh + k - a - 2.0 * b - cc) / 4.0;
+    // One read in a loop, not eight in a row: compilers inline fetchRGB with the whole colour chain at every
+    // call, and the eight copies alone made SwiftShader compile this program for 17 s on one core. The window
+    // stood still meanwhile (clicks in e2e timed out), and the GPU process could give up.
+    float gx = 0.0, gy = 0.0;
+    for (int i = 0; i < 9; i++) {
+      ivec2 d = ivec2(i % 3, i / 3) - 1;
+      float y = dot(fetchRGB(clamp(p + d, ivec2(0), hi)), kw) / 4.0;
+      gx += float(d.x * (2 - abs(d.y))) * y; gy += float(d.y * (2 - abs(d.x))) * y;
+    }
     c = vec3(dot(c, vec3(0.2126, 0.7152, 0.0722)) * 0.75);
     if (length(vec2(gx, gy)) > uPeak.x) c = uPeak.yzw;
   } else if (uMode >= 10 && uMode <= 13) {
@@ -510,7 +524,13 @@ void main() {
     if (lvl == 2) c = vec3(1.0, 0.1, 0.2);
     else if (lvl == 1) c = vec3(1.0, 0.7, 0.1);
   }` : ''}
+  if (uAlphaBg > 0) {
+    float checker = mod(floor(gl_FragCoord.x / 16.0) + floor(gl_FragCoord.y / 16.0), 2.0);
+    vec3 bg = uAlphaBg == 1 ? vec3(0.18 + 0.3 * checker) : uAlphaBg == 2 ? uAlphaColor : vec3(vUv.x);
+    c = mix(bg, c, fetchAlpha(p));
+  }
   if (uRoiCount > 0 && !inRoi(p)) c *= 0.55;
+  if (uShape != 0 && !qualified((vec2(p)+0.5)/vec2(uSize), rgb, Y)) c *= 0.18;
   o = vec4(c, 1.0);
 }`;
 
@@ -524,6 +544,7 @@ interface Accum { tex: WebGLTexture; fbo: WebGLFramebuffer; w: number; h: number
 export interface ScatterParams {
   /** colorize: false/0 mono, true/1 channel colours (or source colours for luma/vector), 2 source colours in parades */
   mode: ScatterMode; gain: number; colorize: boolean | 0 | 1 | 2; zoom: number; tint: [number, number, number]; maxSamples: number;
+  alpha?: boolean;
   roi: Rois; skin: SkinRange;
   /** CIE scope in CIE 1976 u′v′ instead of 1931 xy */
   cieUv?: boolean;
@@ -562,6 +583,8 @@ export interface DisplayParams {
   hdr?: { mode: HdrPreview; peak: number; to2020: number[]; from2020: number[] };
 }
 export interface PictureParams {
+  clean?: boolean;
+  alphaBg?: number; alphaColor?: string;
   mode: PictureMode; bands: FalseColorBand[]; zebra: number; zebraLow: number; roi: Rois; skin: SkinRange; display: DisplayParams;
   /** draw flipped left/right (butterfly split of the A/B comparison, match/crop.ts) */
   mirror?: boolean;
@@ -611,6 +634,9 @@ export class Renderer {
   /** Drawing buffer format actually in use ('RGBA16F' only with the deep option, src/deep.ts). */
   bufferFormat: 'RGBA16F' | 'RGBA8' = 'RGBA8';
 
+  /** called when a lost context is back: every panel has to be drawn again */
+  onRestored: (() => void) | null = null;
+
   /**
    * `deep`: ask for a RGBA16F drawing buffer (output windows). drawingBufferStorage needs
    * alpha: true (WebGL spec), so endFrame() then sets alpha back to 1 everywhere.
@@ -627,10 +653,35 @@ export class Renderer {
     if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) throw new Error(t('render.noFloatTargets'));
     gl.getExtension('EXT_float_blend');
     this.gl = gl;
-    this.vao = gl.createVertexArray()!;
+    this.vao = this.setup();
+    // GPU process gone or driver reset: without preventDefault() the browser never gives the
+    // context back and every scope stays black until the app is restarted
+    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    canvas.addEventListener('webglcontextrestored', () => this.restore());
+  }
+
+  /** The context is gone (until `onRestored`); drawing would only throw. */
+  get lost() { return this.gl.isContextLost(); }
+
+  /** Context state that is not set per draw call. */
+  private setup() {
+    const gl = this.gl;
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    return gl.createVertexArray()!;
+  }
+
+  /** A restored context is empty: extensions, programs, textures and buffers are created again on demand. */
+  private restore() {
+    const gl = this.gl;
+    for (const x of ['EXT_color_buffer_float', 'EXT_color_buffer_half_float', 'EXT_float_blend']) gl.getExtension(x);
+    for (const m of [this.progs, this.uloc, this.textures, this.snaps, this.accums, this.sigs, this.lutTex, this.crtTimes]) m.clear();
+    this.settling.clear();
+    this.bgTextures = new WeakMap(); this.bgBlank = null;
+    this.vao = this.setup();
+    if (this.opts.deep) this.bufferFormat = glDeepBuffer(gl, this.canvas.width, this.canvas.height);
+    this.onRestored?.();
   }
 
   private program(key: string, vs: string, fs: string) {
@@ -952,12 +1003,12 @@ export class Renderer {
     const intensity = ((wave ? 0.9 : 0.6) * area) / n / (dot * dot) * (p.mode === 'cube' ? 6 : p.mode === 'surface' ? 4 : 1) * (p.density ?? 1);
 
     // Only re-scatter when the frame or a parameter changed; otherwise reuse the accumulation.
-    const sig = `${ghost?.snapshot ? `snap:${ghost.snapshot}:${t.seq}` : `${src.id}:${src.frameSeq}`}:${t.w}x${t.h}:${acc.w}x${acc.h}:${src.colorspace}:${src.transfer}:${src.gamut}:${src.hlgLw}:${chainOf(src)?.sig ?? ''}:${JSON.stringify(baseOf(src).yuv)}:${baseOf(src).colorspace}:${this.dpr}:${JSON.stringify(p)}`;
+    const sig = `${ghost?.snapshot ? `snap:${ghost.snapshot}:${t.seq}` : `${src.id}:${src.frameSeq}`}:${t.w}x${t.h}:${acc.w}x${acc.h}:${src.colorspace}:${src.transfer}:${src.gamut}:${src.hlgLw}:${chainOf(src)?.sig ?? ''}:${JSON.stringify(baseOf(src).yuv)}:${baseOf(src).colorspace}:${this.dpr}:${JSON.stringify(src.qualifier)}:${JSON.stringify(p)}`;
     const fresh = this.sigs.get(key) !== sig;
     this.sigs.set(key, sig);
     if (fresh) {
       // filter variants compiled only when used (see fetchMeasured)
-      const flags = [(p.smooth ?? 0) > 0 ? 'SMOOTH' : '', !crt && (p.lowPass ?? 0) > 0 ? 'LOWPASS' : '', recon > 1 ? 'RECON' : ''].filter(Boolean);
+      const flags = [(p.smooth ?? 0) > 0 ? 'SMOOTH' : '', !crt && (p.lowPass ?? 0) > 0 ? 'LOWPASS' : '', recon > 1 ? 'RECON' : '', chainActive(chainOf(src)) ? 'CHAIN' : ''].filter(Boolean);
       const defs = flags.map((f) => `#define ${f}\n`).join(''), tag = flags.join('+');
       const prog = crt ? this.program(`crt${kind}${tag}`, CRT_VS(kind, defs), CRT_FS) : this.program(`scatter${kind}${tag}`, SCATTER_VS(kind, defs), SCATTER_FS);
       gl.bindFramebuffer(gl.FRAMEBUFFER, acc.fbo);
@@ -996,6 +1047,8 @@ export class Renderer {
       gl.uniformMatrix3fv(this.u(prog, 'uToXYZ'), false, colMajor(rgbToXyzMatrix(GAMUTS[src.gamut])));
       const cv = p.cieUv ? CIE_VIEW_UV : CIE_VIEW;
       gl.uniform4f(this.u(prog, 'uCie'), cv.x0, cv.x1, cv.y0, cv.y1);
+      this.setQualifier(prog, src);
+      gl.uniform1i(this.u(prog, 'uAlpha'), p.alpha ? 1 : 0);
       this.setRois(prog, p.roi);
       gl.uniform4f(this.u(prog, 'uSkin'), p.skin.lo, p.skin.hi, p.skin.tol, p.skin.hue ?? 123);
       gl.uniform1i(this.u(prog, 'uSmooth'), p.smooth ?? 0);
@@ -1189,7 +1242,8 @@ precision highp float; uniform vec4 uColor; out vec4 o; void main() { o = uColor
     if (target) gl.viewport(0, 0, target.w, target.h); else gl.viewport(vp.x, vp.y, vp.w, vp.h);
     const kind = this.texKind(src, t);
     const r103 = p.mode === 'r103';
-    const prog = this.program(`picture${kind}${r103 ? 'r103' : ''}`, PICTURE_VS, PICTURE_FS(kind, r103));
+    const chain = chainActive(chainOf(src));
+    const prog = this.program(`picture${kind}${r103 ? 'r103' : ''}${chain ? 'CHAIN' : ''}`, PICTURE_VS, PICTURE_FS(kind, r103, chain ? '#define CHAIN\n' : ''));
     gl.useProgram(prog);
     // visible part in picture coordinates (vUv: origin bottom left)
     const ux = (vis.x - rect.x) / rect.w, uw = vis.w / rect.w;
@@ -1202,6 +1256,10 @@ precision highp float; uniform vec4 uColor; out vec4 o; void main() { o = uColor
     gl.uniform2i(this.u(prog, 'uSize'), t.w, t.h);
     gl.uniform1i(this.u(prog, 'uMode'), PICTURE_ID[p.mode]);
     gl.uniform2f(this.u(prog, 'uK'), kr, kb);
+    if (p.clean) gl.uniform1i(this.u(prog, 'uShape'), 0);
+    else this.setQualifier(prog, src);
+    gl.uniform1i(this.u(prog, 'uAlphaBg'), p.alphaBg ?? 0);
+    gl.uniform3fv(this.u(prog, 'uAlphaColor'), hexToRgb(p.alphaColor ?? '#00ff00'));
     gl.uniform1f(this.u(prog, 'uZebra'), p.zebra);
     gl.uniform1f(this.u(prog, 'uZebraLow'), p.zebraLow);
     gl.uniform4f(this.u(prog, 'uPeak'), p.peaking?.threshold ?? 0.12, ...(p.peaking?.colour ?? [1, 0.15, 0.15]));
@@ -1269,6 +1327,17 @@ void main() {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
     return true;
+  }
+
+  private setQualifier(prog: WebGLProgram, src: Source) {
+    const q = src.qualifier, gl = this.gl;
+    gl.uniform1i(this.u(prog, 'uShape'), q ? { rect: 1, ellipse: 2, free: 3 }[q.shape] : 0);
+    if (!q) return;
+    gl.uniform2fv(this.u(prog, 'uHue'), q.hue);
+    gl.uniform2fv(this.u(prog, 'uSat'), q.saturation);
+    gl.uniform2fv(this.u(prog, 'uYRange'), q.luma);
+    gl.uniform1i(this.u(prog, 'uPoints'), q.points.length);
+    if (q.points.length) gl.uniform2fv(this.u(prog, 'uMask'), q.points.flat());
   }
 
   private setRois(prog: WebGLProgram, rois: Rois) {

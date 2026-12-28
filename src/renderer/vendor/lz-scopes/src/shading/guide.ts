@@ -125,9 +125,11 @@ export function evaluateStep(step: GuideStep, area: FrameStats | null, frame: Fr
     case 'flare': {
       if (!closed) return { state: 'nodata', advice: [], values: base };
       const f = flareVector(closed, area, luma.kr, luma.kb);
-      // a lift from flare is taken back with master black (as the flare control of a CCU does)
-      const advice: Advice[] = f.dy > GUIDE_TOL.flare ? [{ field: 'masterBlack', dir: -1 }] : [];
-      return { state: f.significant ? 'adjust' : 'ok', advice, values: { ...base, dy: f.dy, chroma: f.chroma, angle: f.angle } };
+      // No advice on master black: that is the level with the iris closed and works the same in every
+      // picture. The flare control of a CCU lowers black per channel with the brightness of the
+      // picture; the bus has no such field, so the panel names the control and the lift per channel.
+      const lift = { liftR: area.r - closed.r, liftG: area.g - closed.g, liftB: area.b - closed.b };
+      return { state: f.significant ? 'adjust' : 'ok', advice: [], values: { ...base, dy: f.dy, chroma: f.chroma, angle: f.angle, ...lift } };
     }
     case 'grey': {
       // the bus has no gamma per channel: a cast in the mids only shows that black or white balance is off

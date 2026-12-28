@@ -792,19 +792,19 @@
       "category": "moving-spot",
       "manufacturerUrl": "https://chauvetprofessional.com/product/maverick-mk3-profile/",
       "datasheetUrl": "https://chauvetprofessional.com/product/maverick-mk3-profile/",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "wattage": 1180,
+      "lumens": 23000,
+      "beamAngle": 5.9,
+      "fieldAngle": 7.6,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "zoom",
       "zoomRange": [
-        6,
-        46
+        5.9,
+        64.1
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 7441,
+      "weight": 34.7,
       "mountType": "yoke",
       "dmxChannels": 38
     },
@@ -815,8 +815,8 @@
       "category": "moving-spot",
       "manufacturerUrl": "https://www.ayrton.eu/produit/ghibli/",
       "datasheetUrl": "https://www.ayrton.eu/products/ghibli/",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 800,
+      "lumens": 23000,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
@@ -826,8 +826,8 @@
         7,
         56
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 7000,
+      "weight": 35.6,
       "mountType": "yoke"
     },
     {
@@ -837,8 +837,8 @@
       "category": "moving-spot",
       "manufacturerUrl": "https://www.ayrton.eu/produit/diablo/",
       "datasheetUrl": "https://www.ayrton.eu/products/diablo/",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 550,
+      "lumens": 19000,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
@@ -848,8 +848,8 @@
         7,
         53
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 7000,
+      "weight": 22,
       "mountType": "yoke"
     },
     {
@@ -859,8 +859,8 @@
       "category": "moving-spot",
       "manufacturerUrl": "https://www.ayrton.eu/produit/khamsin/",
       "datasheetUrl": "https://www.ayrton.eu/products/khamsin-s/",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 1150,
+      "lumens": 40000,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
@@ -870,8 +870,8 @@
         7,
         58
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 7000,
+      "weight": 39.8,
       "mountType": "yoke"
     },
     {
@@ -881,8 +881,8 @@
       "category": "moving-spot",
       "manufacturerUrl": "https://www.ayrton.eu/produit/domino-lt/",
       "datasheetUrl": "https://www.ayrton.eu/products/domino-lt/",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 1600,
+      "lumens": 51000,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
@@ -892,8 +892,8 @@
         3.5,
         53
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 6700,
+      "weight": 60,
       "mountType": "yoke",
       "ipRating": "IP65"
     },
@@ -904,19 +904,19 @@
       "category": "moving-spot",
       "manufacturerUrl": "https://www.ayrton.eu/produit/mistral/",
       "datasheetUrl": "https://www.ayrton.eu/products/mistral/",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 550,
+      "lumens": 18000,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "zoom",
       "zoomRange": [
-        7,
+        6.7,
         53
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 7000,
+      "weight": 18.9,
       "mountType": "yoke"
     },
     {
@@ -926,8 +926,8 @@
       "category": "moving-spot",
       "manufacturerUrl": "https://www.ayrton.eu/produit/perseo-profile/",
       "datasheetUrl": "https://www.ayrton.eu/products/perseo-profile/",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 800,
+      "lumens": 30000,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
@@ -935,10 +935,10 @@
       "lensType": "zoom",
       "zoomRange": [
         7,
-        56
+        58
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 6900,
+      "weight": 38.8,
       "mountType": "yoke",
       "ipRating": "IP65"
     },
@@ -949,8 +949,8 @@
       "category": "moving-spot",
       "manufacturerUrl": "https://www.ayrton.eu/produit/karif-lt/",
       "datasheetUrl": "https://www.ayrton.eu/products/karif-lt/",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 550,
+      "lumens": 14000,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
@@ -960,8 +960,8 @@
         2.8,
         47
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 7000,
+      "weight": 27,
       "mountType": "yoke"
     },
     {
@@ -971,8 +971,8 @@
       "category": "moving-wash",
       "manufacturerUrl": "https://www.ayrton.eu/produit/bora/",
       "datasheetUrl": "https://www.ayrton.eu/products/bora-s/",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 1150,
+      "lumens": 40000,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
@@ -983,7 +983,7 @@
         64
       ],
       "colorTemp": 6800,
-      "weight": 42.5,
+      "weight": 37.8,
       "mountType": "yoke"
     },
     {
@@ -994,15 +994,15 @@
       "manufacturerUrl": "https://www.etcconnect.com/Products/Lighting-Fixtures/Source-Four-LED-Series-3/Features.aspx",
       "datasheetUrl": "https://www.etcconnect.com/Products/Entertainment-Fixtures/Source-Four-LED-Series-3/Features.aspx",
       "wattage": 307,
-      "lumens": 8200,
+      "lumens": 10889,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "interchangeable",
-      "colorTemp": 6800,
+      "colorTemp": 0,
       "cri": 90,
-      "weight": 42.5,
+      "weight": 8.87,
       "mountType": "clamp"
     },
     {
@@ -1012,15 +1012,15 @@
       "category": "profile",
       "manufacturerUrl": "https://www.etcconnect.com/workarea/DownloadAsset.aspx?id=10737484146",
       "datasheetUrl": "https://www.etcconnect.com/Products/Lighting-Fixtures/ColorSource-Spot/Features.aspx",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 166,
+      "lumens": 6932,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "interchangeable",
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 0,
+      "weight": 7.7,
       "mountType": "clamp"
     },
     {
@@ -1030,19 +1030,23 @@
       "category": "moving-wash",
       "manufacturerUrl": "https://chauvetprofessional.com/product/maverick-storm-1-wash/",
       "datasheetUrl": "https://chauvetprofessional.com/product/maverick-storm-1-wash/",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "wattage": 461,
+      "lumens": 6000,
+      "beamAngle": 7,
+      "fieldAngle": 11,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "zoom",
       "zoomRange": [
-        11,
-        42
+        6.7,
+        56.5
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 0,
+      "colorTempRange": [
+        2800,
+        10000
+      ],
+      "weight": 27,
       "mountType": "yoke",
       "ipRating": "IP65"
     },
@@ -1051,23 +1055,51 @@
       "name": "Proteus Maximus",
       "manufacturer": "Elation",
       "category": "moving-spot",
-      "datasheetUrl": "https://www.elationlighting.com/proteus-maximus",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "manufacturerUrl": "https://www.elationlighting.com/products/proteus-maximus",
+      "datasheetUrl": "https://www.elationlighting.com/products/proteus-maximus",
+      "wattage": 1400,
+      "lumens": 38615,
+      "beamAngle": 41.2,
+      "fieldAngle": 51,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "zoom",
       "zoomRange": [
-        5.5,
-        55
+        4.8,
+        41.2
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 6500,
+      "cri": 70,
+      "weight": 53,
       "mountType": "yoke",
       "ipRating": "IP65",
-      "dmxChannels": 37
+      "dmxChannels": 37,
+      "specSource": {
+        "wattage": {
+          "value": "1400",
+          "source": "Elation product page: \"Max Power Consumption 1,400W\""
+        },
+        "lumens": {
+          "value": "38615",
+          "source": "Elation photometric test report PRM992 DL 005 (7/22/2019), zoom out, integrating sphere: 38615 lm; zoom in: 15756 lm. The product page advertises \"50,000 Total Lumen Output\""
+        },
+        "beamAngle": {
+          "value": "41.2",
+          "source": "Elation photometric test report, zoom out: 41.2° (50%)"
+        },
+        "fieldAngle": {
+          "value": "51",
+          "source": "Elation photometric test report, zoom out: 51° (10%)"
+        },
+        "colorTemp": {
+          "value": "6500",
+          "source": "Elation product page: \"950W 6,500K Bright White LED Engine\""
+        },
+        "weight": {
+          "value": "53",
+          "source": "Elation product page: \"117 lbs. (53kg)\""
+        }
+      }
     },
     {
       "id": "robe-iforte-ltx",
@@ -1120,8 +1152,8 @@
       "manufacturer": "Martin / Harman",
       "category": "moving-spot",
       "datasheetUrl": "https://www.martin.com/en/products/mac-encore-performance-cld",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 596,
+      "lumens": 11600,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
@@ -1131,8 +1163,8 @@
         12,
         48
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 6000,
+      "weight": 31,
       "mountType": "yoke"
     },
     {
@@ -1142,42 +1174,75 @@
       "category": "moving-wash",
       "manufacturerUrl": "https://www.martin.com/en-US/products/mac-aura-xip",
       "datasheetUrl": "https://www.martin.com/en/products/mac-aura-xip",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "wattage": 340,
+      "lumens": 6000,
+      "beamAngle": 6.3,
+      "fieldAngle": 8.8,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "zoom",
       "zoomRange": [
-        8,
-        60
+        6.3,
+        35.3
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 0,
+      "weight": 8.95,
       "mountType": "yoke",
-      "ipRating": "IP65"
+      "ipRating": "IP54"
     },
     {
       "id": "elation-fuze-max-profile",
       "name": "Fuze Max Profile",
       "manufacturer": "Elation",
       "category": "moving-spot",
-      "datasheetUrl": "https://www.elationlighting.com/fuze-max-profile",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "manufacturerUrl": "https://www.elationlighting.com/products/fuze-max-profile",
+      "datasheetUrl": "https://www.elationlighting.com/products/fuze-max-profile",
+      "wattage": 1126,
+      "lumens": 21000,
+      "beamAngle": 50.3,
+      "fieldAngle": 55,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "zoom",
       "zoomRange": [
-        5.5,
-        52
+        6.6,
+        50.3
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
-      "mountType": "yoke"
+      "colorTemp": 6500,
+      "colorTempRange": [
+        2400,
+        8500
+      ],
+      "cri": 92,
+      "weight": 34.6,
+      "mountType": "yoke",
+      "ipRating": "IP20",
+      "specSource": {
+        "wattage": {
+          "value": "1126",
+          "source": "Elation data sheet: \"1126W Max Power Consumption\""
+        },
+        "lumens": {
+          "value": "21000",
+          "source": "Elation data sheet: \"21.000 Total Lumen Output\""
+        },
+        "beamAngle": {
+          "value": "50.3",
+          "source": "Elation data sheet: \"Beam Angle 6.6° - 50.3°\", wide end"
+        },
+        "fieldAngle": {
+          "value": "55",
+          "source": "Elation data sheet: \"Field Angle 7.8° - 55°\", wide end"
+        },
+        "colorTemp": {
+          "value": "6500",
+          "source": "Elation data sheet: \"800W 6,500K RGBMA LED Engine\""
+        },
+        "weight": {
+          "value": "34.6",
+          "source": "Elation data sheet: \"76.3 lbs. (34.6kg)\""
+        }
+      }
     },
     {
       "id": "sgm-p6",
@@ -1185,15 +1250,19 @@
       "manufacturer": "SGM",
       "category": "flood",
       "datasheetUrl": "https://www.sgmlighting.com/products/p%c2%b76",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "wattage": 630,
+      "lumens": 18297,
+      "beamAngle": 11,
+      "fieldAngle": 20,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "fixed",
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 0,
+      "colorTempRange": [
+        2000,
+        10000
+      ],
+      "weight": 14.5,
       "mountType": "yoke",
       "ipRating": "IP66"
     },
@@ -1202,17 +1271,45 @@
       "name": "Vizi Beam 12RX",
       "manufacturer": "ADJ",
       "category": "moving-beam",
-      "datasheetUrl": "https://www.adj.com/vizi-beam-12rx",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "manufacturerUrl": "https://www.adj.com/products/vizi-beam-12rx",
+      "datasheetUrl": "https://www.adj.com/cdn/shop/files/2ca72f044fa2e035f0dc8f48c1a55abdec2db15c_Vizi_Beam_12RX_Photometrics_Test_Report.PDF.pdf",
+      "wattage": 371,
+      "lumens": 9406,
+      "beamAngle": 0.8,
+      "fieldAngle": 1.8,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "fixed",
-      "colorTemp": 6800,
-      "weight": 42.5,
-      "mountType": "yoke"
+      "colorTemp": 7800,
+      "cri": 73.8,
+      "weight": 18,
+      "mountType": "yoke",
+      "specSource": {
+        "wattage": {
+          "value": "371",
+          "source": "ADJ product page: \"Max power consumption: 384W (@120V), 371W (@230V)\""
+        },
+        "lumens": {
+          "value": "9406",
+          "source": "ADJ photometric test report (2/6/2020): \"Output: 9406 lm\""
+        },
+        "beamAngle": {
+          "value": "0.8",
+          "source": "ADJ photometric test report: beam angle 50% 0.8°. The product page rounds to a \"2-degree beam angle\""
+        },
+        "fieldAngle": {
+          "value": "1.8",
+          "source": "ADJ photometric test report: field angle 10% 1.8°"
+        },
+        "colorTemp": {
+          "value": "7800",
+          "source": "ADJ product page: \"Color temperature: 7800K\"; test report: 7574 K"
+        },
+        "weight": {
+          "value": "18",
+          "source": "ADJ product page: \"39.7 lbs. / 18 kg.\""
+        }
+      }
     },
     {
       "id": "astera-ax1-pixeltube",
@@ -1221,15 +1318,15 @@
       "category": "cyc",
       "manufacturerUrl": "https://astera-led.com/products/ax1-pixeltube/",
       "datasheetUrl": "https://astera-led.com/products/ax1-pixeltube/",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "wattage": 28,
+      "lumens": 723,
+      "beamAngle": 120,
+      "fieldAngle": 180,
       "beamShape": "linear",
       "beamRatioWH": 8,
       "lensType": "fixed",
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 0,
+      "weight": 1,
       "mountType": "clamp",
       "ipRating": "IP65"
     },
@@ -1238,16 +1335,47 @@
       "name": "Rogue R2 Spot",
       "manufacturer": "Chauvet Professional",
       "category": "moving-spot",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "wattage": 301,
+      "lumens": 0,
+      "beamAngle": 16.5,
+      "fieldAngle": 16.5,
+      "photometric": {
+        "lux": 5000,
+        "distance": 5,
+        "beamAngle": 16.5
+      },
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "fixed",
       "colorTemp": 6800,
-      "weight": 42.5,
-      "mountType": "yoke"
+      "weight": 21.2,
+      "mountType": "yoke",
+      "specSource": {
+        "wattage": {
+          "value": "301",
+          "source": "Chauvet user manual Rev. 4 (2014, copy at la-bs.com), technical specifications: 301 W at 230 V"
+        },
+        "lumens": {
+          "value": "0",
+          "source": "not stated by the manufacturer; the calculation uses 5,000 lux at 5 m from the user manual"
+        },
+        "beamAngle": {
+          "value": "16.5",
+          "source": "Chauvet user manual Rev. 4: \"Beam angle 16.5°\""
+        },
+        "fieldAngle": {
+          "value": "16.5",
+          "source": "not stated by the manufacturer; set to the beam angle"
+        },
+        "colorTemp": {
+          "value": "6800",
+          "source": "not stated by the manufacturer"
+        },
+        "weight": {
+          "value": "21.2",
+          "source": "Chauvet user manual Rev. 4: \"46.6 lb (21.2 kg)\""
+        }
+      }
     },
     {
       "id": "chauvet-colordash-par-h12x",
@@ -1256,19 +1384,19 @@
       "category": "par",
       "manufacturerUrl": "https://chauvetprofessional.com/product/colordash-par-h12x-ip/",
       "datasheetUrl": "https://chauvetprofessional.com/product/colordash-par-h12x-ip/",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "wattage": 123,
+      "lumens": 4532,
+      "beamAngle": 22.2,
+      "fieldAngle": 36.9,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "fixed",
-      "colorTemp": 6800,
+      "colorTemp": 0,
       "colorTempRange": [
         2800,
         10000
       ],
-      "weight": 42.5,
+      "weight": 5.4,
       "mountType": "clamp",
       "ipRating": "IP65"
     },
@@ -1279,7 +1407,7 @@
       "category": "moving-wash",
       "manufacturerUrl": "https://www.robe.cz/ledbeam-350",
       "datasheetUrl": "https://www.robe.cz/ledbeam-350",
-      "wattage": 307,
+      "wattage": 450,
       "lumens": 8200,
       "beamAngle": 10,
       "fieldAngle": 10,
@@ -1287,11 +1415,15 @@
       "beamRatioWH": 1,
       "lensType": "zoom",
       "zoomRange": [
-        4,
-        50
+        3.8,
+        60
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 0,
+      "colorTempRange": [
+        2700,
+        8000
+      ],
+      "weight": 9.9,
       "mountType": "yoke"
     },
     {
@@ -1299,44 +1431,95 @@
       "name": "KL Panel XL",
       "manufacturer": "Elation",
       "category": "led-panel",
-      "manufacturerUrl": "https://elationlighting.com/kl-panel-xl",
-      "datasheetUrl": "https://www.elationlighting.com/kl-panel-xl",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "manufacturerUrl": "https://www.elationlighting.com/products/kl-panel-xl",
+      "datasheetUrl": "https://www.elationlighting.com/products/kl-panel-xl",
+      "wattage": 544,
+      "lumens": 44000,
+      "beamAngle": 111,
+      "fieldAngle": 155.4,
       "beamShape": "rectangular",
       "beamRatioWH": 1.33,
       "lensType": "fixed",
-      "colorTemp": 6800,
+      "colorTemp": 0,
       "colorTempRange": [
         2000,
         10000
       ],
       "cri": 95,
-      "weight": 42.5,
-      "mountType": "yoke"
+      "weight": 17.2,
+      "mountType": "yoke",
+      "ipRating": "IP20",
+      "specSource": {
+        "wattage": {
+          "value": "544",
+          "source": "Elation data sheet: \"Max Power Consumption 544W\""
+        },
+        "lumens": {
+          "value": "44000",
+          "source": "Elation data sheet: \"up to 44,000 Total Lumen Output\"; test report, no diffuser, 2700K: 43729 lm"
+        },
+        "beamAngle": {
+          "value": "111",
+          "source": "Elation data sheet, without diffuser: 111° (with diffuser 101°)"
+        },
+        "fieldAngle": {
+          "value": "155.4",
+          "source": "Elation data sheet, without diffuser: 155.4° (with diffuser 159.4°)"
+        },
+        "weight": {
+          "value": "17.2",
+          "source": "Elation data sheet: \"37.9 lbs. (17.2 kg)\""
+        }
+      }
     },
     {
       "id": "adj-focus-spot-6z",
       "name": "Focus Spot 6Z",
       "manufacturer": "ADJ",
       "category": "moving-spot",
-      "datasheetUrl": "https://www.adj.com/focus-spot-6z",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "manufacturerUrl": "https://www.adj.com/products/focus-spot-6z",
+      "datasheetUrl": "https://www.adj.com/cdn/shop/files/5b03deeea8a3b05cf73b1ff7baade8c25249dd12_Focus_Spot_6Z_Zoom_Out_Photometric_Test_Report.pdf",
+      "wattage": 380,
+      "lumens": 10549,
+      "beamAngle": 28.2,
+      "fieldAngle": 31.2,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "zoom",
       "zoomRange": [
         9,
-        28
+        28.2
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
-      "mountType": "yoke"
+      "colorTemp": 15649,
+      "cri": 75.4,
+      "weight": 20,
+      "mountType": "yoke",
+      "specSource": {
+        "wattage": {
+          "value": "380",
+          "source": "ADJ product page: \"Max power consumption: 380W\""
+        },
+        "lumens": {
+          "value": "10549",
+          "source": "ADJ photometric test report (12/5/2019), zoom out: \"Output: 10549 lm\"; the product page says \"11,000 Lumens\""
+        },
+        "beamAngle": {
+          "value": "28.2",
+          "source": "ADJ photometric test report, zoom out: beam angle 50% 28.2°"
+        },
+        "fieldAngle": {
+          "value": "31.2",
+          "source": "ADJ photometric test report, zoom out: field angle 10% 31.2°"
+        },
+        "colorTemp": {
+          "value": "15649",
+          "source": "ADJ photometric test report, zoom out: \"15649 K\"; the product page only says \"Cool White LED\""
+        },
+        "weight": {
+          "value": "20",
+          "source": "ADJ product page: \"43.6 lbs. / 20 kg.\""
+        }
+      }
     },
     {
       "id": "chauvet-rogue-r1-beamwash",
@@ -1345,10 +1528,10 @@
       "category": "moving-wash",
       "manufacturerUrl": "https://chauvetprofessional.com/product/rogue-r1-beamwash/",
       "datasheetUrl": "https://chauvetprofessional.com/product/rogue-r1-beamwash/",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "wattage": 284,
+      "lumens": 3967,
+      "beamAngle": 4,
+      "fieldAngle": 5,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "zoom",
@@ -1356,12 +1539,12 @@
         3.4,
         67.7
       ],
-      "colorTemp": 6800,
+      "colorTemp": 0,
       "colorTempRange": [
         2800,
         10000
       ],
-      "weight": 42.5,
+      "weight": 5.35,
       "mountType": "yoke"
     },
     {
@@ -1370,8 +1553,8 @@
       "manufacturer": "Cameo",
       "category": "moving-spot",
       "datasheetUrl": "https://www.cameolight.com/en/solutions/rental/moving-lights/spot-moving-heads/19890/opus-s5",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 650,
+      "lumens": 17500,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
@@ -1381,8 +1564,8 @@
         6,
         46
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 6700,
+      "weight": 24,
       "mountType": "yoke"
     },
     {
@@ -1390,8 +1573,8 @@
       "name": "OPUS H5",
       "manufacturer": "Cameo",
       "category": "moving-beam",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 700,
+      "lumens": 16000,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
@@ -1401,8 +1584,8 @@
         2,
         42
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 7500,
+      "weight": 27,
       "mountType": "yoke"
     },
     {
@@ -1412,8 +1595,8 @@
       "category": "moving-beam",
       "manufacturerUrl": "https://www.cameolight.com/en/series/otos-series/26039/otos-h5",
       "datasheetUrl": "https://www.cameolight.com/en/series/otos-series/26039/otos-h5",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 700,
+      "lumens": 19000,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
@@ -1424,7 +1607,7 @@
         42
       ],
       "colorTemp": 6800,
-      "weight": 42.5,
+      "weight": 33,
       "mountType": "yoke",
       "ipRating": "IP65"
     },
@@ -1434,19 +1617,19 @@
       "manufacturer": "Cameo",
       "category": "moving-spot",
       "datasheetUrl": "https://www.cameolight.com/detail/index/sArticle/29049",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 780,
+      "lumens": 19000,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "zoom",
       "zoomRange": [
-        7,
-        50
+        6,
+        46
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 6900,
+      "weight": 34,
       "mountType": "yoke",
       "ipRating": "IP65"
     },
@@ -1455,11 +1638,17 @@
       "name": "EVOS S3",
       "manufacturer": "Cameo",
       "category": "moving-spot",
-      "datasheetUrl": "https://www.cameolight.com/de/downloads/file/id/1725041077",
-      "wattage": 307,
-      "lumens": 8200,
+      "datasheetUrl": "https://www.adamhall.com/shop/en/evos-s3-cles3",
+      "wattage": 460,
+      "lumens": 12000,
       "beamAngle": 10,
       "fieldAngle": 10,
+      "photometric": {
+        "lux": 41000,
+        "distance": 3,
+        "beamAngle": 10,
+        "colorTemp": 6800
+      },
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "zoom",
@@ -1468,8 +1657,35 @@
         38
       ],
       "colorTemp": 6800,
-      "weight": 42.5,
-      "mountType": "yoke"
+      "weight": 23.5,
+      "mountType": "yoke",
+      "ipRating": "IP20",
+      "specSource": {
+        "wattage": {
+          "value": "460",
+          "source": "Adam Hall (Cameo) product page: \"Power consumption 460 W\""
+        },
+        "lumens": {
+          "value": "12000",
+          "source": "Adam Hall (Cameo) product page: \"Luminous flux 12,000 lm\""
+        },
+        "beamAngle": {
+          "value": "10",
+          "source": "Cameo user manual, technical specifications: 10° - 38°, 41000 lx @ 3 m at 10°"
+        },
+        "fieldAngle": {
+          "value": "10",
+          "source": "not stated by the manufacturer; set to the beam angle"
+        },
+        "colorTemp": {
+          "value": "6800",
+          "source": "Adam Hall (Cameo) product page: \"Color temperature 6800\""
+        },
+        "weight": {
+          "value": "23.5",
+          "source": "Cameo user manual, technical specifications: 23.5 kg"
+        }
+      }
     },
     {
       "id": "cameo-evos-w7",
@@ -1477,23 +1693,23 @@
       "manufacturer": "Cameo",
       "category": "moving-wash",
       "datasheetUrl": "https://www.cameolight.com/en/solutions/rental/moving-lights/beam-moving-heads/20565/evos-w7",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "wattage": 900,
+      "lumens": 12500,
+      "beamAngle": 4.5,
+      "fieldAngle": 7,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "zoom",
       "zoomRange": [
-        7,
-        50
+        4.5,
+        34
       ],
-      "colorTemp": 6800,
+      "colorTemp": 0,
       "colorTempRange": [
         2700,
         8000
       ],
-      "weight": 42.5,
+      "weight": 23,
       "mountType": "yoke"
     },
     {
@@ -1501,23 +1717,51 @@
       "name": "OTOS B5",
       "manufacturer": "Cameo",
       "category": "moving-beam",
-      "manufacturerUrl": "https://www.cameolight.com/en/solutions/rental/moving-lights/beam-moving-heads/29085/otos-b5",
-      "datasheetUrl": "https://www.cameolight.com/detail/index/sArticle/29085",
-      "wattage": 307,
-      "lumens": 8200,
-      "beamAngle": 10,
-      "fieldAngle": 10,
+      "manufacturerUrl": "https://www.cameolight.com/en/beam/otos-b5-clotosb5",
+      "datasheetUrl": "https://www.adamhall.com/shop/en/otos-b5-clotosb5",
+      "wattage": 700,
+      "lumens": 0,
+      "beamAngle": 1,
+      "fieldAngle": 1,
+      "photometric": {
+        "lux": 11500,
+        "distance": 100,
+        "beamAngle": 1,
+        "colorTemp": 6800
+      },
       "beamShape": "circular",
       "beamRatioWH": 1,
-      "lensType": "zoom",
-      "zoomRange": [
-        2,
-        24
-      ],
+      "lensType": "fixed",
       "colorTemp": 6800,
-      "weight": 42.5,
+      "weight": 33,
       "mountType": "yoke",
-      "ipRating": "IP65"
+      "ipRating": "IP65",
+      "specSource": {
+        "wattage": {
+          "value": "700",
+          "source": "Adam Hall (Cameo) product page: \"Rated power 700 W\""
+        },
+        "lumens": {
+          "value": "0",
+          "source": "not stated by the manufacturer for the fixture; 24,000 lm belongs to the bare 480 W lamp. The calculation uses 11,500 lx at 100 m"
+        },
+        "beamAngle": {
+          "value": "1",
+          "source": "Adam Hall (Cameo) product page: \"Beam: 1°\", no zoom"
+        },
+        "fieldAngle": {
+          "value": "1",
+          "source": "not stated by the manufacturer; set to the beam angle"
+        },
+        "colorTemp": {
+          "value": "6800",
+          "source": "Adam Hall (Cameo) product page: \"Correlated colour temperature (CCT) 6800 K\""
+        },
+        "weight": {
+          "value": "33",
+          "source": "Adam Hall (Cameo) product page: \"Weight 33 kg\""
+        }
+      }
     },
     {
       "id": "cameo-movo-beam-z100",
@@ -1526,8 +1770,8 @@
       "category": "moving-beam",
       "manufacturerUrl": "https://www.cameolight.com/en/solutions/dj-musicians/moving-lights/moving-heads/17232/movo-beam-z100",
       "datasheetUrl": "https://www.cameolight.com/en/solutions/dj-musicians/moving-lights/moving-heads/17232/movo-beam-z100",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 140,
+      "lumens": 1220,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
@@ -1537,8 +1781,8 @@
         4,
         30
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 0,
+      "weight": 6.5,
       "mountType": "yoke"
     },
     {
@@ -1548,21 +1792,21 @@
       "category": "moving-beam",
       "manufacturerUrl": "https://www.robe.cz/megapointe",
       "datasheetUrl": "https://www.robe.cz/megapointe",
-      "wattage": 307,
-      "lumens": 8200,
+      "wattage": 670,
+      "lumens": 20375,
       "beamAngle": 10,
       "fieldAngle": 10,
       "beamShape": "circular",
       "beamRatioWH": 1,
       "lensType": "zoom",
       "zoomRange": [
-        3,
-        45
+        1.8,
+        42
       ],
-      "colorTemp": 6800,
-      "weight": 42.5,
+      "colorTemp": 6300,
+      "weight": 22,
       "mountType": "yoke",
-      "dmxChannels": 30
+      "dmxChannels": 39
     },
     {
       "id": "robe-robin-pointe",
@@ -1592,8 +1836,8 @@
       "name": "Mythos 2",
       "manufacturer": "Clay Paky",
       "category": "moving-beam",
-      "wattage": 440,
-      "lumens": 23000,
+      "wattage": 700,
+      "lumens": 22000,
       "beamAngle": 4,
       "fieldAngle": 50,
       "beamShape": "circular",
@@ -1606,7 +1850,7 @@
       "colorTemp": 7000,
       "weight": 32,
       "mountType": "yoke",
-      "dmxChannels": 26
+      "dmxChannels": 34
     },
     {
       "id": "claypaky-sharpy",

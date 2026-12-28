@@ -3,6 +3,15 @@
 import type { Messages } from '../types';
 
 export default {
+  'shading.drag': 'Drag to move. Double-click to reset the position.',
+  'shading.trySim': 'Start simulator',
+  'shading.connectionOptions': 'Connection and control path',
+  'shading.stepTarget': '1 · Choose a target',
+  'shading.stepArm': '2 · Enable control',
+  'shading.stepLive': '3 · Shade live',
+  'shading.targetHint': 'Choose the camera to control or try the simulator.',
+  'shading.armHint': 'Check the target and enable shading. AI access is optional.',
+  'shading.gestureHint': 'Drag in the RGB parade or waveform for brightness. Adjust hue and saturation in the vectorscope.',
   'shading.menu': 'Touch Shading …',
   'shading.buttonTitle': 'Touch Shading: control a camera from the parade, waveform and vectorscope',
   'shading.simName': 'Shading simulator',
@@ -227,7 +236,7 @@ export default {
   'shguide.do.autoSetup': "Iris closed (or capped): Auto Black. Then white card in the measuring frame, iris to about 90 %: Auto White. The steps after this one are the check of what the camera set by itself.",
   'shguide.do.black': "Close the iris (or cap the lens). Set master black so Y′ in the measuring frame sits between 0.5 and 3.5 %.",
   'shguide.do.blackBal': "Iris still closed: run the camera’s black balance or trim Black R and B until R′, G′, B′ are equal (±0.5 %).",
-  'shguide.do.flare': "Remember the black with the iris closed (⚙). Then open the iris on a black object in the measuring frame (black velvet, a hole), about 1 to 1.5 stops over the white level: the difference is the flare vector. Afterwards close the iris and touch up black once more – flare and black interact.",
+  'shguide.do.flare': "Remember the black with the iris closed (⚙). Then open the iris on a black object in the measuring frame (black velvet, a hole), about 1 to 1.5 stops over the white level: the difference is flare. Take it out with the FLARE control, not with master black. Afterwards close the iris and touch up black once more – flare and black interact.",
   'shguide.do.grey': "Open the iris on a grey card or grey scale in the measuring frame. R′, G′, B′ should be equal (±1 %); a cast here means black or white balance is off – the bus has no gamma per channel.",
   'shguide.do.white': "White card in the measuring frame, iris to about 90 %. Trim White R and B until R′, G′, B′ are equal (±1 %).",
   'shguide.do.knee': "Whole picture with the brightest highlights of the scene: at most 0.2 % of the samples at 100 % and no peak above 105 % – otherwise lower the knee point or white clip at the camera.",
@@ -236,6 +245,7 @@ export default {
   'shguide.cbcrValues': "Y′CbCr: Cb {cb} · Cr {cr} (both 0 = neutral)",
   'shguide.kneeValues': "Peak {max} · clipped {clip} %",
   'shguide.flareValues': "Flare: ΔY′ {dy} · chroma {c} % at {a}°",
+  'shguide.flareTurn': "FLARE at the camera control panel (R, G, B or master) until the black object is as low and neutral as with the iris closed. Leave master black where it is. Open − closed: R {r} · G {g} · B {b}",
   'shguide.needClosed': "Remember the black with the iris closed first (⚙ → Remember).",
   'shguide.state.ok': "✓ in tolerance",
   'shguide.state.adjust': "Adjust:",

@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { handleNativePro } from './nativeEntitlementIpc.js'
 import {
   companionConnections,
   sendControlAction,
@@ -20,7 +20,7 @@ import {
  * stehen. Hier wird gesprochen, nicht entschieden.
  */
 export const registerSwitcherIpc = () => {
-  ipcMain.handle('switcher:send', async (_event, action: ControlAction) => {
+  handleNativePro('switcher:send', async (_event, action: ControlAction) => {
     // Der Befehl kommt aus dem Renderer, also wird er hier geprueft und nicht
     // geglaubt — dieselbe Regel wie bei der Pfad-Validierung. Ein Befehl ohne
     // Protokoll oder mit einem unbekannten wird abgelehnt statt geraten.
@@ -46,7 +46,7 @@ export const registerSwitcherIpc = () => {
    * Eingriff — es steht deshalb nicht hinter der Bestaetigung, die das
    * Schalten verlangt.
    */
-  ipcMain.handle(
+  handleNativePro(
     'switcher:companionConnections',
     async (_event, params: { host?: unknown; port?: unknown }) => {
       const host = typeof params?.host === 'string' ? params.host.trim() : ''

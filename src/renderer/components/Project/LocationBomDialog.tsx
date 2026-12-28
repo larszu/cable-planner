@@ -1,3 +1,4 @@
+import { markFreePdf } from '../../lib/freePdfWatermark'
 import { useMemo, useState } from 'react'
 import { bomTyp } from '../../lib/kabelEnden'
 import { mitAllenElementen } from '../../lib/alleElementeRendern'
@@ -331,7 +332,7 @@ export const LocationBomDialog = () => {
       }
 
       // v7.9.116 — Einheitlicher Stempel: YYYYMMDD_<location>_NNN_stueckliste.pdf
-      pdf.save(buildExportFilenameWithSuffix(location.name, 'stueckliste', 'pdf'))
+      markFreePdf(pdf).save(buildExportFilenameWithSuffix(location.name, 'stueckliste', 'pdf'))
     } finally {
       setBusy(false)
     }

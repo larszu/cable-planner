@@ -122,6 +122,9 @@ const SONSTIGE_DOMAENEN = [
   'testPattern',
   'credentials',
   'documentLog',
+  // Reservierungen aus der Mietsoftware. Kein Geraet: die Zeilen leben nur im
+  // Abgleich-Fenster und werden nie in den Plan geschrieben.
+  'erp',
   'graphml',
   'library',
   'logs',

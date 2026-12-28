@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { interpoliere, mitLedGewichten, rigging } from '../src/renderer/lib/rigging'
-import { RIGGING_QUERSCHNITTE } from '../src/renderer/lib/riggingQuerschnitte'
+import { RIGGING_QUERSCHNITTE } from '../src/renderer/avplan/rigging'
 import { runDrawingChecks } from '../src/renderer/lib/drawingChecks'
 import type { RaumObjekt } from '../src/renderer/types/raum'
 import type { LedPanelType, LedWall } from '../src/renderer/types/ledWall'

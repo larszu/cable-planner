@@ -40,7 +40,14 @@ export const LizenzTab = () => {
     const f = await openFilePicker('.lzlizenz,application/json,text/plain')
     if (!f) return
     const e = await einspielen(await f.text())
-    setMeldung(lizenzText(sprache, e))
+    setMeldung(
+      e.behalten
+        ? format(
+            t('lizenz.behalten', 'This licence file is older than the installed one. The newer one (updates until {bis}) stays.'),
+            { bis: e.lizenz?.updatesBis ?? '' },
+          )
+        : lizenzText(sprache, e),
+    )
   }
 
   const knopf =

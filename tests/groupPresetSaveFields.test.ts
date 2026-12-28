@@ -1,4 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest'
+import { useProjectStore } from '../src/renderer/store/projectStore'
 import { itemFromEquipment } from '../src/renderer/lib/rackPreset'
 import type { EquipmentItem } from '../src/renderer/types/equipment'
 
@@ -86,7 +87,6 @@ describe('saveGroupPreset — der Weg, auf dem es wirklich passiert', () => {
   beforeEach(() => localStorage.clear())
 
   const save = async (items: EquipmentItem[]) => {
-    const { useProjectStore } = await import('../src/renderer/store/projectStore')
     useProjectStore.setState({ groupPresets: [] })
     useProjectStore.setState((s) => ({ project: { ...s.project, equipment: items, cables: [] } }))
     useProjectStore.getState().saveGroupPreset('Regie-Block', items.map((i) => i.id))

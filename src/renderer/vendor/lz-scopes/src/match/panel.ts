@@ -12,6 +12,7 @@ import {
 import { num, t } from '../i18n';
 
 export interface MatchSettings {
+  probe?: string;
   /** 'target:<name>' (colour target) or 'src:<id>' (reference camera) */
   ref?: string;
   /** series of measurements (effect paints: several spots/angles), signals in `seriesSpace` */
@@ -24,8 +25,15 @@ export interface MatchSettings {
 export const spaceOf = (s: Source): Space => ({ transfer: s.transfer, gamut: s.gamut, hlgLw: s.hlgLw });
 
 /** What the source measures: mean of the ROI / tracked faces, else the probe pixel. */
-export function measure(s: Source): { rgb: Rgb; how: string } | null {
+export function measure(s: Source, point?: string): { rgb: Rgb; how: string } | null {
   if (!s.ready) return null;
+  if (point) {
+    const pts = s.probe ? [s.probe,...(s.extraProbes ?? [])] : [];
+    const q = point.startsWith('name:') ? pts.find(v => v.name === point.slice(5)) : pts[Number(point)-1];
+    if (!q) return null;
+    const rgb = s.readPixel(q.x,q.y);
+    return rgb ? { rgb, how:q.name || t('match.howProbe',{ x:q.x,y:q.y }) } : null;
+  }
   if (s.activeRois().length && s.stats?.samples) return { rgb: [...s.stats.rgbAvg] as Rgb, how: t('match.howRoi') };
   if (s.probe) { const rgb = s.readPixel(s.probe.x, s.probe.y); if (rgb) return { rgb, how: t('match.howProbe', { x: s.probe.x, y: s.probe.y }) }; }
   return null;
@@ -40,7 +48,7 @@ export interface MatchContext {
 /** Source side (series mean when a series exists) and reference side, both in the source's encoding. */
 export function matchValues(m: MatchSettings, src: Source, c: MatchContext) {
   const sp = spaceOf(src);
-  let a: { rgb: Rgb; how: string } | null = measure(src);
+  let a: { rgb: Rgb; how: string } | null = measure(src,m.probe);
   let spread: ReturnType<typeof aggregate> = null;
   if (m.series?.length) {
     const samples = m.series.map((v) => (m.seriesSpace ? convertSignal(v, m.seriesSpace, sp) : (v as Rgb)));
@@ -65,8 +73,8 @@ export function matchValues(m: MatchSettings, src: Source, c: MatchContext) {
 export function matchSignature(m: MatchSettings | undefined, src: Source, c: MatchContext) {
   const ref = m?.ref ?? '';
   const o = ref.startsWith('src:') ? c.sourceById(ref.slice(4)) : null;
-  const st = (s: Source) => `${s.id}:${s.frameSeq}:${s.statsVersion}:${s.probe?.x},${s.probe?.y}:${s.roi?.join(',')}`;
-  return `M${st(src)}|${o ? st(o) : ''}|${JSON.stringify(c.targets)}`;
+  const st = (s: Source) => `${s.id}:${s.frameSeq}:${s.statsVersion}:${JSON.stringify(s.probe)}:${JSON.stringify(s.extraProbes)}:${s.roi?.join(',')}`;
+  return `M${m?.probe ?? ''}|${st(src)}|${o ? st(o) : ''}|${JSON.stringify(c.targets)}`;
 }
 
 const MONO = '11px ui-monospace, SFMono-Regular, Menlo, monospace';

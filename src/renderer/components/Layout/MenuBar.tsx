@@ -85,6 +85,7 @@ import { useTranslation, format } from '../../lib/i18n'
 import { projectHistory } from '../../store/projectHistory'
 import { useUiStore } from '../../store/uiStore'
 import { useProjectStore } from '../../store/projectStore'
+import { companionMoeglich } from '../../lib/companionExport'
 import { toolsInPlan } from '../../lib/deviceTools'
 import { useModule } from '../../store/settingsStore'
 import { exportStagePlotSvg } from '../../lib/exportStagePlot'
@@ -113,7 +114,7 @@ import { updaterUiAction } from '../../lib/updaterStatus'
 import { LzmLogo } from '../Brand/LzmLogo'
 import { satzText } from '../../lib/satz'
 import { acceptFuerGeraet } from '../../lib/pickFile'
-import { darfNeuAnlegen, useGesperrt, useLizenzStand } from '../../lib/lizenz'
+import { darfNeuAnlegen, GESCHUETZTE_AUSGABE, updateDeckt, useGesperrt, useLizenzStand } from '../../lib/lizenz'
 import { zeigeProHinweis } from '../../lib/proHinweis'
 
 interface MenuBarProps {
@@ -600,14 +601,15 @@ export const MenuBar = ({
     })
   }
 
-  // #pre-sale — Manueller "Auf Updates prüfen…"-Flow. Kann die App das Update
-  // selbst einspielen, lädt sie im Hintergrund und bietet danach den Neustart an.
+  // #1544 — Prüfen, Laden und Neustart sind drei Schritte; Laden und Neustart
+  // brauchen je eine Zustimmung.
   // #1378 — Kann sie es nicht (macOS ohne Developer-ID, Windows portable),
   // sagt sie das und öffnet auf Wunsch die Release-Seite. Fehler des Updaters
   // erscheinen als Dialog, sobald der Nutzer ihn angefasst hat.
   const updaterEngaged = useRef(false)
 
-  const offerUpdateDownload = async (version: string, reason: 'mac-unsigned' | 'portable') => {
+  const offerUpdateDownload = async (version: string, reason: 'mac-unsigned' | 'portable', releaseDate?: string) => {
+    if (!(await updateGedeckt(version, releaseDate))) return
     const body =
       reason === 'portable'
         ? t(
@@ -626,7 +628,49 @@ export const MenuBar = ({
     if (yes) void cablePlannerApi.updater.openDownload(version)
   }
 
+  /** Reicht die Lizenz nicht bis zu dieser Version, sagt die App das und lädt/installiert nichts. */
+  const updateGedeckt = async (version: string, releaseDate?: string): Promise<boolean> => {
+    if (updateDeckt(releaseDate)) return true
+    await infoDialog(t('app.menu.help.updateNotCovered', 'Update not covered by your licence'), {
+      tone: 'info',
+      body: format(
+        t(
+          'app.menu.help.updateNotCoveredBody',
+          'We could not confirm that version {version} is covered by your update period. The installed version stays Pro and keeps working. Check your update period under Settings → Licence.',
+        ),
+        { version },
+      ),
+    })
+    return false
+  }
+
+  const updateDatum = useRef<string | undefined>(undefined)
+
+  const askUpdateDownload = async (version: string, releaseDate?: string, notes?: string) => {
+    updateDatum.current = releaseDate
+    if (!(await updateGedeckt(version, releaseDate))) return
+    const frage = format(
+      t('app.menu.help.updateAskBody', 'Version {version} is available. Download it now? Nothing is installed until you restart.'),
+      { version },
+    )
+    const yes = await confirmDialog(t('app.menu.help.updateAvailable', 'Update available'), {
+      body: notes ? `${frage}\n\n${notes}` : frage,
+      okLabel: t('app.menu.help.updateDownload', 'Download'),
+      cancelLabel: t('common.later', 'Later'),
+    })
+    if (!yes) return
+    updaterEngaged.current = true
+    void cablePlannerApi.updater.download()
+  }
+
   const handleCheckUpdates = async () => {
+    if (GESCHUETZTE_AUSGABE) {
+      await infoDialog(t('app.menu.help.updateUnavailable', 'Update check unavailable'), {
+        tone: 'info',
+        body: t('app.menu.help.updateProtectedHold', 'Protected updates are not available in this test build. Your installed version remains unchanged.'),
+      })
+      return
+    }
     updaterEngaged.current = true
     try {
       const r = await cablePlannerApi.updater.check()
@@ -641,18 +685,9 @@ export const MenuBar = ({
         return
       }
       if (r.available && r.manual) {
-        await offerUpdateDownload(r.latest ?? '', r.manual)
+        await offerUpdateDownload(r.latest ?? '', r.manual, r.releaseDate)
       } else if (r.available) {
-        await infoDialog(t('app.menu.help.updateAvailable', 'Update available'), {
-          tone: 'success',
-          body: format(
-            t(
-              'app.menu.help.updateAvailableBody',
-              'Version {latest} is downloading in the background and will install on quit. Once the download finishes, the app will offer a restart.',
-            ),
-            { latest: r.latest ?? '' },
-          ),
-        })
+        await askUpdateDownload(r.latest ?? '', r.releaseDate, r.notes)
       } else {
         await infoDialog(t('app.menu.help.updateCurrent', 'You are up to date'), {
           tone: 'info',
@@ -670,10 +705,12 @@ export const MenuBar = ({
   // Download fertig → Neustart anbieten; manuelles Update → Release-Seite
   // anbieten; Fehler → zeigen (gilt für Auto- UND manuellen Check).
   useEffect(() => {
-    if (!hasDesktopBridge) return
+    if (!hasDesktopBridge || GESCHUETZTE_AUSGABE) return
     return cablePlannerApi.updater.onStatus((s) => {
       const action = updaterUiAction(s, updaterEngaged.current)
-      if (action.kind === 'offer-restart') {
+      if (action.kind === 'ask-download') {
+        void askUpdateDownload(action.version, action.releaseDate, action.notes)
+      } else if (action.kind === 'offer-restart') {
         void confirmDialog(t('app.menu.help.updateReady', 'Update ready'), {
           body: format(
             t('app.menu.help.updateReadyBody', 'Version {version} has been downloaded. Restart now to update?'),
@@ -681,13 +718,14 @@ export const MenuBar = ({
           ),
           okLabel: t('app.menu.help.updateRestart', 'Restart now'),
           cancelLabel: t('common.later', 'Later'),
-        }).then((yes) => {
-          if (!yes) return
+        }).then(async (yes) => {
+          // Noch einmal vor der Installation: die Lizenz kann seit dem Laden gewechselt haben.
+          if (!yes || !(await updateGedeckt(action.version, updateDatum.current))) return
           updaterEngaged.current = true
           void cablePlannerApi.updater.quitAndInstall()
         })
       } else if (action.kind === 'offer-download') {
-        void offerUpdateDownload(action.version, action.reason)
+        void offerUpdateDownload(action.version, action.reason, action.releaseDate)
       } else if (action.kind === 'show-error') {
         void infoDialog(t('app.menu.help.updateInstallFailed', 'Update failed'), {
           tone: 'error',
@@ -729,7 +767,8 @@ export const MenuBar = ({
   // Die Zuordnung ist eine Datenblatt-Tatsache (`deviceTypeRegistry` ueber
   // `detectDeviceKind`), keine Namens-Vermutung — siehe `lib/deviceTools.ts`.
   const geraeteWerkzeuge = toolsInPlan(useProjectStore((s) => s.project.equipment) ?? [])
-  const hatGeraeteWerkzeuge = geraeteWerkzeuge.length > 0
+  const companion = useProjectStore((s) => companionMoeglich(s.project.equipment ?? []))
+  const hatGeraeteWerkzeuge = geraeteWerkzeuge.length > 0 || companion
 
   // Modulares UI — Handy-Zugriff nur zeigen, wenn das Mobile-Modul an ist.
   const mobileModule = useModule('mobile')
@@ -838,8 +877,8 @@ export const MenuBar = ({
           <MenuItem onClick={() => useUiStore.getState().openCsvImport()} icon={<Icon icon={ImportIcon} size="sm" />}>
             {t('app.menu.tools.csvImport', 'Import equipment from CSV…')}
           </MenuItem>
-          <MenuItem onClick={() => useUiStore.getState().openErpCsvAbgleich()} icon={<Icon icon={ImportIcon} size="sm" />}>
-            {t('app.menu.tools.erpCsvAbgleich', 'Compare plan against a reservation (CSV)…')}
+          <MenuItem onClick={() => useUiStore.getState().openErpAbgleich()} icon={<Icon icon={ImportIcon} size="sm" />}>
+            {t('app.menu.tools.erpAbgleich', 'Compare plan against a reservation…')}
           </MenuItem>
           <MenuItem onClick={() => useUiStore.getState().openGdtfImport()} icon={<Icon icon={ImportIcon} size="sm" />}>
             {t('app.menu.file.gdtfImport', 'Import GDTF / MVR…')}
@@ -1340,6 +1379,15 @@ export const MenuBar = ({
           {geraeteWerkzeuge.includes('greengo') && (
             <MenuItem onClick={() => useUiStore.getState().openGreenGoExport()} icon={<Icon icon={Headphones} size="sm" />}>
               {t('app.menu.tools.greengo', 'GreenGo intercom…')}
+            </MenuItem>
+          )}
+          {companion && (
+            <MenuItem
+              onClick={() => useUiStore.getState().setCompanionExportOpen(true)}
+              icon={<Icon icon={LayoutGrid} size="sm" />}
+              note={t('app.menu.tools.companion.note', 'Button pages for Bitfocus Companion from the plan')}
+            >
+              {t('app.menu.tools.companion', 'Companion buttons…')}
             </MenuItem>
           )}
 

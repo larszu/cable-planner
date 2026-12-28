@@ -284,8 +284,11 @@ export class AvSyncMeter {
     if (prev.y < thr && luma >= thr) {
       // exposure model: a frame integrates the light over its whole duration, PTS = start of
       // the exposure. A partly bright frame tells where in it the flash began.
-      const dt = pts - prev.t, ep = (prev.y - lo) / (hi - lo), ec = Math.min(1, (luma - lo) / (hi - lo));
-      const t = ep > 0.05 ? prev.t + (1 - ep) * dt : pts + (1 - ec) * dt;
+      // Only for neighbouring frames: with frames missing in between (busy machine) the flash would be
+      // spread over the whole gap, tens of ms too early; then it began at this frame, as far as we know.
+      const frame = median(this.frameDt)!, dt = pts - prev.t, next = dt < 1.5 * frame;
+      const ep = (prev.y - lo) / (hi - lo), ec = Math.min(1, (luma - lo) / (hi - lo));
+      const t = next && ep > 0.05 ? prev.t + (1 - ep) * dt : pts + (1 - ec) * Math.min(dt, frame);
       const last = this.flashes[this.flashes.length - 1];
       if (last === undefined || t - last.t > 0.3) {
         this.flashes.push({ t, code: null, wall: this.now() - (pts - t) * 1000 });

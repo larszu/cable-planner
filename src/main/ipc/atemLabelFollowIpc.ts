@@ -1,3 +1,4 @@
+import { handleNativePro, requireNativePro, onNativeProRevoked } from './nativeEntitlementIpc.js'
 import { BrowserWindow, ipcMain } from 'electron'
 import net from 'node:net'
 import { atemStatus, connectAtem, connectedAtem, pushAtemEvent } from '../services/atemSession.js'
@@ -21,6 +22,7 @@ const VERBINDEN_MS = 5000
 
 const follower = createFollower({
   connect: (host, port, on) => {
+    requireNativePro()
     const socket = new net.Socket()
     // Ohne eigene Frist hängt ein Verbindungsversuch an ein ausgeschaltetes
     // Gerät so lange, wie das Betriebssystem will (macOS: über eine Minute).
@@ -33,8 +35,10 @@ const follower = createFollower({
     return { destroy: () => socket.destroy() }
   },
   setLabel: async (atemHost, atemInput, label) => {
+    requireNativePro()
     let atem = connectedAtem()
     if (!atem || atemStatus().ip !== atemHost) atem = await connectAtem(atemHost)
+    requireNativePro()
     await atem.setInputSettings({ longName: label.long, shortName: label.short }, atemInput)
     pushAtemEvent(`Label aus Videohub-Route: Eingang ${atemInput} = ${label.long}`)
   },
@@ -48,11 +52,12 @@ const follower = createFollower({
 })
 
 export const registerAtemLabelFollowIpc = () => {
-  ipcMain.handle('atemLabelFollow:start', (_e, links: unknown) => {
+  onNativeProRevoked(() => follower.stop())
+  handleNativePro('atemLabelFollow:start', (_e, links: unknown) => {
     follower.start(normaliseLinks(links))
     return follower.status()
   })
-  ipcMain.handle('atemLabelFollow:update', (_e, links: unknown) => {
+  handleNativePro('atemLabelFollow:update', (_e, links: unknown) => {
     follower.update(normaliseLinks(links))
     return follower.status()
   })
@@ -60,5 +65,5 @@ export const registerAtemLabelFollowIpc = () => {
     follower.stop()
     return follower.status()
   })
-  ipcMain.handle('atemLabelFollow:status', () => follower.status())
+  handleNativePro('atemLabelFollow:status', () => follower.status())
 }

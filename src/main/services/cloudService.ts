@@ -57,7 +57,7 @@ export const cloudService = {
     const url = checkServerUrl(server)
     if (!url) return { ok: false, code: 'invalid-url' }
     if (typeof op !== 'string' || !Object.hasOwn(OPS, op) || !Array.isArray(args)) return { ok: false, code: 'invalid-call' }
-    const token = await tokenStore.get()
+    const token = await tokenStore.getFuer(url)
     if (!token) return { ok: false, code: 'not-signed-in' }
     try {
       return { ok: true, value: await OPS[op](url, token, ...(args as never[])) }

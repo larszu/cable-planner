@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RIGGING_QUERSCHNITTE } from '../src/renderer/lib/riggingQuerschnitte'
+import { RIGGING_QUERSCHNITTE } from '../src/renderer/avplan/rigging'
 import { riggingStatik } from '../src/renderer/lib/riggingStatik'
 import { ampelFuer, seitenansichten } from '../src/renderer/lib/traversenAnsicht'
 import type { RaumObjekt } from '../src/renderer/types/raum'

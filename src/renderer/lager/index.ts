@@ -113,11 +113,11 @@ export type { PlanBom, PlanBomRow } from './lib/planBom'
 
 /** Derselbe Abgleich gegen die ERP-Reservierung — in beide Richtungen. */
 export { reconcileErp, erpReconcileTable } from './lib/erpReconcile'
-// Die Reservierung aus einem CSV-Export -- derselbe Abgleich fuer Current RMS,
-// HireHop, Flex, easyjob und jedes System, das eine Liste ausgeben kann.
+// Die Reservierung aus einem CSV-Export -- derselbe Abgleich fuer Excel und
+// jedes System ohne API-Anschluss, das eine Liste ausgeben kann.
 export { erpLinesAusCsv, mengeAusZelle, ERP_CSV_ALIASES } from './lib/erpCsv'
 export type { ErpCsvFeld, ErpCsvErgebnis, ErpCsvUebersprungen } from './lib/erpCsv'
-export type { ErpBasis, ErpLine, ErpReport, ErpRow, ErpVerdict } from './lib/erpReconcile'
+export type { ErpBasis, ErpIdHerkunft, ErpLine, ErpReport, ErpRow, ErpVerdict } from './lib/erpReconcile'
 
 // ───────────────────────────────────────────────────────────────────────────
 // FRAGE 2 — „Was steht auf dem Ausgabeschein?"

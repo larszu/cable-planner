@@ -1,4 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest'
+import { useProjectStore } from '../src/renderer/store/projectStore'
 import type { EquipmentItem, EquipmentTemplate } from '../src/renderer/types/equipment'
 
 // ADR-005, Inkrement 4, Regel 2 — der aermere Nachbau darf nicht loeschen.
@@ -52,7 +53,6 @@ const richTemplate = (): EquipmentTemplate =>
   }) as unknown as EquipmentTemplate
 
 const saveOver = async (existing: EquipmentTemplate, placed: EquipmentItem) => {
-  const { useProjectStore } = await import('../src/renderer/store/projectStore')
   useProjectStore.setState({ customLibrary: [existing] })
   useProjectStore.setState((s) => ({ project: { ...s.project, equipment: [placed] } }))
   useProjectStore.getState().saveEquipmentAsTemplate(placed.id)
@@ -104,7 +104,6 @@ describe('saveEquipmentAsTemplate — was der Eintrag schon wusste, bleibt', () 
   })
 
   it('haelt den Eintrag an seiner Stelle in der Bibliothek', async () => {
-    const { useProjectStore } = await import('../src/renderer/store/projectStore')
     const other = { name: 'Zzz Letzte', category: 'Sonstiges', inputs: [], outputs: [] } as unknown as EquipmentTemplate
     useProjectStore.setState({ customLibrary: [richTemplate(), other] })
     useProjectStore.setState((s) => ({ project: { ...s.project, equipment: [item()] } }))
@@ -116,7 +115,6 @@ describe('saveEquipmentAsTemplate — was der Eintrag schon wusste, bleibt', () 
   })
 
   it('legt ohne vorhandenen Eintrag weiterhin einfach an', async () => {
-    const { useProjectStore } = await import('../src/renderer/store/projectStore')
     useProjectStore.setState({ customLibrary: [] })
     useProjectStore.setState((s) => ({ project: { ...s.project, equipment: [item()] } }))
     useProjectStore.getState().saveEquipmentAsTemplate('e1')
