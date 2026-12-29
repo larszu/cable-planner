@@ -608,10 +608,10 @@ export const MenuBar = ({
   // erscheinen als Dialog, sobald der Nutzer ihn angefasst hat.
   const updaterEngaged = useRef(false)
 
-  const offerUpdateDownload = async (version: string, reason: 'mac-unsigned' | 'portable', releaseDate?: string) => {
+  const offerUpdateDownload = async (version: string, reason: 'mac-unsigned' | 'portable' | 'protected', releaseDate?: string) => {
     if (!(await updateGedeckt(version, releaseDate))) return
     const body =
-      reason === 'portable'
+      reason === 'protected' ? t('app.menu.help.updateProtected', 'Version {version} is covered by your licence. Open My downloads to install it manually.') : reason === 'portable'
         ? t(
             'app.menu.help.updateManualPortable',
             'Version {version} is available. The portable edition cannot replace itself: download the new portable file from the release page and use it instead of this one.',

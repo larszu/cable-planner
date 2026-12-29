@@ -5,7 +5,7 @@ type UpdaterStatus = {
   version?: string
   percent?: number
   message?: string
-  reason?: 'mac-unsigned' | 'portable'
+  reason?: 'mac-unsigned' | 'portable' | 'protected'
   stuck?: boolean
   releaseDate?: string
   notes?: string

@@ -6,6 +6,8 @@ import { nativeEntitlement } from '../util/nativeEntitlementState.js'
 // No environment-based override can unlock an installed package. The private
 // packaging gate is deliberately still held until its signed manifest exists.
 let entitlement = nativeEntitlement(null)
+let updateProof: string | undefined
+export function currentUpdateProof() { return hasNativePro() ? updateProof : undefined }
 const revoked = new Set<() => void>()
 export function requireNativePro() { entitlement.require() }
 export function hasNativePro() {
@@ -19,6 +21,7 @@ export function registerNativeEntitlementIpc() {
   ipcMain.handle('licence:native-sync', (_event, text: unknown) => {
     const before = hasNativePro()
     const allowed = entitlement.update(text)
+    updateProof = allowed && typeof text === "string" ? text : undefined
     if (before && !allowed) for (const callback of revoked) callback()
     return allowed
   })

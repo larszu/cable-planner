@@ -614,7 +614,7 @@ export type CablePlannerApi = {
       latest?: string
       available?: boolean
       /** #1378 — gesetzt, wenn die App das Update NICHT selbst einspielen kann. */
-      manual?: 'mac-unsigned' | 'portable'
+      manual?: 'mac-unsigned' | 'portable' | 'protected'
       message?: string
       releaseDate?: string
       notes?: string

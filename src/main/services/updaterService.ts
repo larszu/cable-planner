@@ -1,3 +1,4 @@
+import { currentUpdateProof } from '../ipc/nativeEntitlementIpc.js'
 import electronUpdater from 'electron-updater'
 import { app, ipcMain, shell, type BrowserWindow } from 'electron'
 import { spawnSync } from 'node:child_process'
@@ -10,7 +11,7 @@ const { autoUpdater } = electronUpdater
 
 // Purchased packages must never ingest the public GitHub channel: an older
 // public release is unrestricted and can replace a licence-protected build.
-// Private entitlement-aware updates remain disabled until a signed feed exists.
+// Protected builds use the authenticated resolver. Installation is always manual.
 export function usesPublicUpdateChannel(marker: unknown, packaged: boolean): boolean {
   if (!marker || typeof marker !== 'object') return !packaged
   const m = marker as Record<string, unknown>
@@ -19,7 +20,31 @@ export function usesPublicUpdateChannel(marker: unknown, packaged: boolean): boo
 const publicUpdatesAllowed = (): boolean => {
   return usesPublicUpdateChannel(readDistributionMarker(), app.isPackaged === true)
 }
-const privateUpdateMessage = 'Public updates are disabled for the protected edition. Use the licensed download service when available.'
+function isProtected() {
+  const marker = readDistributionMarker() as {channel?:string,preview?:boolean} | undefined
+  return app.isPackaged && marker?.channel === 'protected' && marker.preview === false
+}
+
+async function protectedCheck(current: string) {
+  const lizenz = currentUpdateProof()
+  if (!isProtected() || !lizenz) return {ok:false,current,message:'A valid Cable Planner Pro licence is required.'}
+  const mac = process.platform === 'darwin'
+  const win = process.platform === 'win32'
+  const selection = {
+    produkt:'lz-cable-planner', komponente:'desktop',
+    system:mac?'macos':win?'windows':process.platform, arch:mac?'universal':process.arch,
+    format:mac?'dmg':win?(process.env.PORTABLE_EXECUTABLE_FILE?'portable-exe':'exe'):process.env.APPIMAGE?'AppImage':'deb',
+  }
+  const response = await fetch('https://lizenz.zumpelars.de/api/downloads/resolve', {
+    method:'POST', redirect:'error', signal:AbortSignal.timeout(15000),
+    headers:{'Content-Type':'application/json'}, body:JSON.stringify({...selection,lizenz}),
+  })
+  if (!response.ok) throw Error('Update service HTTP '+response.status)
+  const data = await response.json() as Record<string,string>
+  if (currentUpdateProof()!==lizenz || Object.entries(selection).some(([k,v])=>data[k]!==v) ||
+      !/^\d+\.\d+\.\d+$/.test(data.version) || !/^\d{4}-\d{2}-\d{2}$/.test(data.datum)) throw Error('Invalid update metadata')
+  return {ok:true,current,latest:data.version,releaseDate:data.datum,available:isNewerVersion(data.version,current),manual:'protected'}
+}
 
 /**
  * #pre-sale — In-App-Auto-Update via electron-updater.
@@ -153,8 +178,8 @@ export function initAutoUpdater(win: BrowserWindow): void {
 export function registerUpdaterIpc(getWin: () => BrowserWindow | null): void {
   ipcMain.handle('updater:check', async () => {
     const current = app.getVersion()
-    if (!publicUpdatesAllowed()) return { ok: false, current, message: privateUpdateMessage }
     try {
+      if (!publicUpdatesAllowed()) return await protectedCheck(current)
       const win = getWin()
       if (win) wireEvents(win)
       configure()
@@ -193,6 +218,10 @@ export function registerUpdaterIpc(getWin: () => BrowserWindow | null): void {
   })
 
   ipcMain.handle('updater:open-download', async (_e, version?: unknown) => {
+    if (isProtected() && currentUpdateProof()) {
+      await shell.openExternal('https://lizenz.zumpelars.de/konto?sprache=' + (app.getLocale().startsWith('de') ? 'de' : 'en'))
+      return true
+    }
     if (!publicUpdatesAllowed()) return false
     await shell.openExternal(releasePageUrl(typeof version === 'string' ? version : undefined))
     return true

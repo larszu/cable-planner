@@ -757,6 +757,7 @@ export const de: Dict = {
   'app.menu.help.updateInstallFailed': 'Update fehlgeschlagen',
   'app.menu.help.updateManualMac':
     'Version {version} ist verfügbar. macOS lässt eine App ihre Updates nur selbst einspielen, wenn sie mit einer Apple Developer ID signiert ist – dieser Build ist es nicht. Lade die DMG von der Release-Seite, beende LZ Cable Planner und zieh die neue App in „Programme“, um die alte zu ersetzen.',
+  'app.menu.help.updateProtected': 'Version {version} ist in deiner Lizenz enthalten. Öffne Meine Downloads für die manuelle Installation.',
   'app.menu.help.updateManualPortable':
     'Version {version} ist verfügbar. Die portable Ausgabe kann sich nicht selbst ersetzen: Lade die neue portable Datei von der Release-Seite und nutze sie statt dieser.',
   'app.menu.help.updateOpenDownload': 'Download-Seite öffnen',
