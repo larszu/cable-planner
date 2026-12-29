@@ -7,8 +7,11 @@
 
 <h1 align="center">LZ Cable Planner</h1>
 
+[Free and Pro](https://cableplanner.zumpelars.de/en/#lz-downloads) · [Buy Pro · €79](https://lizenz.zumpelars.de/kaufen/lz-cable-planner?sprache=en) · [My downloads](https://lizenz.zumpelars.de/konto?sprache=en)
 
-[![Release asset downloads (total)](https://img.shields.io/github/downloads/larszu/cable-planner/total?label=Release%20downloads&color=1D324F)](https://github.com/larszu/cable-planner/releases)
+One-time purchase with 12 months of updates. An optional extra year costs €39. [Search AV device templates](https://devices.zumpelars.de/) without signing in. Sign in for device details and use the library in Cable Planner Pro.
+
+
 
 <sub>All GitHub release assets, including update and auxiliary files; not unique users.</sub>
 
@@ -18,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/larszu/cable-planner/releases/latest">
+  <a href="https://cableplanner.zumpelars.de/en/#lz-downloads">
     <img src="https://img.shields.io/badge/Download-macOS%20%7C%20Windows%20%7C%20Linux-1D324F?style=for-the-badge&logo=github&logoColor=white" alt="Download LZ Cable Planner for macOS, Windows and Linux" height="40" />
   </a>
   &nbsp;
@@ -491,7 +494,7 @@
 
 | | **LZ Cable Planner** | WireCAD | D-Tools SI | Visio / draw.io |
 | --- | --- | --- | --- | --- |
-| Price | **Free to use** (Pro edition planned) | ~$1,500–4,500 | $1,000s / yr | Subscription / free |
+| Price | Free / Pro (€79 once) | ~$1,500–4,500 | $1,000s / yr | Subscription / free |
 | Platforms | **macOS + Windows + web** | Windows | Windows + SQL Server | Windows / web |
 | File format | **JSON, git-diffable** | Proprietary | Proprietary | VSDX / XML |
 | Broadcast-aware (connectors, BOM, patch sheets) | **Yes** | Yes | Partial | No |
@@ -544,9 +547,7 @@ change the signing, update, or pricing policy. See [#1592](https://github.com/la
 
 ## Updates
 
-*Help → Check for updates…* On Windows (installer) and Linux the app downloads the update and installs it on restart. On macOS and in the portable Windows edition it does not replace itself; it names the new version and opens the release page instead.
-
-Updates come from the GitHub releases of this repository (`publish` in `electron-builder.js`, `electron-updater`).
+For the commercial desktop build use [My downloads](https://lizenz.zumpelars.de/konto?sprache=en) to find versions covered by your licence.
 
 **If something crashes.** When the renderer process dies, the app asks *Reload* or *Quit* instead of leaving an empty window; *Reload* restores the last autosave. Errors caught inside the interface show an error page with recovery. Both are written to `renderer-error.log` in the app's user data folder.
 
@@ -605,16 +606,15 @@ Built with Electron, React 19, TypeScript, React Flow, three.js, Zustand and Vit
 
 Built and maintained by **Lars Zumpe** — Lars Zumpe Medienproduktion.
 If the planner saves you time on your next show:
-[PayPal](https://paypal.me/larszumpe). Donations are optional; the app stays
-free to use.
+[PayPal](https://paypal.me/larszumpe). Donations are optional.
 
 ## FAQ
 
 **Is LZ Cable Planner free?**  
-Using the officially published builds is free, including for commercial work such as planning your own productions. The licence is proprietary: redistribution and derived works are not permitted, and the source code is public to read but not open source.
+The Free edition is available for basic planning. Extra projects and integrations require Pro in the commercial desktop build. The licence is proprietary: redistribution and derived works are not permitted, and the source code is public to read but not open source.
 
 **Is there a Free and a Pro edition?**  
-The app already knows the line, but **every function is free to use until sales start** — nothing is locked today; Pro functions only carry a quiet "Pro" label. Free will be drawing, the built-in catalogue, cable list and one project (one "New project" or "New from template"; opening, importing, saving and exporting never count). Pro adds every further new project, the shared device library, building your own racks and the Rentman link; more Pro functions follow. Existing projects always stay open, editable and exportable. The licence is an offline-checked file (Help → Licence…), no account; details in the manual, chapter "Licence and edition". Developers preview the later behaviour with `LZ_LIZENZPFLICHT=1 npm run dev`.
+Free covers one project, the built-in catalogue and cable lists. Pro adds further projects, the shared device library, custom racks and the Rentman link. Open *Help → Licence…* and select your signed licence file.
 
 **How is it different from drawing in Visio or CAD?**  
 LZ Cable Planner plans in signal flow instead of drawings: devices carry real ports from a catalogue, cables run from output to input with real lengths, and patch lists, BOM and labels are generated from the same plan. It also controls ATEM multiviewers and Blackmagic Videohub routing, which general drawing tools do not.
@@ -630,7 +630,7 @@ Yes. The app is offline-first: each project is one JSON file on your machine and
 
 ## License
 
-Proprietär — © 2026 Lars Zumpe, alle Rechte vorbehalten. Nutzung der veröffentlichten Builds ist kostenlos; Weiterverbreitung und abgeleitete Werke sind es nicht. Siehe [LICENSE](LICENSE). The source code is publicly viewable.
+Proprietär — © 2026 Lars Zumpe, alle Rechte vorbehalten. Weiterverbreitung und abgeleitete Werke sind nicht gestattet. Siehe [LICENSE](LICENSE). The source code is publicly viewable.
 
 Die gebündelten Fremdpakete behalten ihre eigenen Lizenzen; deren Texte und
 Copyright-Hinweise stehen vollständig in
