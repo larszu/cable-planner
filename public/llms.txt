@@ -3,11 +3,13 @@
 > LZ Cable Planner is a broadcast and AV cable planning app for macOS, Windows, Linux and the web. You draw the signal flow, get real cable lengths and generate patch lists, BOM and QR cable labels; it also drives ATEM multiviewers and Blackmagic Videohub routing. Offline-first.
 
 - Catalogue of 2,000+ devices with real ports and datasheet links
-- Free to use for the published builds; proprietary licence, not open source
+- Free covers one project. Pro adds multiple projects, custom racks and Rentman integration. Both editions use a proprietary licence.
 - Author: Lars Zumpe, Lars Zumpe Medienproduktion (https://zumpelars.de)
 
 ## Links
 
+- [LZ Cable Planner product page](https://cableplanner.zumpelars.de/en/)
+- [LZ Cable Planner auf Deutsch](https://cableplanner.zumpelars.de/)
 - [About](https://larszu.github.io/cable-planner/about.html): features, FAQ, platforms
 - [Web app](https://larszu.github.io/cable-planner/): run in the browser
 - [Releases](https://github.com/larszu/cable-planner/releases/latest): installers for macOS, Windows, Linux
