@@ -63,7 +63,7 @@ type WaypointBatch = (byId: Map<string, Waypoints>) => void
  *  Nach einem Import zeichnen sich hunderte Kabel gleichzeitig; ein
  *  `updateCable` je Kabel waeren hunderte `set` in einer Millisekunde,
  *  und der Set-Rate-Guard (80 in 250 ms) haelt das fuer eine
- *  Render-Schleife. Gesammelt ist es ein `set` und ein Undo-Schritt.
+ *  Render-Schleife. Gesammelt ist es ein `set` ohne eigenen Undo-Schritt.
  *  Schluessel ist die Store-Aktion, weil Sub-Canvases eigene Stores haben. */
 const pendingWaypoints = new Map<WaypointBatch, Map<string, Waypoints>>()
 const queueWaypointPersist = (flush: WaypointBatch, cableId: string, waypoints: Waypoints) => {

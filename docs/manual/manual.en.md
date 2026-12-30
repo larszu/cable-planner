@@ -844,7 +844,7 @@ When exactly two devices are selected, the toolbar shows the button *Connect cab
 
    ![Values set](bilder/en/canvas-auswahl-23-kabel-verbinden-werte.jpg)
 
-4. Click *Create N cables*. A message states how many cables were created and how many were skipped (*target port occupied or invalid*).
+4. Click *Create N cables*. The button count already excludes occupied target ports.
 
    ![Cables created](bilder/en/canvas-auswahl-24-kabel-verbinden-erstellt.jpg)
 
@@ -4240,7 +4240,7 @@ The dialog creates several cables in one go: port *i* of the source goes to port
 
    ![Target chosen](bilder/en/werkzeuge-bauen-bulk-03-ziel.jpg)
 
-4. Enter the *Cable count* (1 to 256; default 8). The *Preview* shows the pairs, up to 12; if there are more, the number of the rest appears. If the ports are not enough, the dialog warns *Count exceeds available ports — extras are skipped.*
+4. Enter the *Cable count* (default 8). The *Preview* lists the port pairs and marks occupied targets. A warning appears if either side has too few ports.
 
    ![Count entered](bilder/en/werkzeuge-bauen-bulk-04-bereich.jpg)
 
@@ -4248,9 +4248,15 @@ The dialog creates several cables in one go: port *i* of the source goes to port
 
    ![Cable type and length](bilder/en/werkzeuge-bauen-bulk-05-kabeltyp.jpg)
 
-6. *Create 8 cables* creates the cables; the button names the number of pairs in the preview. If target ports have to be skipped, a message says how many cables were created and how many were skipped. The cables count as one step for undo. The status bar then shows the new cable count.
+6. Click *Create 8 cables*. The button counts only connections with a free target port. *Undo* removes all the new cables in one step.
 
    ![Status bar after creating](bilder/en/werkzeuge-bauen-bulk-06-angelegt.jpg)
+
+**Connect a distributor to multiple devices**
+
+Select *Distribute outputs to multiple devices*. Under *Source*, choose the distributor and its first output. Use *Add target device* to pick the devices in order. Each device defaults to its first free input. You can change that input in the list or remove the device with the cross button.
+
+For example, start at output 2 and add the stage, control room and preview monitors in that order. They receive outputs 2, 3 and 4 respectively. If the selected control room input is occupied, the planner skips output 3 and keeps output 4 assigned to the preview monitor. Check the assignments before creating the cables.
 
 ### Create new rack
 

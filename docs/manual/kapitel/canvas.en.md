@@ -199,7 +199,7 @@ When exactly two devices are selected, the toolbar shows the button *Connect cab
 
    ![Values set](bilder/en/canvas-auswahl-23-kabel-verbinden-werte.jpg)
 
-4. Click *Create N cables*. A message states how many cables were created and how many were skipped (*target port occupied or invalid*).
+4. Click *Create N cables*. The button count already excludes occupied target ports.
 
    ![Cables created](bilder/en/canvas-auswahl-24-kabel-verbinden-erstellt.jpg)
 

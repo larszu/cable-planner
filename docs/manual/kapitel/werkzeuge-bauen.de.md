@@ -272,7 +272,7 @@ Der Dialog legt mehrere Kabel in einem Zug an: Port *i* der Quelle geht an Port 
 
    ![Ziel gewählt](bilder/de/werkzeuge-bauen-bulk-03-ziel.jpg)
 
-4. Tragen Sie die *Anzahl Kabel* ein (1 bis 256; Vorgabe 8). Die *Vorschau* zeigt die Paare, bis zu 12; sind es mehr, steht die Zahl der übrigen. Reichen die Ports nicht, warnt der Dialog mit *Anzahl überschreitet verfügbare Ports — überzählige werden ausgelassen.*
+4. Tragen Sie die *Anzahl Kabel* ein (Vorgabe 8). Die *Vorschau* zeigt die Portpaare und markiert belegte Ziele. Reichen die Ports auf einer Seite nicht aus, warnt der Dialog.
 
    ![Anzahl eingetragen](bilder/de/werkzeuge-bauen-bulk-04-bereich.jpg)
 
@@ -280,9 +280,15 @@ Der Dialog legt mehrere Kabel in einem Zug an: Port *i* der Quelle geht an Port 
 
    ![Kabeltyp und Länge](bilder/de/werkzeuge-bauen-bulk-05-kabeltyp.jpg)
 
-6. *8 Kabel erstellen* legt die Kabel an; der Knopf nennt die Zahl der Paare der Vorschau. Müssen Ziel-Ports übersprungen werden, nennt eine Meldung, wie viele Kabel entstanden und wie viele ausgelassen wurden. Die Kabel zählen als ein Schritt für Rückgängig. Die Statusleiste nennt danach die neue Kabelzahl.
+6. Klicken Sie auf *8 Kabel erstellen*. Die Zahl auf dem Knopf zählt nur die Verbindungen mit freiem Ziel. Mit *Rückgängig* entfernen Sie alle neu angelegten Kabel in einem Schritt.
 
    ![Statusleiste nach dem Anlegen](bilder/de/werkzeuge-bauen-bulk-06-angelegt.jpg)
+
+**Einen Verteiler mit mehreren Geräten verbinden**
+
+Aktivieren Sie *Ausgänge auf mehrere Geräte verteilen*. Wählen Sie unter *Quelle* den Verteiler und den ersten Ausgang. Wählen Sie mit *Zielgerät hinzufügen* die Geräte in der gewünschten Reihenfolge. Pro Gerät ist der erste freie Eingang vorausgewählt. Sie können ihn in der Liste ändern oder das Gerät mit dem Kreuz entfernen.
+
+Beginnen Sie zum Beispiel bei Ausgang 2 und fügen Sie die Monitore Bühne, Regie und Vorschau hinzu. Die Ausgänge 2, 3 und 4 gehen in dieser Reihenfolge an die drei Monitore. Ist der gewählte Eingang der Regie belegt, bleibt Ausgang 3 frei und die Vorschau erhält weiterhin Ausgang 4. Prüfen Sie die Zuordnung vor dem Erstellen der Kabel.
 
 ### Neues Rack erstellen
 

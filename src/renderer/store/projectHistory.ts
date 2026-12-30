@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { autoRouteUpdates } from './autoRouteUpdates'
 import { useProjectStore } from './projectStore'
 import type { CablePlannerProject } from '../types/project'
 
@@ -81,7 +82,9 @@ const NOT_UNDOABLE = new Set<keyof CablePlannerProject>(['canvasState', 'cloud',
 
 useProjectStore.subscribe((state) => {
   if (state.project === lastProject) return
-  if (suppress) {
+  // Das erste Zeichnen kann länger als das Zeitfenster für Undo dauern.
+  // Den berechneten Weg für Redo behalten, ohne einen Schritt einzufügen.
+  if (suppress || autoRouteUpdates.has(state.project)) {
     lastProject = state.project
     return
   }
