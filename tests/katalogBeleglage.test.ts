@@ -113,56 +113,27 @@ const dateiFuer = (name: string): string => `${name}Catalog.ts`
 describe('B-11 — der Kopf einer Katalog-Datei sagt seine Beleglage', () => {
   const bericht = evidenceReport()
 
-  it('1. ein Katalog ohne Beleg trägt die BELEGLAGE-Zeile', () => {
-    const ohne = bericht.perCatalogue.filter((c) => c.entries > 0 && c.sourced === 0)
-    // Gegenprobe zur Prüfung selbst: gäbe es keinen einzigen belegloosen
-    // Katalog, liefe die Schleife leer und bewiese nichts. Heute sind es
-    // keinem mehr (B-11 abgeschlossen: kein Katalog steht ganz ohne Beleg). Wird die Lücke geschlossen, fällt DIESE
-    // Zeile zuerst — und dann gehört die ganze Datei weg, nicht die Zeile.
-    // 2026-09-24: einer. `rigCatalog.ts` kommt aus dem multicam-planner, und
-    // dort fuehrt keines der 49 Rigs eine Hersteller-Adresse. Er traegt die
-    // BELEGLAGE-Zeile im Kopf, und genau das prueft die Schleife unten.
-    expect(ohne.length, 'kein belegloser Katalog mehr — dann ist B-11 erledigt').toBe(1)
-
-    for (const c of ohne) {
-      const text = kopf(dateiFuer(c.name))
-      expect(
-        text.includes(BELEGLAGE),
-        `${dateiFuer(c.name)}: ${c.entries} Einträge, 0 Belege — der Kopf sagt es nicht`,
-      ).toBe(true)
-    }
-  })
-
-  it('2. und behauptet OBERHALB davon kein Datenblatt', () => {
-    // Der Schnitt liegt an der BELEGLAGE-Zeile, nicht an einzelnen Wörtern:
-    // darüber steht, WAS die Datei enthält, darunter, WIE es belegt ist. Der
-    // Absatz unter der Zeile darf das Wort „Datenblatt" also brauchen — er
-    // erklärt ja gerade, dass keines hinterlegt ist. Ein Regex, der das Wort
-    // überall verböte, würde die ehrliche Erklärung mit derselben Härte
-    // treffen wie die Behauptung, gegen die sie geschrieben ist.
-    for (const c of bericht.perCatalogue.filter((x) => x.entries > 0 && x.sourced === 0)) {
-      const text = kopf(dateiFuer(c.name))
+  it('kennzeichnet genau die Kataloge ohne Herstellerlink', () => {
+    const kataloge = bericht.perCatalogue.filter((c) => c.entries > 0)
+    expect(kataloge.length).toBeGreaterThan(5)
+    for (const c of kataloge) {
+      const datei = dateiFuer(c.name)
+      const text = kopf(datei)
       const schnitt = text.indexOf(BELEGLAGE)
-      const darueber = schnitt < 0 ? text : text.slice(0, schnitt)
-      expect(
-        BEHAUPTUNG.test(darueber),
-        `${dateiFuer(c.name)}: der Kopf nennt ein Datenblatt, das kein Eintrag hinterlegt`,
-      ).toBe(false)
+      expect(schnitt >= 0, `${datei} hat ${c.sourced} Belege`).toBe(c.sourced === 0)
+      // Die Erläuterung unter der Markierung darf die fehlenden Datenblätter nennen.
+      if (c.sourced === 0) {
+        expect(BEHAUPTUNG.test(text.slice(0, schnitt)), datei).toBe(false)
+      }
     }
   })
 
-  it('3. ein belegter Katalog trägt die Zeile NICHT', () => {
-    const mit = bericht.perCatalogue.filter((c) => c.sourced > 0)
-    expect(mit.length).toBeGreaterThan(5)
-    for (const c of mit) {
-      expect(
-        kopf(dateiFuer(c.name)).includes(BELEGLAGE),
-        `${dateiFuer(c.name)}: ${c.sourced} Belege, und trotzdem die BELEGLAGE-Zeile`,
-      ).toBe(false)
-    }
+  it('nennt im Rig-Katalog die tatsächlich importierten Herstellerlinks', () => {
+    const rig = bericht.perCatalogue.find((c) => c.name === 'rig')!
+    expect(kopf('rigCatalog.ts')).toContain(`${rig.entries} Eintraege, davon ${rig.sourced} mit Datenblatt-Link.`)
   })
 
-  it('4. die Zählung stammt aus dem einen Bericht, nicht aus einer zweiten Rechnung', () => {
+  it('die Zählung stammt aus dem einen Bericht, nicht aus einer zweiten Rechnung', () => {
     // Ohne diese Zeile wäre nicht festgehalten, dass hier `evidenceReport()`
     // gelesen wird und nicht noch einmal per Regex gezählt. Zwei Rechnungen
     // über dieselben Kataloge laufen auseinander — der Kopf von
@@ -182,6 +153,7 @@ describe('B-11 — der Kopf einer Katalog-Datei sagt seine Beleglage', () => {
     // 94 -> 91 am 2026-11-16: NEC MultiSync P402, P461, X461S belegt.
     // 91 -> 82 am 2026-11-18: acht Objektive und Sony PMW-EX3 belegt.
     // 82 -> 81 am 2026-12-22: JVC DT-V24L3D belegt.
-    expect(bericht.unsourced).toBe(81)
+    // 81 -> 63: 18 Rigs mit Herstellerquelle (#1600).
+    expect(bericht.unsourced).toBe(63)
   })
 })
