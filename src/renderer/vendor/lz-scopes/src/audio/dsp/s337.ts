@@ -349,7 +349,7 @@ export class S337Detector {
       bsi = parseDolbyBsi(bytes);
       if (bsi && pd.full && dataType === 16) bsi.emdf = emdfPayloadIds(bytes);
       else if (bsi && old?.bsi?.emdf) bsi.emdf = old.bsi.emdf;
-    } else if (dataType === 28) dolbyE = parseDolbyE(payload, pd.pre.bits);
+    } else if (dataType === 28) dolbyE = parseDolbyE(payload.slice(0, Math.floor(len / pd.pre.bits)), pd.pre.bits);
     else if (pd.full && !this.sadmBusy.has(p) && typeof DecompressionStream !== 'undefined') {
       this.sadmBusy.add(p);
       this.pendingSadm = decodeSadm(wordBytes(payload, pd.pre.bits), gunzip)
@@ -360,7 +360,7 @@ export class S337Detector {
     this.bursts.set(p, {
       pair: p, bits: pd.pre.bits, dataType, name: S337_TYPES[dataType] ?? `type ${dataType}`, stream: (pc >> 13) & 7, error: !!(pc & 0x80),
       lengthBits: len, period: old ? pd.at - old.at : null, at: pd.at, bsi: bsi ?? (same ? old.bsi : null),
-      dolbyE: dolbyE ?? (same ? old.dolbyE : null), sadm: this.sadm.get(p) ?? null,
+      dolbyE: dolbyE && (pc & 0x80) ? { ...dolbyE, dialnorm: null } : dolbyE, sadm: this.sadm.get(p) ?? null,
     });
   }
 

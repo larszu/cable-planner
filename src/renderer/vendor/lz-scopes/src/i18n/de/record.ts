@@ -4,6 +4,14 @@ import type en from '../en/record';
 import type { Translation } from '../types';
 
 export default {
+  'record.audio': 'Aufnahmeton',
+  'record.audioAuto': 'Ton · Automatisch',
+  'record.audioOff': 'Ohne Ton',
+  'record.embedded': 'Sendeton · 1/2',
+  'record.measured': 'Messton · {source}',
+  'record.audioHint': 'Wähle den Aufnahmeton an der Quelle. Sendeton nutzt das eingebettete Stereopaar 1/2, Messton ein gemessenes Paar derselben Bridge-Quelle. Für Kamera und Bildschirm kannst du ein aktives Stereo-Messgerät wählen. Der Browser setzt die Zeitstempel. Prüfe den Geräteversatz mit Blitz und Piep. Automatisch behält das bisherige Verhalten bei.',
+  'record.audioUnavailable': 'Aufnahme {source} – die gewählte Stereospur fehlt.',
+  'record.audioLost': 'Messgerät oder Stereospur nicht verfügbar',
   'record.rec': 'Aufnahme',
   'record.stop': 'Stopp',
   'record.title': 'Quelle mit der gewählten Halbbildverarbeitung aufnehmen. Ohne Deinterlacing werden Netzwerkquellen direkt kopiert.',

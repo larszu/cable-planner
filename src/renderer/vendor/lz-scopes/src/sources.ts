@@ -7,6 +7,7 @@ import { LOG_CURVES } from './camera';
 import type { ChainSettings, Compiled } from './chain';
 import { patternById, renderPattern } from './patterns';
 import { AudioAnalysis } from './audio/analysis';
+import { detectionFailed, isPeople, setTrackingMode, validPeopleFrame } from './peopleTracking';
 import { AudioTap, StreamMonitor, generator, measurementConstraints } from './audio/io';
 import { listenFor } from './audio/dsp/downmix';
 import { GRID_W, History, gridFromData, summarise } from './history';
@@ -535,13 +536,14 @@ export class Source {
    * (faceSel, by id) are tracked; 'all' tracks every face.
    */
   faces: import('./face').Face[] = [];
-  faceMode: 'off' | 'detect' | 'all' = 'off';
+  faceMode: 'off' | 'detect' | 'all' | 'people' | 'peopleAuto' = 'off';
   faceSel = new Set<number>();
-  get faceTrack() { return this.faceMode !== 'off'; }
+  get faceTrack() { return this.faceMode !== 'off' && !detectionFailed(this); }
 
   /** Regions of interest in effect: tracked faces, else the manual rectangle. */
   activeRois(): [number, number, number, number][] {
-    if (this.faceMode === 'all' || (this.faceMode === 'detect' && this.faceSel.size)) {
+    if (isPeople(this) && this.faceSel.size && !validPeopleFrame(this)) return [[0,0,0,0]];
+    if (this.faceMode === 'all' || this.faceMode === 'people' || this.faceMode === 'peopleAuto' || (this.faceMode === 'detect' && this.faceSel.size)) {
       const current = this.faces.filter(f => this.faceMode === 'all' || this.faceSel.has(f.id)).map(f => f.box);
       // An empty array would measure the whole frame during a dropout.
       return current.length ? current : [[0,0,0,0]];
@@ -1268,6 +1270,7 @@ export class Source {
   }
 
   stop() {
+    if (isPeople(this)) setTrackingMode(this, this.faceMode);
     this.faces = []; this.faceSel.clear(); this.ndiMeta = null;
     this.connectSeq++;
     Source.onStop?.(this);

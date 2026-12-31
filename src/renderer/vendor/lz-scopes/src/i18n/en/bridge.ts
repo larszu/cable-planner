@@ -116,6 +116,8 @@ export default {
   'bridge.record.noRoot': 'No recording folder released – start the bridge with --record-dir <folder>',
   'bridge.record.mkdir': 'Folder cannot be created: {reason}',
   'bridge.record.diskFull': 'Not enough free space ({free} GB free, {need} GB needed)',
+  'bridge.record.audioSync': 'Recording stopped. Missing or discontinuous video or audio timestamps.',
+  'bridge.record.audioUnavailable': 'No stereo pair on a shared clock. Enable source audio and select an available channel pair.',
   'bridge.record.format': 'Recording stopped. The input format changed.',
   'bridge.record.slow': 'Recording stopped. The encoder or drive cannot keep up. Choose a faster codec or drive.',
   'bridge.record.encoder': 'Recording encoder failed. {detail}',

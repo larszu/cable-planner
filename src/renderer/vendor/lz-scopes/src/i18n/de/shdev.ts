@@ -8,6 +8,7 @@ export default {
   'shdev.src.cam2': 'Kamera 2',
   'shdev.src.cam3': 'Kamera 3',
   'shdev.src.cam4': 'Kamera 4',
+  'shdev.src.studioBg': 'Studio-Hintergrund',
   'shdev.src.line1': 'Leitung 1, außen',
   'shdev.src.line2': 'Leitung 2, Konzert',
   'shdev.src.lyrics': 'Liedtext-Zuspieler',

@@ -25,6 +25,8 @@ export interface DolbyEHeader {
   fpsOrig: number | null;
   /** metadata segment length in words */
   metaWords: number;
+  /** Signed dB per programme in stream order. Null for absent or incomplete metadata. */
+  dialnorm: number[] | null;
 }
 
 /** Dolby E program configurations 0–23. */
@@ -71,7 +73,41 @@ export function parseDolbyE(words: ArrayLike<number>, bits: 16 | 20 | 24): Dolby
     const fps = DOLBY_E_FPS[fr] ?? null;
     if (!fps) return null;
     const programs = DOLBY_E_CONFIGS[config];
-    return { bits, keyed, config, programs, nbPrograms: programs.split('+').length, channels: NB_CHANNELS[config], fps, fpsOrig: DOLBY_E_FPS[fro] ?? null, metaWords };
+    const channels = NB_CHANNELS[config], nbPrograms = programs.split('+').length;
+    // Dolby E metadata layout corroborated by MediaInfoLib File_DolbyE.cpp,
+    // metadata_segment and ac3_metadata_subsegment (see docs/research/ton-sendeniveau.md).
+    // Only inspect complete fields inside both the captured prefix and the declared segment.
+    const limit = Math.min(metaWords * bits, avail);
+    pos = 116 + 10 * channels + 16 + 10 * nbPrograms + 25 * channels;
+    let dialnorm: number[] | null = null;
+    while (pos + 16 <= limit) {
+      const id = read(4);
+      if (id === 0) break;
+      const length = read(12), end = pos + length;
+      if (end > limit) break;
+      if (id === 1 || id === 2) {
+        // Both XBSI and timecode layouts use fixed 120-bit records followed by
+        // a separate variable-length additional-information list, one flag per programme.
+        if (length < 121 * nbPrograms) break;
+        const values: number[] = [];
+        for (let i = 0; i < nbPrograms; i++) {
+          pos += 18;
+          values.push(-(read(5) || 31));
+          pos += 97;
+        }
+        let count = 0;
+        for (; count < nbPrograms && pos < end; count++) {
+          if (!read(1)) continue;
+          if (pos + 6 > end) break;
+          const bytes = 1 + read(6);
+          pos += 8 * bytes;
+        }
+        if (count === nbPrograms && pos <= end) dialnorm = values;
+        break;
+      }
+      pos = end;
+    }
+    return { bits, keyed, config, programs, nbPrograms, channels, fps, fpsOrig: DOLBY_E_FPS[fro] ?? null, metaWords, dialnorm };
   } catch { return null; }
 }
 
