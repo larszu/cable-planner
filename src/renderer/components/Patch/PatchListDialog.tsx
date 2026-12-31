@@ -15,6 +15,8 @@ import { useUiStore } from '../../store/uiStore'
 import { useProjectStore } from '../../store/projectStore'
 import { downloadBlob } from '../../lib/downloadBlob'
 import { buildExportFilenameWithSuffix } from '../../lib/exportFilename'
+import { verkabelungsPdf } from '../../lib/verkabelungsblatt'
+import { infoDialog } from '../../lib/infoDialog'
 import { sanitizeForPdf } from '../../lib/sanitizeForPdf'
 import { portLabelPair, genderSymbol } from '../../lib/portLabel'
 import { Cable as CableIcon, Tag, Download, SlidersHorizontal, ChevronUp} from 'lucide-react'
@@ -490,6 +492,21 @@ export const PatchListDialog = () => {
     )
   }
 
+  const planBlaetter = () => {
+    const pdf = verkabelungsPdf(useProjectStore.getState().project, {
+      von: t('patchSheets.source', 'Source'),
+      nach: t('patchSheets.target', 'Destination'),
+      kabel: t('patchSheets.cable', 'Cable'),
+      seite: t('patchSheets.page', 'Page'),
+      blatt: t('patchSheets.title', 'Wiring sheet'),
+    })
+    if (!pdf) {
+      void infoDialog(t('patchSheets.missing', 'Check the plan for cables with missing devices before exporting.'))
+      return
+    }
+    downloadBlob(buildExportFilenameWithSuffix(projectName, 'verkabelung', 'pdf'), pdf.output('blob'), 'application/pdf')
+  }
+
   const exportCsv = () => {
     const { header, data } = buildExportRows()
     const escape = (v: unknown) => `"${String(v).replace(/"/g, '""')}"`
@@ -589,6 +606,10 @@ export const PatchListDialog = () => {
             )}
           />
           <div className="flex flex-wrap gap-1">
+            <button type="button" disabled={!cables.length} onClick={planBlaetter}
+              className="bg-cp-surface-3 px-2 py-1 text-cp-xs hover:bg-cp-surface-4 disabled:opacity-40">
+              {t('patchSheets.export', 'All wiring sheets (PDF)')}
+            </button>
             <button
               type="button"
               onClick={exportCsv}

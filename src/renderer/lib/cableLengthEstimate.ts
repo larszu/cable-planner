@@ -17,6 +17,7 @@ import type { EquipmentItem } from '../types/equipment'
 import type { LengthEstimationScheme } from '../types/project'
 import type { Grundriss, PlanKalibrierung, PlanPunkt } from '../types/grundriss'
 import { meterAbbildung, wegLaengeM } from './grundriss/massstab'
+import { kabelReserve } from './bereichKabel'
 import { kabelwegVon, mitWegZuschlag, wirksameFuehrung } from './kabelweg'
 
 /** Was die Rechnung ausser Kabel und Geraeten braucht. Beides optional: ohne
@@ -84,7 +85,7 @@ export const estimateCableLength = (
   const gefuehrt = wirksameFuehrung(cable, ctx.kabelwege) && ctx.fuehrungM ? ctx.fuehrungM(cable, scheme.metersPer100px) : null
   const roh = gefuehrt ?? canvasWegM(cable, from, to, scheme, ctx)
   if (roh == null) return null
-  const meters = mitWegZuschlag(roh, gefuehrt != null ? kabelwegVon(cable, ctx.kabelwege) : undefined, scheme.slackPercent)
+  const meters = mitWegZuschlag(roh, gefuehrt != null ? kabelwegVon(cable, ctx.kabelwege) : undefined, kabelReserve(cable, scheme.slackPercent))
   if (scheme.roundUp) return Math.max(1, Math.ceil(meters))
   return Math.max(0.1, Math.round(meters * 10) / 10)
 }
@@ -142,7 +143,7 @@ export const estimateAllCableLengths = (
       toX: to.x,
       toY: to.y,
       metersPer100px: scheme.metersPer100px,
-      slackPercent: scheme.slackPercent,
+      slackPercent: kabelReserve(c, scheme.slackPercent),
       weg: (c.waypoints ?? []).map((p) => ({ x: p.x, y: p.y })),
       ...(wirksameFuehrung(c, ctx.kabelwege) ? { fuehrung3d: wirksameFuehrung(c, ctx.kabelwege)!.map((p) => ({ ...p })) } : {}),
       ...(ctx.grundriss?.kalibrierung ? { massstabSchluessel: massstabSchluessel(ctx.grundriss.kalibrierung) } : {}),
