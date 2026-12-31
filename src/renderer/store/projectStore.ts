@@ -76,7 +76,7 @@ import { raumObjekteHeilen } from '../lib/raumHeilung'
 import { auskunftAusGebaeude } from '../haus/uebernahme'
 
 type CableDraft = Pick<Cable, 'name' | 'type' | 'length' | 'color' | 'notes'> &
-  Partial<Pick<Cable, 'cableSpecId' | 'standard' | 'needsConverter' | 'terminationFrom' | 'terminationTo'>>
+  Partial<Pick<Cable, 'cableSpecId' | 'standard' | 'needsConverter' | 'terminationFrom' | 'terminationTo' | 'kabelwegId' | 'reserveProzent'>>
 
 import { STORAGE_KEYS } from '../lib/storageKeys'
 import { VIEWPORT_DEFAULTS } from '../lib/layoutConstants'

@@ -1,3 +1,4 @@
+import { BereichKabel } from './BereichKabel'
 import { ClipboardList, GitBranch } from 'lucide-react'
 import { useModule } from '../../store/settingsStore'
 import { sollStandAnlegen } from '../Project/umbauAktion'
@@ -69,6 +70,7 @@ export const LocationProperties = () => {
         </label>
       </div>
 
+      <BereichKabel ort={location} />
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
           {t('location.field.width', 'Width (m)')}

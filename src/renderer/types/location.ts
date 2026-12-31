@@ -12,6 +12,8 @@ export interface LocationFrame {
   floor?: string
   /** #952 — Raumnummer (z. B. "2.14"), frei, getrennt vom Namen. */
   roomNumber?: string
+  /** Vorbelegung für neue Kabel mit Quelle in diesem Rahmen. */
+  kabelVorgabe?: { specId?: string; kabelwegId?: string; reserveProzent?: number }
   /** #952 — Postanschrift. Ist sie gesetzt, zeigt der Inspektor eine OSM-Karte. */
   address?: string
   /** #952 — aufgeloeste Koordinaten zu `address` (siehe `lib/standortKarte.ts`). */

@@ -83,6 +83,7 @@ export interface Cable {
   /** #1458 — dieses Kabel folgt dem Kabelweg mit dieser Id (`Project.kabelwege`).
    *  Eigene `fuehrung3d` des Kabels geht vor. */
   kabelwegId?: string
+  reserveProzent?: number
   /**
    * E-1 (2026-09-08) — woher diese VERBINDUNG stammt, wenn nicht aus der
    * Hand des Planers. Gleiche Form wie `EquipmentItem.specSource`: Feld →

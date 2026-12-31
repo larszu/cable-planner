@@ -30,7 +30,7 @@ import type { ProjectState } from '../projectStore'
  */
 
 type CableDraft = Pick<Cable, 'name' | 'type' | 'length' | 'color' | 'notes'> &
-  Partial<Pick<Cable, 'cableSpecId' | 'standard' | 'needsConverter' | 'terminationFrom' | 'terminationTo'>>
+  Partial<Pick<Cable, 'cableSpecId' | 'standard' | 'needsConverter' | 'terminationFrom' | 'terminationTo' | 'kabelwegId' | 'reserveProzent'>>
 
 export type CableSlice = Pick<
   ProjectState,
@@ -229,6 +229,8 @@ export const createCableSlice: StateCreator<ProjectState, [], [], CableSlice> = 
         bidirectional: isBidirectionalCableType(draft.type),
         strokeWidth: 2.5,
         waypoints: state.pendingWaypoints,
+        ...(draft.kabelwegId ? { kabelwegId: draft.kabelwegId } : {}),
+        ...(draft.reserveProzent !== undefined ? { reserveProzent: draft.reserveProzent } : {}),
         layer: autoLayer,
       }
 

@@ -32,6 +32,9 @@ import { endenAusKabeltyp } from '../../lib/kabelEnden'
 import { DialogActions, ModalShell } from '../shared/ModalShell'
 import { Button } from '../shared/Button'
 
+import { bereichKabel } from '../../lib/bereichKabel'
+import { useCanvasProjectStore } from '../../store/projectStoreContext'
+
 export interface CableDialogProps {
   fromPort?: Port
   toPort?: Port
@@ -43,7 +46,7 @@ export interface CableDialogProps {
   onCancel: () => void
   onCreate: (
     draft: Pick<Cable, 'name' | 'type' | 'length' | 'color' | 'notes'> &
-      Partial<Pick<Cable, 'cableSpecId' | 'standard' | 'needsConverter' | 'terminationFrom' | 'terminationTo'>>,
+      Partial<Pick<Cable, 'cableSpecId' | 'standard' | 'needsConverter' | 'terminationFrom' | 'terminationTo' | 'kabelwegId' | 'reserveProzent'>>,
   ) => void
 }
 
@@ -120,7 +123,14 @@ export const CableDialog = ({ fromPort, toPort, fromDev, toDev, richtungsHinweis
   const [lastChoice] = useState(() =>
     choiceKey ? useUiStore.getState().lastCableByConnector[choiceKey] : undefined,
   )
-  const initialSpecId = useMemo(
+  const rahmen = useCanvasProjectStore(s => s.project.locations)
+  const wege = useCanvasProjectStore(s => s.project.kabelwege)
+  const vorgabe = bereichKabel(fromDev, rahmen, wege)
+  const regional = ranked.find(r => r.cable.id === vorgabe?.specId && r.level === 'ok' &&
+    (!fromPort?.standard || r.cable.standards.includes(fromPort.standard)) &&
+    (!toPort?.standard || r.cable.standards.includes(toPort.standard)))
+  const [uebernehmen, setUebernehmen] = useState(true)
+  const normalSpecId = useMemo(
     () =>
       defaultCableSpecId(
         ranked,
@@ -143,6 +153,7 @@ export const CableDialog = ({ fromPort, toPort, fromDev, toDev, richtungsHinweis
   const inferredConnector: ConnectorType =
     fromPort?.connectorType ?? toPort?.connectorType ?? 'Custom'
 
+  const initialSpecId = regional?.cable.id ?? normalSpecId
   const [specId, setSpecId] = useState<string>(initialSpecId)
   const [customConnectorType, setCustomConnectorType] = useState<ConnectorType>(inferredConnector)
   const [customStandard, setCustomStandard] = useState<SignalStandard>('Generic')
@@ -285,7 +296,7 @@ export const CableDialog = ({ fromPort, toPort, fromDev, toDev, richtungsHinweis
         return
       }
     }
-    if (choiceKey) {
+    if (choiceKey && !(regional && specId === regional.cable.id)) {
       useUiStore.getState().rememberCableChoice(choiceKey, { specId, length })
     }
     onCreate({
@@ -299,6 +310,7 @@ export const CableDialog = ({ fromPort, toPort, fromDev, toDev, richtungsHinweis
       // `needsConverter` already covers warn-level and error-level mismatch
       // (see definition above), so no extra fall-through check needed.
       needsConverter,
+      ...(uebernehmen && vorgabe ? { kabelwegId: vorgabe.weg?.id, reserveProzent: vorgabe.reserveProzent } : {}),
       ...(specId === CUSTOM_CABLE_SPEC_ID ? {} : endenAusKabeltyp(selected, fromPort?.connectorType)),
     })
   }
@@ -330,6 +342,19 @@ export const CableDialog = ({ fromPort, toPort, fromDev, toDev, richtungsHinweis
         </DialogActions>}
     >
 
+        {vorgabe && <label className="mb-2 flex items-center gap-2 text-cp-xs">
+          <input type="checkbox" checked={uebernehmen} onChange={e => {
+            setUebernehmen(e.target.checked)
+            if (regional && specId === (e.target.checked ? normalSpecId : regional.cable.id)) {
+              onSelectSpec(e.target.checked ? regional.cable.id : normalSpecId)
+            }
+          }} />
+          {t('areaCable.use', 'Use area defaults')} · {vorgabe.name}
+          {regional && ' · ' + regional.cable.name}
+          {vorgabe.specId && !regional && ' · ' + t('areaCable.unavailable', 'Preset cable unavailable or incompatible')}
+          {vorgabe.weg && ' · ' + vorgabe.weg.name}
+          {vorgabe.reserveProzent !== undefined && ' · ' + vorgabe.reserveProzent + ' %'}
+        </label>}
         {fromPort && toPort && (
           <div className="mb-3 bg-cp-surface-3 p-2 text-cp-xs">
             <div>
