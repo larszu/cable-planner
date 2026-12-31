@@ -725,7 +725,7 @@ export function panelSignature(p: PanelState, src: Source | null, body: Rect, o:
   // the frame has to be redrawn when the state changes, even if nothing else did (#182)
   const alarm = p.alarm?.on ? `|A${alarmOf(p, src)}` : '';
   if (src) src = stageView(src, p.stage ?? o.stage ?? 'signal');
-  const s = src ? `${chainOf(src)?.sig ?? ''}:${src.id}:${src.frameSeq}:${src.status}:${src.message}:${src.width}x${src.height}:${src.colorspace}:${src.transfer}:${src.gamut}:${src.hlgLw}:${src.probe?.x},${src.probe?.y}:${JSON.stringify(src.qualifier)}:${(src.extraProbes ?? []).map((q) => `${q.x},${q.y}`).join(';')}:${src.roi?.join(',')}:${src.faceMode}:${src.faces.map((f) => f.id + '/' + f.box.join(',')).join(';')}:${[...src.faceSel].join(',')}:${p.scope === 'hist' || p.scope === 'stats' ? src.statsVersion : ''}${p.scope === 'timeline' ? `h${src.history.version}` : ''}${p.scope === 'match' ? matchSignature(p.match, src, matchCtx(o)) : ''}` : '-';
+  const s = src ? `${chainOf(src)?.sig ?? ''}:${src.id}:${src.frameSeq}:${src.status}:${src.message}:${src.width}x${src.height}:${src.colorspace}:${src.transfer}:${src.gamut}:${src.hlgLw}:${src.probe?.x},${src.probe?.y}:${JSON.stringify(src.qualifier)}:${(src.extraProbes ?? []).map((q) => `${q.x},${q.y}`).join(';')}:${src.roi?.join(',')}:${src.faceMode}:${src.faces.map((f) => f.id + '/' + (f.productionLabel ?? '') + '/' + f.box.join(',')).join(';')}:${[...src.faceSel].join(',')}:${p.scope === 'hist' || p.scope === 'stats' ? src.statsVersion : ''}${p.scope === 'timeline' ? `h${src.history.version}` : ''}${p.scope === 'match' ? matchSignature(p.match, src, matchCtx(o)) : ''}` : '-';
   const bs = p.scope === 'picture' && src && p.ab && p.ab.mode !== 'off' ? abSource(p.ab.b, src, p, o) : null;
   const abSig = bs ? `|B${bs.id}:${bs.frameSeq}:${bs.status}:${chainOf(bs)?.sig ?? ''}` : '';
   const { displayFps, ...rest } = o;
@@ -1098,18 +1098,21 @@ function drawPanelBody(renderer: Renderer, ctx: CanvasRenderingContext2D, key: s
     const cropped = ab?.mode === 'crop' || ab?.mode === 'butterfly';
     if (cropped) { /* regions fill the panel */ } else if (src.faceTrack) {
       // detected faces, numbered left to right; active ones highlighted
-      src.faces.forEach(({ id, slot, box: f }, i) => {
+      src.faces.forEach(({ id, slot, productionLabel, box: f }, i) => {
         const on = src.faceMode === 'all' || src.faceSel.has(id);
         const rx = r.x + (f[0] / src.width) * r.w, ry = r.y + (f[1] / src.height) * r.h;
         const rw = ((f[2] - f[0]) / src.width) * r.w, rh = ((f[3] - f[1]) / src.height) * r.h;
         ctx.strokeStyle = on ? '#ffb840' : 'rgba(255,255,255,0.45)'; ctx.lineWidth = on ? 2 : 1;
         ctx.setLineDash(on ? [] : [4, 3]); ctx.strokeRect(rx, ry, rw, rh); ctx.setLineDash([]);
         ctx.fillStyle = on ? '#ffb840' : 'rgba(255,255,255,0.7)';
-        ctx.fillRect(rx, ry - 15, 18, 15);
+        const label = productionLabel ?? String(slot ?? i + 1);
+        const width = Math.max(18, label.length * 7 + 6), top = Math.max(frame.y, ry - 15);
+        ctx.fillRect(rx, top, width, 15);
         ctx.fillStyle = '#111'; ctx.font = '600 11px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(String(slot ?? i + 1), rx + 9, ry - 7);
+        ctx.fillText(label, rx + width / 2, top + 8);
       });
       if (!src.faces.length) drawTextBox(ctx, frame.x + 6, frame.y + frame.h - 28, [t('panel.draw.searchFaces')]);
+      else if ((src.faceMode === 'people' || src.faceMode === 'peopleAuto') && !src.faceSel.size) drawTextBox(ctx, frame.x + 6, frame.y + frame.h - 28, [t('panel.people.click')]);
       else if (src.faceMode === 'detect' && !src.faceSel.size) drawTextBox(ctx, frame.x + 6, frame.y + frame.h - 28, [t('panel.draw.clickFace')]);
     } else if (src.roi) {
       const [x0, y0, x1, y1] = src.roi;

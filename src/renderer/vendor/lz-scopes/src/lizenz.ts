@@ -84,11 +84,26 @@ export async function einspielen(inhalt: string, bridgeHttp?: () => string, s: S
       setzeLizenz(PRODUKT, bisher);
       return { ...bisher, behalten: true };
     }
+    if (bridgeHttp) {
+      try {
+        const response = await fetch(`${bridgeHttp()}/api/lizenz`, {
+          method: 'POST', headers: { 'content-type': 'text/plain' }, body: textIn,
+          signal: AbortSignal.timeout(8000), redirect: 'error',
+        });
+        if (OFFICIAL_PAID_BUILD) {
+          if (!response.ok) throw Error();
+          const result = await response.json();
+          if (e.gueltig && (!result.ok || !result.status?.pro || result.status.lizenz?.id !== e.lizenz?.id ||
+              result.status.lizenz?.updatesBis !== e.lizenz?.updatesBis)) throw Error();
+        }
+      } catch {
+        if (OFFICIAL_PAID_BUILD) throw Error(lang() === 'de'
+          ? 'Der lokale Dienst konnte die Lizenz nicht bestätigen. Bitte erneut versuchen.'
+          : 'The local service could not confirm the licence. Please try again.');
+      }
+    }
     s?.setItem(SPEICHER, textIn);
     setzeLizenz(PRODUKT, e);
-    if (bridgeHttp) {
-      try { await fetch(`${bridgeHttp()}/api/lizenz`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: textIn }); } catch { /* bridge not reachable */ }
-    }
   }
   return e;
 }
@@ -130,9 +145,32 @@ export function openLizenzDialog(bridgeHttp?: () => string) {
   };
   const edition = h('p', { 'data-lizenz-edition': '' });
   const nummer = h('p', { class: 'hint' });
-  const load = (f: File) => {
-    if (f.size > 65536) { out.textContent = t('lizenz.size'); return; }
-    f.text().then((s) => einspielen(s, bridgeHttp)).then(zeigen).catch((err: Error) => { out.textContent = err.message; });
+  let busy = false;
+  const load = async (f: File) => {
+    if (!f || busy) return;
+    busy = true;
+    const de = sprache === 'de';
+    let success = false;
+    try {
+      if (f.size > 65536) throw Error(t('lizenz.size'));
+      out.textContent = de ? 'Lizenz wird geprüft …' : 'Checking licence …';
+      const result = await einspielen(await f.text(), bridgeHttp);
+      zeigen(result);
+      if (result.behalten) return;
+      success = result.gueltig && pro();
+    } catch (error) {
+      out.textContent = (error as Error).message;
+    } finally { busy = false; }
+    const info = openModal({
+      id: 'lizenz-result', size: 'sm',
+      title: success ? (de ? 'LZ Scopes Pro ist aktiv' : 'LZ Scopes Pro is active')
+        : (de ? 'Lizenz nicht aktiviert' : 'Licence not activated'),
+      body: [h('p', { role: 'status' }, success
+        ? (de ? 'Lizenz importiert. Du kannst die Pro-Funktionen sofort ohne Neustart nutzen.'
+          : 'Licence imported. All Pro features are available now, without restarting.')
+        : out.textContent)],
+      actions: [button('OK', () => { info.close(); if (success) dlg.close(); }, { variant: 'primary' })],
+    });
   };
   const pick = filePicker('.lzlizenz,application/json,text/plain', ([f]) => load(f));
   const { dlg } = openModal({

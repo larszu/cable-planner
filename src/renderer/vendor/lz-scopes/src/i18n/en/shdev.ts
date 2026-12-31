@@ -7,6 +7,7 @@ export default {
   'shdev.src.cam2': 'camera 2',
   'shdev.src.cam3': 'camera 3',
   'shdev.src.cam4': 'camera 4',
+  'shdev.src.studioBg': 'studio background',
   'shdev.src.line1': 'line 1, outside',
   'shdev.src.line2': 'line 2, concert',
   'shdev.src.lyrics': 'lyrics playback',

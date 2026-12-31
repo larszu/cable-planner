@@ -3,6 +3,14 @@
 import type { Messages } from '../types';
 
 export default {
+  'record.audio': 'Recording audio',
+  'record.audioAuto': 'Audio · Automatic',
+  'record.audioOff': 'No audio',
+  'record.embedded': 'Embedded · 1/2',
+  'record.measured': 'Measured · {source}',
+  'record.audioHint': 'Select recording audio on the source card. Embedded uses stereo channels 1/2. Measured uses a pair analysed on the same bridge input. For camera and screen capture, choose an active stereo measurement device. The browser timestamps the tracks. Check device latency with a flash and beep. Automatic keeps the existing behaviour.',
+  'record.audioUnavailable': 'Recording {source} – the selected stereo track is unavailable.',
+  'record.audioLost': 'Measurement device or stereo track unavailable',
   'record.rec': 'Record',
   'record.stop': 'Stop',
   'record.title': 'Record with the selected field processing. Network sources are copied directly when de-interlacing is off.',

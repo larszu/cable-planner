@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { stripComments } from './support/stripComments'
+import ts from 'typescript'
 
 // Punkt 41 des UX-Audits: „keine nativen confirm/alert/prompt mehr in
 // Komponenten". Der Punkt stand als erledigt abgehakt — und war es nicht:
@@ -24,42 +24,34 @@ const sources = import.meta.glob('../src/renderer/**/*.{ts,tsx}', {
 /** Die drei Ersatz-Dialoge selbst duerfen die nativen Namen nennen. */
 const ERSATZ = /\/lib\/(confirmDialog|infoDialog|promptDialog)\.tsx$/
 
-/**
- * Beide Schreibweisen, und das ist der Punkt.
- *
- * Die erste Fassung dieses Tests suchte nur `window.alert(`. Sie meldete
- * daraufhin null Treffer, waehrend drei rohe `alert(`-Aufrufe im selben
- * durchsuchten Baum standen (`BulkConnectDialog`, `RackBuilderDialogExportMenu`
- * zweimal). `window.` ist optional -- die globalen Funktionen heissen einfach
- * `alert`, `confirm`, `prompt`, und so werden sie ueblicherweise auch
- * geschrieben.
- *
- * Ein Guard, der die haeufigere Schreibweise nicht kennt, ist schlimmer als
- * keiner: er beantwortet die Frage mit „nein" statt mit „weiss ich nicht".
- * Gefunden hat das nicht dieser Test, sondern ein Durchlauf, der Suite- und
- * Upstream-Fassungen verglich -- die Suite hatte die drei Stellen laengst
- * ersetzt.
- *
- * `[^.\w$]` davor schliesst Eigenschaftszugriffe (`foo.alert(`) und laengere
- * Bezeichner (`confirmDialog(`, `onConfirm(`) aus; das optionale `window.`
- * holt die qualifizierte Schreibweise wieder herein. Beim Reparieren hatte ich
- * genau die verloren -- eine Blindstelle gegen die andere getauscht. Der
- * Gegentest unten faehrt deshalb alle vier Formen durch.
- */
-const NATIVE_CALL = /(^|[^.\w$])(?:window\.)?(confirm|alert|prompt)\s*\(/g
-
-const nativeCalls = (): string[] => {
+// Erst die wenigen Kandidaten finden, dann Aufrufe von Methoden-Deklarationen
+// wie confirm(source: string) in lz-scopes unterscheiden (#1599).
+function nativeCallsIn(path: string, src: string): string[] {
   const hits: string[] = []
-  for (const [path, src] of Object.entries(sources)) {
-    if (ERSATZ.test(path)) continue
-    const code = stripComments(src)
-    for (const m of code.matchAll(NATIVE_CALL)) {
-      const line = code.slice(0, m.index).split('\n').length
-      hits.push(`${path.replace('../', '')}:${line} — ${m[2]}()`)
+  const name = /^(confirm|alert|prompt)$/
+  if (!/\b(?:confirm|alert|prompt)\b/.test(src)) return hits
+  const file = ts.createSourceFile(path, src, ts.ScriptTarget.Latest)
+  function visit(node: ts.Node) {
+    if (ts.isCallExpression(node)) {
+      const fn = node.expression
+      const id = ts.isIdentifier(fn) ? fn :
+        ts.isPropertyAccessExpression(fn) && ts.isIdentifier(fn.expression) &&
+        fn.expression.text === 'window' ? fn.name : undefined
+      if (id && name.test(id.text)) {
+        const { line } = file.getLineAndCharacterOfPosition(id.getStart(file))
+        hits.push(`${path.replace('../', '')}:${line + 1} — ${id.text}()`)
+      }
     }
+    ts.forEachChild(node, visit)
   }
-  return hits.sort()
+  visit(file)
+  return hits
 }
+
+const nativeCalls = (): string[] =>
+  Object.entries(sources)
+    .flatMap(([path, src]) => ERSATZ.test(path) ? [] : nativeCallsIn(path, src))
+    .sort()
 
 describe('native Browser-Dialoge im Renderer', () => {
   it('findet ueberhaupt Quelltext (sonst prueft der Test nichts)', () => {
@@ -68,6 +60,18 @@ describe('native Browser-Dialoge im Renderer', () => {
 
   it('keine Komponente ruft window.confirm/alert/prompt auf', () => {
     expect(nativeCalls()).toEqual([])
+  })
+
+  it('unterscheidet Methoden und Text von echten Aufrufen im selben Modul', () => {
+    const code = [
+      'class Track { confirm(source: string) { window.confirm(source) } }',
+      'track.confirm("alert()") // prompt()',
+      'alert("test"); window.alert("test"); prompt(); window.prompt(); confirm("ok")',
+    ].join('\n')
+    expect(nativeCallsIn('probe.ts', code)).toEqual([
+      'probe.ts:1 — confirm()', 'probe.ts:3 — alert()', 'probe.ts:3 — alert()',
+      'probe.ts:3 — prompt()', 'probe.ts:3 — prompt()', 'probe.ts:3 — confirm()',
+    ])
   })
 
   it('die Ersatz-Dialoge sind vorhanden', () => {

@@ -747,6 +747,14 @@ export class Renderer {
     gl.clear(gl.COLOR_BUFFER_BIT);
   }
 
+  /** Preflight the current camera frame before clearing a WKWebView panel.
+   * sourceTexture caches successful uploads by frame sequence. */
+  prepareCamera(src: Source): boolean {
+    const v = src.element;
+    if (v instanceof HTMLVideoElement && (v.readyState < 2 || !v.videoWidth || !v.videoHeight)) return false;
+    return this.sourceTexture(src) !== null;
+  }
+
   /** Upload the source's newest frame if it changed. Returns the texture or null. */
   private sourceTexture(src: Source): SrcTex | null {
     if (!src.ready) return null;

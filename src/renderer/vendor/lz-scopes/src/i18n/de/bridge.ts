@@ -115,6 +115,8 @@ export default {
   'bridge.record.noRoot': 'Kein Aufnahme-Ordner freigegeben – Bridge mit --record-dir <Ordner> starten',
   'bridge.record.mkdir': 'Ordner lässt sich nicht anlegen: {reason}',
   'bridge.record.diskFull': 'Zu wenig freier Platz ({free} GB frei, {need} GB nötig)',
+  'bridge.record.audioSync': 'Aufnahme gestoppt. Bild- oder Tonzeitstempel fehlen oder die Zeitreihe hat eine Lücke.',
+  'bridge.record.audioUnavailable': 'Keine Stereospur auf gemeinsamer Zeitbasis. Aktiviere den Ton der Quelle und wähle ein verfügbares Kanalpaar.',
   'bridge.record.format': 'Aufnahme gestoppt. Das Eingangsformat hat sich geändert.',
   'bridge.record.slow': 'Aufnahme gestoppt. Der Encoder oder das Laufwerk kommt nicht mit. Wähle einen schnelleren Codec oder ein anderes Laufwerk.',
   'bridge.record.encoder': 'Aufnahmefehler beim Kodieren. {detail}',

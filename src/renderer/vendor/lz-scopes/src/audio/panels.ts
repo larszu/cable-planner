@@ -508,8 +508,10 @@ export function nonPcmText(b: S337Burst, names: string[], fs: number): string {
   const joc = name !== b.name ? (b.bsi?.objects ? ` · ${t('audio.chk.objects', { n: b.bsi.objects })}` : '') : '';
   const bsi = b.bsi ? ` · ${name} ${b.bsi.mode}${b.bsi.kbps ? ` ${b.bsi.kbps} kbit/s` : ''} · dialnorm ${b.bsi.dialnorm} dB${joc}` : '';
   const de = b.dolbyE ? ` · ${t('audio.chk.dolbyE', { programs: b.dolbyE.programs, n: b.dolbyE.nbPrograms, fps: dec(String(b.dolbyE.fps)) })}` : '';
+  const levels = b.dolbyE?.dialnorm;
+  const dial = levels ? ' · Dialnorm ' + levels.map((d, i) => `P${i + 1} ${d} dB`).join(' / ') : '';
   const sadm = b.sadm ? ` · ${sadmLine(b.sadm)}` : '';
-  return t('audio.chk.nonPcm', { pair, type: b.name, bits: b.bits, stream: b.stream }) + per + bsi + de + sadm + (b.error ? ` · ${t('audio.chk.nonPcmError')}` : '');
+  return t('audio.chk.nonPcm', { pair, type: b.name, bits: b.bits, stream: b.stream }) + per + bsi + de + dial + sadm + (b.error ? ` · ${t('audio.chk.nonPcmError')}` : '');
 }
 
 /** Paths of a service for the common time axis (#236): every source with sound (main.ts sets it). */
