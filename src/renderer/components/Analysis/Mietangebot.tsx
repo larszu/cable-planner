@@ -1,3 +1,4 @@
+import { PanelHint } from '../shared/PanelHint'
 import { useState } from 'react'
 import { useTranslation } from '../../lib/i18n'
 import { angebotLesen, pruefeAngebot, vorschlaege, type Angebot } from '../../lib/mietangebot'
@@ -49,7 +50,7 @@ export function Mietangebot({ plan }: { plan: CostPlan }) {
   return (
     <details className="rounded-cp-control border border-[var(--cp-border)] p-2 text-cp-xs">
       <summary className="cursor-pointer font-semibold">{t('quote.title', 'Review a rental quote privately')}</summary>
-      <p className="my-2">{t('quote.hint', 'Local only. Nothing is added to the project. Leaving this tab clears the calculation. Check the original for missing items and export confirmed lines before leaving.')}</p>
+      <PanelHint className="my-2" text={t('quote.hint', 'Leaving this tab clears the private calculation. Nothing is added to the project. Check the original for missing items and export confirmed lines before leaving.')} />
       {!entwurf.length && <fieldset disabled={liest} className="flex flex-wrap gap-2">
         <label>{t('quote.file', 'Select a PDF or TXT file (up to 10 MB)')}
           <input className="block" type="file" accept=".pdf,.txt" onChange={e => {
@@ -61,7 +62,7 @@ export function Mietangebot({ plan }: { plan: CostPlan }) {
         <textarea className={feld + ' w-full'} aria-label={t('quote.text', 'Quote text')} placeholder={t('quote.example', '2 x FX6 120 EUR/day')} value={text} onChange={e => setText(e.target.value)} />
         <button type="button" className={knopf} disabled={!text.trim()} onClick={() => void lesen()}>{t('quote.check', 'Review text')}</button>
       </fieldset>}
-      {fehler && <p role="alert">{t('quote.error', 'Could not extract any items. Check file size, use a text PDF of up to 50 pages or paste a shorter excerpt (up to 200 lines).')}</p>}
+      {fehler && <div role="alert"><PanelHint text={t('quote.error', 'Could not extract any items. Check file size, use a text PDF of up to 50 pages or paste a shorter excerpt (up to 200 lines).')} /></div>}
       {entwurf.length > 0 && <>
         <label>{dauer} <input className={feld + ' w-16'} inputMode="numeric" value={tage} onChange={e => setTage(e.target.value)} /></label>
         {entwurf.map((a, i) => {

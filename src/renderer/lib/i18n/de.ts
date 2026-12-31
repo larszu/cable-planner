@@ -303,7 +303,7 @@ export const de: Dict = {
   'analysis.cost.anchor': 'Bezug im Plan',
   'analysis.cost.currency': 'Währung',
   'quote.title': 'Mietangebot privat prüfen',
-  'quote.hint': 'Nur lokal. Die Positionen bleiben außerhalb des Projekts. Beim Verlassen des Reiters wird die Kalkulation gelöscht. Prüfe das Original auf fehlende Positionen und exportiere bestätigte Zeilen vor dem Wechsel.',
+  'quote.hint': 'Beim Verlassen des Reiters wird die private Kalkulation gelöscht. Die Positionen bleiben außerhalb des Projekts. Prüfe das Original auf fehlende Positionen und exportiere bestätigte Zeilen vor dem Wechsel.',
   'quote.qty': 'Menge',
   'quote.price': 'Einzelpreis',
   'quote.rate': 'Tarif',
