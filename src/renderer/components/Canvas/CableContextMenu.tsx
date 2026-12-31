@@ -1,3 +1,5 @@
+import { teilbar } from '../../lib/trennstelle'
+import { infoDialog } from '../../lib/infoDialog'
 // v7.8.7 / Issues #106 + #117 — Right-click context menu for cables.
 //
 // Opened by `onEdgeContextMenu` in CanvasArea. State lives in uiStore so
@@ -29,7 +31,9 @@ import { messpunkt } from '../../lib/scopes'
 import { useScopeStore } from '../../store/scopeStore'
 import { Icon } from '../shared/Icon'
 import { useUiStore } from '../../store/uiStore'
-import { useCanvasProjectStore as useProjectStore } from '../../store/projectStoreContext'
+import { projectHistory } from '../../store/projectHistory'
+import { useProjectStore as hauptStore } from '../../store/projectStore'
+import { useCanvasProjectStore as useProjectStore, useCanvasProjectStoreInstance } from '../../store/projectStoreContext'
 import { routeCable } from '../../lib/canvasViewport'
 import { confirmDialog } from '../../lib/confirmDialog'
 import { promptDialog } from '../../lib/promptDialog'
@@ -75,6 +79,8 @@ export const CableContextMenu = () => {
   // Erstes auf.
   const globalCableBumps = useUiStore((s) => s.cableBumps)
   const updateCable = useProjectStore((s) => s.updateCable)
+  const imHauptplan = useCanvasProjectStoreInstance() === hauptStore
+  const teilen = useProjectStore((s) => s.kabelTeilen)
   const deleteCable = useProjectStore((s) => s.deleteCable)
   const clearCableCheck = useProjectStore((s) => s.clearCableCheck)
   const cable = useProjectStore((s) =>
@@ -145,6 +151,26 @@ export const CableContextMenu = () => {
     } else {
       close()
     }
+  }
+
+  const trennen = async () => {
+    const weg = gezeichneterWegVon(cable.id)
+    close()
+    const name = await promptDialog(t('canvas.cableMenu.junctionName', 'Name of the new patch point'),
+      t('canvas.cableMenu.junction', 'Patch point'))
+    if (!name?.trim()) return
+    const laenge = cable.length ?? 0
+    let meter: number | undefined
+    if (laenge > 0) {
+      const antwort = await promptDialog(format(t('canvas.cableMenu.firstLength', 'Length from the source in metres (total {n} m)'), { n: laenge }))
+      if (antwort === null) return
+      meter = Number(antwort.trim().replace(',', '.'))
+      if (!Number.isFinite(meter) || meter <= 0 || meter >= laenge) {
+        await infoDialog(t('canvas.cableMenu.badLength', 'Enter a length greater than zero and less than the total length.'))
+        return
+      }
+    }
+    projectHistory.transact(() => teilen(cable, { x: menu.flowX, y: menu.flowY }, weg, name, meter))
   }
 
   const annotate = async () => {
@@ -321,6 +347,9 @@ export const CableContextMenu = () => {
         <div className="px-3 pb-1.5 pl-9 text-cp-xs text-cp-text-faint">{messHinweis}</div>
       )}
       <Separator />
+      {imHauptplan && !cableIsChecked && teilbar(cable) && <Item onClick={trennen} icon={<Icon icon={Milestone} size="xs" />}>
+        {t('canvas.cableMenu.split', 'Split cable here…')}
+      </Item>}
       <Item onClick={addWaypointHere} icon={<Icon icon={Plus} size="xs" />}>
         {t('canvas.cableMenu.addWaypoint', 'Add waypoint here')}
       </Item>

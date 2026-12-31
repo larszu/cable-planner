@@ -1,3 +1,5 @@
+import { checkCableCompatibility, type CableSpec } from '../types/cableSpec'
+import type { Cable } from '../types/cable'
 import type { EquipmentItem, Port } from '../types/equipment'
 import { targetKey, type PortRef } from './portOccupancy'
 
@@ -43,4 +45,32 @@ export function planBulkConnect(
     pairs.push({ from, device, to, occupied: occupied.has(key) })
   }
   return pairs
+}
+
+/** Nur bekannte, identische Standards. Je Ausgang den ersten noch freien
+ * passenden Eingang wählen. Keine Annahmen aus Namen oder Steckerfarben. */
+export function signalPaare(
+  quelle: Device, ziel: Device, abAusgang: number, abEingang: number, anzahl: number,
+  typ: CableSpec | undefined, kabel: readonly Cable[],
+): CablePair[] {
+  if (!typ || quelle.id === ziel.id) return []
+  const belegt = new Set<string>()
+  for (const c of kabel) {
+    belegt.add(targetKey(c))
+    belegt.add(targetKey({ toEquipmentId: c.fromEquipmentId, toPortId: c.fromPortId }))
+  }
+  const frei = (d: Device, p: Port) => !belegt.has(targetKey({ toEquipmentId: d.id, toPortId: p.id }))
+  const paare: CablePair[] = []
+  const inputs = ziel.inputs.slice(abEingang - 1)
+  for (const from of quelle.outputs.slice(abAusgang - 1)) {
+    if (paare.length >= anzahl) break
+    if (!from.standard || !typ.standards.includes(from.standard) || !frei(quelle, from)) continue
+    const to = inputs.find(p => p.standard === from.standard && frei(ziel, p) &&
+      checkCableCompatibility(from.connectorType, p.connectorType, typ).level === 'ok')
+    if (!to) continue
+    belegt.add(targetKey({ toEquipmentId: ziel.id, toPortId: to.id }))
+    belegt.add(targetKey({ toEquipmentId: quelle.id, toPortId: from.id }))
+    paare.push({ from, device: ziel, to, occupied: false })
+  }
+  return paare
 }

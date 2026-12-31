@@ -1,3 +1,7 @@
+import { geraetAusPlatte, gezeichnet } from '../../lib/geraetAusPlatte'
+import { promptDialog } from '../../lib/promptDialog'
+import { projectHistory } from '../../store/projectHistory'
+import { nextPlacementPosition } from '../../lib/library'
 // ───────────────────────────────────────────────────────────────────────────
 // Der Frontplatten-Editor (#879).
 //
@@ -108,6 +112,21 @@ export const FrontplattenDialog = () => {
       platte,
       geraet.frontplatte?.rasterMm ?? 0,
     )
+  }
+
+  const gezeichnete = ports.filter(gezeichnet).length
+  const anlegen = async () => {
+    if (!geraet) return
+    const name = await promptDialog(t('faceplate.newName', 'New device name'), geraet.name + ' 2')
+    if (!name) return
+    const neu = geraetAusPlatte(geraet, name, () => crypto.randomUUID())
+    const store = useProjectStore.getState()
+    if (!neu || !store.project.equipment.includes(geraet)) return
+    const position = nextPlacementPosition(0)
+    const rechts = equipment.reduce((max, e) => Math.max(max, e.x + (e.width ?? 220) + 60), position.x)
+    projectHistory.transact(() => store.addEquipment({ ...neu, x: rechts, y: position.y }))
+    const danach = useProjectStore.getState().project.equipment
+    if (danach.length > store.project.equipment.length) setGewaehlt(danach[danach.length - 1].id)
   }
 
   const drucken = () => {
@@ -246,6 +265,10 @@ export const FrontplattenDialog = () => {
             )}
           />
         </label>
+        <button type="button" onClick={anlegen} disabled={massFehlt || !gezeichnete}
+          className="bg-cp-surface-3 px-2 py-1 hover:bg-cp-surface-4 disabled:opacity-40">
+          {format(t('faceplate.create', 'Create device from {n} drawn ports'), { n: gezeichnete })}
+        </button>
         <button
           type="button"
           onClick={drucken}
