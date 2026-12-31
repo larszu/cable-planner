@@ -1,3 +1,4 @@
+import { PanelHint } from '../shared/PanelHint'
 import { useEffect, useRef, useState } from 'react'
 import type { HausStrecke } from '../../haus/modell'
 import { streckenLaengeM } from '../../lib/glasfaser'
@@ -65,7 +66,7 @@ export function Aussenstrecke({ strecke, speichern }: {
             <input inputMode="decimal" value={wert} aria-invalid={!gueltig} onChange={(e) => setMeter(e.target.value)} />
           </Feld>
         </div>
-        <p>{t('geb.geo.hint', 'Use a north-up plan with linear WGS84 axes (EPSG:4326). Enter the four edge coordinates in degrees, then click along the path. The image stays local and is not saved.')}</p>
+        <PanelHint text={t('geb.geo.hint', 'Use a north-up plan with linear WGS84 axes (EPSG:4326). Enter the four edge coordinates in degrees, then click along the path. The image stays local and is not saved.')} />
         <Feld name={t('geb.geo.plan', 'Site plan (PNG or JPEG)')}>
           <input type="file" accept="image/png,image/jpeg" onChange={(e) => {
             const file = e.target.files?.[0]
