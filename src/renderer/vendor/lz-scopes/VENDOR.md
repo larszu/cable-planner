@@ -7,12 +7,12 @@ The folder mirrors the upstream repo root (`src/`, `server/`), because the closu
 
 | What | State |
 |---|---|
-| The import closure of `src/index.ts` upstream (303 files, incl. JS/MJS and their declarations) | byte-identical except the TS header and one documented transformation below |
+| The import closure of `src/index.ts` upstream (312 files, incl. JS/MJS and their declarations) | byte-identical except the TS header and one documented transformation below |
 | `public/patterns/lz-display/*.png` (repo `public/`) | the 20 LZ display test images (1080p, ~500 KB), copied from upstream `public/patterns/lz-display/`; `patterns.ts` loads them by relative URL |
 
 Why `@ts-nocheck`: `tsconfig.app.json` requires `erasableSyntaxOnly` and `noUnusedParameters`, upstream does not, and `tsc` checks imported files too — there is no per-folder exception. Upstream type-checks its own code in its build. Until 2026-10-06 single patches bridged the gap; after 25 upstream commits the next sync needed eight new ones. The exported types stay intact; only diagnostics inside the copy are suppressed. The header is applied by `scripts/lz-scopes-vendor.mjs` on sync and on check. The upstream pin now supplies `--radius-segment` and uses it directly, so the two former radius transformations are no longer necessary; `form:check` retains its existing rules. `PATCHES` retains one exact transformation that removes a trailing space after `ctx.fillStyle = m.color;` in `src/graticule.ts` to keep `git diff --check` clean without changing behavior; retire it when upstream removes the space.
 
-Not vendored: the standalone app (`main.ts`, `dock.ts`, `output*.ts`, `face.ts`, …) and the rest of `server/`. The main-process side (ffmpeg, probe, frame splitting) lives in `src/main/services/streamScopeService.ts` and speaks the frame format of `docs/frame-protocol.md` upstream over a `MessagePort` instead of a WebSocket.
+Not vendored: the standalone app (`main.ts`, `dock.ts`, `output*.ts`, …) and the rest of `server/`. The main-process side (ffmpeg, probe, frame splitting) lives in `src/main/services/streamScopeService.ts` and speaks the frame format of `docs/frame-protocol.md` upstream over a `MessagePort` instead of a WebSocket.
 
 ## Local rules
 
