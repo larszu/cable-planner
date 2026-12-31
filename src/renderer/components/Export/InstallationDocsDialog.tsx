@@ -1,3 +1,4 @@
+import { PackTransfers } from './PackTransfers'
 import { markFreePdf } from '../../lib/freePdfWatermark'
 /**
  * Festinstallation — Doku-/Übergabe-Dialog.
@@ -747,6 +748,7 @@ export const InstallationDocsDialog = () => {
               className="w-16 border border-cp-border bg-cp-surface-1 p-1 text-right"
             />
           </label>
+          <PackTransfers />
           <div className="mb-2 grid grid-cols-2 gap-2 text-cp-xs text-cp-text-secondary">
             {([
               ['jobId', t('docs.packFilter.job', 'Job ID')],
