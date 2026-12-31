@@ -3137,6 +3137,9 @@ Three buttons write CSV: *Channels* (the channels read), *Match* and, from the s
 | *Route plan per floor* | HTML, printable as PDF | top view per floor: rooms, riser, the connections between them, and the crossings list |
 | *Crossings (fire protection)* | CSV | every room boundary, riser entry and floor slab a cable passes, with jacket rating and pathway |
 | *House run occupancy* | CSV | per core of every house run: which cable uses it, which are free; only if the plan knows house runs |
+| *Fibre runs and quantities* | CSV | signal path per fibre, double use and total length per cable type |
+
+**Drawing an outdoor route.** Open a building run and expand *Outdoor route and length*. Select a north-up PNG or JPEG site plan with linear WGS84 axes (EPSG:4326). Enter the four edge coordinates in degrees. Click the start, bends and end in order. You can also add points individually by latitude and longitude. Check the length and click *Apply to run*. The building stores the points. The image is only used during editing. A measured length takes precedence in the quantity report. Clear it to calculate the length from the points again.
 
 The dialog shows no preview of the files; the following captures show a selection.
 

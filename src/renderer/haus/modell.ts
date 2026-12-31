@@ -507,6 +507,10 @@ export interface StreckenAder {
 
 /** Eine fest verlegte Strecke des Hauses (Tie-Line, Leerrohr, Steigleitung). */
 export interface HausStrecke {
+  /** #1466 — dieselben optionalen Angaben wie in der Gebäudeauskunft. */
+  typ?: string
+  laengeM?: number
+  verlauf?: Array<{ lat: number; lon: number }>
   id: string
   bezeichnung: string
   vonRaumId: string

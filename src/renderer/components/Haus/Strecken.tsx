@@ -22,6 +22,7 @@
 // ───────────────────────────────────────────────────────────────────────────
 import { useState } from 'react'
 import { useT } from './i18n'
+import { Aussenstrecke } from './Aussenstrecke'
 import { TabelleRahmen } from './TabelleRahmen'
 import { Anlegen, Feld } from './Formular'
 import { useGebaeudeStore } from '../../haus/gebaeudeStore'
@@ -285,6 +286,12 @@ export function Strecken() {
               })}
             </span>
           </div>
+
+          <Aussenstrecke
+            key={strecke.id}
+            strecke={strecke}
+            speichern={(patch) => streckeAendern(strecke.id, patch)}
+          />
 
           <Anlegen
             titel={t('geb.runs.core.create.head', 'Add a core')}
