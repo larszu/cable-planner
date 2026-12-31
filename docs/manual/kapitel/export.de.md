@@ -157,6 +157,9 @@ Drei Knöpfe schreiben CSV: *Kanäle* (die gelesenen Kanäle), *Zuordnung* und, 
 | *Trassenplan je Etage* | HTML, als PDF druckbar | Draufsicht je Etage: Räume, Steigschacht, die Verbindungen dazwischen und die Durchgangsliste |
 | *Durchgänge (Brandschutz)* | CSV | jede Raumgrenze, jeder Schachtzugang und jede Geschossdecke, die ein Kabel passiert, mit Mantel-/Brandklasse und Trasse |
 | *Hausstrecken-Belegung* | CSV | je Ader jeder Hausstrecke: welches Kabel sie benutzt, welche frei sind; nur wenn der Plan Hausstrecken kennt |
+| *Glasfaserstrecken und Mengen* | CSV | Signalweg je Faser, Doppelbelegung und Gesamtlänge je Kabeltyp |
+
+**Außenstrecke einzeichnen.** Öffne im Gebäude die Strecke und klappe *Außenstrecke und Länge* auf. Wähle einen genordeten Lageplan als PNG oder JPEG mit linearen WGS84-Achsen (EPSG:4326). Trage die vier Randkoordinaten in Grad ein. Klicke Start, Abzweige und Ziel in dieser Reihenfolge an. Alternativ gibst du die Punkte einzeln als Breiten- und Längengrad ein. Prüfe die Weglänge und klicke auf *Für Strecke übernehmen*. Die Wegpunkte werden im Gebäude gespeichert, das Bild bleibt nur für die Bearbeitung geöffnet. Eine eingetragene Messlänge hat bei der Mengenermittlung Vorrang. Lösche den Messwert, um die Länge wieder aus den Wegpunkten zu berechnen.
 
 Die Dateien der Karten werden im Dialog ohne Bild gezeigt; eine Auswahl zeigen die folgenden Aufnahmen.
 
