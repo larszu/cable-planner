@@ -1,3 +1,4 @@
+import { Reservierungen } from './Reservierungen'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { IDENTITY_FINDING_LABEL, identityFindings, unitLabel } from '../lib/unitIdentity'
 import {
@@ -2239,6 +2240,8 @@ const LabelsTab = () => {
 // eine Aussage ueber etwas, das dieses Blatt nicht beschreibt.
 // ───────────────────────────────────────────────────────────────────────────
 const CheckoutTab = () => {
+  const [planung, setPlanung] = useState(false)
+  const projekt = useProjectStore(s => s.project.metadata.projectId)
   const t = useTranslation()
   const items = useInventoryStore((s) => s.items)
   const nodes = useInventoryStore((s) => s.nodes)
@@ -2410,6 +2413,11 @@ const CheckoutTab = () => {
           'A container goes out as a whole \u2014 whatever sits inside follows across every level. The check-out records what was ACTUALLY in it; on return the difference is reported, not quietly settled.',
         )}
       />
+
+      <details onToggle={e => setPlanung(e.currentTarget.open)}>
+        <summary className="cursor-pointer">{t('reserve.title', 'Availability by production')}</summary>
+        {planung && <Reservierungen key={projekt} />}
+      </details>
 
       {/* Ausgeben */}
       <div className="border border-cp-border bg-cp-surface-2 p-2.5">
