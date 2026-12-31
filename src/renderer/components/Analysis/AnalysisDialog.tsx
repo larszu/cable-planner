@@ -11,6 +11,7 @@
 // Calculators (dort bereits implementiert) — hier nicht dupliziert.
 
 import { befundText, satzText } from '../../lib/satz'
+import { Mietangebot } from './Mietangebot'
 import { useMemo, useState } from 'react'
 import { acceptFuerGeraet } from '../../lib/pickFile'
 import { BarChart3, Calculator, Download, FileInput, Plus, Trash2 } from 'lucide-react'
@@ -2544,6 +2545,7 @@ const CostTab = ({ projectName }: { projectName: string }) => {
 
   return (
     <div className="flex flex-col gap-3">
+      <Mietangebot plan={kosten.plan} />
       <div className="flex flex-wrap items-center gap-2">
         <input
           value={kosten.plan.currency ?? ''}
