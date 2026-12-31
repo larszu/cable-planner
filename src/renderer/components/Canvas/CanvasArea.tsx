@@ -2742,7 +2742,7 @@ const CanvasContent = ({ mode = 'main' }: { mode?: CanvasMode }) => {
           nodeStrokeColor="transparent"
           maskColor={effectiveCanvasTheme === 'light' ? 'rgba(22,24,29,0.05)' : 'rgba(0,0,0,0.22)'}
         />}
-        <TranslatedControls />
+        <TranslatedControls kanten={angezeigteKanten} />
         {/* Issue #71: background pattern is user-configurable. When the
             user picked 'none' we omit the component entirely so React
             Flow falls back to its plain coloured canvas. */}

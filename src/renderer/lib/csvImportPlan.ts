@@ -240,3 +240,18 @@ export function planCsvImport(
 
   return { mapping, unmapped, duplicates, carried, rowsWithoutName, fresh, existing }
 }
+
+/** In Leserichtung neben freien Plätzen beginnen. Bestehende Geräte bleiben stehen. */
+export function csvPositionen(anzahl: number, start: { x: number; y: number },
+  bestand: { x: number; y: number; width?: number; height?: number }[]) {
+  const reihe = Math.min(4, Math.max(1, Math.ceil(Math.sqrt(anzahl))))
+  const result = []
+  for (let i = 0; result.length < anzahl; i++) {
+    const x = start.x + (i % reihe - Math.floor(reihe / 2)) * 280
+    const y = start.y + Math.floor(i / reihe) * 160
+    if (bestand.some(b => x < b.x + (b.width ?? 220) + 16 && x + 236 > b.x &&
+      y < b.y + (b.height ?? 100) + 16 && y + 136 > b.y)) continue
+    result.push({ x, y })
+  }
+  return result
+}
