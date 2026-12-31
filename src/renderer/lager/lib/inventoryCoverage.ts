@@ -161,7 +161,7 @@ export interface CoverageSource {
  * und nicht als Negativ-Pruefung, damit ein spaeter ergaenzter Zustand hier
  * auffaellt statt still als brauchbar durchzulaufen.
  */
-const UNBRAUCHBAR: ReadonlySet<string> = new Set(['defect', 'inRepair', 'retired'])
+export const UNBRAUCHBAR: ReadonlySet<string> = new Set(['defect', 'inRepair', 'retired'])
 
 export interface CoverageResult {
   lines: CoverageLine[]

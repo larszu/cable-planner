@@ -43,6 +43,7 @@ export const STORAGE_KEYS = {
    * durchreichen, das sie nie fuellen.
    */
   checkouts: 'cable-planner:checkouts',
+  reservations: 'cable-planner:reservations:v1',
   /**
    * Bedarf 106 — das Umräum-Journal des Lagers.
    *
