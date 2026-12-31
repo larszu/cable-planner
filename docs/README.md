@@ -76,6 +76,7 @@ unter `docs/` muss von einer Einstiegsseite aus über Links erreichbar sein.
 
 ## Domänen-Konzepte
 
+- [Ist/Soll und Umbauliste](konzept-ist-soll-umbau.md) — Bestandsplan und Zielzustand vergleichen und die Arbeiten für den Umbau ableiten.
 - [`konzepte/geschuetzte-ausgabe.md`](konzepte/geschuetzte-ausgabe.md) — isolierter Lizenz- und Auslieferungskandidat; keine Verkaufsfreigabe.
 
 - [`konzept-mischer-kreuzschienen-simulation.md`](konzept-mischer-kreuzschienen-simulation.md)

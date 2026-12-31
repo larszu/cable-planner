@@ -5,10 +5,7 @@
 // ║  Pruefen:    npm run katalog:check                                    ║
 // ╚═══════════════════════════════════════════════════════════════════════╝
 //
-// BELEGLAGE: kein Datenblatt-Link je Eintrag (B-11).
-//
-// 49 Eintraege, kein einziger mit Beleg. Die Quelle nennt keine
-// Hersteller-Adresse; eine zu erfinden waere schlimmer als die Luecke.
+// 49 Eintraege, davon 18 mit Datenblatt-Link.
 //
 // JEDER EINTRAG TRAEGT `portsUnknown: true`. Die Quelle kennt keine
 // Anschluesse, und eine erfundene Belegung saehe im Plan genauso autoritativ
@@ -17,16 +14,8 @@
 // Plan-Check fordert die Datenblatt-Ergaenzung ein, und sobald jemand reale
 // Ports eintraegt, entfernt die Eigenschaften-Leiste das Flag selbst.
 //
-// ─── OHNE DATENBLATT-LINK, UND DAS STEHT HIER ──────────────────────────────
-//
-// Die Quelle fuehrt fuer keines dieser Rigs eine Hersteller-Adresse. Eine zu
-// erfinden waere schlimmer als keine; `catalogueEvidence` zaehlt sie deshalb
-// vollstaendig als unbelegt, und `catalogSourceUrls.test.ts` fuehrt diese
-// Datei in der Liste der Kataloge ohne Beleg.
-//
-// Die Maße dagegen SIND belegt — sie stehen im Kopf von `rigs.ts` mit ihrer
-// Herkunft, einschliesslich der Stellen, an denen die Objektivhoehe geschaetzt
-// ist. Diese Schaetzungen sind dort im `notes`-Feld markiert und kommen mit.
+// Die Herkunft der Maße steht in `rigs.ts`. Geschaetzte Objektivhoehen
+// sind im `notes`-Feld markiert und kommen mit.
 import type { EquipmentTemplate } from '../types/equipment'
 
 const RIG = 'Tripods'

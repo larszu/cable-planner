@@ -462,7 +462,10 @@ const rigs = async () => {
   const RIGS = await lade(join(MULTICAM, 'src', 'data', 'rigs.ts'), 'RIGS')
   const eintraege = []
   const verknuepfung = []
+  let mitBeleg = 0
   for (const r of RIGS) {
+    const url = herstellerUrl(r.manufacturerUrl)
+    if (url) mitBeleg += 1
     const id = geraetetypId('rig', r.id)
     verknuepfung.push({ quellId: r.id, deviceTypeId: id })
     const name = r.manufacturer && !r.name.startsWith(r.manufacturer)
@@ -472,7 +475,7 @@ const rigs = async () => {
       eintrag({
         deviceTypeId: id,
         match: [norm(name), norm(r.name)],
-        url: herstellerUrl(r.manufacturerUrl),
+        url,
         kategorie: 'RIG',
         felder: {
           name,
@@ -497,18 +500,10 @@ const rigs = async () => {
   return {
     inhalt: datei(
       'RigEntry',
-      ERZEUGT('multicam-planner src/data/rigs.ts', eintraege.length, 0) +
+      ERZEUGT('multicam-planner src/data/rigs.ts', eintraege.length, mitBeleg) +
         `//
-// ─── OHNE DATENBLATT-LINK, UND DAS STEHT HIER ──────────────────────────────
-//
-// Die Quelle fuehrt fuer keines dieser Rigs eine Hersteller-Adresse. Eine zu
-// erfinden waere schlimmer als keine; \`catalogueEvidence\` zaehlt sie deshalb
-// vollstaendig als unbelegt, und \`catalogSourceUrls.test.ts\` fuehrt diese
-// Datei in der Liste der Kataloge ohne Beleg.
-//
-// Die Maße dagegen SIND belegt — sie stehen im Kopf von \`rigs.ts\` mit ihrer
-// Herkunft, einschliesslich der Stellen, an denen die Objektivhoehe geschaetzt
-// ist. Diese Schaetzungen sind dort im \`notes\`-Feld markiert und kommen mit.`,
+// Die Herkunft der Maße steht in \`rigs.ts\`. Geschaetzte Objektivhoehen
+// sind im \`notes\`-Feld markiert und kommen mit.`,
       'RIG_CATALOG',
       'rigTemplates',
       'RIG',
@@ -517,7 +512,7 @@ const rigs = async () => {
     ),
     verknuepfung,
     anzahl: eintraege.length,
-    mitBeleg: 0,
+    mitBeleg,
   }
 }
 

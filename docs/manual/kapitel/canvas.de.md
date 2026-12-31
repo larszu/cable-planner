@@ -205,7 +205,7 @@ Sind genau zwei Geräte markiert, erscheint in der Leiste der Knopf *Kabel verbi
 
    ![Werte eingestellt](bilder/de/canvas-auswahl-23-kabel-verbinden-werte.jpg)
 
-4. Klicken Sie auf *N Kabel erstellen*. Eine Meldung nennt, wie viele Kabel entstanden und wie viele übersprungen wurden (*Ziel-Port belegt oder ungültig*).
+4. Klicken Sie auf *N Kabel erstellen*. Die Zahl auf dem Knopf berücksichtigt bereits die belegten Ziel-Ports.
 
    ![Kabel erstellt](bilder/de/canvas-auswahl-24-kabel-verbinden-erstellt.jpg)
 

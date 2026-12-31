@@ -10,4 +10,4 @@ Free covers one project. Pro adds multiple projects, custom racks and Rentman in
 
 Proprietary. © 2026 Lars Zumpe. Redistribution and derivative works are prohibited. See [LICENSE](LICENSE). The source code is publicly viewable.
 
-[Previous technical guide (archived README)](https://github.com/larszu/cable-planner/blob/e8d9e60041a346cdec885ce17748e88320ff9454/README.md)
+[Documentation](docs/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Previous technical guide (archived README)](https://github.com/larszu/cable-planner/blob/e8d9e60041a346cdec885ce17748e88320ff9454/README.md)

@@ -2,6 +2,7 @@ import type { StateCreator } from 'zustand'
 import { v4 as uuidv4 } from 'uuid'
 import type { Cable } from '../../types/cable'
 import type { Port } from '../../types/equipment'
+import { autoRouteUpdates } from '../autoRouteUpdates'
 import { useUiStore } from '../uiStore'
 import {
   cableTypePatchFromPorts,
@@ -362,14 +363,14 @@ export const createCableSlice: StateCreator<ProjectState, [], [], CableSlice> = 
   setCableWaypointsBatch: (byId) =>
     set((state) => {
       if (isProjectLocked(state) || byId.size === 0) return state
-      return {
-        project: touchProject({
-          ...state.project,
-          cables: state.project.cables.map((item) =>
-            byId.has(item.id) ? { ...item, waypoints: byId.get(item.id) } : item,
-          ),
-        }),
-      }
+      const project = touchProject({
+        ...state.project,
+        cables: state.project.cables.map((item) =>
+          byId.has(item.id) ? { ...item, waypoints: byId.get(item.id) } : item,
+        ),
+      })
+      autoRouteUpdates.add(project)
+      return { project }
     }),
   buendleKabel: (byId) =>
     set((state) => {

@@ -114,7 +114,8 @@ describe('Initiative 11 — trägt diese Katalog-Zeile ein Datenblatt?', () => {
     // 2074 -> 2078 am 2026-11-26: Grass Valley K-Frame SXP, CXP, VXP, V-series (#1240)
     // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
     // 2109 -> 2110 am 2026-12-22: JVC DT-V24L3D am Handbuch belegt.
-    expect(kommentare).toBe(2110)
+    // 2110 -> 2128: 18 Rigs mit Herstellerquelle aus dem Multicam Planner (#1600).
+    expect(kommentare).toBe(2128)
   })
 
   it('2. die Abdeckung wird gerechnet', () => {
@@ -135,23 +136,17 @@ describe('Initiative 11 — trägt diese Katalog-Zeile ein Datenblatt?', () => {
     // 2078 -> 2081 am 2026-11-26: Evertz EQX16, EQX26, EQT-1616-3G-C (#1240)
     // 2089 -> 2091 am 2026-12-01: tally-pi, tally-pi I/O-Interface (#1063).
     // 2109 -> 2110 am 2026-12-22: JVC DT-V24L3D am Handbuch belegt.
-    expect(bericht.sourced).toBe(2110)
+    // 2110 -> 2128: 18 Rigs mit Herstellerquelle (#1600).
+    expect(bericht.sourced).toBe(2128)
     // 1831 -> 1827: der multicam-planner hat vier erfundene Kamera-Eintraege
     // entfernt (Datenblatt-Verifikation dort). Ein erzeugter Katalog, der
     // kleiner wird, weil die Quelle aufgeraeumt hat, ist ein Gewinn.
     expect(bericht.entries).toBe(2191) // +2 aus multicam-planner (Kamera AVMatrix Eagle P20, ein Objektiv),  +5 Kartenrahmen/Karten Ross OGX-FR, Cobalt HPF-9000, Evertz 7800FR, 7800DA2T-3G, 7800IDA8-3G (#1393), +11 openGear (#1393), +2 tally-pi (#1063), +1 Evertz EQT-3232-3G (#1349), +4 Displays Samsung QM55C/QM65C, LG 65UH5N-E, NEC P495 (#1067), +2 Ultrix 12RU/30RU, +1 CleanSwitch (#1349), +26 aus #1199 (2026-11-14), +5 aus #1240 (Constellation), +6 Sony (#1240), +2 Panasonic AV-HS410, AV-HS6000, +3 For-A HVS-100, HVS-2000, HVS-6000, +4 Grass Valley K-Frame SXP, CXP, VXP, V-series, +3 Evertz EQX16, EQX26, EQT-1616-3G-C
 
-    // Kein Katalog steht mehr ganz ohne Beleg (B-11 abgeschlossen) — und die
-    // Liste wird GERECHNET, nicht aufgezählt: trägt einer von ihnen morgen
-    // Belege nach, fällt er von selbst heraus.
-    // 2026-09-24: wieder genau EINER, und er ist benannt statt weggerechnet.
-    // Die Kamera-Rigs aus dem multicam-planner fuehren dort KEINE
-    // Hersteller-Adresse — nachgemessen. Eine zu erfinden waere schlimmer als
-    // die Luecke; sie hier zu verstecken waere schlimmer als beides.
-    const ohne = bericht.perCatalogue.filter((c) => c.sourced === 0).map((c) => c.name)
-    expect(ohne).toEqual(['rig'])
-    expect(bericht.perCatalogue.filter((c) => c.sourced === 0)
-      .reduce((s, c) => s + c.entries, 0)).toBe(49)
+    expect(bericht.perCatalogue.filter((c) => c.sourced === 0)).toEqual([])
+    expect(bericht.perCatalogue.find((c) => c.name === 'rig')).toMatchObject({
+      entries: 49, sourced: 18, unsourced: 31,
+    })
   })
 
   it('3. die Ratsche: ein vollständig belegter Katalog bleibt es', () => {
@@ -170,7 +165,7 @@ describe('Initiative 11 — trägt diese Katalog-Zeile ein Datenblatt?', () => {
     }
     // Und die Gesamtzahl der unbelegten steigt nicht. Sinken darf sie —
     // dann ist diese Zeile die Erinnerung, die Zahl nachzuziehen.
-    expect(bericht.unsourced).toBeLessThanOrEqual(82)
+    expect(bericht.unsourced).toBeLessThanOrEqual(63)
   })
 
   it('4. „kein Beleg" ist eine eigene Auskunft', () => {

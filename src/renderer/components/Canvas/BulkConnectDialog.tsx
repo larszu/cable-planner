@@ -10,6 +10,9 @@ import { infoDialog } from '../../lib/infoDialog'
 import { cableCatalog } from '../../types/cableSpec'
 import type { CableType } from '../../types/cable'
 import { NumberInput } from '../shared/NumberInput'
+import { DistributionTargets } from './DistributionTargets'
+import { planBulkConnect, type BulkTargets } from '../../lib/bulkConnect'
+import { targetKey, type PortRef } from '../../lib/portOccupancy'
 import { endenAusKabeltyp } from '../../lib/kabelEnden'
 
 // CableType excludes DIN/DisplayPort/USB (legacy types); map them to 'Custom'.
@@ -21,6 +24,8 @@ const toCableType = (connectorType: string): CableType =>
  * #378 — Bulk-Cable-Create-Dialog. User waehlt zwei Geraete + Port-
  * Bereiche und der Dialog legt mit einem Klick N Kabel parallel
  * an (Output 1 → Input 10, Output 2 → Input 11, ...).
+ *
+ * #1581 — Alternativ je einen Ausgang auf ein eigenes Zielgerät legen.
  *
  * Funktioniert mit Outputs+Inputs ueber Kreuz, oder auch Outputs+
  * Outputs (zb. Patchblende-Durchleitung). Port-Belegungs-Check pro
@@ -57,9 +62,14 @@ const BulkConnectDialogInner = () => {
   const vorgabeNach = useUiStore((s) => s.bulkConnect.toEqId)
   const close = useUiStore((s) => s.closeBulkConnect)
   const equipment = useProjectStore((s) => s.project.equipment)
+  const cables = useProjectStore((s) => s.project.cables)
+  const occupied = useMemo(() => new Set(cables.map(targetKey)), [cables])
+  const devices = useMemo(() => new Map(equipment.map((d) => [d.id, d])), [equipment])
   const customCableSpecs = useUiStore((s) => s.customCableSpecs)
   const addCablesBulk = useProjectStore((s) => s.addCablesBulk)
 
+  const [distribute, setDistribute] = useState(false)
+  const [inputs, setInputs] = useState<PortRef[]>([])
   const [fromEqId, setFromEqId] = useState<string>(vorgabeVon ?? '')
   const [fromSide, setFromSide] = useState<'outputs' | 'inputs'>('outputs')
   const [fromStart, setFromStart] = useState<number>(1)
@@ -67,7 +77,7 @@ const BulkConnectDialogInner = () => {
   const [toSide, setToSide] = useState<'inputs' | 'outputs'>('inputs')
   const [toStart, setToStart] = useState<number>(1)
   const [count, setCount] = useState<number>(8)
-  const [cableSpecId, setCableSpecId] = useState<string>('bnc-coax')
+  const [cableSpecId, setCableSpecId] = useState<string>('sdi-3g')
   const [lengthMeters, setLengthMeters] = useState<number>(2)
 
   const allSpecs = useMemo(
@@ -75,49 +85,36 @@ const BulkConnectDialogInner = () => {
     [customCableSpecs],
   )
 
-  const fromEq = equipment.find((e) => e.id === fromEqId)
-  const toEq = equipment.find((e) => e.id === toEqId)
-  const fromPorts = fromEq ? fromEq[fromSide] : []
-  const toPorts = toEq ? toEq[toSide] : []
-
-  const planned = useMemo(() => {
-    if (!fromEq || !toEq) return [] as Array<{ from: string; to: string }>
-    const result: Array<{ from: string; to: string }> = []
-    for (let i = 0; i < count; i++) {
-      const fIdx = fromStart - 1 + i
-      const tIdx = toStart - 1 + i
-      const fp = fromPorts[fIdx]
-      const tp = toPorts[tIdx]
-      if (!fp || !tp) break
-      result.push({ from: fp.name, to: tp.name })
-    }
-    return result
-  }, [fromEq, toEq, fromPorts, toPorts, fromStart, toStart, count])
-
-  const planWillSkip =
-    planned.length > 0 &&
-    fromPorts.length - fromStart + 1 < count &&
-    toPorts.length - toStart + 1 < count
+  const fromEq = devices.get(fromEqId)
+  const toEq = devices.get(toEqId)
+  const sourceSide = distribute ? 'outputs' : fromSide
+  const fromPorts = fromEq?.[sourceSide] ?? []
+  const toPorts = toEq?.[toSide] ?? []
+  const requested = distribute ? inputs.length : count
+  const targets: BulkTargets | undefined = distribute
+    ? { mode: 'distribution', devices, inputs }
+    : toEq && { mode: 'range', device: toEq, side: toSide, start: toStart, count }
+  const pairs = targets ? planBulkConnect(fromPorts, fromStart, targets, occupied) : []
+  const planned = pairs.filter((pair) => !pair.occupied)
+  const planWillSkip = fromEq && targets && pairs.length < requested
 
   const handleSubmit = () => {
-    if (!fromEq || !toEq || planned.length === 0) return
+    if (!fromEq || planned.length === 0) return
     const spec = allSpecs.find((s) => s.id === cableSpecId)
     const type: CableType = spec ? toCableType(spec.connectorType) : 'Custom'
-    const drafts = planned.map((p) => {
-      const fp = fromPorts.find((port) => port.name === p.from)!
-      const tp = toPorts.find((port) => port.name === p.to)!
+    const drafts = planned.map(({ from, device, to }) => {
       return {
-        name: format(t('bulk.cableName', '{from} → {to}'), { from: p.from, to: p.to }),
+        name: format(t('bulk.cableName', '{from} → {to}'), { from: from.name, to: to.name }),
         type,
         length: lengthMeters,
         color: spec?.color ?? '#94a3b8',
         notes: '',
         cableSpecId: spec?.id,
-        ...endenAusKabeltyp(spec, fp.connectorType),
+        ...endenAusKabeltyp(spec, from.connectorType),
         fromEquipmentId: fromEq.id,
-        fromPortId: fp.id,
-        toEquipmentId: toEq.id,
-        toPortId: tp.id,
+        fromPortId: from.id,
+        toEquipmentId: device.id,
+        toPortId: to.id,
       }
     })
     const result = projectHistory.transact(() => addCablesBulk(drafts))
@@ -154,7 +151,7 @@ const BulkConnectDialogInner = () => {
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={!fromEq || !toEq || planned.length === 0}
+            disabled={planned.length === 0}
             className="bg-cp-ok px-3 py-1 text-cp-xs text-white hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {format(t('bulk.create', 'Create {n} cables'), { n: planned.length })}
@@ -163,16 +160,30 @@ const BulkConnectDialogInner = () => {
       }
     >
       <div className="space-y-3 p-4 text-cp-base">
+        <label className="flex items-center gap-2 text-cp-xs">
+          <input
+            type="checkbox"
+            checked={distribute}
+            onChange={(e) => {
+              setDistribute(e.target.checked)
+              if (e.target.checked && (!fromEq?.outputs.length || inputs.some((ref) => ref.equipmentId === fromEqId))) {
+                setFromEqId('')
+                setFromStart(1)
+              }
+              if (fromSide === 'inputs') setFromStart(1)
+            }}
+          />
+          {t('bulk.distribute', 'Distribute outputs to multiple devices')}
+        </label>
         <p className="text-cp-xs text-cp-text-muted">
-          {t(
-            'bulk.intro',
-            'Creates N cables at once: source port i → target port i. Occupied target ports are skipped.',
-          )}
+          {distribute
+            ? t('bulk.distributeHint', 'Add devices in order. Each gets the next output, starting at the selected port. Choose one input per device.')
+            : t('bulk.intro', 'Creates N cables at once: source port i → target port i. Occupied target ports are skipped.')}
         </p>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {/* Quelle */}
-          <fieldset className="border border-cp-border p-2">
+          <fieldset className="min-w-0 border border-cp-border p-2">
             <legend className="px-1 text-cp-xs text-cp-text-muted">
               {t('bulk.source', 'Source')}
             </legend>
@@ -180,12 +191,15 @@ const BulkConnectDialogInner = () => {
               <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('bulk.device', 'Device')}</span>
               <select
                 value={fromEqId}
-                onChange={(e) => setFromEqId(e.target.value)}
+                onChange={(e) => {
+                  setFromEqId(e.target.value)
+                  setFromStart(1)
+                }}
                 className="w-full border border-cp-border bg-cp-surface-3 p-1.5 text-cp-xs"
               >
                 <option value="">—</option>
                 {equipment.map((e) => (
-                  <option key={e.id} value={e.id}>
+                  <option key={e.id} value={e.id} disabled={distribute && (!e.outputs.length || inputs.some((ref) => ref.equipmentId === e.id))}>
                     {e.name}
                   </option>
                 ))}
@@ -194,8 +208,12 @@ const BulkConnectDialogInner = () => {
             <label className="mt-2 block">
               <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('bulk.side', 'Side')}</span>
               <select
-                value={fromSide}
-                onChange={(e) => setFromSide(e.target.value as 'outputs' | 'inputs')}
+                value={sourceSide}
+                disabled={distribute}
+                onChange={(e) => {
+                  setFromSide(e.target.value as 'outputs' | 'inputs')
+                  setFromStart(1)
+                }}
                 className="w-full border border-cp-border bg-cp-surface-3 p-1.5 text-cp-xs"
               >
                 <option value="outputs">{t('bulk.outputs', 'Outputs')}</option>
@@ -206,10 +224,11 @@ const BulkConnectDialogInner = () => {
               <span className="mb-1 block text-cp-xs text-cp-text-muted">
                 {format(
                   t('bulk.startFrom', 'Start {side} (1..{total})'),
-                  { side: fromSide === 'outputs' ? 'Output' : 'Input', total: fromPorts.length },
+                  { side: sourceSide === 'outputs' ? 'Output' : 'Input', total: fromPorts.length },
                 )}
               </span>
               <NumberInput
+                integer
                 min={1}
                 max={Math.max(1, fromPorts.length)}
                 value={fromStart}
@@ -220,52 +239,69 @@ const BulkConnectDialogInner = () => {
           </fieldset>
 
           {/* Ziel */}
-          <fieldset className="border border-cp-border p-2">
-            <legend className="px-1 text-cp-xs text-cp-text-muted">
-              {t('bulk.target', 'Target')}
-            </legend>
-            <label className="block">
-              <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('bulk.device', 'Device')}</span>
-              <select
-                value={toEqId}
-                onChange={(e) => setToEqId(e.target.value)}
-                className="w-full border border-cp-border bg-cp-surface-3 p-1.5 text-cp-xs"
-              >
-                <option value="">—</option>
-                {equipment.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="mt-2 block">
-              <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('bulk.side', 'Side')}</span>
-              <select
-                value={toSide}
-                onChange={(e) => setToSide(e.target.value as 'inputs' | 'outputs')}
-                className="w-full border border-cp-border bg-cp-surface-3 p-1.5 text-cp-xs"
-              >
-                <option value="inputs">{t('bulk.inputs', 'Inputs')}</option>
-                <option value="outputs">{t('bulk.outputs', 'Outputs')}</option>
-              </select>
-            </label>
-            <label className="mt-2 block">
-              <span className="mb-1 block text-cp-xs text-cp-text-muted">
-                {format(
-                  t('bulk.startTo', 'Start {side} (1..{total})'),
-                  { side: toSide === 'inputs' ? 'Input' : 'Output', total: toPorts.length },
-                )}
-              </span>
-              <NumberInput
-                min={1}
-                max={Math.max(1, toPorts.length)}
-                value={toStart}
-                onChange={setToStart}
-                className="w-full border border-cp-border bg-cp-surface-3 p-1.5 font-mono text-cp-xs"
-              />
-            </label>
-          </fieldset>
+          {distribute ? (
+            <DistributionTargets
+              devices={devices}
+              sourceId={fromEqId}
+              inputs={inputs}
+              occupied={occupied}
+              onChange={setInputs}
+            />
+          ) : (
+            <fieldset className="min-w-0 border border-cp-border p-2">
+              <legend className="px-1 text-cp-xs text-cp-text-muted">
+                {t('bulk.target', 'Target')}
+              </legend>
+              <label className="block">
+                <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('bulk.device', 'Device')}</span>
+                <select
+                  value={toEqId}
+                  onChange={(e) => {
+                    setToEqId(e.target.value)
+                    setToStart(1)
+                  }}
+                  className="w-full border border-cp-border bg-cp-surface-3 p-1.5 text-cp-xs"
+                >
+                  <option value="">—</option>
+                  {equipment.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="mt-2 block">
+                <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('bulk.side', 'Side')}</span>
+                <select
+                  value={toSide}
+                  onChange={(e) => {
+                    setToSide(e.target.value as 'inputs' | 'outputs')
+                    setToStart(1)
+                  }}
+                  className="w-full border border-cp-border bg-cp-surface-3 p-1.5 text-cp-xs"
+                >
+                  <option value="inputs">{t('bulk.inputs', 'Inputs')}</option>
+                  <option value="outputs">{t('bulk.outputs', 'Outputs')}</option>
+                </select>
+              </label>
+              <label className="mt-2 block">
+                <span className="mb-1 block text-cp-xs text-cp-text-muted">
+                  {format(
+                    t('bulk.startTo', 'Start {side} (1..{total})'),
+                    { side: toSide === 'inputs' ? 'Input' : 'Output', total: toPorts.length },
+                  )}
+                </span>
+                <NumberInput
+                  integer
+                  min={1}
+                  max={Math.max(1, toPorts.length)}
+                  value={toStart}
+                  onChange={setToStart}
+                  className="w-full border border-cp-border bg-cp-surface-3 p-1.5 font-mono text-cp-xs"
+                />
+              </label>
+            </fieldset>
+          )}
         </div>
 
         {/* Anzahl + Kabel-Spec + Laenge */}
@@ -273,13 +309,15 @@ const BulkConnectDialogInner = () => {
           <label className="block">
             <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('bulk.count', 'Cable count')}</span>
             <NumberInput
+              integer
               min={1}
-              value={count}
+              value={requested}
+              disabled={distribute}
               onChange={setCount}
               className="w-full border border-cp-border bg-cp-surface-3 p-1.5 font-mono text-cp-xs"
             />
           </label>
-          <label className="col-span-2 block">
+          <label className="block min-w-0 sm:col-span-2">
             <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('bulk.spec', 'Cable type')}</span>
             <select
               value={cableSpecId}
@@ -309,27 +347,30 @@ const BulkConnectDialogInner = () => {
 
         {/* Preview */}
         <div className="border border-cp-border bg-cp-surface-3/40 p-2">
-          <div className="mb-1 text-cp-xs text-cp-text-muted">
+          <div aria-live="polite" className="mb-1 text-cp-xs text-cp-text-muted">
             {format(t('bulk.preview', 'Preview ({n}/{plan} cables)'), {
               n: planned.length,
-              plan: count,
+              plan: requested,
             })}
           </div>
-          {planned.length === 0 ? (
+          {pairs.length === 0 && !planWillSkip ? (
             <p className="text-cp-xs text-cp-text-muted">
               {t('bulk.previewEmpty', 'Pick source/target and port range.')}
             </p>
           ) : (
             <ul className="max-h-32 space-y-0.5 overflow-auto text-cp-xs text-cp-text-secondary">
-              {planned.slice(0, 12).map((p, i) => (
-                <li key={i} className="font-mono">
-                  {p.from} → {p.to}
+              {pairs.map(({ from, device, to, occupied }) => (
+                <li key={from.id} className={occupied ? 'font-mono text-amber-400' : 'font-mono'}>
+                  {from.name} → {distribute && `${device.name} · `}{to.name}
+                  {occupied && <> {t('bulk.skipOccupied', '(occupied, skipped)')}</>}
                 </li>
               ))}
-              {planned.length > 12 && (
-                <li className="text-cp-text-faint">… + {planned.length - 12} weitere</li>
-              )}
             </ul>
+          )}
+          {pairs.length > planned.length && (
+            <p className="mt-1 text-cp-xs text-amber-400">
+              {format(t('bulk.occupiedCount', 'Occupied target ports will be skipped ({n}).'), { n: pairs.length - planned.length })}
+            </p>
           )}
           {planWillSkip && (
             <p className="mt-1 flex items-start gap-1 text-cp-xs text-amber-400">
