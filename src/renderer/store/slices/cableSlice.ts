@@ -1,3 +1,4 @@
+import { trennstelle } from '../../lib/trennstelle'
 import type { StateCreator } from 'zustand'
 import { v4 as uuidv4 } from 'uuid'
 import type { Cable } from '../../types/cable'
@@ -48,9 +49,28 @@ export type CableSlice = Pick<
   | 'reconnectCable'
   | 'estimateCableLengths'
   | 'adapterEinsetzen'
+  | 'kabelTeilen'
 >
 
 export const createCableSlice: StateCreator<ProjectState, [], [], CableSlice> = (set, get) => ({
+  kabelTeilen: (kabel, punkt, weg, name, meter) =>
+    set((state) => {
+      const projekt = state.project
+      if (isProjectLocked(state) || !projekt.cables.includes(kabel) || projekt.checkState?.cables[kabel.id]) return state
+      const teile = trennstelle(kabel, punkt, weg, name, meter, uuidv4(), uuidv4())
+      if (!teile) return state
+      const schema = projekt.metadata.cableNumbering
+      if (schema?.enabled) teile.nach.cableNumber = nextCableNumber(projekt.cables, schema, kabel.layer)
+      return {
+        project: touchProject({
+          ...projekt,
+          equipment: [...projekt.equipment, teile.geraet],
+          cables: projekt.cables.flatMap(c => c === kabel ? [teile.vor, teile.nach] : [c]),
+        }),
+        selectedCableId: undefined,
+      }
+    }),
+
   // ── #876 — den Adapter einsetzen ────────────────────────────────────────
   //
   // EIN `set`, und darum EIN Undo-Schritt. Die naheliegende Fassung waere

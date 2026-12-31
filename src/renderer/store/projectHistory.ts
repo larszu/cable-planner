@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { autoRouteUpdates } from './autoRouteUpdates'
+import { autoRouteUpdates, measuredSizes } from './autoRouteUpdates'
 import { useProjectStore } from './projectStore'
 import type { CablePlannerProject } from '../types/project'
 
@@ -84,7 +84,7 @@ useProjectStore.subscribe((state) => {
   if (state.project === lastProject) return
   // Das erste Zeichnen kann länger als das Zeitfenster für Undo dauern.
   // Den berechneten Weg für Redo behalten, ohne einen Schritt einzufügen.
-  if (suppress || autoRouteUpdates.has(state.project)) {
+  if (suppress || autoRouteUpdates.has(state.project) || measuredSizes.has(state.project)) {
     lastProject = state.project
     return
   }

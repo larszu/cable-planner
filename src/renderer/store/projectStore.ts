@@ -542,6 +542,8 @@ export interface ProjectState {
    * #876 — einen Adapter in ein bestehendes Kabel einsetzen: aus einem Lauf
    * werden zwei, dazwischen steht ein Geraet. Ein `set`, ein Undo-Schritt.
    */
+  kabelTeilen: (kabel: Cable, punkt: { x: number; y: number }, weg: { x: number; y: number }[] | undefined,
+    name: string, meter?: number) => void
   adapterEinsetzen: (kabelId: string, spec: import('../types/adapter').AdapterSpec) => void
   deleteSelected: () => void
   reconnectCable: (

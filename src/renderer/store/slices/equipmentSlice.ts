@@ -1,3 +1,4 @@
+import { measuredSizes } from '../autoRouteUpdates'
 import type { StateCreator } from 'zustand'
 import { v4 as uuidv4 } from 'uuid'
 import type { Cable } from '../../types/cable'
@@ -216,15 +217,15 @@ export const createEquipmentSlice: StateCreator<ProjectState, [], [], EquipmentS
   setEquipmentSizes: (sizes) =>
     set((state) => {
       if (sizes.size === 0 || isProjectLocked(state)) return state
-      return {
-        project: touchProject({
-          ...state.project,
-          equipment: state.project.equipment.map((item) => {
-            const s = sizes.get(item.id)
-            return s ? { ...item, width: s.width, height: s.height } : item
-          }),
+      const project = touchProject({
+        ...state.project,
+        equipment: state.project.equipment.map((item) => {
+          const s = sizes.get(item.id)
+          return s ? { ...item, width: s.width, height: s.height } : item
         }),
-      }
+      })
+      measuredSizes.add(project)
+      return { project }
     }),
   updateEquipment: (id, patch) =>
     set((state) => {

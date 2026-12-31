@@ -2,7 +2,8 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, expect, it, vi } from 'vitest'
 import { BulkConnectDialog } from '../src/renderer/components/Canvas/BulkConnectDialog'
-import { planBulkConnect } from '../src/renderer/lib/bulkConnect'
+import { cableCatalog } from '../src/renderer/types/cableSpec'
+import { planBulkConnect, signalPaare } from '../src/renderer/lib/bulkConnect'
 import { projectHistory } from '../src/renderer/store/projectHistory'
 import { useProjectStore } from '../src/renderer/store/projectStore'
 import { useUiStore } from '../src/renderer/store/uiStore'
@@ -103,4 +104,20 @@ describe('Mehrere Kabel verbinden (#1581)', () => {
       await act(async () => root.unmount())
     }
   })
+})
+
+it('ordnet freie Buchsen nach Signalstandard statt nach Reihenfolge zu', () => {
+  const sdi = cableCatalog.find(c => c.id === 'sdi-3g')
+  const hd = (id: string): Port => ({ ...port(id), standard: 'SDI-HD' })
+  const g3 = (id: string): Port => ({ ...port(id), standard: 'SDI-3G' })
+  const a = { ...source, outputs: [hd('1'), g3('2'), port('3'), hd('4')] }
+  const b = { ...monitor('B'), inputs: [g3('1'), hd('2'), port('3'), {...hd('4'), connectorType: 'HDMI' as const}] }
+  const paare = signalPaare(a, b, 1, 1, 5, sdi, [])
+  expect(paare.map(p => [p.from.id, p.to.id])).toEqual([['1', '2'], ['2', '1']])
+  expect(signalPaare(a, b, 2, 2, 1, sdi, []).map(p => p.from.id)).toEqual(['4'])
+  expect(signalPaare(a, a, 1, 1, 1, sdi, [])).toHaveLength(0)
+  expect(signalPaare(a, b, 1, 1, 5, cableCatalog.find(c => c.id === 'xlr-3pin-audio'), [])).toHaveLength(0)
+  const kabel = { id:'k', type:'BNC' as const, color:'#000000', notes:'', name:'K',
+    fromEquipmentId:'da', fromPortId:'2', toEquipmentId:'B', toPortId:'2' }
+  expect(signalPaare(a, b, 1, 1, 5, sdi, [kabel])).toHaveLength(0)
 })

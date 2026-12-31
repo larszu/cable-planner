@@ -11,7 +11,7 @@ import { cableCatalog } from '../../types/cableSpec'
 import type { CableType } from '../../types/cable'
 import { NumberInput } from '../shared/NumberInput'
 import { DistributionTargets } from './DistributionTargets'
-import { planBulkConnect, type BulkTargets } from '../../lib/bulkConnect'
+import { planBulkConnect, signalPaare, type BulkTargets } from '../../lib/bulkConnect'
 import { targetKey, type PortRef } from '../../lib/portOccupancy'
 import { endenAusKabeltyp } from '../../lib/kabelEnden'
 
@@ -68,6 +68,7 @@ const BulkConnectDialogInner = () => {
   const customCableSpecs = useUiStore((s) => s.customCableSpecs)
   const addCablesBulk = useProjectStore((s) => s.addCablesBulk)
 
+  const [match, setMatch] = useState(false)
   const [distribute, setDistribute] = useState(false)
   const [inputs, setInputs] = useState<PortRef[]>([])
   const [fromEqId, setFromEqId] = useState<string>(vorgabeVon ?? '')
@@ -87,20 +88,23 @@ const BulkConnectDialogInner = () => {
 
   const fromEq = devices.get(fromEqId)
   const toEq = devices.get(toEqId)
-  const sourceSide = distribute ? 'outputs' : fromSide
+  const sourceSide = distribute || match ? 'outputs' : fromSide
   const fromPorts = fromEq?.[sourceSide] ?? []
-  const toPorts = toEq?.[toSide] ?? []
+  const targetSide = match ? 'inputs' : toSide
+  const toPorts = toEq?.[targetSide] ?? []
   const requested = distribute ? inputs.length : count
   const targets: BulkTargets | undefined = distribute
     ? { mode: 'distribution', devices, inputs }
     : toEq && { mode: 'range', device: toEq, side: toSide, start: toStart, count }
-  const pairs = targets ? planBulkConnect(fromPorts, fromStart, targets, occupied) : []
+  const spec = allSpecs.find((s) => s.id === cableSpecId)
+  const pairs = match && fromEq && toEq
+    ? signalPaare(fromEq, toEq, fromStart, toStart, count, spec, cables)
+    : targets ? planBulkConnect(fromPorts, fromStart, targets, occupied) : []
   const planned = pairs.filter((pair) => !pair.occupied)
   const planWillSkip = fromEq && targets && pairs.length < requested
 
   const handleSubmit = () => {
     if (!fromEq || planned.length === 0) return
-    const spec = allSpecs.find((s) => s.id === cableSpecId)
     const type: CableType = spec ? toCableType(spec.connectorType) : 'Custom'
     const drafts = planned.map(({ from, device, to }) => {
       return {
@@ -110,6 +114,7 @@ const BulkConnectDialogInner = () => {
         color: spec?.color ?? '#94a3b8',
         notes: '',
         cableSpecId: spec?.id,
+        ...(match ? { standard: from.standard } : {}),
         ...endenAusKabeltyp(spec, from.connectorType),
         fromEquipmentId: fromEq.id,
         fromPortId: from.id,
@@ -166,6 +171,7 @@ const BulkConnectDialogInner = () => {
             checked={distribute}
             onChange={(e) => {
               setDistribute(e.target.checked)
+              setMatch(false)
               if (e.target.checked && (!fromEq?.outputs.length || inputs.some((ref) => ref.equipmentId === fromEqId))) {
                 setFromEqId('')
                 setFromStart(1)
@@ -175,8 +181,17 @@ const BulkConnectDialogInner = () => {
           />
           {t('bulk.distribute', 'Distribute outputs to multiple devices')}
         </label>
+        {!distribute && <label className="flex items-center gap-2 text-cp-xs">
+          <input type="checkbox" checked={match} onChange={(e) => {
+            setMatch(e.target.checked)
+            setFromStart(1)
+            setToStart(1)
+          }} />
+          {t('bulk.match', 'Match ports automatically by signal standard')}
+        </label>}
         <p className="text-cp-xs text-cp-text-muted">
-          {distribute
+          {match ? t('bulk.matchHint', 'Only free outputs and inputs with the same known signal standard and a compatible cable type are paired.')
+            : distribute
             ? t('bulk.distributeHint', 'Add devices in order. Each gets the next output, starting at the selected port. Choose one input per device.')
             : t('bulk.intro', 'Creates N cables at once: source port i → target port i. Occupied target ports are skipped.')}
         </p>
@@ -209,7 +224,7 @@ const BulkConnectDialogInner = () => {
               <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('bulk.side', 'Side')}</span>
               <select
                 value={sourceSide}
-                disabled={distribute}
+                disabled={distribute || match}
                 onChange={(e) => {
                   setFromSide(e.target.value as 'outputs' | 'inputs')
                   setFromStart(1)
@@ -273,7 +288,8 @@ const BulkConnectDialogInner = () => {
               <label className="mt-2 block">
                 <span className="mb-1 block text-cp-xs text-cp-text-muted">{t('bulk.side', 'Side')}</span>
                 <select
-                  value={toSide}
+                  value={targetSide}
+                  disabled={match}
                   onChange={(e) => {
                     setToSide(e.target.value as 'inputs' | 'outputs')
                     setToStart(1)
@@ -288,7 +304,7 @@ const BulkConnectDialogInner = () => {
                 <span className="mb-1 block text-cp-xs text-cp-text-muted">
                   {format(
                     t('bulk.startTo', 'Start {side} (1..{total})'),
-                    { side: toSide === 'inputs' ? 'Input' : 'Output', total: toPorts.length },
+                    { side: targetSide === 'inputs' ? 'Input' : 'Output', total: toPorts.length },
                   )}
                 </span>
                 <NumberInput
@@ -362,6 +378,7 @@ const BulkConnectDialogInner = () => {
               {pairs.map(({ from, device, to, occupied }) => (
                 <li key={from.id} className={occupied ? 'font-mono text-amber-400' : 'font-mono'}>
                   {from.name} → {distribute && `${device.name} · `}{to.name}
+                  {match && ` · ${from.standard}`}
                   {occupied && <> {t('bulk.skipOccupied', '(occupied, skipped)')}</>}
                 </li>
               ))}
@@ -375,7 +392,7 @@ const BulkConnectDialogInner = () => {
           {planWillSkip && (
             <p className="mt-1 flex items-start gap-1 text-cp-xs text-amber-400">
               <Icon icon={AlertTriangle} size="xs" className="mt-0.5 shrink-0" />
-              {t('bulk.willSkip', 'Count exceeds available ports — extras are skipped.')}
+              {match ? t('bulk.noMatch', 'Fewer matching pairs than requested. Check standards, cable type and occupied ports.') : t('bulk.willSkip', 'Count exceeds available ports — extras are skipped.')}
             </p>
           )}
         </div>
