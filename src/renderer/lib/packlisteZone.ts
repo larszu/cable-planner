@@ -4,8 +4,8 @@
 // Beim Beladen braucht die Crew den Bedarf je Aufbauabschnitt. Eine Zone ist
 // ein Raumrahmen (`project.locations`); Aufbau- und Veranstaltungstag und eine
 // Job-ID stehen optional an ihm. Alles hier wird aus dem Plan abgeleitet —
-// nichts wird zusätzlich gespeichert, ausser dem Packhaken am Gerät, den es
-// schon gibt (`EquipmentItem.packed`). Ein erneutes Ableiten ändert ihn nicht;
+// Bezugsquelle und Übergaben stehen je Stück in den Projektmetadaten. Den Packhaken
+// gibt es bereits (`EquipmentItem.packed`). Ein erneutes Ableiten ändert ihn nicht;
 // das ist der „Packstatus bleibt beim Aktualisieren erhalten".
 //
 // Geräte zählen nach Modell je Zone. Kabel zählen nach Typ und Länge in der
@@ -13,10 +13,11 @@
 // Mehrfachverwendung sagt nur, WO sonst noch derselbe Typ gebraucht wird —
 // ob es dasselbe Gerät ist, das umzieht, weiss nur die Crew.
 // ───────────────────────────────────────────────────────────────────────────
+import { kanonisch } from './kanonisch'
 import { bomTyp } from './kabelEnden'
 import { locationForEquipment } from './equipmentLocation'
 import type { CsvCell, CsvTable } from './csv'
-import type { CablePlannerProject } from '../types/project'
+import type { CablePlannerProject, PackTransfer } from '../types/project'
 
 export interface PacklisteFilter {
   /** Teilstring der Job-ID (Zone, sonst Projektnummer). */
@@ -29,7 +30,33 @@ export interface PacklisteFilter {
   veranstaltungstag?: string
 }
 
-export interface PacklisteZeile {
+const quellen = {
+  stock: kanonisch('transfer.stock', 'Own stock'),
+  rental: kanonisch('transfer.rental', 'Rental'),
+  venue: kanonisch('transfer.venue', 'Venue'),
+}
+const spaltenUebergabe = [
+  kanonisch('transfer.source', 'Supply source'),
+  kanonisch('handover.leg.out', 'Issued'),
+  kanonisch('handover.leg.in', 'Returned'),
+]
+function quelle(status?: PackTransfer) {
+  const q = status?.source
+  return q === 'stock' || q === 'rental' || q === 'venue' ? quellen[q] : ''
+}
+
+interface Uebergabe {
+  bezug: string
+  ausgabe: number
+  rueckgabe: number
+}
+const neu = (status?: PackTransfer): Uebergabe => ({ bezug: quelle(status), ausgabe: 0, rueckgabe: 0 })
+function zaehle(g: Uebergabe, status?: PackTransfer) {
+  if (status?.issued === true) g.ausgabe++
+  if (status?.returned === true) g.rueckgabe++
+}
+
+export interface PacklisteZeile extends Uebergabe {
   zone: string
   jobId: string
   aufbautag: string
@@ -77,13 +104,15 @@ export const packlisteZeilen = (
   }
 
   // Geräte: je Zone und Modellname.
-  const geraete = new Map<string, { key: string; name: string; menge: number; gepackt: number }>()
+  const geraete = new Map<string, Uebergabe & { key: string; name: string; menge: number; gepackt: number }>()
   for (const e of project.equipment) {
     const zk = zoneOf(e)
     geraetKey.set(e.id, zk)
     if (!treffer(e)) continue
-    const k = `${zk}\u0000${e.name}`
-    const g = geraete.get(k) ?? { key: zk, name: e.name, menge: 0, gepackt: 0 }
+    const status = project.metadata.packTransfers?.['device:' + e.id]
+    const k = `${zk}\u0000${e.name}\u0000${quelle(status)}`
+    const g = geraete.get(k) ?? { key: zk, name: e.name, menge: 0, gepackt: 0, ...neu(status) }
+    zaehle(g, status)
     g.menge += 1
     if (e.packed) g.gepackt += 1
     geraete.set(k, g)
@@ -92,15 +121,17 @@ export const packlisteZeilen = (
   // Kabel: Zone des Anfangs-Geräts. Bei aktivem Geräte-Filter nur Kabel,
   // die ein passendes Gerät berühren.
   const passend = new Set(project.equipment.filter(treffer).map((e) => e.id))
-  const kabel = new Map<string, { key: string; name: string; menge: number }>()
+  const kabel = new Map<string, Uebergabe & { key: string; name: string; menge: number }>()
   for (const c of project.cables) {
     if (norm(filter.geraeteId) && !passend.has(c.fromEquipmentId) && !passend.has(c.toEquipmentId)) continue
     const zk = geraetKey.get(c.fromEquipmentId) ?? ''
     if (!byZone.has(zk)) byZone.set(zk, { name: KEINE_ZONE })
     const laenge = Math.round((c.length ?? 0) * 10) / 10
     const name = `${c.type ? bomTyp(c) : '—'}${laenge ? `, ${laenge} m` : ''}`
-    const k = `${zk}\u0000${name}`
-    const g = kabel.get(k) ?? { key: zk, name, menge: 0 }
+    const status = project.metadata.packTransfers?.['cable:' + c.id]
+    const k = `${zk}\u0000${name}\u0000${quelle(status)}`
+    const g = kabel.get(k) ?? { key: zk, name, menge: 0, ...neu(status) }
+    zaehle(g, status)
     g.menge += 1
     kabel.set(k, g)
   }
@@ -128,12 +159,14 @@ export const packlisteZeilen = (
   for (const g of geraete.values()) {
     rows.push({
       ...meta(g.key), art: 'Gerät', bezeichnung: g.name, menge: g.menge,
+      bezug: g.bezug, ausgabe: g.ausgabe, rueckgabe: g.rueckgabe,
       gepackt: g.gepackt, fehlmenge: g.menge - g.gepackt, auchIn: auchIn('G', g.name, g.key),
     })
   }
   for (const g of kabel.values()) {
     rows.push({
       ...meta(g.key), art: 'Kabel', bezeichnung: g.name, menge: g.menge,
+      bezug: g.bezug, ausgabe: g.ausgabe, rueckgabe: g.rueckgabe,
       gepackt: null, fehlmenge: null, auchIn: auchIn('K', g.name, g.key),
     })
   }
@@ -146,21 +179,27 @@ export const packlisteZeilen = (
     .sort((a, b) =>
       (a.aufbautag || '9999').localeCompare(b.aufbautag || '9999') ||
       a.zone.localeCompare(b.zone) || a.art.localeCompare(b.art) ||
-      a.bezeichnung.localeCompare(b.bezeichnung))
+      a.bezeichnung.localeCompare(b.bezeichnung) || a.bezug.localeCompare(b.bezug))
 }
 
 /** Tabelle für CSV und Stempel. Ungefiltert reproduzierbar (siehe Registry). */
+const mitUebergabe = (rows: PacklisteZeile[]) => rows.some(r => r.bezug || r.ausgabe || r.rueckgabe)
+
 export const packlisteZoneTable = (
   project: CablePlannerProject,
   filter: PacklisteFilter = {},
-): CsvTable => ({
-  headers: ['Zone', 'Job-ID', 'Aufbautag', 'Veranstaltungstag', 'Art', 'Position',
-    'Menge', 'Gepackt', 'Fehlmenge', 'Weitere Zonen'],
-  rows: packlisteZeilen(project, filter).map((r): CsvCell[] => [
-    r.zone, r.jobId, r.aufbautag, r.veranstaltungstag, r.art, r.bezeichnung,
-    r.menge, r.gepackt, r.fehlmenge, r.auchIn,
-  ]),
-})
+): CsvTable => {
+  const rows = packlisteZeilen(project, filter)
+  const extra = mitUebergabe(rows)
+  return {
+    headers: ['Zone', 'Job-ID', 'Aufbautag', 'Veranstaltungstag', 'Art', 'Position',
+      'Menge', 'Gepackt', 'Fehlmenge', 'Weitere Zonen', ...(extra ? spaltenUebergabe : [])],
+    rows: rows.map((r): CsvCell[] => [
+      r.zone, r.jobId, r.aufbautag, r.veranstaltungstag, r.art, r.bezeichnung,
+      r.menge, r.gepackt, r.fehlmenge, r.auchIn, ...(extra ? [r.bezug, r.ausgabe, r.rueckgabe] : []),
+    ]),
+  }
+}
 
 const esc = (s: string | number | null): string =>
   String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -171,6 +210,7 @@ export const packlisteZoneHtml = (
   opts: { titel: string; stempel?: string; filter?: PacklisteFilter },
 ): string => {
   const rows = packlisteZeilen(project, opts.filter)
+  const extra = mitUebergabe(rows)
   const zonen = [...new Set(rows.map((r) => r.zone))]
   const block = (zone: string) => {
     const z = rows.filter((r) => r.zone === zone)
@@ -179,9 +219,10 @@ export const packlisteZoneHtml = (
       z[0].jobId && `Job ${z[0].jobId}`].filter(Boolean).join(' · ')
     const tr = z.map((r) => `<tr class="${r.fehlmenge ? 'fehl' : ''}"><td>${esc(r.art)}</td><td>${esc(r.bezeichnung)}</td>` +
       `<td class="n">${r.menge}</td><td class="n">${r.gepackt ?? ''}</td><td class="n">${r.fehlmenge ?? ''}</td>` +
-      `<td>${esc(r.auchIn ? r.auchIn : '')}</td></tr>`).join('')
+      `<td>${esc(r.auchIn ? r.auchIn : '')}</td>` +
+      (extra ? `<td>${esc(r.bezug)}</td><td>${r.ausgabe}</td><td>${r.rueckgabe}</td>` : '') + '</tr>').join('')
     return `<h2>${esc(zone)}</h2><p class="sub">${esc(kopf)}</p><table><thead><tr><th>Art</th><th>Bezeichnung</th>` +
-      `<th>Menge</th><th>Gepackt</th><th>Fehlt</th><th>Hinweis</th></tr></thead><tbody>${tr}</tbody></table>`
+      `<th>Menge</th><th>Gepackt</th><th>Fehlt</th><th>Hinweis</th>${extra ? spaltenUebergabe.map(s => '<th>' + esc(s) + '</th>').join('') : ''}</tr></thead><tbody>${tr}</tbody></table>`
   }
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(opts.titel)}</title><style>
 @page{size:A4;margin:14mm}body{font:11pt system-ui,sans-serif;color:#111}h1{font-size:16pt}h2{font-size:13pt;margin:16px 0 0}

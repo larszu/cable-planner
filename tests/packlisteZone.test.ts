@@ -49,3 +49,34 @@ describe('packlisteZone (#1463)', () => {
     expect(h).toContain('class="fehl"')
   })
 })
+
+describe('Bezugsquellen und getrennte Übergabe (#1548)', () => {
+  it('trennt gleiche Modelle innerhalb einer Zone, ohne Packhaken umzubuchen', () => {
+    const p = projekt()
+    p.equipment.push({ ...p.equipment[0], id: '5', packed: false })
+    p.metadata.packTransfers = {
+      'device:1': { source: 'stock', issued: true },
+      'device:2': { source: 'rental', issued: true, returned: true },
+      'device:5': { source: 'venue' },
+      'cable:c1': { source: 'rental', returned: true },
+    }
+    const rows = packlisteZeilen(p, { aufbautag: '2026-05-01' })
+    expect(rows).toHaveLength(4)
+    expect(rows.find(r => r.bezug === 'Eigenbestand')).toMatchObject({ menge: 1, gepackt: 1, ausgabe: 1, rueckgabe: 0 })
+    expect(rows.find(r => r.art === 'Gerät' && r.bezug === 'Miete')).toMatchObject({ menge: 1, gepackt: 0, ausgabe: 1, rueckgabe: 1 })
+    expect(rows.find(r => r.bezug === 'Veranstaltungsort')).toMatchObject({ menge: 1, ausgabe: 0, auchIn: 'FOH' })
+    expect(rows.find(r => r.art === 'Kabel')).toMatchObject({ bezug: 'Miete', ausgabe: 0, rueckgabe: 1 })
+    expect(packlisteZoneTable(p).headers.slice(-3)).toEqual(['Bezugsquelle', 'Ausgabe', 'Rückgabe'])
+    expect(packlisteZoneHtml(p, { titel: 'Test' })).toContain('<td>Miete</td><td>1</td><td>1</td>')
+  })
+  it('erhält Altformat und Stempel ohne aktive Übergaben und gruppiert pro Quelle', () => {
+    const p = projekt()
+    const old = packlisteZoneTable(p)
+    expect(old.headers).toHaveLength(10)
+    p.metadata.packTransfers = { 'device:entfernt': { source: 'venue' } }
+    expect(packlisteZoneTable(p)).toEqual(old)
+    p.metadata.packTransfers = { 'device:1': { source: 'rental' }, 'device:2': { source: 'rental', issued: true } }
+    expect(packlisteZeilen(p).find(r => r.bezug === 'Miete')).toMatchObject({ menge: 2, ausgabe: 1 })
+    expect(packlisteZoneTable(p, { jobId: 'J-2' }).headers).toEqual(old.headers)
+  })
+})

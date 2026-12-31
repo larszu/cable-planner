@@ -36,7 +36,15 @@ export interface CableNumberingScheme {
   start: number
 }
 
+export interface PackTransfer {
+  source?: 'stock' | 'rental' | 'venue'
+  issued?: boolean
+  returned?: boolean
+}
+
 export interface ProjectMetadata {
+  /** Je realer Position (device:ID bzw. cable:ID). Kopien starten ungebucht. */
+  packTransfers?: Record<string, PackTransfer>
   /**
    * BEDARF 127 — welche Show das hier ist.
    *
