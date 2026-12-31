@@ -170,6 +170,7 @@ export const CABLE_FIELD_CLASS: Record<string, FieldClass> = {
   fuehrung3d: 'substantive',
   // #1458 — der Kabelweg bestimmt die Laenge ebenso.
   kabelwegId: 'substantive',
+  reserveProzent: 'substantive',
 
   // Darstellung. `offPage` sagt es im eigenen Docstring: „Die Verbindung
   // bleibt logisch/datentechnisch dieselbe — nur die Darstellung entfaellt."
