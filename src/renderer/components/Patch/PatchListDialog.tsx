@@ -1,3 +1,4 @@
+import { KabellistenAbgleich } from './KabellistenAbgleich'
 import { markFreePdf } from '../../lib/freePdfWatermark'
 /**
  * Roadmap #76 follow-up — "Patchliste als eigene Ansicht".
@@ -707,6 +708,7 @@ export const PatchListDialog = () => {
       }
     >
       <div className="flex h-full flex-col">
+        <KabellistenAbgleich zeilen={rows} />
         {/* BEDARF 110/111/113 — was an den Kanal-Identitäten nicht stimmt.
             Steht ÜBER allem anderen, weil jeder der drei Befunde erst
             auffällt, wenn das Blatt schon gedruckt ist: der Kanal ohne

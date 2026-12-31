@@ -210,3 +210,11 @@ describe('Erreichbarkeit im Import-Dialog', () => {
     }
   })
 })
+
+it('platziert Tabellenzeilen auf freien Plätzen, auch bei mehr als acht Geräten', async () => {
+  const { csvPositionen } = await import('../src/renderer/lib/csvImportPlan')
+  const punkte = csvPositionen(12, { x: 0, y: 0 }, [{ x: 0, y: 0, width: 220, height: 100 }])
+  expect(punkte).toHaveLength(12)
+  expect(new Set(punkte.map(p => p.x + '/' + p.y)).size).toBe(12)
+  expect(punkte).not.toContainEqual({ x: 0, y: 0 })
+})

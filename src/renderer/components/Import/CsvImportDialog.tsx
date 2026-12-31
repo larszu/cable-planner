@@ -23,7 +23,9 @@ import { Button } from '../shared/Button'
 import { infoDialog } from '../../lib/infoDialog'
 import { useTranslation, format } from '../../lib/i18n'
 import { parseCsv } from '../../lib/csvParse'
-import { ALIASES, planCsvImport, type FieldKey } from '../../lib/csvImportPlan'
+import { nextPlacementPosition } from '../../lib/library'
+import { projectHistory } from '../../store/projectHistory'
+import { ALIASES, csvPositionen, planCsvImport, type FieldKey } from '../../lib/csvImportPlan'
 import { PanelHint } from '../shared/PanelHint'
 
 export const CsvImportDialog = () => {
@@ -32,6 +34,8 @@ export const CsvImportDialog = () => {
   const close = useUiStore((s) => s.closeCsvImport)
   const addCustomTemplates = useProjectStore((s) => s.addCustomTemplates)
   const customLibrary = useProjectStore((s) => s.customLibrary)
+  const [platzieren, setPlatzieren] = useState(false)
+  const geraete = useProjectStore(s => platzieren && open ? s.project.equipment : undefined)
   const [text, setText] = useState('')
 
   const parsed = useMemo(() => parseCsv(text), [text])
@@ -39,10 +43,10 @@ export const CsvImportDialog = () => {
     () =>
       planCsvImport(
         parsed,
-        customLibrary.map((tpl) => tpl.name),
+        geraete ? geraete.map(g => g.name) : customLibrary.map((tpl) => tpl.name),
         t('csvImport.fallbackCategory', 'Imported'),
       ),
-    [parsed, customLibrary, t],
+    [parsed, customLibrary, geraete, t],
   )
   const templates = plan.fresh
 
@@ -56,6 +60,24 @@ export const CsvImportDialog = () => {
   }
 
   const doImport = () => {
+    if (platzieren && geraete) {
+      const positionen = csvPositionen(templates.length, nextPlacementPosition(0), geraete)
+      const store = useProjectStore.getState()
+      projectHistory.transact(() => {
+        templates.forEach((tpl, i) => store.addEquipment({ ...tpl, ...positionen[i] }))
+      })
+      const n = useProjectStore.getState().project.equipment.length - geraete.length
+      if (n === templates.length) {
+        close()
+        setText('')
+        setPlatzieren(false)
+      }
+      void infoDialog(t('csvImport.doneTitle', 'CSV imported'), {
+        body: format(t('csvImport.placed', '{n} devices placed in the plan.'), { n }),
+        tone: n === templates.length ? 'success' : 'warning',
+      })
+      return
+    }
     // Die Zahlen kommen aus dem BERICHT des Stores, nicht aus dem Plan
     // (Bedarf 65). Der Plan ist die Vorschau VOR dem Klick; was danach
     // gemeldet wird, muss das Ergebnis sein. Zwei parallel gefuehrte
@@ -105,7 +127,7 @@ export const CsvImportDialog = () => {
             'csvImport.intro',
             'Paste CSV or pick a file. First row = column headers. Recognized columns: name, category, ' +
     'power (W), weight (kg), serial number, IP, RU, subtitle/manufacturer. Every other column is ' +
-    'carried into the notes — nothing is dropped silently. Import creates library templates ' +
+    'carried into the notes — nothing is dropped silently. The default import creates library templates ' +
     '(no overwrite).',
           )}
         />
@@ -117,6 +139,10 @@ export const CsvImportDialog = () => {
             className="hidden"
             onChange={(e) => onFile(e.target.files?.[0])}
           />
+        </label>
+        <label className="flex items-center gap-2 text-cp-xs">
+          <input type="checkbox" checked={platzieren} onChange={e => setPlatzieren(e.target.checked)} />
+          {t('csvImport.placeHint', 'Place devices directly in the plan, leaving the library unchanged. Add ports in the inspector.')}
         </label>
         <textarea
           value={text}
@@ -236,7 +262,7 @@ export const CsvImportDialog = () => {
             onClick={doImport}
             disabled={templates.length === 0}
           >
-            {format(t('csvImport.importBtn', 'Import {n}'), { n: templates.length })}
+            {format(platzieren ? t('csvImport.place', 'Place {n} devices') : t('csvImport.importBtn', 'Import {n}'), { n: templates.length })}
           </Button>
         </div>
       </div>
