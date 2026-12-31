@@ -1,3 +1,4 @@
+import { PanelHint } from '../../components/shared/PanelHint'
 import { useState } from 'react'
 import { useTranslation } from '../../lib/i18n'
 import { STORAGE_KEYS } from '../../lib/storageKeys'
@@ -73,7 +74,7 @@ export function Reservierungen() {
 
   return <section className="space-y-2 border border-cp-border p-2 text-cp-xs">
     <strong>{t('reserve.title', 'Availability by production')}</strong>
-    <p>{t('reserve.hint', 'Local to this warehouse. Check suggested matches. Saving replaces the reservation for this project. Without times, both dates count in full. Equipment is free at the return time.')}</p>
+    <PanelHint text={t('reserve.hint', 'Local to this warehouse. Check suggested matches. Saving replaces the reservation for this project. Without times, both dates count in full. Equipment is free at the return time.')} />
     {(!liste || fehler) && <p role="alert">{t('reserve.storage', 'Cannot read or save reservations, or another window has changed them. Reopen this tab.')}</p>}
     {!id && <p role="alert">{t('reserve.id', 'Save and reopen this project to assign a project ID.')}</p>}
     <div className="flex flex-wrap gap-2">
