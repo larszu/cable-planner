@@ -62,6 +62,12 @@ export async function pruefeLizenz(text, opt) {
     const verlaengerungFuerNeuere = heute > lizenz.updatesBis;
     if (lizenz.produkt !== opt.produkt)
         return { ...FREE('produkt'), lizenz };
+    if (lizenz.nutzungBis) {
+        if (!istDatum(heute) || heute < lizenz.ausgestellt || heute < opt.releaseDatum)
+            return { ...FREE('uhrzeit'), lizenz };
+        if (heute > lizenz.nutzungBis)
+            return { ...FREE('nutzung-abgelaufen'), lizenz };
+    }
     if (opt.releaseDatum > lizenz.updatesBis)
         return { ...FREE('updates-abgelaufen'), lizenz, verlaengerungFuerNeuere: true };
     return { gueltig: true, grund: 'ok', edition: 'pro', lizenz, verlaengerungFuerNeuere };

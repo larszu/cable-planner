@@ -14,7 +14,8 @@ export interface Lizenzdatei {
 }
 /** Der signierte Inhalt. Unbekannte Felder werden übergangen, damit spätere Fassungen alte Prüfer nicht brechen. */
 export interface Lizenzinhalt {
-    v: 1;
+    v: 1 | 2;
+    nutzungBis?: string;
     /** Lizenznummer, z. B. "L-7K2M9QXA". */
     id: string;
     /** Produktkennung aus katalog/produkte.json. */
@@ -27,7 +28,7 @@ export interface Lizenzinhalt {
     /** Letzter Tag, an dem erschienene Versionen mit dieser Lizenz Pro sind (JJJJ-MM-TT). */
     updatesBis: string;
 }
-export type Grund = 'ok' | 'format' | 'schluessel-unbekannt' | 'signatur' | 'daten' | 'produkt' | 'updates-abgelaufen';
+export type Grund = 'ok' | 'format' | 'schluessel-unbekannt' | 'signatur' | 'daten' | 'nutzung-abgelaufen' | 'uhrzeit' | 'produkt' | 'updates-abgelaufen';
 export interface Pruefergebnis {
     /** true = diese Programmversion läuft als Pro. */
     gueltig: boolean;

@@ -4,7 +4,7 @@ export const FORMAT = 'lz-lizenz/1';
 export const PRAEFIX = 'lz-lizenz/1.';
 const DATUM = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 export function istDatum(x) {
-    return typeof x === 'string' && DATUM.test(x);
+    return typeof x === 'string' && DATUM.test(x) && new Date(x).toISOString().slice(0, 10) === x;
 }
 /** Liest die Hülle; wirft nie, sondern liefert null bei allem, was nicht exakt passt. */
 export function leseHuelle(text) {
@@ -38,7 +38,11 @@ export function leseInhalt(json) {
     if (!roh || typeof roh !== 'object' || Array.isArray(roh))
         return null;
     const i = roh;
-    if (i.v !== 1)
+    if (i.v !== 1 && i.v !== 2)
+        return null;
+    if (i.v === 1 && 'nutzungBis' in i)
+        return null;
+    if (i.v === 2 && (!istDatum(i.nutzungBis) || !istDatum(i.ausgestellt) || i.nutzungBis < i.ausgestellt))
         return null;
     if (typeof i.id !== 'string' || !/^L-[A-Z0-9]{4,32}$/.test(i.id))
         return null;
@@ -53,7 +57,8 @@ export function leseInhalt(json) {
     if (i.updatesBis < i.ausgestellt)
         return null;
     return {
-        v: 1,
+        v: i.v,
+        ...(i.v === 2 ? { nutzungBis: i.nutzungBis } : {}),
         id: i.id,
         produkt: i.produkt,
         edition: 'pro',

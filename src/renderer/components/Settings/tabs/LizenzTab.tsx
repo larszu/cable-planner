@@ -71,6 +71,9 @@ export const LizenzTab = () => {
             <Icon icon={FileKey} size="sm" />
             {t('lizenz.einspielen', 'Load licence file…')}
           </button>
+          <a className={knopf} target="_blank" rel="noopener noreferrer" href="https://lizenz.zumpelars.de/anfrage?produkt=lz-cable-planner">
+            {sprache === 'de' ? 'Kostenlose Pro-Lizenz anfragen' : 'Request a free Pro licence'}
+          </a>
           {ergebnis && (
             <button
               type="button"

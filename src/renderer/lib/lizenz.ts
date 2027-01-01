@@ -179,6 +179,11 @@ export async function ladeGespeicherte({
     return undefined
   }
   const ergebnis = await pruefe(inhalt, schluessel)
+  if (speicher?.getItem(STORAGE_KEYS.lizenz) !== inhalt) return
+  if (ergebnis.lizenz?.nutzungBis && typeof window !== 'undefined') {
+    window.clearTimeout(recheck)
+    recheck = window.setTimeout(() => void ladeGespeicherte({ speicher, schluessel }), 60_000)
+  }
   await syncNative(inhalt)
   merkeLizenz(ergebnis)
   return ergebnis
@@ -212,6 +217,10 @@ export async function einspielen(
       return { ...bisher, behalten: true }
     }
     speicher?.setItem(STORAGE_KEYS.lizenz, text)
+    if (ergebnis.lizenz?.nutzungBis && speicher) {
+      await ladeGespeicherte({ speicher, schluessel })
+      return ergebnis
+    }
     await syncNative(text)
     merkeLizenz(ergebnis)
   }
@@ -301,3 +310,5 @@ export const useGesperrt = (f: ProFunktion): boolean => {
   useLizenzStand()
   return istGesperrt(f)
 }
+
+let recheck: number | undefined

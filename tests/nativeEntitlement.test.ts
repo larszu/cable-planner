@@ -40,3 +40,11 @@ describe('native Pro IPC policy', () => {
     }
   })
 })
+
+it('checks signed usage expiry independently of version coverage', () => {
+  const valid = { ...payload, v: 2, ausgestellt: '2000-01-01', nutzungBis: '9999-12-31' }
+  expect(verifyNativeEnvelope(make(valid), '2020-01-01', keys)).toBe(true)
+  const expired = { ...valid, nutzungBis: '2021-01-01' }
+  expect(verifyNativeEnvelope(make(expired), '2020-01-01', keys)).toBe(false)
+  expect(verifyNativeEnvelope(make({ ...payload, v: 2 }), release, keys)).toBe(false)
+})

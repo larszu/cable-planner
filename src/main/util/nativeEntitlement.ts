@@ -29,7 +29,12 @@ export function verifyNativeEnvelope(text: unknown, releaseDate: string, keys: R
     const key = createPublicKey({ key: { kty: 'OKP', crv: 'Ed25519', x: publicKey.toString('base64url') }, format: 'jwk' })
     if (!verify(null, Buffer.from(prefix + env.daten), key, signature)) return false
     const p: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(data))
-    return object(p) && p.v === 1 && p.produkt === produkt && p.edition === 'pro' &&
+    if (!object(p) || !date(p.ausgestellt)) return false
+    const today = new Date().toISOString().slice(0, 10)
+    if (p.v === 2) {
+      if (!date(p.nutzungBis) || today > p.nutzungBis || today < p.ausgestellt || today < releaseDate) return false
+    } else if (p.v !== 1 || 'nutzungBis' in p) return false
+    return p.produkt === produkt && p.edition === 'pro' &&
       typeof p.id === 'string' && /^L-[A-Z0-9]{4,32}$/.test(p.id) &&
       typeof p.kaeufer === 'string' && /^k_[a-z0-9]{8,64}$/.test(p.kaeufer) &&
       date(p.ausgestellt) && date(p.updatesBis) && p.updatesBis >= p.ausgestellt && p.updatesBis >= releaseDate
